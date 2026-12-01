@@ -38,6 +38,10 @@
   --kakuro: #c2571b;
   --hashi: #19808a;
   --loop: #c23b4e;
+  --towers: #2f6f8f;
+  --lights: #b2741a;
+  --fourrow: #1f7a74;
+  --reversi: #2f6b45;
 
   --lv-0: #3e8e5e;
   --lv-1: #b07c12;
@@ -335,6 +339,10 @@ h1, h2, h3, p { margin: 0; }
   --bridges: #19808a; --bridges-tint: #dcefef; --bridges-ink: #135f67; --bridges-sky: #e1f0ef; --bridges-fade: #d3e9e8; --bridges-water: #f3f9f8; --bridges-island: #fffdf8;
   --nonograms-tint: #e2e8f5; --nonograms-ink: #23407f; --nonograms-sky: #e6ebf5; --nonograms-sun: #e9b949; --nonograms-fade: #d9e1f1;
   --futoshiki-tint: #f1e4f1; --futoshiki-ink: #6e2f73; --futoshiki-sky: #efe3f0; --futoshiki-sky-2: #e3d0e6; --futoshiki-tile: #fffaf6; --futoshiki-fade: #e8d8ea;
+  --towers-tint: #dde9f0; --towers-ink: #1f5470; --towers-sky: #e2ecf2; --towers-sky-2: #cddfe9; --towers-fade: #d6e4ec; --towers-b1: #9fbfd0; --towers-b2: #6f9db5; --towers-b3: #467c99;
+  --lights-tint: #f6e9d0; --lights-ink: #8a5610; --lights-sky: #f4ead8; --lights-sky-2: #e9dcc4; --lights-fade: #efe2c8; --lights-wall: #3a3530; --lights-num: #fbf4e6; --lights-num-done: rgba(251, 244, 230, 0.38); --lights-lit: #fbecb8; --lights-halo: rgba(255, 214, 102, 0.45); --lights-bulb: #ffd45c; --lights-bulb-edge: #c99419; --lights-base: #8b8173;
+  --fourrow-tint: #dcefec; --fourrow-ink: #155a55; --fourrow-sky: #e0efec; --fourrow-fade: #d2e7e3; --fourrow-frame: #2c6f86; --fourrow-hole: #f5efe3; --fourrow-a: #e9a23b; --fourrow-a-edge: #b8741a; --fourrow-b: #1f8a82; --fourrow-b-edge: #0f5e58; --fourrow-hint: rgba(44, 111, 134, 0.4);
+  --reversi-tint: #dcebe0; --reversi-ink: #204d31; --reversi-sky: #e0ece2; --reversi-fade: #d3e5d7; --reversi-frame: #5a4632; --reversi-felt: #3f8a5a; --reversi-line: rgba(0, 0, 0, 0.28); --reversi-dark: #24221f; --reversi-dark-edge: #0e0d0c; --reversi-light: #f7f3ea; --reversi-light-edge: #c9c0ad;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
@@ -346,6 +354,10 @@ h1, h2, h3, p { margin: 0; }
     --bridges: #2a9aa5; --bridges-tint: #1b3134; --bridges-ink: #8fd3d8; --bridges-sky: #192a2c; --bridges-fade: #1c2e30; --bridges-water: #1d2629; --bridges-island: #24303a;
     --nonograms: #5a7fd6; --nonograms-tint: #1f2740; --nonograms-ink: #a9c0f2; --nonograms-sky: #1c2233; --nonograms-sun: #d9a940; --nonograms-fade: #1f2638;
     --futoshiki: #ad62b3; --futoshiki-tint: #33233a; --futoshiki-ink: #e1b3e4; --futoshiki-sky: #2a2130; --futoshiki-sky-2: #352840; --futoshiki-tile: #3d3046; --futoshiki-fade: #2f2436;
+    --towers: #5a9cc0; --towers-tint: #1b2b35; --towers-ink: #a6d0e6; --towers-sky: #18232b; --towers-sky-2: #20303b; --towers-fade: #1c2a33; --towers-b1: #2c4554; --towers-b2: #3b5e72; --towers-b3: #4d7a93;
+    --lights: #e0a03c; --lights-tint: #3a2e1a; --lights-ink: #f2cd8a; --lights-sky: #2a241a; --lights-sky-2: #352d20; --lights-fade: #2f281c; --lights-wall: #0f0e0d; --lights-num: #efe5d2; --lights-num-done: rgba(239, 229, 210, 0.32); --lights-lit: #4a3d1f; --lights-halo: rgba(255, 200, 80, 0.28); --lights-bulb: #ffcf55; --lights-bulb-edge: #b8860f; --lights-base: #7c7364;
+    --fourrow: #3fb0a7; --fourrow-tint: #183230; --fourrow-ink: #9fe0da; --fourrow-sky: #172423; --fourrow-fade: #1a2928; --fourrow-frame: #22566a; --fourrow-hole: #141b1f; --fourrow-hint: rgba(255, 255, 255, 0.35);
+    --reversi: #5fae7b; --reversi-tint: #1c2e22; --reversi-ink: #a6dcb8; --reversi-sky: #18241c; --reversi-fade: #1b281f; --reversi-frame: #3a2e22; --reversi-felt: #2c6a43;
   }
 }
 :root[data-theme='dark'] {
@@ -357,6 +369,10 @@ h1, h2, h3, p { margin: 0; }
   --bridges: #2a9aa5; --bridges-tint: #1b3134; --bridges-ink: #8fd3d8; --bridges-sky: #192a2c; --bridges-fade: #1c2e30; --bridges-water: #1d2629; --bridges-island: #24303a;
   --nonograms: #5a7fd6; --nonograms-tint: #1f2740; --nonograms-ink: #a9c0f2; --nonograms-sky: #1c2233; --nonograms-sun: #d9a940; --nonograms-fade: #1f2638;
   --futoshiki: #ad62b3; --futoshiki-tint: #33233a; --futoshiki-ink: #e1b3e4; --futoshiki-sky: #2a2130; --futoshiki-sky-2: #352840; --futoshiki-tile: #3d3046; --futoshiki-fade: #2f2436;
+  --towers: #5a9cc0; --towers-tint: #1b2b35; --towers-ink: #a6d0e6; --towers-sky: #18232b; --towers-sky-2: #20303b; --towers-fade: #1c2a33; --towers-b1: #2c4554; --towers-b2: #3b5e72; --towers-b3: #4d7a93;
+  --lights: #e0a03c; --lights-tint: #3a2e1a; --lights-ink: #f2cd8a; --lights-sky: #2a241a; --lights-sky-2: #352d20; --lights-fade: #2f281c; --lights-wall: #0f0e0d; --lights-num: #efe5d2; --lights-num-done: rgba(239, 229, 210, 0.32); --lights-lit: #4a3d1f; --lights-halo: rgba(255, 200, 80, 0.28); --lights-bulb: #ffcf55; --lights-bulb-edge: #b8860f; --lights-base: #7c7364;
+  --fourrow: #3fb0a7; --fourrow-tint: #183230; --fourrow-ink: #9fe0da; --fourrow-sky: #172423; --fourrow-fade: #1a2928; --fourrow-frame: #22566a; --fourrow-hole: #141b1f; --fourrow-hint: rgba(255, 255, 255, 0.35);
+  --reversi: #5fae7b; --reversi-tint: #1c2e22; --reversi-ink: #a6dcb8; --reversi-sky: #18241c; --reversi-fade: #1b281f; --reversi-frame: #3a2e22; --reversi-felt: #2c6a43;
 }
 .pz-svg text { font-family: var(--font); }
 .pz-svg .hl { animation: pzstroke 1.4s ease-in-out infinite; }
@@ -380,3 +396,4 @@ h1, h2, h3, p { margin: 0; }
 .gp-turn.think i:nth-child(3) { animation-delay: .3s; }
 @keyframes gpdot { 50% { opacity: .25; transform: translateY(-2px); } }
 .gp-result { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 18px; border-radius: 24px; background: var(--card); box-shadow: var(--lift); text-align: center; animation: rise 220ms ease; }
+@keyframes fall { from { transform: translateY(var(--fall)); } }
