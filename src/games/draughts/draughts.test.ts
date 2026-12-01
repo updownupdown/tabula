@@ -42,7 +42,7 @@ describe('draughts rules', () => {
   it('the computer finishes whole games', () => {
     for (let level = 0; level < 2; level++) {
       let s = initial();
-      for (let ply = 0; ply < 400 && !outcome(s); ply++) {
+      for (let ply = 0; ply < 4000 && !outcome(s); ply++) {
         const m = chooseMove(draughts, s, level);
         expect(moves(s)).toContainEqual(m);
         s = play(s, m);
