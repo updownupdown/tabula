@@ -18,5 +18,5 @@ export function App() {
         screen = _jsx(TentsList, {});
     else
         screen = _jsx(Home, { tab: route.name === 'home' ? route.tab : 'today' });
-    return (_jsxs(_Fragment, { children: [screen, updateReady && route.name !== 'play' && (_jsx("button", { onClick: applyUpdate, style: { position: 'fixed', left: '50%', transform: 'translateX(-50%)', bottom: `calc(${route.name === 'home' ? 84 : 16}px + env(safe-area-inset-bottom))`, border: 0, borderRadius: 16, padding: '12px 18px', background: 'var(--hero)', color: 'var(--hero-ink)', fontSize: 15, fontWeight: 500, zIndex: 40 }, children: "A new version is ready \u00B7 Reload" }))] }));
+    return (_jsxs(_Fragment, { children: [screen, updateReady && route.name !== 'play' && (_jsx("button", { onClick: applyUpdate, style: { position: 'fixed', left: '50%', transform: 'translateX(-50%)', top: 'calc(12px + env(safe-area-inset-top))', boxShadow: '0 12px 30px -12px rgba(0,0,0,.45)', animation: 'rise 220ms ease', border: 0, borderRadius: 16, padding: '12px 18px', background: 'var(--hero)', color: 'var(--hero-ink)', fontSize: 15, fontWeight: 500, zIndex: 40 }, children: "A new version is ready \u00B7 Reload" }))] }));
 }

@@ -20,6 +20,9 @@ const CHAPTERS = [
 ];
 const PER_CHAPTER = 25;
 const pack = existsSync(OUT) ? JSON.parse(readFileSync(OUT, 'utf8')) : { type: 'tents', version: 1, puzzles: [] };
+// Version 2 numbers puzzles in difficulty bands (see renumber-tents.ts); new puzzles need a new band layout, not chapters.
+if (pack.version >= 2)
+    throw new Error('The pack is version 2 and its numbers are final. This chapter script only built version 1.');
 const seen = new Set(pack.puzzles.map((p) => p.trees.join(',') + '|' + p.rows));
 for (let ch = Math.floor(pack.puzzles.length / PER_CHAPTER); ch < CHAPTERS.length; ch++) {
     const spec = CHAPTERS[ch];

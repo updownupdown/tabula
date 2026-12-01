@@ -18,9 +18,16 @@
   --tents-tint: #e3f0e6;
   --tents-grass: #eef5ea;
   --tents-blade: #8dbe98;
-  --tent: #d9822b;
-  --tent-dark: #a85f17;
-  --tent-door: #8f4e12;
+  --tents-sky: #dcebdf;
+  --tents-sun: #f4e3b5;
+  --tents-hill: #cfe3d4;
+  --tents-hill-2: #c4ddca;
+  --tent: #e8964a;
+  --tent-dark: #b86c24;
+  --tent-door: #7a4412;
+  --tent-rope: #8f4e12;
+  --tree-dark: #24633e;
+  --shade: rgba(29, 27, 23, 0.08);
   --tree: #2f7d4f;
   --tree-hi: #3e9563;
   --trunk: #6b4a2b;
@@ -32,6 +39,10 @@
   --hashi: #19808a;
   --loop: #c23b4e;
 
+  --lv-0: #3e8e5e;
+  --lv-1: #b07c12;
+  --lv-2: #cc5f28;
+  --lv-3: #b8344a;
   --font: 'Outfit Variable', 'Outfit', system-ui, sans-serif;
   color-scheme: light;
 }
@@ -56,13 +67,28 @@
     --tents-tint: #1f3327;
     --tents-grass: #213027;
     --tents-blade: #4f8a60;
+  --tents-sky: #1b2a22;
+  --tents-sun: #e9dcae;
+  --tents-hill: #22382b;
+  --tents-hill-2: #1f3327;
+    --tents-sky: #1b2a22;
+    --tents-sun: #e9dcae;
+    --tents-hill: #22382b;
+    --tents-hill-2: #1f3327;
     --tree: #4fa46f;
     --tree-hi: #63b981;
     --trunk: #9a7552;
     --tent: #e8964a;
     --tent-dark: #b86c24;
-    --tent-door: #7a4412;
+    --tent-door: #6a3a10;
+    --tent-rope: #c98a4e;
+    --tree-dark: #3a8757;
+    --shade: rgba(0, 0, 0, 0.25);
     --error: #ef6b5b;
+    --lv-0: #6cc08b;
+    --lv-1: #e0b04a;
+    --lv-2: #ee8d5a;
+    --lv-3: #ef7186;
     color-scheme: dark;
   }
 }
@@ -90,8 +116,15 @@
   --trunk: #9a7552;
   --tent: #e8964a;
   --tent-dark: #b86c24;
-  --tent-door: #7a4412;
+  --tent-door: #6a3a10;
+  --tent-rope: #c98a4e;
+  --tree-dark: #3a8757;
+  --shade: rgba(0, 0, 0, 0.25);
   --error: #ef6b5b;
+  --lv-0: #6cc08b;
+  --lv-1: #e0b04a;
+  --lv-2: #ee8d5a;
+  --lv-3: #ef7186;
   color-scheme: dark;
 }
 
@@ -211,3 +244,33 @@ h1, h2, h3, p { margin: 0; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 1ms !important; transition-duration: 1ms !important; }
 }
+
+/* Game home: shared by every puzzle and game. */
+.gh-hero { position: relative; margin: calc(env(safe-area-inset-top) + 12px) 12px 0; height: 300px; border-radius: 28px; overflow: hidden; }
+.gh-hero > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.gh-hero .fade { position: absolute; inset: 0; }
+.gh-hero .icons { position: absolute; top: 12px; left: 12px; right: 12px; display: flex; justify-content: space-between; z-index: 2; }
+.gh-hero .icons .round-btn { background: color-mix(in srgb, var(--card) 72%, transparent); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+.gh-hero .text { position: absolute; left: 20px; right: 20px; bottom: 18px; }
+.gh-hero .kicker { font-size: 12px; letter-spacing: .12em; text-transform: uppercase; font-weight: 600; }
+.gh-hero h1 { font-size: 40px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.05; margin-top: 2px; }
+.gh-hero p { font-size: 14px; line-height: 1.42; margin-top: 6px; }
+.gh-body { max-width: 480px; margin: 0 auto; padding: 16px 12px calc(env(safe-area-inset-bottom) + 112px); display: flex; flex-direction: column; gap: 10px; }
+.gh-progress { display: flex; flex-direction: column; gap: 8px; padding: 0 6px 4px; }
+.gh-progress .segs { display: flex; gap: 4px; }
+.gh-progress .segs > div { height: 10px; border-radius: 5px; overflow: hidden; }
+.gh-progress .segs > div > div { height: 100%; border-radius: 5px; }
+.gh-level { background: var(--card); border-radius: 22px; box-shadow: var(--shadow); }
+.gh-level > button { width: 100%; border: 0; background: transparent; display: flex; align-items: center; gap: 10px; padding: 14px 14px 14px 16px; text-align: left; }
+.gh-level .lv-name { font-size: 26px; font-weight: 600; letter-spacing: -0.01em; flex: 1; }
+.gh-level .lv-right { font-size: 14px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.gh-level .lv-body { padding: 0 14px 14px; }
+.gh-tiles { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 7px; }
+.gh-tiles a { height: 46px; border-radius: 13px; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 15px; font-weight: 500; font-variant-numeric: tabular-nums; }
+.gh-float { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; pointer-events: none; padding: 40px 16px calc(env(safe-area-inset-bottom) + 20px); background: linear-gradient(transparent, var(--paper) 55%); }
+.gh-float > div { max-width: 448px; margin: 0 auto; display: flex; gap: 10px; pointer-events: auto; }
+.gh-float .how, .gh-float .next { height: 60px; border-radius: 30px; border: 0; display: flex; align-items: center; font-size: 16px; box-shadow: 0 14px 34px -14px rgba(29, 27, 23, 0.45), 0 0 0 1px rgba(29, 27, 23, 0.05); }
+.gh-float .how { background: var(--card); gap: 10px; padding: 0 20px 0 16px; font-weight: 500; }
+.gh-float .next { flex: 1; color: #fff; justify-content: space-between; padding: 0 8px 0 22px; }
+.gh-float .next .lines { display: flex; flex-direction: column; line-height: 1.15; }
+.gh-float .next .play { width: 44px; height: 44px; border-radius: 22px; background: rgba(255, 255, 255, 0.2); display: flex; align-items: center; justify-content: center; }

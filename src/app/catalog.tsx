@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { Tent, Tree } from './icons';
 
 export interface CatalogEntry {
   id: string;
@@ -15,12 +16,10 @@ export interface CatalogEntry {
 }
 
 const TentsIcon = ({ size = 34 }: { size?: number }) => (
-  <svg width={size} height={size} viewBox="0 0 40 40" aria-hidden="true">
-    <path d="M4 33 L14 15 L24 33 Z" fill="var(--tent)" />
-    <path d="M14 15 L14 33" stroke="var(--tent-dark)" strokeWidth="1.5" />
-    <circle cx="29" cy="17" r="7" fill="var(--tree)" />
-    <rect x="28" y="23" width="2.4" height="10" rx="1" fill="var(--trunk)" />
-  </svg>
+  <span style={{ position: 'relative', width: size, height: size, display: 'inline-block' }} aria-hidden="true">
+    <span style={{ position: 'absolute', left: 0, bottom: 0 }}><Tent size={size * 0.72} /></span>
+    <span style={{ position: 'absolute', right: -size * 0.06, top: 0 }}><Tree size={size * 0.62} /></span>
+  </span>
 );
 
 export const ICONS = { TentsIcon };

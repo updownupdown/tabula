@@ -1,5 +1,6 @@
 import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
-const TentsIcon = ({ size = 34 }) => (_jsxs("svg", { width: size, height: size, viewBox: "0 0 40 40", "aria-hidden": "true", children: [_jsx("path", { d: "M4 33 L14 15 L24 33 Z", fill: "var(--tent)" }), _jsx("path", { d: "M14 15 L14 33", stroke: "var(--tent-dark)", strokeWidth: "1.5" }), _jsx("circle", { cx: "29", cy: "17", r: "7", fill: "var(--tree)" }), _jsx("rect", { x: "28", y: "23", width: "2.4", height: "10", rx: "1", fill: "var(--trunk)" })] }));
+import { Tent, Tree } from './icons';
+const TentsIcon = ({ size = 34 }) => (_jsxs("span", { style: { position: 'relative', width: size, height: size, display: 'inline-block' }, "aria-hidden": "true", children: [_jsx("span", { style: { position: 'absolute', left: 0, bottom: 0 }, children: _jsx(Tent, { size: size * 0.72 }) }), _jsx("span", { style: { position: 'absolute', right: -size * 0.06, top: 0 }, children: _jsx(Tree, { size: size * 0.62 }) })] }));
 export const ICONS = { TentsIcon };
 export const CATALOG = [
     {

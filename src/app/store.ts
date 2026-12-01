@@ -3,6 +3,7 @@
  * size of data; every access is guarded so private modes still work.
  */
 import { useSyncExternalStore } from 'react';
+import TENTS_V2 from '../packs/tents-v2-map.json';
 
 export interface PuzzleRecord {
   /** Current board as a string of digits (cell values), if in progress. */
@@ -32,6 +33,8 @@ export interface Data {
   techniques: Record<string, Record<string, number>>;
   lastPlayed?: { type: string; n: number };
   favourites: string[];
+  /** Pack numbering each type's progress refers to. */
+  packVersions?: Record<string, number>;
 }
 
 const KEY = 'tabula:v1';
@@ -40,6 +43,7 @@ const DEFAULTS: Data = {
   puzzles: {},
   techniques: {},
   favourites: [],
+  packVersions: { tents: 2 },
 };
 
 function load(): Data {
@@ -47,13 +51,37 @@ function load(): Data {
     const raw = localStorage.getItem(KEY);
     if (!raw) return structuredClone(DEFAULTS);
     const d = JSON.parse(raw) as Data;
-    return { ...structuredClone(DEFAULTS), ...d, settings: { ...DEFAULTS.settings, ...d.settings } };
+    // Migrate before defaults fill in, so a missing pack version reads as version 1.
+    const m = migrate(d);
+    return { ...structuredClone(DEFAULTS), ...m, settings: { ...DEFAULTS.settings, ...m.settings } };
   } catch {
     return structuredClone(DEFAULTS);
   }
 }
 
+/** Tents pack v2 renumbered puzzles by difficulty: carry progress to the new numbers. */
+function migrate(d: Data): Data {
+  const v = d.packVersions?.tents ?? 1;
+  if (v < 2) {
+    d.puzzles ??= {};
+    const old = d.puzzles.tents ?? {};
+    const moved: Record<number, PuzzleRecord> = {};
+    for (const [k, r] of Object.entries(old)) {
+      const n = (TENTS_V2 as Record<string, number>)[k];
+      if (n) moved[n] = r;
+    }
+    d.puzzles.tents = moved;
+    if (d.lastPlayed?.type === 'tents') {
+      const n = (TENTS_V2 as Record<string, number>)[String(d.lastPlayed.n)];
+      d.lastPlayed = n ? { type: 'tents', n } : undefined;
+    }
+  }
+  d.packVersions = { ...d.packVersions, tents: 2 };
+  return d;
+}
+
 let data = load();
+save();
 const listeners = new Set<() => void>();
 
 function save() {
