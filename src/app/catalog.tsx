@@ -84,6 +84,28 @@ export const CATALOG: CatalogEntry[] = [
     ),
   },
   {
+    id: 'towers', origin: { place: 'Japan', region: 'Asia', year: 1992 }, family: 'Numbers', name: 'Towers', kind: 'puzzle', tagline: 'Count the rooftops you can see.',
+    color: 'var(--towers)', tint: 'var(--towers-tint)', inkColor: 'var(--towers-ink)', ready: true,
+    icon: (
+      <svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true">
+        <rect x="5" y="22" width="8" height="14" rx="2" fill="var(--towers)" opacity="0.45" />
+        <rect x="16" y="8" width="8" height="28" rx="2" fill="var(--towers)" />
+        <rect x="27" y="16" width="8" height="20" rx="2" fill="var(--towers)" opacity="0.7" />
+      </svg>
+    ),
+  },
+  {
+    id: 'lights', origin: { place: 'Japan', region: 'Asia', year: 2001 }, family: 'Placement', name: 'Lights', kind: 'puzzle', tagline: 'Light every cell; no lamp sees another.',
+    color: 'var(--lights)', tint: 'var(--lights-tint)', inkColor: 'var(--lights-ink)', ready: true,
+    icon: (
+      <svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true">
+        <rect x="3" y="15" width="34" height="10" rx="3" fill="var(--lights)" opacity="0.25" />
+        <rect x="15" y="3" width="10" height="34" rx="3" fill="var(--lights)" opacity="0.25" />
+        <circle cx="20" cy="20" r="6.5" fill="var(--lights)" />
+      </svg>
+    ),
+  },
+  {
     id: 'bridges', origin: { place: 'Japan', region: 'Asia', year: 1990 }, family: 'Loops and lines', name: 'Bridges', kind: 'puzzle', tagline: 'Link every island with the right bridges.',
     color: 'var(--bridges)', tint: 'var(--bridges-tint)', inkColor: 'var(--bridges-ink)', ready: true,
     icon: (
@@ -143,6 +165,27 @@ export const CATALOG: CatalogEntry[] = [
         <g fill="#e9d9c2"><rect x="0" y="0" width="8" height="8" /><rect x="16" y="0" width="8" height="8" /><rect x="8" y="8" width="8" height="8" /><rect x="24" y="8" width="8" height="8" /><rect x="0" y="16" width="8" height="8" /><rect x="16" y="16" width="8" height="8" /><rect x="8" y="24" width="8" height="8" /><rect x="24" y="24" width="8" height="8" /></g>
         <circle cx="12" cy="12" r="5.5" fill="#7e2a2a" /><circle cx="28" cy="12" r="5.5" fill="#7e2a2a" />
         <circle cx="20" cy="28" r="5.5" fill="#f7efe2" stroke="#7e2a2a" strokeWidth="1.2" />
+      </svg>
+    ),
+  },
+  {
+    id: 'four-in-a-row', origin: { place: 'United States', region: 'Americas', year: 1974 }, family: 'Lines', name: 'Four in a Row', kind: 'game', tagline: 'Drop discs; line up four first.',
+    color: 'var(--fourrow)', tint: 'var(--fourrow-tint)', inkColor: 'var(--fourrow-ink)', ready: true,
+    icon: (
+      <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
+        <rect x="1" y="3" width="30" height="26" rx="6" fill="var(--fourrow-frame)" />
+        {[0, 1, 2].map((r) => [0, 1, 2].map((c) => <circle key={`${r}${c}`} cx={8 + c * 8} cy={9 + r * 7} r="2.9" fill={r === 2 && c < 2 ? 'var(--fourrow-a)' : r === 1 && c === 1 ? 'var(--fourrow-b)' : 'var(--fourrow-hole)'} />))}
+      </svg>
+    ),
+  },
+  {
+    id: 'reversi', origin: { place: 'England', region: 'Europe', year: 1883 }, family: 'Territory', name: 'Reversi', kind: 'game', tagline: 'Outflank and flip; the most discs wins.',
+    color: 'var(--reversi)', tint: 'var(--reversi-tint)', inkColor: 'var(--reversi-ink)', ready: true,
+    icon: (
+      <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
+        <rect x="1" y="1" width="30" height="30" rx="6" fill="var(--reversi-felt)" />
+        <circle cx="11" cy="11" r="5" fill="var(--reversi-light)" /><circle cx="21" cy="11" r="5" fill="var(--reversi-dark)" />
+        <circle cx="11" cy="21" r="5" fill="var(--reversi-dark)" /><circle cx="21" cy="21" r="5" fill="var(--reversi-light)" />
       </svg>
     ),
   },

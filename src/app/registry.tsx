@@ -6,6 +6,8 @@ import type { ComponentType } from 'react';
 import { PACK } from './tents/pack';
 import { TentsArt } from './TentsList';
 import { futoshiki } from '../puzzles/futoshiki/def';
+import { towers } from '../puzzles/towers/def';
+import { lights } from '../puzzles/lights/def';
 import { nonograms } from '../puzzles/nonograms/def';
 import { bridges } from '../puzzles/bridges/def';
 import { crossSums } from '../puzzles/crosssums/def';
@@ -15,6 +17,8 @@ import type { GameDef } from '../games/kit';
 import { oware } from '../games/oware/def';
 import { morris } from '../games/morris/def';
 import { draughts } from '../games/draughts/def';
+import { fourRow } from '../games/fourrow/def';
+import { reversi } from '../games/reversi/def';
 
 export interface Playable {
   id: string;
@@ -24,7 +28,7 @@ export interface Playable {
 }
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-export const KIT: Record<string, PuzzleDef<any, any>> = { futoshiki, nonograms, bridges, 'cross-sums': crossSums, loop };
+export const KIT: Record<string, PuzzleDef<any, any>> = { futoshiki, nonograms, bridges, 'cross-sums': crossSums, loop, towers, lights };
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const fromDef = (def: PuzzleDef<any, any>): Playable => ({
@@ -40,4 +44,4 @@ export const PLAYABLE: Record<string, Playable> = {
 };
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-export const GAMES: Record<string, GameDef<any, any>> = { oware, morris, draughts };
+export const GAMES: Record<string, GameDef<any, any>> = { oware, morris, draughts, 'four-in-a-row': fourRow, reversi };
