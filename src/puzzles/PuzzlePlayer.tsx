@@ -1,8 +1,8 @@
 import { PuzzleDemo } from '../app/Demo';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { GRADE_NAMES } from '../packs/types';
 import { Back, Bulb, Check, Help, Redo, Reset, Sliders, Undo } from '../app/icons';
 import { HelpLine } from '../app/HelpLine';
+import { PlayHeader, PuzzleTitle } from '../app/PlayHeader';
 import { ResultCard, useWinFlip } from '../app/win';
 import { getData, knows, noteUse, record, setRecord, update, useData } from '../app/store';
 import { Confirm, Modal, SettingsModal } from '../app/Settings';
@@ -232,24 +232,12 @@ function Game({ def, n }: { def: PuzzleDef<any, any>; n: number }) {
 
   return (
     <main className="screen" style={{ gap: 14, minHeight: '100dvh', ['--accent' as string]: def.theme.accent, ['--accent-tint' as string]: def.theme.tint, ['--accent-ink' as string]: def.theme.ink }}>
-      <nav style={{ display: 'grid', gridTemplateColumns: '1fr auto 1fr', alignItems: 'center' }}>
-        <a className="round-btn" href={`#/${def.id}`} aria-label={`Back to ${def.name}`}><Back /></a>
-        <div style={{ textAlign: 'center' }}>
-          <div className="muted" style={{ fontSize: 13, fontWeight: 500 }}>{def.name}</div>
-          <div style={{ fontSize: 22, fontWeight: 300, marginTop: -2 }}>No. <span style={{ fontWeight: 600 }} className="num">{n}</span></div>
-        </div>
-        <div className="nav-actions" style={{ justifySelf: 'end' }}>
+      <PlayHeader back={`#/${def.id}`} backLabel={`Back to ${def.name}`} name={def.name} title={<PuzzleTitle n={n} grade={e.grade} />}
+        right={<>
+          {timer && <span className="timer">{fmt(elapsed)}</span>}
           <button className="round-btn" aria-label="How to play" onClick={() => setModal('rules')}><Help /></button>
           <button className="round-btn" aria-label="Settings" onClick={() => setModal('settings')}><Sliders /></button>
-        </div>
-      </nav>
-
-      <div style={{ display: 'flex', justifyContent: 'center', gap: 10, alignItems: 'center' }}>
-        <span className="chip" style={{ background: def.theme.tint, color: def.theme.ink }}>{GRADE_NAMES[e.grade]}</span>
-        {timer && <><span className="num muted" style={{ fontSize: 13 }}>{fmt(elapsed)}</span>
-        <span className="muted" style={{ fontSize: 13 }}>·</span></>}
-        <span className="num muted" style={{ fontSize: 13 }}>{def.sizeLabel(p)}</span>
-      </div>
+        </>} />
 
       <div className="board-wrap" style={{ flexDirection: 'column'}}>
         <div ref={boardRef} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>

@@ -810,3 +810,53 @@ section:last-of-type > .set-card { border-bottom: 0; }
 .dr-dot { animation: dr-dot 1200ms ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
 @keyframes dr-dot { 50% { transform: scale(1.25); opacity: .65; } }
 @media (prefers-reduced-motion: reduce) { .dr-drop, .dr-gone, .dr-line, .dr-dot { animation: none; } }
+
+/* UI pass (James, 2026-12-01). */
+/* Hero buttons: dark glass with light icons, readable over any art, and fixed on top while scrolling. */
+.gh-icons { position: fixed; z-index: 20; top: calc(env(safe-area-inset-top) + 24px); left: max(24px, calc(50% - 216px)); right: max(24px, calc(50% - 216px)); display: flex; justify-content: space-between; pointer-events: none; }
+.gh-icons > * { pointer-events: auto; }
+.gh-icons .round-btn { background: rgba(24, 22, 19, 0.42); color: #fff; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); box-shadow: 0 4px 14px -6px rgba(0, 0, 0, 0.35); }
+.gh-icons .round-btn.star-on { color: #f2c14e; }
+/* The info button: small and quiet, and it opens the story like the text does. */
+.gh-info { pointer-events: auto; cursor: pointer; border: 0; padding: 0; width: 30px; height: 30px; border-radius: 15px; right: 16px; bottom: 20px; background: color-mix(in srgb, var(--ink) 10%, transparent); color: var(--ink-2); box-shadow: none; }
+.gh-info svg { width: 18px; height: 18px; }
+/* About card: close button top right; art always spans the card. */
+.round-btn.about-close { position: absolute; top: 12px; right: 12px; z-index: 3; background: rgba(24, 22, 19, 0.42); color: #fff; }
+.about-art > * { position: absolute; left: 0; right: 0; top: 0; width: 100%; min-width: 100%; height: 300px; }
+/* Sizes. */
+.gh-float .next .line { font-size: 22px; }
+.board, .pz-board { border-radius: 12px; }
+.gh-level { border-radius: 10px; }
+.gh-level .lv-name { font-size: 24px; }
+.row { border-radius: 10px; }
+/* Home tab bar: pill plate and pill selection. */
+.tabbar { border-radius: 999px; }
+.tabbar button { border-radius: 999px; }
+/* Games: both players side by side at the top. */
+.gp-players { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.gp-players .gp-player { flex-direction: column; align-items: flex-start; gap: 4px; padding: 10px 12px; min-width: 0; }
+.gp-players .gp-player .who { display: flex; align-items: center; gap: 8px; width: 100%; min-width: 0; }
+.gp-players .gp-player .who b { font-weight: 600; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gp-players .gp-turn { margin-top: 2px; }
+.gp-players .gp-turn.off { visibility: hidden; }
+/* The board's own hint line sits at the bottom, where puzzles show theirs. */
+.gp-board { flex-direction: column; align-items: center; }
+.gp-board > div { flex: 1; justify-content: flex-end; }
+.gp-board > div > :first-child { margin-block: auto; }
+/* Play header: no plates behind the buttons; name 14px muted, then one 18px line. */
+.play-nav { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; }
+.play-nav .round-btn { background: transparent; }
+.play-nav .nav-actions { justify-self: end; align-items: center; gap: 0; }
+.play-nav .mid { text-align: center; line-height: 1.2; }
+.play-nav .kind { font-size: 14px; font-weight: 500; color: var(--muted); }
+.play-nav .title { font-size: 18px; font-weight: 600; margin-top: 1px; white-space: nowrap; }
+.play-nav .timer { font-size: 14px; color: var(--muted); font-variant-numeric: tabular-nums; margin-right: 2px; }
+/* The how-to card at the bottom: soft beige, a close button, and it can be swiped away. */
+.help-card { position: relative; display: flex; gap: 10px; align-items: flex-start; padding: 10px 6px 10px 12px; border-radius: 16px; background: color-mix(in srgb, var(--chip) 60%, var(--card)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 7%, transparent); color: var(--ink); font-size: 13.5px; line-height: 1.35; touch-action: pan-y; user-select: none; -webkit-user-select: none; max-height: 120px; overflow: hidden; transition: transform 260ms cubic-bezier(.2,.8,.2,1), opacity 260ms ease, max-height 300ms ease 140ms, margin 300ms ease 140ms, padding 300ms ease 140ms; }
+.help-card.drag { transition: none; }
+.help-card.gone { opacity: 0; max-height: 0; padding-block: 0; margin-block: -7px; pointer-events: none; }
+.help-card > svg { flex-shrink: 0; color: var(--muted); margin-top: 1px; }
+.help-card > span { flex: 1; padding-top: 1px; }
+.help-card .x { flex-shrink: 0; width: 28px; height: 28px; margin: -4px 0 -4px 0; border: 0; background: transparent; color: var(--muted); display: flex; align-items: center; justify-content: center; border-radius: 14px; }
+.help-card .x svg { width: 16px; height: 16px; }
+.help-card > svg { width: 18px; height: 18px; }
