@@ -23,6 +23,8 @@ export interface GameBoardProps<S, M> {
   last: M | null;
   you: Side;
   width: number;
+  /** Set when it's your turn to roll the dice: call it to roll. */
+  roll?: () => void;
 }
 
 export interface GameDef<S, M> {
@@ -40,6 +42,12 @@ export interface GameDef<S, M> {
   order?: (s: S, ms: M[]) => M[];
   /** On big boards, the moves worth searching (a shortlist of the legal ones, best first). */
   candidates?: (s: S) => M[];
+  /**
+   * Dice games: when the next thing to happen is a roll, the possible rolls
+   * as moves with their chances (they are also what moves() returns). The
+   * player shell rolls; the search averages over them.
+   */
+  chance?: (s: S) => { m: M; p: number }[] | null;
   /** Two equal moves compare equal; used to restore saved games. */
   same: (a: M, b: M) => boolean;
   Board: ComponentType<GameBoardProps<S, M>>;
@@ -67,7 +75,7 @@ export const LEVELS = [
 ];
 
 /** The rules-only part of a game: what the computer needs to think. */
-export type Engine<S, M> = Pick<GameDef<S, M>, 'initial' | 'turn' | 'moves' | 'play' | 'outcome' | 'evaluate' | 'order' | 'candidates'>;
+export type Engine<S, M> = Pick<GameDef<S, M>, 'initial' | 'turn' | 'moves' | 'play' | 'outcome' | 'evaluate' | 'order' | 'candidates' | 'chance'>;
 
 const WIN = 1e6;
 
@@ -82,6 +90,13 @@ function search<S, M>(def: Engine<S, M>, s: S, depth: number, alpha: number, bet
   const o = def.outcome(s);
   if (o) return o.winner === 0 ? WIN - ply : o.winner === 1 ? -WIN + ply : 0;
   if (depth <= 0) return def.evaluate(s);
+  // A roll of the dice: the value is the average over what might come up.
+  const ch = def.chance?.(s);
+  if (ch) {
+    let v = 0;
+    for (const x of ch) v += x.p * search(def, def.play(s, x.m), depth, -Infinity, Infinity, ply, deadline, nodes);
+    return v;
+  }
   let ms = def.candidates ? def.candidates(s) : def.moves(s);
   if (def.order) ms = def.order(s, ms);
   const max = def.turn(s) === 0;
@@ -114,6 +129,8 @@ function rootValues<S, M>(def: Engine<S, M>, s: S, depth: number, deadline: numb
  * less far and sometimes pick a decent move that isn't the best.
  */
 export function chooseMove<S, M>(def: Engine<S, M>, s: S, level: number, rnd = Math.random): M {
+  const ch = def.chance?.(s);
+  if (ch) return rollDice(ch, rnd);
   const ms = def.moves(s);
   if (ms.length === 1) return ms[0];
   const me = def.turn(s);
@@ -136,5 +153,11 @@ export function chooseMove<S, M>(def: Engine<S, M>, s: S, level: number, rnd = M
   const spread = Math.max(1, Math.abs(top) * plan.slack + 30 * plan.slack);
   const ok = scored.filter((x) => x.v >= top - spread && x.v > -WIN / 2);
   return pickAmong(ok.length ? ok : scored.slice(0, 1), rnd);
+}
+/** Pick one roll, weighted by its chance. */
+export function rollDice<M>(ch: { m: M; p: number }[], rnd = Math.random): M {
+  let x = rnd();
+  for (const c of ch) { x -= c.p; if (x <= 0) return c.m; }
+  return ch[ch.length - 1].m;
 }
 const pickAmong = <M>(xs: { m: M }[], rnd: () => number) => xs[Math.floor(rnd() * xs.length)].m;

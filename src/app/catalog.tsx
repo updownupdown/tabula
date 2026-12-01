@@ -379,6 +379,33 @@ export const CATALOG: CatalogEntry[] = [
       </svg>
     ),
   },
+  {
+    id: 'pearls', origin: { place: 'Japan', region: 'Asia', year: 1999 }, family: 'Loops and lines', name: "Pearls", kind: 'puzzle', tagline: "One loop, straight through white, turning on black.",
+    color: 'var(--pearls)', tint: 'var(--pearls-tint)', inkColor: 'var(--pearls-ink)', ready: true,
+    icon: (
+      <svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true">
+        <rect x="3" y="3" width="34" height="34" rx="9" fill="#f1ecf4" /><path d="M10 10H30V30H18V20H10Z" fill="none" stroke="#7b4a91" strokeWidth="2.6" strokeLinejoin="round" /><circle cx="10" cy="10" r="4.2" fill="#2b2430" /><circle cx="20" cy="10" r="4.2" fill="#fff" stroke="#9c8aa6" strokeWidth="1.3" /><circle cx="30" cy="22" r="4.2" fill="#fff" stroke="#9c8aa6" strokeWidth="1.3" />
+      </svg>
+    ),
+  },
+  {
+    id: 'ur', origin: { place: 'Mesopotamia', region: 'Middle East', year: -2500 }, family: 'Race games', name: "Royal Game of Ur", kind: 'game', tagline: "The race game from the royal tombs.",
+    color: 'var(--ur)', tint: 'var(--ur-tint)', inkColor: 'var(--ur-ink)', ready: true,
+    icon: (
+      <svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true">
+        <rect x="3" y="9" width="34" height="22" rx="6" fill="#28457e" /><rect x="6" y="12" width="8" height="8" rx="2" fill="#efe3c8" /><rect x="16" y="12" width="8" height="8" rx="2" fill="#e9d9b8" /><rect x="26" y="12" width="8" height="8" rx="2" fill="#efe3c8" /><rect x="6" y="21" width="8" height="8" rx="2" fill="#e9d9b8" /><rect x="16" y="21" width="8" height="8" rx="2" fill="#c4472f" /><rect x="26" y="21" width="8" height="8" rx="2" fill="#e9d9b8" /><circle cx="20" cy="25" r="2" fill="#f6e7c4" /><circle cx="10" cy="16" r="2.6" fill="#fbf8f1" stroke="#28457e" strokeWidth="0.8" />
+      </svg>
+    ),
+  },
+  {
+    id: 'backgammon', origin: { place: 'Rome and Persia', region: 'Middle East', year: 100 }, family: 'Race games', name: "Backgammon", kind: 'game', tagline: "Race your fifteen checkers home with the dice.",
+    color: 'var(--backgammon)', tint: 'var(--backgammon-tint)', inkColor: 'var(--backgammon-ink)', ready: true,
+    icon: (
+      <svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true">
+        <rect x="3" y="5" width="34" height="30" rx="6" fill="#2f5d4a" /><path d="M6 8l3 11 3-11zM14 8l3 11 3-11zM22 8l3 11 3-11zM30 8l2.5 9 1.5-9z" fill="#e9dcc0" /><path d="M6 32l3-11 3 11zM14 32l3-11 3 11zM22 32l3-11 3 11z" fill="#b8553a" /><circle cx="9" cy="28" r="3.4" fill="#f7f2e7" stroke="#9c917c" strokeWidth="0.8" /><circle cx="25" cy="12" r="3.4" fill="#2b2622" stroke="#000" strokeWidth="0.8" />
+      </svg>
+    ),
+  },
 ];
 
 export const PUZZLE_FAMILIES = ['Placement', 'Shading', 'Deduction', 'Loops and lines', 'Numbers', 'Regions'];
