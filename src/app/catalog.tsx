@@ -577,6 +577,24 @@ export const CATALOG: CatalogEntry[] = [
       </svg>
     ),
   },
+  {
+    id: 'slant', origin: { place: 'Japan', region: 'Asia', year: 1990 }, family: 'Loops and lines', name: "Slant", kind: 'puzzle', tagline: "A diagonal in every cell, and never a loop.",
+    color: 'var(--slant)', tint: 'var(--slant-tint)', inkColor: 'var(--slant-ink)', ready: true,
+    icon: (
+      <svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true">
+        <rect x="3" y="3" width="34" height="34" rx="9" fill="#f6f1ea" /><path d="M20 3v34M3 20h34" stroke="#ddd2c2" strokeWidth="1.4" /><path d="M7 7l10 10M33 7L23 17M7 33l10-10M23 23l10 10" stroke="#7a3e6a" strokeWidth="3" strokeLinecap="round" /><circle cx="20" cy="20" r="5.5" fill="#f6f1ea" stroke="#9b7b90" strokeWidth="1.3" /><text x="20" y="20.6" textAnchor="middle" dominantBaseline="central" fontSize="7" fontWeight="700" fill="#5c2a4f">0</text>
+      </svg>
+    ),
+  },
+  {
+    id: 'seega', origin: { place: 'Egypt', region: 'Africa', year: 1800 }, family: 'Others', name: "Seega", kind: 'game', tagline: "Fill the board two at a time, then trap pieces between two of yours.",
+    color: 'var(--seega)', tint: 'var(--seega-tint)', inkColor: 'var(--seega-ink)', ready: true,
+    icon: (
+      <svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true">
+        <rect x="3" y="3" width="34" height="34" rx="9" fill="#e6d3ac" /><path d="M10 3v34M17 3v34M24 3v34M31 3v34M3 10h34M3 17h34M3 24h34M3 31h34" stroke="#b89a68" strokeWidth="1" /><circle cx="13.5" cy="20.5" r="3" fill="#f6efe2" stroke="#a88f6a" strokeWidth=".8" /><circle cx="20.5" cy="20.5" r="3" fill="#3b3a38" /><circle cx="27.5" cy="20.5" r="3" fill="#f6efe2" stroke="#a88f6a" strokeWidth=".8" /><circle cx="20.5" cy="13.5" r="3" fill="#3b3a38" /><circle cx="13.5" cy="27.5" r="3" fill="#3b3a38" />
+      </svg>
+    ),
+  },
 ];
 
 export const PUZZLE_FAMILIES = ['Placement', 'Shading', 'Deduction', 'Loops and lines', 'Numbers', 'Regions'];

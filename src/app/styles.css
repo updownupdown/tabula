@@ -351,6 +351,8 @@ h1, h2, h3, p { margin: 0; }
   --hush-tint: #f1e5d8; --hush-ink-text: #5e3c20; --hush-sky: #f2e8dc; --hush-fade: #ebdfd0; --hush-tile: #fffaf3; --hush-ink: #2e2925; --hush-on-ink: rgba(255, 250, 240, 0.42);
   --mines-tint: #dfeaec; --mines-ink: #2c5560; --mines-sky: #e3ecec; --mines-fade: #d7e3e4; --mines-bed: #d3dcdb; --mines-open: #f3f0e8; --mines-cover: #aac1c3; --mines-cover-edge: #95aeb1; --mines-cover-hi: rgba(255, 255, 255, 0.45); --mines-flag: #d0503e; --mines-pole: #3a3632; --mines-mine: #2a2724; --mines-boom-bg: #f3d4cc; --mn-1: #2f68b0; --mn-2: #2e8550; --mn-3: #c4473c; --mn-4: #3a3f94; --mn-5: #8e3a2c; --mn-6: #23807e; --mn-7: #3a3632; --mn-8: #7a746c;
   --stars-tint: #e2e4f4; --stars-ink: #353f88; --stars-sky: #e6e7f3; --stars-fade: #dcdeef; --stars-r0: #f6efdc; --stars-r1: #d9ecef; --stars-r2: #f5e0e6; --stars-r3: #e1eedc; --stars-r4: #e9e1f5; --stars-r5: #f8e4cf; --stars-grid: rgba(40, 44, 80, 0.12); --stars-wall: #3b3f5c; --stars-star: #f0b83a; --stars-star-edge: #c58a14; --stars-dot: rgba(40, 44, 80, 0.4);
+  --seega: #a0642a; --seega-tint: #f3e4d0; --seega-ink: #6f4216; --seega-fade: #ede4d6; --sa-sky: #f2e9d8; --sa-board: #e6d3ac; --sa-line: #b89a68; --sa-light: #f6efe2; --sa-light-edge: #a88f6a; --sa-dark: #3b3a38; --sa-dark-edge: #141312;
+  --slant: #8a3f78; --slant-tint: #f1e1ec; --slant-ink: #5c2a4f; --slant-fade: #ebe2e7; --sl-sky: #f1e9ee; --sl-tile: #fbf8f6; --sl-line: #5c2a4f; --sl-grid: #e2d6dc; --sl-dot: #a8899c;
   --dara: #9a5b1e; --dara-tint: #f2e2cf; --dara-ink: #6e3f10; --dara-fade: #ece4d8; --dr-sky: #f1e8da; --dr-board: #e2c9a0; --dr-hole: #c9ab7c; --dr-hole-deep: #a8875a; --dr-cowrie: #f7eedf; --dr-cowrie-edge: #a08060; --dr-stone: #3a3430; --dr-stone-edge: #15110e;
   --tanks: #2c7fb8; --tanks-tint: #d8e9f4; --tanks-ink: #1d5b86; --tanks-fade: #dfe7ec; --wt-sky: #e5eef3; --wt-tile: #f8fbfc; --wt-water: #6fb4e0; --wt-surface: #e8f4fb; --wt-dot: #8aa0ad; --wt-wall: #2d4a5a; --wt-grid: #d6e0e5;
   --rooms: #b0532e; --rooms-tint: #f4ddd1; --rooms-ink: #86391b; --rooms-fade: #ece3dc; --rm-sky: #f1e9e1; --rm-tile: #fbf7f1; --rm-shade: #4a3a2e; --rm-dot: #a8978a; --rm-wall: #4a3a2e; --rm-grid: #e1d8cf;
@@ -410,6 +412,8 @@ h1, h2, h3, p { margin: 0; }
     --hush: #c4916a; --hush-tint: #33271e; --hush-ink-text: #e8c3a3; --hush-sky: #26201b; --hush-fade: #2b241e; --hush-tile: #3a322b; --hush-ink: #0d0c0b; --hush-on-ink: rgba(255, 250, 240, 0.3);
     --mines: #7fb3bf; --mines-tint: #1f2f33; --mines-ink: #a9d2da; --mines-sky: #1c2628; --mines-fade: #1f2a2c; --mines-bed: #151c1d; --mines-open: #2a2f30; --mines-cover: #4b6265; --mines-cover-edge: #3d5154; --mines-cover-hi: rgba(255, 255, 255, 0.14); --mines-flag: #ef6b56; --mines-pole: #d9d3c8; --mines-mine: #e6e0d6; --mines-boom-bg: #5a2a24; --mn-1: #7fb0ee; --mn-2: #7ccf95; --mn-3: #f08a7c; --mn-4: #a9adf5; --mn-5: #e0a08a; --mn-6: #6fd0cb; --mn-7: #e6e0d6; --mn-8: #a8a197;
     --stars: #99a3f0; --stars-tint: #262a45; --stars-ink: #c3c9f7; --stars-sky: #1d1f2e; --stars-fade: #222436; --stars-r0: #2c2b27; --stars-r1: #232a35; --stars-r2: #33282c; --stars-r3: #25302a; --stars-r4: #2d2836; --stars-r5: #352d22; --stars-grid: rgba(255, 255, 255, 0.08); --stars-wall: #aeb3d6; --stars-star: #f3c04a; --stars-star-edge: #b8860f; --stars-dot: rgba(255, 255, 255, 0.4);
+    --seega: #e1a868; --seega-tint: #382816; --seega-ink: #f0cc9e; --seega-fade: #28231c; --sa-sky: #1e1912; --sa-board: #403524; --sa-line: #7d6646; --sa-light: #efe6d4; --sa-light-edge: #a88f6a; --sa-dark: #1c1b1a; --sa-dark-edge: #8a8070;
+    --slant: #d58cc2; --slant-tint: #33202e; --slant-ink: #efc3e2; --slant-fade: #241d22; --sl-sky: #1c1519; --sl-tile: #262025; --sl-line: #e7b6d8; --sl-grid: #3a3036; --sl-dot: #8f7486;
     --dara: #e0a464; --dara-tint: #382717; --dara-ink: #f2c99a; --dara-fade: #28221c; --dr-sky: #1d1812; --dr-board: #3e3122; --dr-hole: #2c2318; --dr-hole-deep: #1a140d; --dr-cowrie: #efe4d2; --dr-cowrie-edge: #a08060; --dr-stone: #1b1714; --dr-stone-edge: #8a7a68;
     --tanks: #6cb8ec; --tanks-tint: #1a2d3a; --tanks-ink: #a8d6f5; --tanks-fade: #1b2329; --wt-sky: #121a1f; --wt-tile: #222a30; --wt-water: #2d6f9c; --wt-surface: #79b6dd; --wt-dot: #6b808c; --wt-wall: #a7c0cd; --wt-grid: #313d44;
     --rooms: #e8865c; --rooms-tint: #3a2419; --rooms-ink: #f4bb9e; --rooms-fade: #29211d; --rm-sky: #1d1714; --rm-tile: #2a2420; --rm-shade: #0e0b09; --rm-dot: #7d6f65; --rm-wall: #c9b8aa; --rm-grid: #3a322c;
@@ -469,6 +473,8 @@ h1, h2, h3, p { margin: 0; }
   --hush: #c4916a; --hush-tint: #33271e; --hush-ink-text: #e8c3a3; --hush-sky: #26201b; --hush-fade: #2b241e; --hush-tile: #3a322b; --hush-ink: #0d0c0b; --hush-on-ink: rgba(255, 250, 240, 0.3);
   --mines: #7fb3bf; --mines-tint: #1f2f33; --mines-ink: #a9d2da; --mines-sky: #1c2628; --mines-fade: #1f2a2c; --mines-bed: #151c1d; --mines-open: #2a2f30; --mines-cover: #4b6265; --mines-cover-edge: #3d5154; --mines-cover-hi: rgba(255, 255, 255, 0.14); --mines-flag: #ef6b56; --mines-pole: #d9d3c8; --mines-mine: #e6e0d6; --mines-boom-bg: #5a2a24; --mn-1: #7fb0ee; --mn-2: #7ccf95; --mn-3: #f08a7c; --mn-4: #a9adf5; --mn-5: #e0a08a; --mn-6: #6fd0cb; --mn-7: #e6e0d6; --mn-8: #a8a197;
   --stars: #99a3f0; --stars-tint: #262a45; --stars-ink: #c3c9f7; --stars-sky: #1d1f2e; --stars-fade: #222436; --stars-r0: #2c2b27; --stars-r1: #232a35; --stars-r2: #33282c; --stars-r3: #25302a; --stars-r4: #2d2836; --stars-r5: #352d22; --stars-grid: rgba(255, 255, 255, 0.08); --stars-wall: #aeb3d6; --stars-star: #f3c04a; --stars-star-edge: #b8860f; --stars-dot: rgba(255, 255, 255, 0.4);
+  --seega: #e1a868; --seega-tint: #382816; --seega-ink: #f0cc9e; --seega-fade: #28231c; --sa-sky: #1e1912; --sa-board: #403524; --sa-line: #7d6646; --sa-light: #efe6d4; --sa-light-edge: #a88f6a; --sa-dark: #1c1b1a; --sa-dark-edge: #8a8070;
+  --slant: #d58cc2; --slant-tint: #33202e; --slant-ink: #efc3e2; --slant-fade: #241d22; --sl-sky: #1c1519; --sl-tile: #262025; --sl-line: #e7b6d8; --sl-grid: #3a3036; --sl-dot: #8f7486;
   --dara: #e0a464; --dara-tint: #382717; --dara-ink: #f2c99a; --dara-fade: #28221c; --dr-sky: #1d1812; --dr-board: #3e3122; --dr-hole: #2c2318; --dr-hole-deep: #1a140d; --dr-cowrie: #efe4d2; --dr-cowrie-edge: #a08060; --dr-stone: #1b1714; --dr-stone-edge: #8a7a68;
   --tanks: #6cb8ec; --tanks-tint: #1a2d3a; --tanks-ink: #a8d6f5; --tanks-fade: #1b2329; --wt-sky: #121a1f; --wt-tile: #222a30; --wt-water: #2d6f9c; --wt-surface: #79b6dd; --wt-dot: #6b808c; --wt-wall: #a7c0cd; --wt-grid: #313d44;
   --rooms: #e8865c; --rooms-tint: #3a2419; --rooms-ink: #f4bb9e; --rooms-fade: #29211d; --rm-sky: #1d1714; --rm-tile: #2a2420; --rm-shade: #0e0b09; --rm-dot: #7d6f65; --rm-wall: #c9b8aa; --rm-grid: #3a322c;
@@ -896,3 +902,11 @@ section:last-of-type > .set-card { border-bottom: 0; }
 /* When a game ends, the board moves up under the players so the result card never covers it. */
 .gp-board.over > div { justify-content: flex-start; }
 .gp-board.over > div > :first-child { margin-block: 0 auto; transition: margin 400ms ease; }
+
+.sa-drop { animation: sa-drop 280ms cubic-bezier(.3,1.5,.6,1); transform-box: fill-box; transform-origin: center; }
+@keyframes sa-drop { from { transform: translateY(-6px) scale(1.1); opacity: .5; } to { transform: none; opacity: 1; } }
+.sa-gone { animation: sa-gone 450ms ease-in forwards; transform-box: fill-box; transform-origin: center; }
+@keyframes sa-gone { to { transform: scale(.6); opacity: 0; } }
+.sa-dot { animation: sa-dot 1200ms ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes sa-dot { 50% { transform: scale(1.25); opacity: .65; } }
+@media (prefers-reduced-motion: reduce) { .sa-drop, .sa-gone, .sa-dot { animation: none; } }
