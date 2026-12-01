@@ -351,6 +351,8 @@ h1, h2, h3, p { margin: 0; }
   --hush-tint: #f1e5d8; --hush-ink-text: #5e3c20; --hush-sky: #f2e8dc; --hush-fade: #ebdfd0; --hush-tile: #fffaf3; --hush-ink: #2e2925; --hush-on-ink: rgba(255, 250, 240, 0.42);
   --mines-tint: #dfeaec; --mines-ink: #2c5560; --mines-sky: #e3ecec; --mines-fade: #d7e3e4; --mines-bed: #d3dcdb; --mines-open: #f3f0e8; --mines-cover: #aac1c3; --mines-cover-edge: #95aeb1; --mines-cover-hi: rgba(255, 255, 255, 0.45); --mines-flag: #d0503e; --mines-pole: #3a3632; --mines-mine: #2a2724; --mines-boom-bg: #f3d4cc; --mn-1: #2f68b0; --mn-2: #2e8550; --mn-3: #c4473c; --mn-4: #3a3f94; --mn-5: #8e3a2c; --mn-6: #23807e; --mn-7: #3a3632; --mn-8: #7a746c;
   --stars-tint: #e2e4f4; --stars-ink: #353f88; --stars-sky: #e6e7f3; --stars-fade: #dcdeef; --stars-r0: #f6efdc; --stars-r1: #d9ecef; --stars-r2: #f5e0e6; --stars-r3: #e1eedc; --stars-r4: #e9e1f5; --stars-r5: #f8e4cf; --stars-grid: rgba(40, 44, 80, 0.12); --stars-wall: #3b3f5c; --stars-star: #f0b83a; --stars-star-edge: #c58a14; --stars-dot: rgba(40, 44, 80, 0.4);
+  --dara: #9a5b1e; --dara-tint: #f2e2cf; --dara-ink: #6e3f10; --dara-fade: #ece4d8; --dr-sky: #f1e8da; --dr-board: #e2c9a0; --dr-hole: #c9ab7c; --dr-hole-deep: #a8875a; --dr-cowrie: #f7eedf; --dr-cowrie-edge: #a08060; --dr-stone: #3a3430; --dr-stone-edge: #15110e;
+  --tanks: #2c7fb8; --tanks-tint: #d8e9f4; --tanks-ink: #1d5b86; --tanks-fade: #dfe7ec; --wt-sky: #e5eef3; --wt-tile: #f8fbfc; --wt-water: #6fb4e0; --wt-surface: #e8f4fb; --wt-dot: #8aa0ad; --wt-wall: #2d4a5a; --wt-grid: #d6e0e5;
   --rooms: #b0532e; --rooms-tint: #f4ddd1; --rooms-ink: #86391b; --rooms-fade: #ece3dc; --rm-sky: #f1e9e1; --rm-tile: #fbf7f1; --rm-shade: #4a3a2e; --rm-dot: #a8978a; --rm-wall: #4a3a2e; --rm-grid: #e1d8cf;
   --shisima: #2b7a80; --shisima-tint: #d6ecec; --shisima-ink: #1d5a5e; --shisima-fade: #dee8e7; --sh-sky: #e4efee; --sh-board: #bcdcd9; --sh-ripple: #a3cdc9; --sh-line: #2f6f74; --sh-light: #f4f1e8; --sh-light-edge: #8a9a98; --sh-dark: #1f3a3d; --sh-dark-edge: #0b1718;
   --tetro: #23807b; --tetro-tint: #d9eeec; --tetro-ink: #17605c; --tetro-fade: #dfe8e6; --tt-sky: #e6efed; --tt-board: #3b4a48; --tt-tile: #f6f3ec; --tt-shade: #4a5654; --tt-dot: #8a9896; --tt-wall: #34413f; --tt-grid: #d7dcd9; --tt-l: #2f8f8a; --tt-i: #5a6fc0; --tt-t: #d0604a; --tt-s: #e0a33a;
@@ -408,6 +410,8 @@ h1, h2, h3, p { margin: 0; }
     --hush: #c4916a; --hush-tint: #33271e; --hush-ink-text: #e8c3a3; --hush-sky: #26201b; --hush-fade: #2b241e; --hush-tile: #3a322b; --hush-ink: #0d0c0b; --hush-on-ink: rgba(255, 250, 240, 0.3);
     --mines: #7fb3bf; --mines-tint: #1f2f33; --mines-ink: #a9d2da; --mines-sky: #1c2628; --mines-fade: #1f2a2c; --mines-bed: #151c1d; --mines-open: #2a2f30; --mines-cover: #4b6265; --mines-cover-edge: #3d5154; --mines-cover-hi: rgba(255, 255, 255, 0.14); --mines-flag: #ef6b56; --mines-pole: #d9d3c8; --mines-mine: #e6e0d6; --mines-boom-bg: #5a2a24; --mn-1: #7fb0ee; --mn-2: #7ccf95; --mn-3: #f08a7c; --mn-4: #a9adf5; --mn-5: #e0a08a; --mn-6: #6fd0cb; --mn-7: #e6e0d6; --mn-8: #a8a197;
     --stars: #99a3f0; --stars-tint: #262a45; --stars-ink: #c3c9f7; --stars-sky: #1d1f2e; --stars-fade: #222436; --stars-r0: #2c2b27; --stars-r1: #232a35; --stars-r2: #33282c; --stars-r3: #25302a; --stars-r4: #2d2836; --stars-r5: #352d22; --stars-grid: rgba(255, 255, 255, 0.08); --stars-wall: #aeb3d6; --stars-star: #f3c04a; --stars-star-edge: #b8860f; --stars-dot: rgba(255, 255, 255, 0.4);
+    --dara: #e0a464; --dara-tint: #382717; --dara-ink: #f2c99a; --dara-fade: #28221c; --dr-sky: #1d1812; --dr-board: #3e3122; --dr-hole: #2c2318; --dr-hole-deep: #1a140d; --dr-cowrie: #efe4d2; --dr-cowrie-edge: #a08060; --dr-stone: #1b1714; --dr-stone-edge: #8a7a68;
+    --tanks: #6cb8ec; --tanks-tint: #1a2d3a; --tanks-ink: #a8d6f5; --tanks-fade: #1b2329; --wt-sky: #121a1f; --wt-tile: #222a30; --wt-water: #2d6f9c; --wt-surface: #79b6dd; --wt-dot: #6b808c; --wt-wall: #a7c0cd; --wt-grid: #313d44;
     --rooms: #e8865c; --rooms-tint: #3a2419; --rooms-ink: #f4bb9e; --rooms-fade: #29211d; --rm-sky: #1d1714; --rm-tile: #2a2420; --rm-shade: #0e0b09; --rm-dot: #7d6f65; --rm-wall: #c9b8aa; --rm-grid: #3a322c;
     --shisima: #66c2c8; --shisima-tint: #1b3234; --shisima-ink: #a6e0e3; --shisima-fade: #1c2526; --sh-sky: #131c1d; --sh-board: #1d3537; --sh-ripple: #27474a; --sh-line: #6fb4b8; --sh-light: #ece8dc; --sh-light-edge: #8a9a98; --sh-dark: #0e1c1e; --sh-dark-edge: #6fa0a3;
     --tetro: #5cc4bc; --tetro-tint: #1c3332; --tetro-ink: #9fe3dc; --tetro-fade: #1d2524; --tt-sky: #151d1c; --tt-board: #0f1413; --tt-tile: #252b2a; --tt-shade: #8d9a98; --tt-dot: #7a8886; --tt-wall: #a9b8b5; --tt-grid: #343c3b; --tt-l: #3aa59f; --tt-i: #7186d6; --tt-t: #df735c; --tt-s: #e9b452;
@@ -465,6 +469,8 @@ h1, h2, h3, p { margin: 0; }
   --hush: #c4916a; --hush-tint: #33271e; --hush-ink-text: #e8c3a3; --hush-sky: #26201b; --hush-fade: #2b241e; --hush-tile: #3a322b; --hush-ink: #0d0c0b; --hush-on-ink: rgba(255, 250, 240, 0.3);
   --mines: #7fb3bf; --mines-tint: #1f2f33; --mines-ink: #a9d2da; --mines-sky: #1c2628; --mines-fade: #1f2a2c; --mines-bed: #151c1d; --mines-open: #2a2f30; --mines-cover: #4b6265; --mines-cover-edge: #3d5154; --mines-cover-hi: rgba(255, 255, 255, 0.14); --mines-flag: #ef6b56; --mines-pole: #d9d3c8; --mines-mine: #e6e0d6; --mines-boom-bg: #5a2a24; --mn-1: #7fb0ee; --mn-2: #7ccf95; --mn-3: #f08a7c; --mn-4: #a9adf5; --mn-5: #e0a08a; --mn-6: #6fd0cb; --mn-7: #e6e0d6; --mn-8: #a8a197;
   --stars: #99a3f0; --stars-tint: #262a45; --stars-ink: #c3c9f7; --stars-sky: #1d1f2e; --stars-fade: #222436; --stars-r0: #2c2b27; --stars-r1: #232a35; --stars-r2: #33282c; --stars-r3: #25302a; --stars-r4: #2d2836; --stars-r5: #352d22; --stars-grid: rgba(255, 255, 255, 0.08); --stars-wall: #aeb3d6; --stars-star: #f3c04a; --stars-star-edge: #b8860f; --stars-dot: rgba(255, 255, 255, 0.4);
+  --dara: #e0a464; --dara-tint: #382717; --dara-ink: #f2c99a; --dara-fade: #28221c; --dr-sky: #1d1812; --dr-board: #3e3122; --dr-hole: #2c2318; --dr-hole-deep: #1a140d; --dr-cowrie: #efe4d2; --dr-cowrie-edge: #a08060; --dr-stone: #1b1714; --dr-stone-edge: #8a7a68;
+  --tanks: #6cb8ec; --tanks-tint: #1a2d3a; --tanks-ink: #a8d6f5; --tanks-fade: #1b2329; --wt-sky: #121a1f; --wt-tile: #222a30; --wt-water: #2d6f9c; --wt-surface: #79b6dd; --wt-dot: #6b808c; --wt-wall: #a7c0cd; --wt-grid: #313d44;
   --rooms: #e8865c; --rooms-tint: #3a2419; --rooms-ink: #f4bb9e; --rooms-fade: #29211d; --rm-sky: #1d1714; --rm-tile: #2a2420; --rm-shade: #0e0b09; --rm-dot: #7d6f65; --rm-wall: #c9b8aa; --rm-grid: #3a322c;
   --shisima: #66c2c8; --shisima-tint: #1b3234; --shisima-ink: #a6e0e3; --shisima-fade: #1c2526; --sh-sky: #131c1d; --sh-board: #1d3537; --sh-ripple: #27474a; --sh-line: #6fb4b8; --sh-light: #ece8dc; --sh-light-edge: #8a9a98; --sh-dark: #0e1c1e; --sh-dark-edge: #6fa0a3;
   --tetro: #5cc4bc; --tetro-tint: #1c3332; --tetro-ink: #9fe3dc; --tetro-fade: #1d2524; --tt-sky: #151d1c; --tt-board: #0f1413; --tt-tile: #252b2a; --tt-shade: #8d9a98; --tt-dot: #7a8886; --tt-wall: #a9b8b5; --tt-grid: #343c3b; --tt-l: #3aa59f; --tt-i: #7186d6; --tt-t: #df735c; --tt-s: #e9b452;
@@ -794,3 +800,13 @@ section:last-of-type > .set-card { border-bottom: 0; }
 .sh-win { animation: sh-win 600ms ease-out both; }
 @keyframes sh-win { from { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .sh-glide, .sh-win { animation: none; } }
+
+.dr-drop { animation: dr-drop 300ms cubic-bezier(.3,1.5,.6,1); transform-box: fill-box; transform-origin: center; }
+@keyframes dr-drop { from { transform: translateY(-8px) scale(1.12); opacity: .4; } to { transform: none; opacity: 1; } }
+.dr-gone { animation: dr-gone 450ms ease-in forwards; transform-box: fill-box; transform-origin: center; }
+@keyframes dr-gone { to { transform: scale(.6); opacity: 0; } }
+.dr-line { animation: dr-line 500ms ease-out both; }
+@keyframes dr-line { from { opacity: 0; } }
+.dr-dot { animation: dr-dot 1200ms ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes dr-dot { 50% { transform: scale(1.25); opacity: .65; } }
+@media (prefers-reduced-motion: reduce) { .dr-drop, .dr-gone, .dr-line, .dr-dot { animation: none; } }
