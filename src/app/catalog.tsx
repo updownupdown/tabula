@@ -47,7 +47,7 @@ export const CATALOG: CatalogEntry[] = [
   },
   {
     id: 'nonograms', origin: { place: 'Japan', region: 'Asia', year: 1987 }, family: 'Shading', name: 'Nonograms', kind: 'puzzle', tagline: 'Paint the cells to match the clues.',
-    color: 'var(--nonograms)', tint: 'rgba(51,85,166,.14)', inkColor: 'var(--nonograms)', ready: false,
+    color: 'var(--nonograms)', tint: 'var(--nonograms-tint)', inkColor: 'var(--nonograms-ink)', ready: true,
     icon: (
       <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true">
         <g fill="var(--nonograms)">
@@ -61,7 +61,7 @@ export const CATALOG: CatalogEntry[] = [
   },
   {
     id: 'futoshiki', origin: { place: 'Japan', region: 'Asia', year: 2001 }, family: 'Numbers', name: 'Futoshiki', kind: 'puzzle', tagline: 'Fill the square; respect every sign.',
-    color: 'var(--futoshiki)', tint: 'rgba(138,63,143,.14)', inkColor: 'var(--futoshiki)', ready: false,
+    color: 'var(--futoshiki)', tint: 'var(--futoshiki-tint)', inkColor: 'var(--futoshiki-ink)', ready: true,
     icon: (
       <svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true">
         <rect x="2" y="10" width="15" height="15" rx="4" fill="var(--futoshiki)" />
@@ -85,7 +85,7 @@ export const CATALOG: CatalogEntry[] = [
   },
   {
     id: 'bridges', origin: { place: 'Japan', region: 'Asia', year: 1990 }, family: 'Loops and lines', name: 'Bridges', kind: 'puzzle', tagline: 'Link every island with the right bridges.',
-    color: 'var(--hashi)', tint: 'rgba(25,128,138,.14)', inkColor: 'var(--hashi)', ready: false,
+    color: 'var(--bridges)', tint: 'var(--bridges-tint)', inkColor: 'var(--bridges-ink)', ready: true,
     icon: (
       <svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true">
         <path d="M10 13 H30 M10 17 H30" stroke="var(--hashi)" strokeWidth="2" />

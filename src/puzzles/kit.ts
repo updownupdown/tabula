@@ -1,0 +1,132 @@
+/**
+ * The shared shape of every grid puzzle after Tents. A puzzle's state is a flat
+ * array of small numbers (one per cell or edge, whatever the puzzle calls a
+ * "slot"), plus optional pencil marks as bitmasks. The player shell handles
+ * timing, undo, saving, checking, hints and the solved screen; a puzzle only
+ * supplies its board, its rules and its solver.
+ */
+import type { ComponentType, ReactNode } from 'react';
+
+export interface Technique {
+  id: string;
+  name: string;
+  /** 1 (easiest) to 5. Grade names come from the hardest tier a puzzle needs. */
+  tier: number;
+  summary: string;
+}
+
+export interface Deduction {
+  technique: string;
+  /** What the step decides. */
+  set: { i: number; v: number }[];
+  /** Slots to look at for the "why" stage of a hint. */
+  focus: number[];
+}
+
+export interface St {
+  v: Uint8Array<ArrayBuffer>;
+  /** Pencil marks: bit k set means candidate k. Only puzzles with digits use them. */
+  notes?: Uint16Array<ArrayBuffer>;
+}
+
+export interface PackEntry<D> {
+  n: number;
+  grade: number;
+  seed: number;
+  /** Puzzle-specific givens. */
+  d: D;
+  /** Solution, one value per slot. */
+  sol: number[];
+}
+
+export interface Pack<D> {
+  type: string;
+  version: number;
+  puzzles: PackEntry<D>[];
+}
+
+export interface Marks {
+  hl: Set<number>;
+  focus: Set<number>;
+  wrong: Set<number>;
+}
+
+export interface BoardProps<P> {
+  p: P;
+  st: St;
+  /** Commit a finished change (one undo step). */
+  commit: (next: St, how?: 'place' | 'soft' | 'none') => void;
+  /** Show an in-progress drag without committing it. */
+  preview: (next: St | null) => void;
+  marks: Marks;
+  /** Width available for the board, in CSS pixels. */
+  width: number;
+  readOnly?: boolean;
+  /** Per-puzzle settings, as stored. */
+  opts: Record<string, boolean>;
+}
+
+export interface PuzzleDef<D, P> {
+  id: string;
+  name: string;
+  pack: Pack<D>;
+  load: (e: PackEntry<D>) => P;
+  sizeLabel: (p: P) => string;
+  empty: (p: P) => St;
+  /** Slots that disagree with the solution (only filled slots count). */
+  wrong: (p: P, st: St, sol: Uint8Array) => number[];
+  solved: (p: P, st: St, sol: Uint8Array) => boolean;
+  /** Fill the rest of the board for the solved picture. */
+  finish?: (p: P, st: St, sol: Uint8Array) => St;
+  /** Every deduction available now, easiest first. */
+  deductions: (p: P, st: St) => Deduction[];
+  techniques: Technique[];
+  Board: ComponentType<BoardProps<P>>;
+  Rules: ComponentType;
+  About: ComponentType;
+  Art: ComponentType;
+  /** Per-puzzle settings: key, label, description, default. */
+  options?: { key: string; label: string; sub: string; def: boolean }[];
+  theme: { accent: string; tint: string; ink: string; sky: string; fade: string };
+  kicker: string;
+  intro: string;
+  howTo: string;
+  /** Most changes one move can make and still earn technique credit (default 3). */
+  creditMax?: number;
+  /** Applying a hint: some puzzles also want to clear notes etc. */
+  applyHint?: (p: P, st: St, d: Deduction) => St;
+  extra?: ReactNode;
+}
+
+export const enc = (st: St) => {
+  const v = Array.from(st.v, (x) => x.toString(36)).join('');
+  if (!st.notes || !st.notes.some((x) => x)) return v;
+  return v + '|' + Array.from(st.notes, (x) => x.toString(36)).join(',');
+};
+
+export function dec(s: string, len: number, withNotes: boolean): St | null {
+  const [a, b] = s.split('|');
+  if (a.length !== len) return null;
+  const v = Uint8Array.from(a, (c) => parseInt(c, 36));
+  let notes: Uint16Array<ArrayBuffer> | undefined;
+  if (withNotes) {
+    notes = new Uint16Array(len);
+    if (b) b.split(',').forEach((x, i) => { if (i < len) notes![i] = parseInt(x, 36) || 0; });
+  }
+  return { v, notes };
+}
+
+export const cloneSt = (st: St): St => ({ v: st.v.slice(), notes: st.notes?.slice() });
+
+export function sameSt(a: St, b: St) {
+  for (let i = 0; i < a.v.length; i++) if (a.v[i] !== b.v[i]) return false;
+  if (a.notes && b.notes) for (let i = 0; i < a.notes.length; i++) if (a.notes[i] !== b.notes[i]) return false;
+  return true;
+}
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export function optsFor(def: PuzzleDef<any, any>, saved: Record<string, boolean> | undefined) {
+  const o: Record<string, boolean> = {};
+  for (const x of def.options ?? []) o[x.key] = saved?.[x.key] ?? x.def;
+  return o;
+}

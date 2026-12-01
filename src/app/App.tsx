@@ -3,6 +3,9 @@ import { Home } from './Home';
 import { TentsList } from './TentsList';
 import { TentsGame } from './tents/TentsGame';
 import { useRoute } from './router';
+import { KIT } from './registry';
+import { PuzzleHome } from '../puzzles/PuzzleHome';
+import { PuzzlePlayer } from '../puzzles/PuzzlePlayer';
 import { applyTheme, getData } from './store';
 import { onUpdateReady, applyUpdate } from './pwa';
 
@@ -16,6 +19,8 @@ export function App() {
   let screen;
   if (route.name === 'play' && route.type === 'tents') screen = <TentsGame n={route.n} />;
   else if (route.name === 'type' && route.type === 'tents') screen = <TentsList />;
+  else if (route.name === 'play' && KIT[route.type]) screen = <PuzzlePlayer def={KIT[route.type]} n={route.n} />;
+  else if (route.name === 'type' && KIT[route.type]) screen = <PuzzleHome def={KIT[route.type]} />;
   else screen = <Home tab={route.name === 'home' ? route.tab : 'today'} />;
 
   return (

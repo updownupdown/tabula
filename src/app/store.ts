@@ -21,7 +21,6 @@ export interface PuzzleRecord {
 export interface Settings {
   theme: 'system' | 'light' | 'dark';
   sound: boolean;
-  autoGrass: boolean;
   showClueState: boolean;
 }
 
@@ -37,11 +36,13 @@ export interface Data {
   packVersions?: Record<string, number>;
   /** How each list on the home screen is grouped: kind -> grouping id. */
   listSort?: Record<string, string>;
+  /** Per-puzzle settings: type -> key -> on. */
+  puzzleOpts?: Record<string, Record<string, boolean>>;
 }
 
 const KEY = 'tabula:v1';
 const DEFAULTS: Data = {
-  settings: { theme: 'system', sound: false, autoGrass: true, showClueState: true },
+  settings: { theme: 'system', sound: false, showClueState: true },
   puzzles: {},
   techniques: {},
   favourites: [],
