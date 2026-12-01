@@ -145,6 +145,7 @@ function Game({ def, n }: { def: PuzzleDef<any, any>; n: number }) {
     setSt(next);
     setWrong(new Set());
     if (!byHint) { credit(st, next); noteUse(def.id, 'move'); }
+    if (!byHint && def.mistakes) mistakesRef.current += def.mistakes(p, st, next);
     if (def.solved(p, next, sol)) finish(next);
   }, [st, def, p, sol, credit, finish]);
 

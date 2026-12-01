@@ -9,6 +9,7 @@ import { futoshiki } from '../puzzles/futoshiki/def';
 import { towers } from '../puzzles/towers/def';
 import { lights } from '../puzzles/lights/def';
 import { shade } from '../puzzles/shade/def';
+import { mines } from '../puzzles/mines/def';
 import { nonograms } from '../puzzles/nonograms/def';
 import { bridges } from '../puzzles/bridges/def';
 import { crossSums } from '../puzzles/crosssums/def';
@@ -29,7 +30,7 @@ export interface Playable {
 }
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-export const KIT: Record<string, PuzzleDef<any, any>> = { futoshiki, nonograms, bridges, 'cross-sums': crossSums, loop, towers, lights, shade };
+export const KIT: Record<string, PuzzleDef<any, any>> = { futoshiki, nonograms, bridges, 'cross-sums': crossSums, loop, towers, lights, shade, mines };
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const fromDef = (def: PuzzleDef<any, any>): Playable => ({

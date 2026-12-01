@@ -118,6 +118,19 @@ export const CATALOG: CatalogEntry[] = [
     ),
   },
   {
+    id: 'mines', origin: { place: 'United States', region: 'Americas', year: 1990 }, family: 'Deduction', name: 'Mines', kind: 'puzzle', tagline: 'Clear the field. No guessing, ever.',
+    color: 'var(--mines)', tint: 'var(--mines-tint)', inkColor: 'var(--mines-ink)', ready: true,
+    icon: (
+      <svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true">
+        <rect x="3" y="3" width="15" height="15" rx="4" fill="var(--mines)" opacity="0.3" />
+        <rect x="22" y="3" width="15" height="15" rx="4" fill="var(--mines)" />
+        <rect x="3" y="22" width="15" height="15" rx="4" fill="var(--mines)" />
+        <rect x="22" y="22" width="15" height="15" rx="4" fill="var(--mines)" opacity="0.3" />
+        <path d="M10.5 6.5v8M11 6.5l4.5 2-4.5 2" stroke="var(--mines)" strokeWidth="1.6" fill="var(--mines)" strokeLinejoin="round" />
+      </svg>
+    ),
+  },
+  {
     id: 'bridges', origin: { place: 'Japan', region: 'Asia', year: 1990 }, family: 'Loops and lines', name: 'Bridges', kind: 'puzzle', tagline: 'Link every island with the right bridges.',
     color: 'var(--bridges)', tint: 'var(--bridges-tint)', inkColor: 'var(--bridges-ink)', ready: true,
     icon: (
@@ -203,6 +216,6 @@ export const CATALOG: CatalogEntry[] = [
   },
 ];
 
-export const PUZZLE_FAMILIES = ['Placement', 'Shading', 'Loops and lines', 'Numbers', 'Regions'];
-export const GAME_FAMILIES = ['Mancala', 'Morris', 'Tafl', 'Draughts', 'Race games', 'Others'];
+export const PUZZLE_FAMILIES = ['Placement', 'Shading', 'Deduction', 'Loops and lines', 'Numbers', 'Regions'];
+export const GAME_FAMILIES = ['Mancala', 'Morris', 'Draughts', 'Lines', 'Territory', 'Connection', 'Tafl', 'Race games', 'Others'];
 export const byId = (id: string) => CATALOG.find((c) => c.id === id);
