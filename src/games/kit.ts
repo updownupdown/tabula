@@ -38,6 +38,8 @@ export interface GameDef<S, M> {
   evaluate: (s: S) => number;
   /** Optional move ordering for the search (best first). */
   order?: (s: S, ms: M[]) => M[];
+  /** On big boards, the moves worth searching (a shortlist of the legal ones, best first). */
+  candidates?: (s: S) => M[];
   /** Two equal moves compare equal; used to restore saved games. */
   same: (a: M, b: M) => boolean;
   Board: ComponentType<GameBoardProps<S, M>>;
@@ -65,7 +67,7 @@ export const LEVELS = [
 ];
 
 /** The rules-only part of a game: what the computer needs to think. */
-export type Engine<S, M> = Pick<GameDef<S, M>, 'initial' | 'turn' | 'moves' | 'play' | 'outcome' | 'evaluate' | 'order'>;
+export type Engine<S, M> = Pick<GameDef<S, M>, 'initial' | 'turn' | 'moves' | 'play' | 'outcome' | 'evaluate' | 'order' | 'candidates'>;
 
 const WIN = 1e6;
 
@@ -80,7 +82,7 @@ function search<S, M>(def: Engine<S, M>, s: S, depth: number, alpha: number, bet
   const o = def.outcome(s);
   if (o) return o.winner === 0 ? WIN - ply : o.winner === 1 ? -WIN + ply : 0;
   if (depth <= 0) return def.evaluate(s);
-  let ms = def.moves(s);
+  let ms = def.candidates ? def.candidates(s) : def.moves(s);
   if (def.order) ms = def.order(s, ms);
   const max = def.turn(s) === 0;
   let best = max ? -Infinity : Infinity;
@@ -94,7 +96,7 @@ function search<S, M>(def: Engine<S, M>, s: S, depth: number, alpha: number, bet
 }
 
 function rootValues<S, M>(def: Engine<S, M>, s: S, depth: number, deadline: number): { m: M; v: number }[] {
-  let ms = def.moves(s);
+  let ms = def.candidates ? def.candidates(s) : def.moves(s);
   if (def.order) ms = def.order(s, ms);
   const nodes = { n: 0 };
   return ms.map((m) => ({ m, v: search(def, def.play(s, m), depth - 1, -Infinity, Infinity, 1, deadline, nodes) }));

@@ -8,12 +8,15 @@ import * as morris from './morris/rules';
 import * as draughts from './draughts/rules';
 import * as fourRow from './fourrow/rules';
 import * as reversi from './reversi/rules';
+import * as dots from './dots/rules';
+import * as hex from './hex/rules';
+import * as gomoku from './gomoku/rules';
 import * as mancala from './mancala/rules';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = Engine<any, any>;
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-const e = (r: any): Any => ({ initial: r.initial, moves: r.moves, play: r.play, outcome: r.outcome, evaluate: r.evaluate, order: r.order, turn: r.turn ?? ((s: { turn: 0 | 1 }) => s.turn) });
+const e = (r: any): Any => ({ initial: r.initial, moves: r.moves, play: r.play, outcome: r.outcome, evaluate: r.evaluate, order: r.order, candidates: r.candidates, turn: r.turn ?? ((s: { turn: 0 | 1 }) => s.turn) });
 
 export const ENGINES: Record<string, Any> = {
   oware: e(oware),
@@ -21,5 +24,8 @@ export const ENGINES: Record<string, Any> = {
   draughts: e(draughts),
   'four-in-a-row': e(fourRow),
   reversi: e(reversi),
+  'dots': e(dots),
+  'hex': e(hex),
+  'gomoku': e(gomoku),
   'mancala': e(mancala),
 };

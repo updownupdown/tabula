@@ -235,6 +235,33 @@ export const CATALOG: CatalogEntry[] = [
       </svg>
     ),
   },
+  {
+    id: 'gomoku', origin: { place: 'Japan', region: 'Asia', year: 1850 }, family: 'Lines', name: "Five in a Row", kind: 'game', tagline: "Make five in a line before they do.",
+    color: 'var(--gomoku)', tint: 'var(--gomoku-tint)', inkColor: 'var(--gomoku-ink)', ready: true,
+    icon: (
+      <svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true">
+        <rect x="2" y="2" width="36" height="36" rx="8" fill="#e2b878" /><g stroke="#7a5a2c" stroke-width="1" opacity="0.6"><path d="M8 2v36M16 2v36M24 2v36M32 2v36M2 8h36M2 16h36M2 24h36M2 32h36" /></g><g fill="#24211e"><circle cx="8" cy="32" r="3.4" /><circle cx="16" cy="24" r="3.4" /><circle cx="24" cy="16" r="3.4" /><circle cx="32" cy="8" r="3.4" /></g><g fill="#faf6ee" stroke="#bfae94" stroke-width="0.6"><circle cx="16" cy="16" r="3.4" /><circle cx="24" cy="24" r="3.4" /></g>
+      </svg>
+    ),
+  },
+  {
+    id: 'hex', origin: { place: 'Denmark', region: 'Europe', year: 1942 }, family: 'Connection', name: "Hex", kind: 'game', tagline: "Join your two sides before they join theirs.",
+    color: 'var(--hex)', tint: 'var(--hex-tint)', inkColor: 'var(--hex-ink)', ready: true,
+    icon: (
+      <svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true">
+        <g stroke="var(--card)" stroke-width="1.4"><path d="M13 4l6 3.5v7L13 18l-6-3.5v-7z" fill="#d6533f" /><path d="M25 4l6 3.5v7L25 18l-6-3.5v-7z" fill="#3d6fb6" opacity="0.35" /><path d="M19 15l6 3.5v7L19 29l-6-3.5v-7z" fill="#d6533f" /><path d="M31 15l6 3.5v7L31 29l-6-3.5v-7z" fill="#3d6fb6" /><path d="M25 26l6 3.5v7L25 40l-6-3.5v-7z" fill="#d6533f" /><path d="M7 15l6 3.5v7L7 29l-6-3.5v-7z" fill="#3d6fb6" opacity="0.35" /></g>
+      </svg>
+    ),
+  },
+  {
+    id: 'dots', origin: { place: 'France', region: 'Europe', year: 1889 }, family: 'Territory', name: "Dots and Boxes", kind: 'game', tagline: "Close a box, claim it, go again.",
+    color: 'var(--dots)', tint: 'var(--dots-tint)', inkColor: 'var(--dots-ink)', ready: true,
+    icon: (
+      <svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true">
+        <rect x="6" y="6" width="14" height="14" rx="2" fill="#f6d3cb" /><g stroke-width="3" stroke-linecap="round"><path d="M6 6h14M6 6v14" stroke="#df5a45" /><path d="M20 6v14M6 20h14" stroke="#2a8f8a" /><path d="M20 6h14" stroke="#df5a45" /><path d="M20 20v14" stroke="#2a8f8a" /></g><g fill="#3a3632"><circle cx="6" cy="6" r="2.2" /><circle cx="20" cy="6" r="2.2" /><circle cx="34" cy="6" r="2.2" /><circle cx="6" cy="20" r="2.2" /><circle cx="20" cy="20" r="2.2" /><circle cx="34" cy="20" r="2.2" /><circle cx="6" cy="34" r="2.2" /><circle cx="20" cy="34" r="2.2" /><circle cx="34" cy="34" r="2.2" /></g>
+      </svg>
+    ),
+  },
 ];
 
 export const PUZZLE_FAMILIES = ['Placement', 'Shading', 'Deduction', 'Loops and lines', 'Numbers', 'Regions'];
