@@ -1,11 +1,11 @@
 import { useState } from 'react';
 import { ICONS } from './catalog';
-import { Back } from './icons';
-import { useData } from './store';
+import { Back, Star } from './icons';
+import { toggleFavourite, useData } from './store';
 import { chapters, PACK } from './tents/pack';
 import { GRADE_NAMES } from '../packs/types';
 import { TECHNIQUES } from '../engine/tents/solver';
-import { Sheet } from './Settings';
+import { Modal } from './Settings';
 import { TentsRules } from './tents/Rules';
 
 export const MASTERY = 3;
@@ -14,6 +14,7 @@ export function TentsList() {
   const d = useData();
   const [rules, setRules] = useState(false);
   const [techs, setTechs] = useState(false);
+  const fav = d.favourites.includes('tents');
   const recs = d.puzzles.tents ?? {};
   const used = d.techniques.tents ?? {};
   const mastered = TECHNIQUES.filter((t) => (used[t.id] ?? 0) >= MASTERY).length;
@@ -23,8 +24,11 @@ export function TentsList() {
   return (
     <main className="screen">
       <nav style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-        <a className="round-btn" href="#/" aria-label="Back"><Back /></a>
-        <button className="pill-btn" onClick={() => setRules(true)}>How to play</button>
+        <a className="round-btn" href="#/puzzles" aria-label="Back to puzzles"><Back /></a>
+        <div style={{ display: 'flex', gap: 8 }}>
+          <button className={`round-btn${fav ? ' star-on' : ''}`} aria-pressed={fav} aria-label={fav ? 'Remove from favourites' : 'Add to favourites'} onClick={() => toggleFavourite('tents')}><Star filled={fav} /></button>
+          <button className="pill-btn" onClick={() => setRules(true)}>How to play</button>
+        </div>
       </nav>
 
       <header style={{ display: 'flex', gap: 16, alignItems: 'center' }}>
@@ -87,11 +91,10 @@ export function TentsList() {
 
       <p className="muted" style={{ fontSize: 13, textAlign: 'center' }}>A dot marks a clean solve: no hints, no mistakes.</p>
 
-      {rules && <Sheet onClose={() => setRules(false)} label="How to play"><TentsRules /></Sheet>}
+      {rules && <Modal onClose={() => setRules(false)} title="How to play Tents"><TentsRules /></Modal>}
       {techs && (
-        <Sheet onClose={() => setTechs(false)} label="Techniques">
-          <h2 style={{ fontSize: 22, fontWeight: 600 }}>Techniques</h2>
-          <p className="muted" style={{ fontSize: 14, marginTop: 4 }}>Use a technique {MASTERY} times without a hint to master it.</p>
+        <Modal onClose={() => setTechs(false)} title="Techniques">
+          <p className="muted" style={{ fontSize: 14 }}>Use a technique {MASTERY} times without a hint to master it.</p>
           <ol style={{ listStyle: 'none', padding: 0, margin: '14px 0 0', display: 'flex', flexDirection: 'column', gap: 14 }}>
             {TECHNIQUES.map((t) => {
               const n = Math.min(used[t.id] ?? 0, MASTERY);
@@ -106,7 +109,7 @@ export function TentsList() {
               );
             })}
           </ol>
-        </Sheet>
+        </Modal>
       )}
     </main>
   );

@@ -4,9 +4,12 @@ export interface CatalogEntry {
   id: string;
   name: string;
   kind: 'puzzle' | 'game';
+  family: string;
   tagline: string;
   color: string; // CSS var
   tint: string;
+  /** Text colour on the tint. */
+  inkColor: string;
   icon: ReactNode;
   ready: boolean;
 }
@@ -24,12 +27,12 @@ export const ICONS = { TentsIcon };
 
 export const CATALOG: CatalogEntry[] = [
   {
-    id: 'tents', name: 'Tents', kind: 'puzzle', tagline: 'A tent beside every tree. Tents never touch.',
-    color: 'var(--tents)', tint: 'var(--tents-tint)', ready: true, icon: <TentsIcon />,
+    id: 'tents', family: 'Placement', name: 'Tents', kind: 'puzzle', tagline: 'A tent beside every tree. Tents never touch.',
+    color: 'var(--tents)', tint: 'var(--tents-tint)', inkColor: 'var(--tents-ink)', ready: true, icon: <TentsIcon />,
   },
   {
-    id: 'nonograms', name: 'Nonograms', kind: 'puzzle', tagline: 'Paint the cells to match the clues.',
-    color: 'var(--nonograms)', tint: 'rgba(51,85,166,.14)', ready: false,
+    id: 'nonograms', family: 'Shading', name: 'Nonograms', kind: 'puzzle', tagline: 'Paint the cells to match the clues.',
+    color: 'var(--nonograms)', tint: 'rgba(51,85,166,.14)', inkColor: 'var(--nonograms)', ready: false,
     icon: (
       <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true">
         <g fill="var(--nonograms)">
@@ -42,8 +45,8 @@ export const CATALOG: CatalogEntry[] = [
     ),
   },
   {
-    id: 'futoshiki', name: 'Futoshiki', kind: 'puzzle', tagline: 'Fill the square; respect every sign.',
-    color: 'var(--futoshiki)', tint: 'rgba(138,63,143,.14)', ready: false,
+    id: 'futoshiki', family: 'Numbers', name: 'Futoshiki', kind: 'puzzle', tagline: 'Fill the square; respect every sign.',
+    color: 'var(--futoshiki)', tint: 'rgba(138,63,143,.14)', inkColor: 'var(--futoshiki)', ready: false,
     icon: (
       <svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true">
         <rect x="2" y="10" width="15" height="15" rx="4" fill="var(--futoshiki)" />
@@ -53,8 +56,8 @@ export const CATALOG: CatalogEntry[] = [
     ),
   },
   {
-    id: 'cross-sums', name: 'Cross Sums', kind: 'puzzle', tagline: 'Digits that add up, never repeating.',
-    color: 'var(--kakuro)', tint: 'rgba(194,87,27,.14)', ready: false,
+    id: 'cross-sums', family: 'Numbers', name: 'Cross Sums', kind: 'puzzle', tagline: 'Digits that add up, never repeating.',
+    color: 'var(--kakuro)', tint: 'rgba(194,87,27,.14)', inkColor: 'var(--kakuro)', ready: false,
     icon: (
       <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
         <rect x="1" y="1" width="14" height="14" rx="3" fill="var(--kakuro)" />
@@ -66,8 +69,8 @@ export const CATALOG: CatalogEntry[] = [
     ),
   },
   {
-    id: 'bridges', name: 'Bridges', kind: 'puzzle', tagline: 'Link every island with the right bridges.',
-    color: 'var(--hashi)', tint: 'rgba(25,128,138,.14)', ready: false,
+    id: 'bridges', family: 'Loops and lines', name: 'Bridges', kind: 'puzzle', tagline: 'Link every island with the right bridges.',
+    color: 'var(--hashi)', tint: 'rgba(25,128,138,.14)', inkColor: 'var(--hashi)', ready: false,
     icon: (
       <svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true">
         <path d="M10 13 H30 M10 17 H30" stroke="var(--hashi)" strokeWidth="2" />
@@ -79,8 +82,8 @@ export const CATALOG: CatalogEntry[] = [
     ),
   },
   {
-    id: 'loop', name: 'Loop', kind: 'puzzle', tagline: 'Draw one loop that fits every number.',
-    color: 'var(--loop)', tint: 'rgba(194,59,78,.14)', ready: false,
+    id: 'loop', family: 'Loops and lines', name: 'Loop', kind: 'puzzle', tagline: 'Draw one loop that fits every number.',
+    color: 'var(--loop)', tint: 'rgba(194,59,78,.14)', inkColor: 'var(--loop)', ready: false,
     icon: (
       <svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true">
         <g fill="var(--faint)">
@@ -93,8 +96,8 @@ export const CATALOG: CatalogEntry[] = [
     ),
   },
   {
-    id: 'morris', name: "Nine Men's Morris", kind: 'game', tagline: 'Form mills, take stones. Roman era.',
-    color: '#5c5a55', tint: 'rgba(92,90,85,.16)', ready: false,
+    id: 'morris', family: 'Morris', name: "Nine Men's Morris", kind: 'game', tagline: 'Form mills, take stones. Roman era.',
+    color: '#5c5a55', tint: 'rgba(92,90,85,.16)', inkColor: '#5c5a55', ready: false,
     icon: (
       <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
         <g fill="none" stroke="var(--muted)" strokeWidth="1.6">
@@ -107,8 +110,8 @@ export const CATALOG: CatalogEntry[] = [
     ),
   },
   {
-    id: 'oware', name: 'Oware', kind: 'game', tagline: 'Sow seeds, capture twos and threes.',
-    color: '#7a4a26', tint: 'rgba(122,74,38,.16)', ready: false,
+    id: 'oware', family: 'Mancala', name: 'Oware', kind: 'game', tagline: 'Sow seeds, capture twos and threes.',
+    color: '#7a4a26', tint: 'rgba(122,74,38,.16)', inkColor: '#7a4a26', ready: false,
     icon: (
       <svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true">
         <rect x="1" y="8" width="38" height="24" rx="12" fill="#7a4a26" />
@@ -118,8 +121,8 @@ export const CATALOG: CatalogEntry[] = [
     ),
   },
   {
-    id: 'draughts', name: 'English draughts', kind: 'game', tagline: 'Jump, crown, and clear the board.',
-    color: '#7e2a2a', tint: 'rgba(126,42,42,.14)', ready: false,
+    id: 'draughts', family: 'Draughts', name: 'English draughts', kind: 'game', tagline: 'Jump, crown, and clear the board.',
+    color: '#7e2a2a', tint: 'rgba(126,42,42,.14)', inkColor: '#7e2a2a', ready: false,
     icon: (
       <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
         <g fill="#e9d9c2"><rect x="0" y="0" width="8" height="8" /><rect x="16" y="0" width="8" height="8" /><rect x="8" y="8" width="8" height="8" /><rect x="24" y="8" width="8" height="8" /><rect x="0" y="16" width="8" height="8" /><rect x="16" y="16" width="8" height="8" /><rect x="8" y="24" width="8" height="8" /><rect x="24" y="24" width="8" height="8" /></g>
@@ -129,3 +132,7 @@ export const CATALOG: CatalogEntry[] = [
     ),
   },
 ];
+
+export const PUZZLE_FAMILIES = ['Placement', 'Shading', 'Loops and lines', 'Numbers', 'Regions'];
+export const GAME_FAMILIES = ['Mancala', 'Morris', 'Tafl', 'Draughts', 'Race games', 'Others'];
+export const byId = (id: string) => CATALOG.find((c) => c.id === id);
