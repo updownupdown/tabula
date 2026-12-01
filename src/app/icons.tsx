@@ -10,23 +10,31 @@ export const Check = () => (<svg width="22" height="22" viewBox="0 0 24 24" {...
 export const Arrow = () => (<svg width="18" height="18" viewBox="0 0 24 24" {...s} strokeWidth={2.2} aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>);
 export const Help = () => (<svg width="20" height="20" viewBox="0 0 24 24" {...s} aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M9.6 9.3a2.5 2.5 0 014.8.9c0 1.7-2.4 2.1-2.4 3.6" /><circle cx="12" cy="17" r=".6" fill="currentColor" /></svg>);
 
+const tuft = (x: number, y: number, k: number) => (
+  <path transform={`translate(${x} ${y}) scale(${k})`} d="M-12 0 q3 -16 9 -20 q-2 9 2 20 q3 -13 9 -17 q-3 9 -1 17 q3 -9 8 -11 q-3 6 -2 11 z" />
+);
+
+/** Tents pieces: a pine with a shadow side, a ridge tent seen at an angle, and three tufts of grass. */
 export const Tree = ({ size = 28 }: { size?: number }) => (
-  <svg width={size} height={size * 30 / 28} viewBox="0 0 28 30" aria-hidden="true">
-    <rect x="12.6" y="18" width="2.8" height="10" rx="1.2" fill="var(--trunk)" />
-    <circle cx="14" cy="12" r="10" fill="var(--tree)" />
-    <circle cx="10.5" cy="9" r="3.2" fill="var(--tree-hi)" />
+  <svg width={size} height={size} viewBox="0 0 100 100" aria-hidden="true">
+    <ellipse cx="50" cy="91" rx="20" ry="4.5" fill="var(--shade)" />
+    <rect x="46" y="74" width="8" height="16" rx="2" fill="var(--trunk)" />
+    <path d="M50 8 L74 42 L26 42 Z M50 26 L80 62 L20 62 Z M50 44 L86 80 L14 80 Z" fill="var(--tree)" />
+    <path d="M50 8 L74 42 L50 42 Z M50 26 L80 62 L50 62 Z M50 44 L86 80 L50 80 Z" fill="var(--tree-dark)" />
   </svg>
 );
 export const Tent = ({ size = 28 }: { size?: number }) => (
-  <svg width={size} height={size * 26 / 28} viewBox="0 0 28 26" aria-hidden="true">
-    <path d="M2 24 L14 3 L26 24 Z" fill="var(--tent)" />
-    <path d="M14 3 L14 24" stroke="var(--tent-dark)" strokeWidth="1.4" />
-    <path d="M10.5 24 L14 15.5 L17.5 24 Z" fill="var(--tent-door)" />
+  <svg width={size} height={size} viewBox="0 0 100 100" aria-hidden="true">
+    <ellipse cx="48" cy="88" rx="40" ry="5" fill="var(--shade)" />
+    <path d="M32 20 L70 26 L90 84 L54 84 Z" fill="var(--tent-dark)" />
+    <path d="M10 84 L32 20 L54 84 Z" fill="var(--tent)" />
+    <path d="M32 44 L24 84 L40 84 Z" fill="var(--tent-door)" />
+    <path d="M32 20 L70 26 M10 84 L5 92 M90 84 L95 92" stroke="var(--tent-rope)" strokeWidth="2.5" strokeLinecap="round" />
   </svg>
 );
-export const Grass = ({ size = 14 }: { size?: number }) => (
-  <svg width={size} height={size * 10 / 14} viewBox="0 0 14 10" aria-hidden="true">
-    <path d="M2 9 L4 3 M7 9 L7 1 M12 9 L10 3" stroke="var(--tents-blade)" strokeWidth="1.8" strokeLinecap="round" />
+export const Grass = ({ size = 28 }: { size?: number }) => (
+  <svg width={size} height={size} viewBox="0 0 100 100" fill="var(--tents-blade)" aria-hidden="true">
+    {tuft(24, 62, 1.6)}{tuft(80, 38, 1.1)}{tuft(72, 90, 0.8)}
   </svg>
 );
 
@@ -38,3 +46,7 @@ export const Star = ({ filled = false, size = 20 }: { filled?: boolean; size?: n
 export const HomeIcon = () => (<svg width="22" height="22" viewBox="0 0 24 24" {...s} aria-hidden="true"><path d="M4 11l8-6.5L20 11v8.5a1 1 0 01-1 1h-4.5v-6h-5v6H5a1 1 0 01-1-1z" /></svg>);
 export const GridIcon = () => (<svg width="22" height="22" viewBox="0 0 24 24" {...s} aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5" /><rect x="13" y="4" width="7" height="7" rx="1.5" /><rect x="4" y="13" width="7" height="7" rx="1.5" /><rect x="13" y="13" width="7" height="7" rx="1.5" /></svg>);
 export const StonesIcon = () => (<svg width="22" height="22" viewBox="0 0 24 24" {...s} aria-hidden="true"><circle cx="8" cy="9" r="4" /><circle cx="16" cy="15" r="4" fill="currentColor" /></svg>);
+export const Info = () => (<svg width="20" height="20" viewBox="0 0 24 24" {...s} aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 11v5" /><circle cx="12" cy="7.6" r=".7" fill="currentColor" /></svg>);
+export const Book = () => (<svg width="22" height="22" viewBox="0 0 24 24" {...s} aria-hidden="true"><path d="M4 5.5C6.5 4.5 9.5 4.5 12 6c2.5-1.5 5.5-1.5 8-.5V19c-2.5-1-5.5-1-8 .5-2.5-1.5-5.5-1.5-8-.5z" /><path d="M12 6v13.5" /></svg>);
+export const Play = () => (<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" /></svg>);
+export const Chevron = ({ open }: { open: boolean }) => (<svg width="20" height="20" viewBox="0 0 24 24" {...s} strokeWidth={2} aria-hidden="true" style={{ transition: 'transform 200ms', transform: open ? 'rotate(180deg)' : 'none' }}><path d="M6 9l6 6 6-6" /></svg>);

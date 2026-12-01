@@ -10,10 +10,10 @@ export function TentsRules() {
   return (
     <div>
       <ul style={{ listStyle: 'none', padding: 0, margin: '8px 0 0', display: 'flex', flexDirection: 'column', gap: 12 }}>
-        {item(<Tree size={24} />, 'Every tree gets exactly one tent, directly above, below, left or right of it.')}
-        {item(<Tent size={24} />, 'Tents never touch each other, not even at a corner.')}
+        {item(<Tree size={30} />, 'Every tree gets exactly one tent, directly above, below, left or right of it.')}
+        {item(<Tent size={30} />, 'Tents never touch each other, not even at a corner.')}
         {item(<span className="num" style={{ fontWeight: 600 }}>3</span>, 'The numbers say how many tents are in each row and column.')}
-        {item(<Grass size={18} />, 'Mark cells you know are empty as grass. It helps you see what is left.')}
+        {item(<Grass size={28} />, 'Mark cells you know are empty as grass. It helps you see what is left.')}
       </ul>
       <h3 style={{ fontSize: 16, fontWeight: 600, marginTop: 18 }}>Controls</h3>
       <p className="muted" style={{ fontSize: 14, lineHeight: 1.5, marginTop: 6 }}>
