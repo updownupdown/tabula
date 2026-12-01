@@ -51,6 +51,19 @@ export function GameHome(p: GameHomeProps) {
   const h = p.hero;
   const heroRef = useRef<HTMLElement>(null);
   const [about, setAbout] = useState(false);
+  const [spin, setSpin] = useState(0);
+  // The Next label is big when it fits, and steps down until it does.
+  const fitLine = useRef<HTMLSpanElement>(null);
+  useLayoutEffect(() => {
+    const el = fitLine.current;
+    if (!el) return;
+    const fit = () => {
+      for (let px = 25; px >= 15; px--) { el.style.fontSize = `${px}px`; if (el.scrollWidth <= el.clientWidth + 0.5) break; }
+    };
+    fit();
+    window.addEventListener('resize', fit);
+    return () => window.removeEventListener('resize', fit);
+  }, [p.next.label, p.next.kicker]);
   return (
     <>
       <section ref={heroRef} className="gh-hero" style={{ background: h.bg, color: h.ink, maxWidth: 456, marginInline: 'max(12px, calc(50% - 228px))' }}>
@@ -59,7 +72,10 @@ export function GameHome(p: GameHomeProps) {
         <div className="icons">
           <a className="round-btn" href={p.back} aria-label="Back"><Back /></a>
           <div style={{ display: 'flex', gap: 8 }}>
-            <button className={`round-btn${fav ? ' star-on' : ''}`} aria-pressed={fav} aria-label={fav ? 'Remove from favourites' : 'Add to favourites'} onClick={() => toggleFavourite(p.id)}><Star filled={fav} /></button>
+            <button className={`round-btn${fav ? ' star-on' : ''}`} aria-pressed={fav} aria-label={fav ? 'Remove from favourites' : 'Add to favourites'} onClick={() => { setSpin((n) => n + 1); toggleFavourite(p.id); }}>
+              <span key={spin} className={spin ? (fav ? 'star-spin on' : 'star-spin') : undefined}><Star filled={fav} /></span>
+              {spin > 0 && fav && <span key={`r${spin}`} className="star-ring" />}
+            </button>
             {p.onSettings && <button className="round-btn" aria-label={`${h.title} settings`} onClick={p.onSettings}><Sliders /></button>}
           </div>
         </div>
@@ -106,7 +122,7 @@ export function GameHome(p: GameHomeProps) {
         <div>
           <button className="how" onClick={p.onHowTo}><Book />How to play</button>
           <a className="next" href={p.next.href} style={{ background: p.accent }}>
-            <span className="lines"><span style={{ opacity: 0.85 }}>{p.next.kicker ?? 'Next'}</span><span style={{ fontWeight: 600 }}>{p.next.label}</span></span>
+            <span className="line" ref={fitLine}><span className="k">{p.next.kicker ?? 'Next'}</span> <b>{p.next.label}</b></span>
             <span className="play"><Play /></span>
           </a>
         </div>

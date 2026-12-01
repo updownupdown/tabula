@@ -49,7 +49,7 @@ export function GameHomePage({ def }: { def: GameDef<any, any> }) {
         levels={levels}
         open={[suggest]}
         accent={def.theme.accent}
-        next={{ kicker: rec.current ? 'Continue' : 'Play', label: `vs ${LEVELS[suggest].name}`, href: `#/${def.id}/${suggest + 1}` }}
+        next={{ kicker: rec.current ? 'Continue' : 'Play', label: LEVELS[suggest].name, href: `#/${def.id}/${suggest + 1}` }}
         onHowTo={() => setModal('how')}
         about={<def.About />}
       />

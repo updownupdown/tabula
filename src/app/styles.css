@@ -538,3 +538,28 @@ section:last-of-type > .set-card { border-bottom: 0; }
 .about-text h2 { font-size: 40px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.05; margin: 2px 0 16px; }
 .about-text .about { color: var(--ink); }
 .about-text .about p:first-child { font-size: 19px; line-height: 1.45; color: var(--about-lead); font-weight: 500; }
+.techs { margin-top: 26px; padding-top: 22px; border-top: 1px solid var(--line); }
+.techs h3 { font-size: 18px; font-weight: 600; }
+.techs > p { font-size: 14px; margin-top: 4px; }
+.tech-group { margin-top: 18px; }
+.tech-kicker { font-size: 12px; letter-spacing: .1em; text-transform: uppercase; font-weight: 600; color: var(--muted); margin-bottom: 8px; }
+.tech-group ul { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 14px; }
+.tech-head { display: flex; align-items: baseline; gap: 12px; }
+.tech-name { font-weight: 600; flex: 1; min-width: 0; }
+.tech-count { font-size: 13px; color: var(--muted); flex-shrink: 0; }
+.tech-count.done { font-weight: 600; }
+.tech-sum { font-size: 14px; margin-top: 2px; line-height: 1.4; }
+/* Next button: one line, bigger. How to play: a softer shadow. */
+.gh-float .next .line { flex: 1; margin-right: 8px; font-size: 25px; letter-spacing: -0.01em; white-space: nowrap; }
+.gh-float .next .line .k { font-weight: 400; opacity: 0.88; }
+.gh-float .next .line b { font-weight: 650; }
+.gh-float .how { box-shadow: 0 8px 22px -12px rgba(29, 27, 23, 0.32), 0 0 0 1px rgba(29, 27, 23, 0.05); }
+/* Favourite star: a turn on its axis, and a ring when it is added. */
+.round-btn { position: relative; }
+.star-spin { display: inline-flex; animation: star-spin 560ms cubic-bezier(.3, .7, .3, 1); }
+@keyframes star-spin { 0% { transform: perspective(60px) rotateY(0) scale(1); } 45% { transform: perspective(60px) rotateY(200deg) scale(1.25); } 100% { transform: perspective(60px) rotateY(360deg) scale(1); } }
+.star-ring { position: absolute; inset: 0; border-radius: 50%; border: 2px solid #d99a1e; pointer-events: none; animation: star-ring 620ms ease-out forwards; }
+@keyframes star-ring { from { transform: scale(0.6); opacity: 0.9; } to { transform: scale(1.9); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .star-spin, .star-ring { animation: none; } .star-ring { display: none; } }
+.gh-float .next { min-width: 0; }
+.gh-float .next .line { overflow: hidden; text-overflow: ellipsis; min-width: 0; }

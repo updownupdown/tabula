@@ -1,3 +1,4 @@
+import { Techniques } from './Techniques';
 import { TentsDemo } from './Demo';
 import { useState } from 'react';
 import { GameHome, Level } from './GameHome';
@@ -99,22 +100,7 @@ export function TentsList() {
         <Modal onClose={() => setModal(null)} title="How to play Tents">
           <TentsDemo />
           <TentsRules />
-          <h3 style={{ fontSize: 16, fontWeight: 600, marginTop: 22 }}>Techniques</h3>
-          <p className="muted" style={{ fontSize: 14, marginTop: 4 }}>Use a technique {MASTERY} times without a hint to master it.</p>
-          <ol style={{ listStyle: 'none', padding: 0, margin: '12px 0 0', display: 'flex', flexDirection: 'column', gap: 14 }}>
-            {TECHNIQUES.map((t) => {
-              const n = Math.min(used[t.id] ?? 0, MASTERY);
-              return (
-                <li key={t.id} style={{ display: 'flex', gap: 12 }}>
-                  <span className="num" style={{ width: 28, height: 28, borderRadius: 14, flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 13, fontWeight: 600, background: n >= MASTERY ? 'var(--tents)' : 'var(--chip)', color: n >= MASTERY ? '#fff' : 'var(--ink-2)' }}>{t.tier}</span>
-                  <div>
-                    <div style={{ fontWeight: 600 }}>{t.name} <span className="muted num" style={{ fontWeight: 400, fontSize: 13 }}>{n}/{MASTERY}</span></div>
-                    <div className="muted" style={{ fontSize: 14, marginTop: 2, lineHeight: 1.4 }}>{t.summary}</div>
-                  </div>
-                </li>
-              );
-            })}
-          </ol>
+          <Techniques techniques={TECHNIQUES} used={used} accent={'var(--tents)'} />
         </Modal>
       )}
       {modal === 'settings' && <SettingsModal game="tents" onClose={() => setModal(null)} />}
