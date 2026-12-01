@@ -7,6 +7,8 @@ import { useSyncExternalStore } from 'react';
 export interface PuzzleRecord {
   /** Current board as a string of digits (cell values), if in progress. */
   board?: string;
+  /** Cells filled by auto-grass (so they can be withdrawn when a tent goes). */
+  auto?: number[];
   elapsed: number; // ms
   hints: number;
   mistakes: number;
@@ -29,6 +31,7 @@ export interface Data {
   /** type -> technique id -> times used without a hint */
   techniques: Record<string, Record<string, number>>;
   lastPlayed?: { type: string; n: number };
+  favourites: string[];
 }
 
 const KEY = 'tabula:v1';
@@ -36,6 +39,7 @@ const DEFAULTS: Data = {
   settings: { theme: 'system', sound: false, autoGrass: true, showClueState: true },
   puzzles: {},
   techniques: {},
+  favourites: [],
 };
 
 function load(): Data {
@@ -99,4 +103,10 @@ export function applyTheme(theme: Settings['theme']) {
   const root = document.documentElement;
   if (theme === 'system') root.removeAttribute('data-theme');
   else root.setAttribute('data-theme', theme);
+}
+
+export function toggleFavourite(id: string) {
+  update((d) => {
+    d.favourites = d.favourites.includes(id) ? d.favourites.filter((x) => x !== id) : [...d.favourites, id];
+  });
 }

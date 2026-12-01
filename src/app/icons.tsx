@@ -29,3 +29,12 @@ export const Grass = ({ size = 14 }: { size?: number }) => (
     <path d="M2 9 L4 3 M7 9 L7 1 M12 9 L10 3" stroke="var(--tents-blade)" strokeWidth="1.8" strokeLinecap="round" />
   </svg>
 );
+
+export const Sliders = () => (<svg width="20" height="20" viewBox="0 0 24 24" {...s} aria-hidden="true"><path d="M4 8h9M17 8h3M4 16h3M11 16h9" /><circle cx="15" cy="8" r="2.2" /><circle cx="9" cy="16" r="2.2" /></svg>);
+export const Close = () => (<svg width="20" height="20" viewBox="0 0 24 24" {...s} strokeWidth={2} aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>);
+export const Star = ({ filled = false, size = 20 }: { filled?: boolean; size?: number }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" {...s} fill={filled ? 'currentColor' : 'none'} aria-hidden="true"><path d="M12 3.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z" /></svg>
+);
+export const HomeIcon = () => (<svg width="22" height="22" viewBox="0 0 24 24" {...s} aria-hidden="true"><path d="M4 11l8-6.5L20 11v8.5a1 1 0 01-1 1h-4.5v-6h-5v6H5a1 1 0 01-1-1z" /></svg>);
+export const GridIcon = () => (<svg width="22" height="22" viewBox="0 0 24 24" {...s} aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5" /><rect x="13" y="4" width="7" height="7" rx="1.5" /><rect x="4" y="13" width="7" height="7" rx="1.5" /><rect x="13" y="13" width="7" height="7" rx="1.5" /></svg>);
+export const StonesIcon = () => (<svg width="22" height="22" viewBox="0 0 24 24" {...s} aria-hidden="true"><circle cx="8" cy="9" r="4" /><circle cx="16" cy="15" r="4" fill="currentColor" /></svg>);

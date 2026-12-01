@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { around, Board, emptyBoard, EMPTY, GRASS, lines, matchesSolution, TENT, TREE } from '../../engine/tents/model';
+import { Board, emptyBoard, EMPTY, GRASS, lines, matchesSolution, TENT, TREE } from '../../engine/tents/model';
+import { AUTO, Mask, reconcile } from '../../engine/tents/autograss';
 import { attribute, Deduction, nextDeduction, TECHNIQUE_BY_ID } from '../../engine/tents/solver';
 import { GRADE_NAMES } from '../../packs/types';
-import { Arrow, Back, Bulb, Help, Check, Grass, Redo, Tent, Tree, Undo } from '../icons';
+import { Arrow, Back, Bulb, Help, Check, Grass, Redo, Sliders, Tent, Tree, Undo } from '../icons';
 import { getData, record, setRecord, update, useData } from '../store';
-import { Sheet } from '../Settings';
+import { Modal, SettingsModal } from '../Settings';
 import { sound, haptic } from '../sound';
 import { MASTERY } from '../TentsList';
 import { getPuzzle, PACK, solutionBoard, toPuzzle } from './pack';
@@ -12,6 +13,8 @@ import { TentsRules } from './Rules';
 
 const encode = (b: Board) => Array.from(b).join('');
 const decode = (s: string) => Uint8Array.from(s, (c) => Number(c));
+
+type St = { b: Board; mask: Mask };
 
 type Hint =
   | { kind: 'mistake'; cells: number[]; stage: number }
@@ -54,16 +57,24 @@ function Game({ n }: { n: number }) {
   const { settings } = useData();
   const rec0 = useMemo(() => record(getData(), 'tents', n), [n]);
 
-  const [board, setBoard] = useState<Board>(() => (rec0.board && !rec0.solved ? decode(rec0.board) : emptyBoard(p)));
+  const [state, setState] = useState<St>(() => {
+    const b = rec0.board && !rec0.solved ? decode(rec0.board) : emptyBoard(p);
+    const mask: Mask = new Uint8Array(b.length);
+    if (rec0.board && !rec0.solved) for (const i of rec0.auto ?? []) if (b[i] === GRASS) mask[i] = AUTO;
+    return { b, mask };
+  });
+  const board = state.b;
+  const setBoard = (b: Board) => setState({ b, mask: new Uint8Array(b.length) });
   const [preview, setPreview] = useState<Board | null>(null);
-  const [past, setPast] = useState<Board[]>([]);
-  const [future, setFuture] = useState<Board[]>([]);
+  const [past, setPast] = useState<St[]>([]);
+  const [future, setFuture] = useState<St[]>([]);
   const [elapsed, setElapsed] = useState(rec0.solved ? 0 : rec0.elapsed);
   const [solved, setSolved] = useState(false);
   const [hint, setHint] = useState<Hint | null>(null);
   const [wrong, setWrong] = useState<Set<number>>(new Set());
   const [toast, setToast] = useState<string | null>(null);
   const [rules, setRules] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
   const [newTechs, setNewTechs] = useState<string[]>([]);
   const [lastSet, setLastSet] = useState<number | null>(null);
   const hintsRef = useRef(rec0.solved ? 0 : rec0.hints);
@@ -90,13 +101,14 @@ function Game({ n }: { n: number }) {
     const t = setTimeout(() => {
       setRecord('tents', n, (r) => {
         r.board = encode(board);
+        r.auto = state.mask.reduce<number[]>((a, v, i) => (v === AUTO ? (a.push(i), a) : a), []);
         r.elapsed = elapsed;
         r.hints = hintsRef.current;
         r.mistakes = mistakesRef.current;
       });
     }, 300);
     return () => clearTimeout(t);
-  }, [board, elapsed, n, solved]);
+  }, [board, state.mask, elapsed, n, solved]);
 
   useEffect(() => {
     if (!toast) return;
@@ -113,19 +125,6 @@ function Game({ n }: { n: number }) {
     return out;
   }, [sol]);
 
-  // Auto-grass only reacts to what the player just did: around a tent they
-  // placed, and in a line they just completed. It never solves untouched lines.
-  const autoGrass = useCallback((b: Board, changed: number[]) => {
-    const nb = b.slice();
-    for (const i of changed) if (nb[i] === TENT) for (const x of around(p, i)) if (nb[x] === EMPTY) nb[x] = GRASS;
-    for (const line of ls) {
-      if (!changed.some((i) => line.cells.includes(i) && nb[i] === TENT)) continue;
-      const t = line.cells.filter((i) => nb[i] === TENT).length;
-      if (t === line.clue) for (const i of line.cells) if (nb[i] === EMPTY) nb[i] = GRASS;
-    }
-    return nb;
-  }, [p, ls]);
-
   const finish = useCallback((final: Board) => {
     const done = final.slice();
     for (let i = 0; i < done.length; i++) if (done[i] === EMPTY) done[i] = GRASS;
@@ -137,6 +136,7 @@ function Game({ n }: { n: number }) {
     setRecord('tents', n, (r) => {
       r.solved = true;
       r.board = undefined;
+      r.auto = undefined;
       r.elapsed = 0;
       r.bestMs = r.bestMs ? Math.min(r.bestMs, elapsed) : elapsed;
       r.clean = (r.clean ?? false) || (hintsRef.current === 0 && mistakesRef.current === 0);
@@ -167,14 +167,15 @@ function Game({ n }: { n: number }) {
     const changes: { i: number; v: number }[] = [];
     for (let i = 0; i < next.length; i++) if (next[i] !== prev[i]) changes.push({ i, v: next[i] });
     if (!changes.length) return;
-    const final = settings.autoGrass ? autoGrass(next, changes.map((c) => c.i)) : next;
-    setPast((h) => [...h.slice(-199), prev]);
+    const r = reconcile(p, ls, next, state.mask, changes.map((c) => c.i), settings.autoGrass);
+    const final = r.b;
+    setPast((h) => [...h.slice(-199), state]);
     setFuture([]);
-    setBoard(final);
+    setState(r);
     setWrong(new Set());
     if (opts.credit) credit(prev, changes);
     if (matchesSolution(final, sol)) finish(final);
-  }, [settings.autoGrass, autoGrass, credit, sol, finish]);
+  }, [settings.autoGrass, p, ls, state, credit, sol, finish]);
 
   // ---- Gestures: tap cycles, drag paints or erases grass ----
   const drag = useRef<{ start: number; mode: 'paint' | 'erase' | null; moved: boolean; base: Board; cur: Board } | null>(null);
@@ -230,15 +231,15 @@ function Game({ n }: { n: number }) {
 
   const undo = () => {
     if (!past.length) return;
-    setFuture((f) => [board, ...f]);
-    setBoard(past[past.length - 1]);
+    setFuture((f) => [state, ...f]);
+    setState(past[past.length - 1]);
     setPast((h) => h.slice(0, -1));
     setWrong(new Set());
   };
   const redo = () => {
     if (!future.length) return;
-    setPast((h) => [...h, board]);
-    setBoard(future[0]);
+    setPast((h) => [...h, state]);
+    setState(future[0]);
     setFuture((f) => f.slice(1));
   };
 
@@ -306,7 +307,7 @@ function Game({ n }: { n: number }) {
           <div className="muted" style={{ fontSize: 13, fontWeight: 500 }}>Tents</div>
           <div style={{ fontSize: 22, fontWeight: 300, marginTop: -2 }}>No. <span style={{ fontWeight: 600 }} className="num">{n}</span></div>
         </div>
-        <button className="round-btn" aria-label="How to play" onClick={() => setRules(true)}><Help /></button>
+        <button className="round-btn" aria-label="Settings" onClick={() => setSettingsOpen(true)}><Sliders /></button>
       </nav>
 
       <div style={{ display: 'flex', justifyContent: 'center', gap: 10, alignItems: 'center' }}>
@@ -370,17 +371,16 @@ function Game({ n }: { n: number }) {
           <div className="toolbar">
             <button className="tool" onClick={undo} disabled={!past.length}><Undo />Undo</button>
             <button className="tool" onClick={redo} disabled={!future.length}><Redo />Redo</button>
-            <button className="tool" aria-pressed={settings.autoGrass} onClick={() => update((d) => { d.settings.autoGrass = !d.settings.autoGrass; })}>
-              <span className={`switch${settings.autoGrass ? ' on' : ''}`}><span /></span>Auto-grass
-            </button>
             <button className="tool" onClick={openHint}><Bulb />Hint</button>
             <button className="tool" onClick={check}><Check />Check</button>
+            <button className="tool" onClick={() => setRules(true)}><Help />Rules</button>
           </div>
         </>
       )}
 
       {hint && <HintPanel hint={hint} setStage={(s) => setHint({ ...hint, stage: s })} onApply={applyHint} onClose={() => setHint(null)} />}
-      {rules && <Sheet onClose={() => setRules(false)} label="How to play"><TentsRules /></Sheet>}
+      {rules && <Modal onClose={() => setRules(false)} title="How to play Tents"><TentsRules /></Modal>}
+      {settingsOpen && <SettingsModal game="tents" onClose={() => setSettingsOpen(false)} />}
     </main>
   );
 }

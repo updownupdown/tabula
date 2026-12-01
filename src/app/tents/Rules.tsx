@@ -9,8 +9,7 @@ export function TentsRules() {
   );
   return (
     <div>
-      <h2 style={{ fontSize: 22, fontWeight: 600 }}>How to play Tents</h2>
-      <ul style={{ listStyle: 'none', padding: 0, margin: '14px 0 0', display: 'flex', flexDirection: 'column', gap: 12 }}>
+      <ul style={{ listStyle: 'none', padding: 0, margin: '8px 0 0', display: 'flex', flexDirection: 'column', gap: 12 }}>
         {item(<Tree size={24} />, 'Every tree gets exactly one tent, directly above, below, left or right of it.')}
         {item(<Tent size={24} />, 'Tents never touch each other, not even at a corner.')}
         {item(<span className="num" style={{ fontWeight: 600 }}>3</span>, 'The numbers say how many tents are in each row and column.')}

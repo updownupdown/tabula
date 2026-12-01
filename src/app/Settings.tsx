@@ -1,20 +1,29 @@
 import { ReactNode, useEffect } from 'react';
+import { Close } from './icons';
 import { applyTheme, Settings, update, useData } from './store';
 
-export function Sheet({ onClose, children, label }: { onClose: () => void; children: ReactNode; label: string }) {
+/** Full-screen modal with a margin all round; a close button, Escape, or a tap outside closes it. */
+export function Modal({ onClose, children, title }: { onClose: () => void; children: ReactNode; title: string }) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
     window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      document.body.style.overflow = prev;
+    };
   }, [onClose]);
   return (
-    <>
-      <div className="sheet-backdrop" onClick={onClose} />
-      <section className="sheet" role="dialog" aria-label={label}>
-        <div className="handle" />
-        {children}
+    <div className="modal-layer" onClick={onClose}>
+      <section className="modal" role="dialog" aria-modal="true" aria-label={title} onClick={(e) => e.stopPropagation()}>
+        <header className="modal-head">
+          <h2>{title}</h2>
+          <button className="round-btn" aria-label="Close" onClick={onClose}><Close /></button>
+        </header>
+        <div className="modal-body">{children}</div>
       </section>
-    </>
+    </div>
   );
 }
 
@@ -31,24 +40,37 @@ function Toggle({ label, sub, on, onChange }: { label: string; sub?: string; on:
   );
 }
 
-export function SettingsSheet({ onClose }: { onClose: () => void }) {
+const Group = ({ title, children }: { title: string; children: ReactNode }) => (
+  <section style={{ marginTop: 8 }}>
+    <h3 className="muted" style={{ fontSize: 12, fontWeight: 600, letterSpacing: '.08em', textTransform: 'uppercase', padding: '12px 0 4px' }}>{title}</h3>
+    {children}
+  </section>
+);
+
+/** App settings; inside a game, that game's own settings appear first, labelled with its name. */
+export function SettingsModal({ onClose, game }: { onClose: () => void; game?: 'tents' }) {
   const { settings } = useData();
   const set = <K extends keyof Settings>(k: K, v: Settings[K]) => update((d) => { d.settings[k] = v; });
   return (
-    <Sheet onClose={onClose} label="Settings">
-      <h2 style={{ fontSize: 22, fontWeight: 600, marginBottom: 8 }}>Settings</h2>
-      <div style={{ padding: '8px 0 4px', fontSize: 16, fontWeight: 500 }}>Appearance</div>
-      <div className="seg">
-        {(['system', 'light', 'dark'] as const).map((t) => (
-          <button key={t} aria-pressed={settings.theme === t} onClick={() => { set('theme', t); applyTheme(t); }}>
-            {t === 'system' ? 'Automatic' : t === 'light' ? 'Light' : 'Night'}
-          </button>
-        ))}
-      </div>
-      <Toggle label="Sound" sub="Soft taps and a gentle chord when you finish." on={settings.sound} onChange={(v) => set('sound', v)} />
-      <Toggle label="Auto-grass" sub="Fill grass in lines that already have all their tents, and around each tent." on={settings.autoGrass} onChange={(v) => set('autoGrass', v)} />
-      <Toggle label="Fade finished clues" sub="Grey out a row or column number once its count is met." on={settings.showClueState} onChange={(v) => set('showClueState', v)} />
+    <Modal onClose={onClose} title="Settings">
+      {game === 'tents' && (
+        <Group title="Tents settings">
+          <Toggle label="Auto-grass" sub="When you place a tent, fill grass around it, and finish a line once it has all its tents. Removing the tent takes that grass away again." on={settings.autoGrass} onChange={(v) => set('autoGrass', v)} />
+          <Toggle label="Fade finished clues" sub="Grey out a row or column number once its count is met." on={settings.showClueState} onChange={(v) => set('showClueState', v)} />
+        </Group>
+      )}
+      <Group title={game ? 'All games' : 'General'}>
+        <div style={{ padding: '8px 0 6px', fontSize: 16, fontWeight: 500 }}>Appearance</div>
+        <div className="seg">
+          {(['system', 'light', 'dark'] as const).map((t) => (
+            <button key={t} aria-pressed={settings.theme === t} onClick={() => { set('theme', t); applyTheme(t); }}>
+              {t === 'system' ? 'Automatic' : t === 'light' ? 'Light' : 'Night'}
+            </button>
+          ))}
+        </div>
+        <Toggle label="Sound" sub="Soft taps and a gentle chord when you finish." on={settings.sound} onChange={(v) => set('sound', v)} />
+      </Group>
       <p className="muted" style={{ fontSize: 13, marginTop: 12 }}>Progress is saved on this device.</p>
-    </Sheet>
+    </Modal>
   );
 }
