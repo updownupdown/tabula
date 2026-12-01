@@ -126,22 +126,16 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<No
         fill={s.over ? 'var(--error)' : s.done ? 'var(--faint)' : 'var(--ink)'} fontWeight={500} className="num">{n}</text>,
     ));
   }
-  // Shaded cells are drawn as ink: runs flow together, and only the outer corners round off.
+  // Shaded cells are soft squares inset from the grid lines. The grid's outer
+  // corners share their centre with the corner tiles, so the gap stays even.
   const ink: React.ReactNode[] = [];
-  const on = (r: number, c: number) => r >= 0 && c >= 0 && r < rows && c < cols && st.v[r * cols + c] === 1;
-  const blot = (i: number, x: number, y: number) => {
-    const r = Math.floor(i / cols), c = i % cols, k = cell * 0.34, e = 0.3;
-    const n = on(r - 1, c), s = on(r + 1, c), w = on(r, c - 1), ea = on(r, c + 1);
-    const tl = !n && !w ? k : 0, tr = !n && !ea ? k : 0, br = !s && !ea ? k : 0, bl = !s && !w ? k : 0;
-    const x0 = x - (w ? e : -1), x1 = x + cell + (ea ? e : -1), y0 = y - (n ? e : -1), y1 = y + cell + (s ? e : -1);
-    return `M${x0 + tl} ${y0}H${x1 - tr}Q${x1} ${y0} ${x1} ${y0 + tr}V${y1 - br}Q${x1} ${y1} ${x1 - br} ${y1}H${x0 + bl}Q${x0} ${y1} ${x0} ${y1 - bl}V${y0 + tl}Q${x0} ${y0} ${x0 + tl} ${y0}Z`;
-  };
+  const inset = Math.max(2, cell * 0.09), tileR = cell * 0.2, R = tileR + inset;
   for (let i = 0; i < rows * cols; i++) {
     const r = Math.floor(i / cols), c = i % cols;
     const x = left + c * cell, y = top + r * cell;
     const v = st.v[i];
     const wrong = marks.wrong.has(i);
-    if (v === 1) ink.push(<path key={`v${i}`} className="ink-drop" d={blot(i, x, y)} fill={wrong ? 'var(--error)' : 'var(--ink-c)'} />);
+    if (v === 1) ink.push(<rect key={`v${i}`} className="ink-drop" x={x + inset} y={y + inset} width={cell - inset * 2} height={cell - inset * 2} rx={tileR} fill={wrong ? 'var(--error)' : 'var(--ink-c)'} />);
     else if (v === 2) {
       const m = cell * 0.32;
       els.push(<path key={`v${i}`} d={`M${x + m} ${y + m}L${x + cell - m} ${y + cell - m}M${x + cell - m} ${y + m}L${x + m} ${y + cell - m}`} stroke={wrong ? 'var(--error)' : 'var(--muted)'} strokeWidth={wrong ? 2.4 : 1.6} strokeLinecap="round" />);
@@ -150,8 +144,8 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<No
   }
   // Grid, with a heavier line every five cells.
   const grid = [];
-  for (let r = 0; r <= rows; r++) grid.push(<line key={`gr${r}`} x1={left} x2={left + cols * cell} y1={top + r * cell} y2={top + r * cell} stroke={r % 5 === 0 || r === rows ? 'var(--faint)' : 'var(--line)'} strokeWidth={r % 5 === 0 || r === rows ? 1.4 : 1} />);
-  for (let c = 0; c <= cols; c++) grid.push(<line key={`gc${c}`} y1={top} y2={top + rows * cell} x1={left + c * cell} x2={left + c * cell} stroke={c % 5 === 0 || c === cols ? 'var(--faint)' : 'var(--line)'} strokeWidth={c % 5 === 0 || c === cols ? 1.4 : 1} />);
+  for (let r = 1; r < rows; r++) grid.push(<line key={`gr${r}`} x1={left} x2={left + cols * cell} y1={top + r * cell} y2={top + r * cell} stroke={r % 5 === 0 || r === rows ? 'var(--faint)' : 'var(--line)'} strokeWidth={r % 5 === 0 || r === rows ? 1.4 : 1} />);
+  for (let c = 1; c < cols; c++) grid.push(<line key={`gc${c}`} y1={top} y2={top + rows * cell} x1={left + c * cell} x2={left + c * cell} stroke={c % 5 === 0 || c === cols ? 'var(--faint)' : 'var(--line)'} strokeWidth={c % 5 === 0 || c === cols ? 1.4 : 1} />);
   const focusLines: number[] = [];
   marks.focus.forEach((i) => focusLines.push(i));
   const focusRects = focusLines.map((i) => {
@@ -164,16 +158,19 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<No
       <div className="pz-board" style={{ width: W, ['--ink-c' as string]: `var(--nink-${inkIx})` }}>
         <svg ref={svg} className="pz-svg" width={W} height={H} viewBox={`0 0 ${W} ${H}`} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}
           role="grid" aria-label={`${rows} by ${cols} nonogram`}>
-          <defs><filter id={`ink-${fid}`} x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="2" seed={inkIx + 3} /><feDisplacementMap in="SourceGraphic" scale={Math.max(1.5, cell * 0.09)} /></filter></defs>
-          <rect x={left} y={top} width={cols * cell} height={rows * cell} fill="var(--nonograms-paper)" />
-          {focusRects}
-          {grid}
-          <g filter={`url(#ink-${fid})`} opacity={0.92}>{ink}</g>
+          <clipPath id={`nc-${fid}`}><rect x={left} y={top} width={cols * cell} height={rows * cell} rx={R} /></clipPath>
+          <rect x={left} y={top} width={cols * cell} height={rows * cell} rx={R} fill="var(--nonograms-paper)" />
+          <g clipPath={`url(#nc-${fid})`}>
+            {focusRects}
+            {grid}
+          </g>
+          <rect x={left} y={top} width={cols * cell} height={rows * cell} rx={R} fill="none" stroke="var(--faint)" strokeWidth={1.4} />
+          <g>{ink}</g>
           {els}
         </svg>
       </div>
       {!readOnly && (
-        <div className="seg" role="group" aria-label="What a tap does" style={{ width: 220, marginTop: 12 }}>
+        <div className="seg" role="group" aria-label="What a tap does" style={{ width: 220, marginTop: 26 }}>
           <button aria-pressed={mode === 1} onClick={() => setMode(1)} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
             <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="1" y="1" width="14" height="14" rx="5" fill={`var(--nink-${inkIx})`} /></svg>Shade
           </button>
