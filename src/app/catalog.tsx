@@ -334,6 +334,15 @@ export const CATALOG: CatalogEntry[] = [
       </svg>
     ),
   },
+  {
+    id: 'twelve-morris', origin: { place: 'England', region: 'Europe', year: 1300 }, family: 'Morris', name: "Twelve Men's Morris", kind: 'game', tagline: "Morris with diagonals and twelve stones.",
+    color: 'var(--twelve)', tint: 'var(--twelve-tint)', inkColor: 'var(--twelve-ink)', ready: true,
+    icon: (
+      <svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true">
+        <rect x="3" y="3" width="34" height="34" rx="7" fill="#e9dcc0" /><g stroke="#7a6446" stroke-width="1.6" fill="none"><rect x="7" y="7" width="26" height="26" /><rect x="14" y="14" width="12" height="12" /><path d="M7 7l7 7M33 7l-7 7M7 33l7-7M33 33l-7-7M20 7v7M20 26v7M7 20h7M26 20h7" /></g><circle cx="7" cy="7" r="3.4" fill="#2d2b29" /><circle cx="14" cy="14" r="3.4" fill="#2d2b29" /><circle cx="33" cy="33" r="3.4" fill="#fbf8f1" stroke="#cfc6b4" /><circle cx="20" cy="33" r="3.4" fill="#fbf8f1" stroke="#cfc6b4" />
+      </svg>
+    ),
+  },
 ];
 
 export const PUZZLE_FAMILIES = ['Placement', 'Shading', 'Deduction', 'Loops and lines', 'Numbers', 'Regions'];
