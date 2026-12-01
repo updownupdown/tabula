@@ -351,6 +351,9 @@ h1, h2, h3, p { margin: 0; }
   --hush-tint: #f1e5d8; --hush-ink-text: #5e3c20; --hush-sky: #f2e8dc; --hush-fade: #ebdfd0; --hush-tile: #fffaf3; --hush-ink: #2e2925; --hush-on-ink: rgba(255, 250, 240, 0.42);
   --mines-tint: #dfeaec; --mines-ink: #2c5560; --mines-sky: #e3ecec; --mines-fade: #d7e3e4; --mines-bed: #d3dcdb; --mines-open: #f3f0e8; --mines-cover: #aac1c3; --mines-cover-edge: #95aeb1; --mines-cover-hi: rgba(255, 255, 255, 0.45); --mines-flag: #d0503e; --mines-pole: #3a3632; --mines-mine: #2a2724; --mines-boom-bg: #f3d4cc; --mn-1: #2f68b0; --mn-2: #2e8550; --mn-3: #c4473c; --mn-4: #3a3f94; --mn-5: #8e3a2c; --mn-6: #23807e; --mn-7: #3a3632; --mn-8: #7a746c;
   --stars-tint: #e2e4f4; --stars-ink: #353f88; --stars-sky: #e6e7f3; --stars-fade: #dcdeef; --stars-r0: #f6efdc; --stars-r1: #d9ecef; --stars-r2: #f5e0e6; --stars-r3: #e1eedc; --stars-r4: #e9e1f5; --stars-r5: #f8e4cf; --stars-grid: rgba(40, 44, 80, 0.12); --stars-wall: #3b3f5c; --stars-star: #f0b83a; --stars-star-edge: #c58a14; --stars-dot: rgba(40, 44, 80, 0.4);
+  --yote: #b7782a; --yote-tint: #f5e4c8; --yote-ink: #7e4f12; --yote-fade: #efe5d3; --yt-sky: #f5ebd8; --yt-board: #e8cf9c; --yt-hole: #cfae74; --yt-hole-deep: #b08e55; --yt-pebble: #f0ece4; --yt-pebble-edge: #9a9286; --yt-stick: #8a5427; --yt-stick-edge: #4e2c10;
+  --surakarta: #a34a2b; --surakarta-tint: #f3dccf; --surakarta-ink: #7a3219; --surakarta-fade: #ede0d6; --sk-sky: #f1e7d8; --sk-board: #e6d2b0; --sk-line: #8d7350; --sk-inner: #a34a2b; --sk-outer: #3f6c5a; --sk-cowrie: #f6eedd; --sk-cowrie-edge: #9b8565; --sk-stone: #2e2722; --sk-stone-edge: #000;
+  --rects: #3d79a8; --rects-tint: #dbe8f3; --rects-ink: #2c5878; --rects-sky: #e9eef2; --rects-fade: #dfe6ec; --rc-wall: #d8d3ca; --rc-1: #d9e8f3; --rc-1-edge: #9cbdd6; --rc-2: #f4e0d2; --rc-2-edge: #dcb196; --rc-3: #e3eedc; --rc-3-edge: #aec89e; --rc-4: #ece2f3; --rc-4-edge: #c3abd6; --rc-5: #f5ecd0; --rc-5-edge: #d9c58a; --rc-6: #d8eeec; --rc-6-edge: #98c8c3;
   --harehounds: #5f7a34; --harehounds-tint: #e2ebd2; --harehounds-ink: #455a22; --harehounds-fade: #e4e8dc; --hh-sky: #eef0e4; --hh-board: #dde6c8; --hh-field: #cfdcb3; --hh-line: #6a7a48; --hh-hound: #a5643a; --hh-hound-edge: #5a3016; --hh-hare: #f4efe4; --hh-hare-edge: #7a6e5b;
   --fanorona: #b4552c; --fanorona-tint: #f5dccf; --fanorona-ink: #7e3517; --fanorona-fade: #eee0d6; --fn-sky: #f3e6d8; --fn-board: #d8a26f; --fn-line: #6e3f22; --fn-light: #f7efe1; --fn-light-edge: #9c8466; --fn-dark: #2a211c; --fn-dark-edge: #000;
   --blocks: #c9772c; --blocks-tint: #f6e4d0; --blocks-ink: #8a4d14; --blocks-sky: #f4ece2; --blocks-fade: #ece2d6; --nb-wall: #d9d2c6; --nb-hair: rgba(60,50,40,.13); --nb-open: #fbf6ee; --nb-1: #e4eedb; --nb-2: #dbe9f2; --nb-3: #f6e3c4; --nb-4: #f3dcd6; --nb-5: #e6def3; --nb-6: #d9eeea; --nb-7: #f4e8b8; --nb-8: #efd9e6; --nb-9: #dfe3d0;
@@ -397,6 +400,9 @@ h1, h2, h3, p { margin: 0; }
     --hush: #c4916a; --hush-tint: #33271e; --hush-ink-text: #e8c3a3; --hush-sky: #26201b; --hush-fade: #2b241e; --hush-tile: #3a322b; --hush-ink: #0d0c0b; --hush-on-ink: rgba(255, 250, 240, 0.3);
     --mines: #7fb3bf; --mines-tint: #1f2f33; --mines-ink: #a9d2da; --mines-sky: #1c2628; --mines-fade: #1f2a2c; --mines-bed: #151c1d; --mines-open: #2a2f30; --mines-cover: #4b6265; --mines-cover-edge: #3d5154; --mines-cover-hi: rgba(255, 255, 255, 0.14); --mines-flag: #ef6b56; --mines-pole: #d9d3c8; --mines-mine: #e6e0d6; --mines-boom-bg: #5a2a24; --mn-1: #7fb0ee; --mn-2: #7ccf95; --mn-3: #f08a7c; --mn-4: #a9adf5; --mn-5: #e0a08a; --mn-6: #6fd0cb; --mn-7: #e6e0d6; --mn-8: #a8a197;
     --stars: #99a3f0; --stars-tint: #262a45; --stars-ink: #c3c9f7; --stars-sky: #1d1f2e; --stars-fade: #222436; --stars-r0: #2c2b27; --stars-r1: #232a35; --stars-r2: #33282c; --stars-r3: #25302a; --stars-r4: #2d2836; --stars-r5: #352d22; --stars-grid: rgba(255, 255, 255, 0.08); --stars-wall: #aeb3d6; --stars-star: #f3c04a; --stars-star-edge: #b8860f; --stars-dot: rgba(255, 255, 255, 0.4);
+    --yote: #e5a95c; --yote-tint: #3a2a16; --yote-ink: #f3cf9b; --yote-fade: #2a2219; --yt-sky: #1f1a12; --yt-board: #4a3b24; --yt-hole: #362a18; --yt-hole-deep: #241b0e; --yt-pebble: #e9e4da; --yt-pebble-edge: #8f877a; --yt-stick: #a0683a; --yt-stick-edge: #3d220c;
+    --surakarta: #e38b68; --surakarta-tint: #3a2219; --surakarta-ink: #f4bda5; --surakarta-fade: #2a201b; --sk-sky: #1e1914; --sk-board: #3a2e20; --sk-line: #8d7350; --sk-inner: #d06a45; --sk-outer: #6fa68f; --sk-cowrie: #efe6d3; --sk-cowrie-edge: #9b8565; --sk-stone: #17120f; --sk-stone-edge: #8a7a68;
+    --rects: #7fb3db; --rects-tint: #1c2b38; --rects-ink: #b8d6ee; --rects-sky: #171d22; --rects-fade: #1b2228; --rc-wall: #111417; --rc-1: #1f2e3b; --rc-1-edge: #35536b; --rc-2: #382a21; --rc-2-edge: #5e4535; --rc-3: #24301f; --rc-3-edge: #3d5433; --rc-4: #2d2538; --rc-4-edge: #4b3e60; --rc-5: #35301d; --rc-5-edge: #5a5130; --rc-6: #1d3230; --rc-6-edge: #33554f;
     --harehounds: #a3c26c; --harehounds-tint: #26301a; --harehounds-ink: #cfe3a6; --harehounds-fade: #20251a; --hh-sky: #191c15; --hh-board: #283020; --hh-field: #313b25; --hh-line: #8a9a68; --hh-hound: #b0703f; --hh-hound-edge: #3e1f0b; --hh-hare: #ece6d8; --hh-hare-edge: #6e624f;
     --fanorona: #e8865a; --fanorona-tint: #3b2419; --fanorona-ink: #f6bfa2; --fanorona-fade: #2b211c; --fn-sky: #1f1915; --fn-board: #6b4529; --fn-line: #2c1a0e; --fn-light: #efe5d3; --fn-light-edge: #9c8466; --fn-dark: #1a1410; --fn-dark-edge: #8f7b68;
     --blocks: #e9a25e; --blocks-tint: #3a2a1b; --blocks-ink: #f4c99a; --blocks-sky: #1f1a15; --blocks-fade: #29221b; --nb-wall: #121416; --nb-hair: rgba(255,255,255,.07); --nb-open: #24221f; --nb-1: #26301f; --nb-2: #1f2b33; --nb-3: #3a2d1b; --nb-4: #3a2421; --nb-5: #2c2538; --nb-6: #1d302d; --nb-7: #37311a; --nb-8: #352330; --nb-9: #2b2e22;
@@ -443,6 +449,9 @@ h1, h2, h3, p { margin: 0; }
   --hush: #c4916a; --hush-tint: #33271e; --hush-ink-text: #e8c3a3; --hush-sky: #26201b; --hush-fade: #2b241e; --hush-tile: #3a322b; --hush-ink: #0d0c0b; --hush-on-ink: rgba(255, 250, 240, 0.3);
   --mines: #7fb3bf; --mines-tint: #1f2f33; --mines-ink: #a9d2da; --mines-sky: #1c2628; --mines-fade: #1f2a2c; --mines-bed: #151c1d; --mines-open: #2a2f30; --mines-cover: #4b6265; --mines-cover-edge: #3d5154; --mines-cover-hi: rgba(255, 255, 255, 0.14); --mines-flag: #ef6b56; --mines-pole: #d9d3c8; --mines-mine: #e6e0d6; --mines-boom-bg: #5a2a24; --mn-1: #7fb0ee; --mn-2: #7ccf95; --mn-3: #f08a7c; --mn-4: #a9adf5; --mn-5: #e0a08a; --mn-6: #6fd0cb; --mn-7: #e6e0d6; --mn-8: #a8a197;
   --stars: #99a3f0; --stars-tint: #262a45; --stars-ink: #c3c9f7; --stars-sky: #1d1f2e; --stars-fade: #222436; --stars-r0: #2c2b27; --stars-r1: #232a35; --stars-r2: #33282c; --stars-r3: #25302a; --stars-r4: #2d2836; --stars-r5: #352d22; --stars-grid: rgba(255, 255, 255, 0.08); --stars-wall: #aeb3d6; --stars-star: #f3c04a; --stars-star-edge: #b8860f; --stars-dot: rgba(255, 255, 255, 0.4);
+  --yote: #e5a95c; --yote-tint: #3a2a16; --yote-ink: #f3cf9b; --yote-fade: #2a2219; --yt-sky: #1f1a12; --yt-board: #4a3b24; --yt-hole: #362a18; --yt-hole-deep: #241b0e; --yt-pebble: #e9e4da; --yt-pebble-edge: #8f877a; --yt-stick: #a0683a; --yt-stick-edge: #3d220c;
+  --surakarta: #e38b68; --surakarta-tint: #3a2219; --surakarta-ink: #f4bda5; --surakarta-fade: #2a201b; --sk-sky: #1e1914; --sk-board: #3a2e20; --sk-line: #8d7350; --sk-inner: #d06a45; --sk-outer: #6fa68f; --sk-cowrie: #efe6d3; --sk-cowrie-edge: #9b8565; --sk-stone: #17120f; --sk-stone-edge: #8a7a68;
+  --rects: #7fb3db; --rects-tint: #1c2b38; --rects-ink: #b8d6ee; --rects-sky: #171d22; --rects-fade: #1b2228; --rc-wall: #111417; --rc-1: #1f2e3b; --rc-1-edge: #35536b; --rc-2: #382a21; --rc-2-edge: #5e4535; --rc-3: #24301f; --rc-3-edge: #3d5433; --rc-4: #2d2538; --rc-4-edge: #4b3e60; --rc-5: #35301d; --rc-5-edge: #5a5130; --rc-6: #1d3230; --rc-6-edge: #33554f;
   --harehounds: #a3c26c; --harehounds-tint: #26301a; --harehounds-ink: #cfe3a6; --harehounds-fade: #20251a; --hh-sky: #191c15; --hh-board: #283020; --hh-field: #313b25; --hh-line: #8a9a68; --hh-hound: #b0703f; --hh-hound-edge: #3e1f0b; --hh-hare: #ece6d8; --hh-hare-edge: #6e624f;
   --fanorona: #e8865a; --fanorona-tint: #3b2419; --fanorona-ink: #f6bfa2; --fanorona-fade: #2b211c; --fn-sky: #1f1915; --fn-board: #6b4529; --fn-line: #2c1a0e; --fn-light: #efe5d3; --fn-light-edge: #9c8466; --fn-dark: #1a1410; --fn-dark-edge: #8f7b68;
   --blocks: #e9a25e; --blocks-tint: #3a2a1b; --blocks-ink: #f4c99a; --blocks-sky: #1f1a15; --blocks-fade: #29221b; --nb-wall: #121416; --nb-hair: rgba(255,255,255,.07); --nb-open: #24221f; --nb-1: #26301f; --nb-2: #1f2b33; --nb-3: #3a2d1b; --nb-4: #3a2421; --nb-5: #2c2538; --nb-6: #1d302d; --nb-7: #37311a; --nb-8: #352330; --nb-9: #2b2e22;
@@ -719,3 +728,23 @@ section:last-of-type > .set-card { border-bottom: 0; }
 .hh-dot { animation: hh-dot 1200ms ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
 @keyframes hh-dot { 50% { transform: scale(1.35); opacity: .6; } }
 @media (prefers-reduced-motion: reduce) { .hh-hop, .hh-dot { animation: none; } }
+
+.rc-in { animation: rc-in 220ms ease-out; }
+@keyframes rc-in { from { opacity: .3; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .rc-in { animation: none; } }
+
+.sk-land { animation: sk-land 300ms cubic-bezier(.3,1.4,.6,1); transform-box: fill-box; transform-origin: center; }
+@keyframes sk-land { from { transform: scale(1.15); opacity: .75; } to { transform: none; opacity: 1; } }
+.sk-strike { animation: sk-strike 520ms cubic-bezier(.2,1.5,.5,1); transform-box: fill-box; transform-origin: center; }
+@keyframes sk-strike { 0% { transform: scale(1.5); opacity: .3; } 60% { transform: scale(.92); opacity: 1; } 100% { transform: none; } }
+.sk-dot { animation: sk-dot 1200ms ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes sk-dot { 50% { transform: scale(1.2); opacity: .6; } }
+@media (prefers-reduced-motion: reduce) { .sk-land, .sk-strike, .sk-dot { animation: none; } }
+
+.yt-drop { animation: yt-drop 320ms cubic-bezier(.3,1.5,.6,1); transform-box: fill-box; transform-origin: center; }
+@keyframes yt-drop { from { transform: translateY(-8px) scale(1.12); opacity: .4; } to { transform: none; opacity: 1; } }
+.yt-gone { animation: yt-gone 520ms ease-in forwards; transform-box: fill-box; transform-origin: center; }
+@keyframes yt-gone { to { transform: scale(.4); opacity: 0; } }
+.yt-dot { animation: yt-dot 1200ms ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes yt-dot { 50% { transform: scale(1.25); opacity: .6; } }
+@media (prefers-reduced-motion: reduce) { .yt-drop, .yt-gone, .yt-dot { animation: none; } .yt-gone { opacity: 0; } }

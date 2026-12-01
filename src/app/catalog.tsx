@@ -460,6 +460,33 @@ export const CATALOG: CatalogEntry[] = [
       </svg>
     ),
   },
+  {
+    id: 'rects', origin: { place: 'Japan', region: 'Asia', year: 1989 }, family: 'Regions', name: "Rectangles", kind: 'puzzle', tagline: "Split the grid into boxes of the right size.",
+    color: 'var(--rects)', tint: 'var(--rects-tint)', inkColor: 'var(--rects-ink)', ready: true,
+    icon: (
+      <svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true">
+        <rect x="3" y="3" width="34" height="34" rx="9" fill="#d8d3ca" /><rect x="5" y="5" width="18" height="12" rx="4" fill="#d9e8f3" /><rect x="25" y="5" width="10" height="30" rx="4" fill="#f4e0d2" /><rect x="5" y="19" width="18" height="16" rx="4" fill="#e3eedc" /><text x="14" y="14" textAnchor="middle" fontSize="8" fontWeight="700" fill="#2c5878">6</text><text x="30" y="23" textAnchor="middle" fontSize="8" fontWeight="700" fill="#2c5878">5</text><text x="14" y="30" textAnchor="middle" fontSize="8" fontWeight="700" fill="#2c5878">8</text>
+      </svg>
+    ),
+  },
+  {
+    id: 'surakarta', origin: { place: 'Java, Indonesia', region: 'Asia', year: 1800 }, family: 'Others', name: "Surakarta", kind: 'game', tagline: "Capture by riding the corner loops.",
+    color: 'var(--surakarta)', tint: 'var(--surakarta-tint)', inkColor: 'var(--surakarta-ink)', ready: true,
+    icon: (
+      <svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true">
+        <rect x="2" y="2" width="36" height="36" rx="9" fill="#e6d2b0" /><path d="M13 15v15M27 15v15M10 18h20M10 27h20" stroke="#a34a2b" strokeWidth="1.6" strokeLinecap="round" /><path d="M13 15A3 3 0 1 0 10 18M27 15A3 3 0 1 1 30 18M13 30A3 3 0 1 1 10 27M27 30A3 3 0 1 0 30 27" fill="none" stroke="#a34a2b" strokeWidth="1.6" /><circle cx="13" cy="18" r="3" fill="#f4ead8" stroke="#9b8565" strokeWidth="0.8" /><circle cx="27" cy="27" r="3" fill="#2e2722" />
+      </svg>
+    ),
+  },
+  {
+    id: 'yote', origin: { place: 'Senegal', region: 'Africa', year: 1800 }, family: 'Others', name: "Yot\u00e9", kind: 'game', tagline: "Place, step and jump; every capture takes two.",
+    color: 'var(--yote)', tint: 'var(--yote-tint)', inkColor: 'var(--yote-ink)', ready: true,
+    icon: (
+      <svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true">
+        <rect x="2" y="6" width="36" height="28" rx="8" fill="#e8cf9c" /><g fill="#cfae74"><circle cx="9" cy="13" r="3.4" /><circle cx="20" cy="13" r="3.4" /><circle cx="31" cy="13" r="3.4" /><circle cx="9" cy="27" r="3.4" /><circle cx="20" cy="27" r="3.4" /><circle cx="31" cy="27" r="3.4" /></g><ellipse cx="9" cy="13" rx="3.4" ry="2.8" fill="#f0ece4" stroke="#9a9286" strokeWidth="0.7" /><ellipse cx="20" cy="27" rx="3.4" ry="2.8" fill="#f0ece4" stroke="#9a9286" strokeWidth="0.7" /><rect x="27" y="11.8" width="8" height="2.6" rx="1.3" fill="#7a4a22" transform="rotate(-35 31 13)" /><rect x="16" y="11.8" width="8" height="2.6" rx="1.3" fill="#7a4a22" transform="rotate(-35 20 13)" />
+      </svg>
+    ),
+  },
 ];
 
 export const PUZZLE_FAMILIES = ['Placement', 'Shading', 'Deduction', 'Loops and lines', 'Numbers', 'Regions'];
