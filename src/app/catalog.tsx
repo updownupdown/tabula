@@ -487,6 +487,24 @@ export const CATALOG: CatalogEntry[] = [
       </svg>
     ),
   },
+  {
+    id: 'numpath', origin: { place: 'Israel', region: 'Middle East', year: 2008 }, family: 'Loops and lines', name: "Number Path", kind: 'puzzle', tagline: "One chain of numbers, each touching the next.",
+    color: 'var(--numpath)', tint: 'var(--numpath-tint)', inkColor: 'var(--numpath-ink)', ready: true,
+    icon: (
+      <svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true">
+        <rect x="3" y="3" width="34" height="34" rx="9" fill="#dcd6cc" /><path d="M11 11L20 11L29 20L20 29L11 29" fill="none" stroke="#9fd0b8" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" /><circle cx="11" cy="11" r="5" fill="#2e7d63" /><circle cx="29" cy="20" r="5" fill="#d8ece2" /><circle cx="11" cy="29" r="5" fill="#2e7d63" /><text x="11" y="14" textAnchor="middle" fontSize="8" fontWeight="700" fill="#fff">1</text><text x="29" y="23" textAnchor="middle" fontSize="8" fontWeight="700" fill="#1f5a46">3</text><text x="11" y="32" textAnchor="middle" fontSize="8" fontWeight="700" fill="#fff">5</text>
+      </svg>
+    ),
+  },
+  {
+    id: 'hnefatafl', origin: { place: 'Scandinavia', region: 'Europe', year: 800 }, family: 'Tafl', name: "Hnefatafl", kind: 'game', tagline: "The king's table: escape to a corner. Norse tafl.",
+    color: 'var(--hnefatafl)', tint: 'var(--hnefatafl-tint)', inkColor: 'var(--hnefatafl-ink)', ready: true,
+    icon: (
+      <svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true">
+        <rect x="2" y="2" width="36" height="36" rx="8" fill="#d8bd8f" /><rect x="3.5" y="3.5" width="6" height="6" rx="1.5" fill="#b99566" /><rect x="30.5" y="3.5" width="6" height="6" rx="1.5" fill="#b99566" /><rect x="3.5" y="30.5" width="6" height="6" rx="1.5" fill="#b99566" /><rect x="30.5" y="30.5" width="6" height="6" rx="1.5" fill="#b99566" /><circle cx="20" cy="20" r="4.6" fill="#e2b23d" stroke="#9c7414" strokeWidth="0.8" /><circle cx="20" cy="13" r="2.8" fill="#f4ecdc" /><circle cx="20" cy="27" r="2.8" fill="#f4ecdc" /><circle cx="13" cy="20" r="2.8" fill="#f4ecdc" /><circle cx="27" cy="20" r="2.8" fill="#f4ecdc" /><circle cx="20" cy="5" r="2.8" fill="#2d3a2f" /><circle cx="5" cy="20" r="2.8" fill="#2d3a2f" /><circle cx="35" cy="20" r="2.8" fill="#2d3a2f" /><circle cx="20" cy="35" r="2.8" fill="#2d3a2f" />
+      </svg>
+    ),
+  },
 ];
 
 export const PUZZLE_FAMILIES = ['Placement', 'Shading', 'Deduction', 'Loops and lines', 'Numbers', 'Regions'];

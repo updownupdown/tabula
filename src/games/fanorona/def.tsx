@@ -114,7 +114,7 @@ function Board({ s, moves: legal, onMove, last, width }: GameBoardProps<FState, 
         {gone.map((g) => <g key={g.k} className="fn-gone" pointerEvents="none"><Piece x={px(g.i)} y={py(g.i) - 1} r={sp * 0.29} side={g.side} /></g>)}
       </svg>
       <div className="muted" style={{ fontSize: 14, minHeight: 20, textAlign: 'center', padding: '0 12px' }}>{hint}</div>
-      {done && legal.length > 0 && <button className="small" onClick={() => onMove(done)}>End turn here</button>}
+      {done && legal.length > 0 && <button className="pill-btn" style={{ background: "var(--accent)", color: "#fff", fontWeight: 600 }} onClick={() => onMove(done)}>End turn here</button>}
     </div>
   );
 }
