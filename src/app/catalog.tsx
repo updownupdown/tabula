@@ -316,6 +316,15 @@ export const CATALOG: CatalogEntry[] = [
       </svg>
     ),
   },
+  {
+    id: 'cages', origin: { place: 'Japan', region: 'Asia', year: 2004 }, family: 'Numbers', name: "Cages", kind: 'puzzle', tagline: "A Latin square with sums and products.",
+    color: 'var(--cages)', tint: 'var(--cages-tint)', inkColor: 'var(--cages-ink)', ready: true,
+    icon: (
+      <svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true">
+        <rect x="3" y="3" width="34" height="34" rx="8" fill="#8a5a2b" /><rect x="5" y="5" width="18" height="14" rx="5" fill="#fffdf8" /><rect x="25" y="5" width="10" height="30" rx="5" fill="#fffdf8" /><rect x="5" y="21" width="18" height="14" rx="5" fill="#fffdf8" /><text x="7.5" y="11.5" fontSize="6" fontWeight="700" fill="#b0602a">7+</text><text x="26.5" y="11.5" fontSize="6" fontWeight="700" fill="#b0602a">2÷</text><text x="7.5" y="27.5" fontSize="6" fontWeight="700" fill="#b0602a">6×</text>
+      </svg>
+    ),
+  },
 ];
 
 export const PUZZLE_FAMILIES = ['Placement', 'Shading', 'Deduction', 'Loops and lines', 'Numbers', 'Regions'];
