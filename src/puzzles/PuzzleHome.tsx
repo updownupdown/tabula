@@ -13,7 +13,7 @@ const BANDS = ['Easy', 'Medium', 'Hard', 'Expert'];
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export function PuzzleHome({ def }: { def: PuzzleDef<any, any> }) {
   const d = useData();
-  const [modal, setModal] = useState<null | 'how' | 'about' | 'settings'>(null);
+  const [modal, setModal] = useState<null | 'how' | 'settings'>(null);
   const recs = d.puzzles[def.id] ?? {};
   const used = d.techniques[def.id] ?? {};
   const all = def.pack.puzzles;
@@ -58,7 +58,7 @@ export function PuzzleHome({ def }: { def: PuzzleDef<any, any> }) {
         accent={def.theme.accent}
         next={{ label: `No. ${next}`, href: `#/${def.id}/${next}` }}
         onHowTo={() => setModal('how')}
-        onAbout={() => setModal('about')}
+        about={<def.About />}
         onSettings={def.options?.length ? () => setModal('settings') : undefined}
       />
       {modal === 'how' && (
@@ -83,7 +83,6 @@ export function PuzzleHome({ def }: { def: PuzzleDef<any, any> }) {
           </ol>
         </Modal>
       )}
-      {modal === 'about' && <Modal onClose={() => setModal(null)} title={`About ${def.name}`}><div className="about"><def.About /></div></Modal>}
       {modal === 'settings' && <SettingsModal puzzle={def} onClose={() => setModal(null)} />}
     </>
   );

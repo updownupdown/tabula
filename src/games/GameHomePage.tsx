@@ -9,7 +9,7 @@ import { GameDef, LEVELS } from './kit';
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export function GameHomePage({ def }: { def: GameDef<any, any> }) {
   const d = useData();
-  const [modal, setModal] = useState<null | 'how' | 'about'>(null);
+  const [modal, setModal] = useState<null | 'how'>(null);
   const rec = gameRecord(d, def.id);
   const beaten = LEVELS.map((_, i) => (rec.results[i]?.w ?? 0) > 0);
   // Suggested opponent: the one you're playing, else the first not yet beaten.
@@ -51,10 +51,9 @@ export function GameHomePage({ def }: { def: GameDef<any, any> }) {
         accent={def.theme.accent}
         next={{ kicker: rec.current ? 'Continue' : 'Play', label: `vs ${LEVELS[suggest].name}`, href: `#/${def.id}/${suggest + 1}` }}
         onHowTo={() => setModal('how')}
-        onAbout={() => setModal('about')}
+        about={<def.About />}
       />
       {modal === 'how' && <Modal onClose={() => setModal(null)} title={`How to play ${def.name}`}><GameDemo def={def} /><def.Rules /></Modal>}
-      {modal === 'about' && <Modal onClose={() => setModal(null)} title={`About ${def.name}`}><div className="about"><def.About /></div></Modal>}
     </>
   );
 }

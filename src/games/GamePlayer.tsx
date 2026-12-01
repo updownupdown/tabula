@@ -163,7 +163,7 @@ function Match({ def, level }: { def: GameDef<any, any>; level: number }) {
         <div style={{ fontWeight: 600, fontSize: 15 }}>{label}</div>
         {extra && <div className="muted num" style={{ fontSize: 13 }}>{extra}</div>}
       </div>
-      {active && (side === you ? <span className="gp-turn">Your move</span> : <span className="gp-turn think"><i /><i /><i /></span>)}
+      {active && (side === you ? <span className="gp-turn">Your move</span> : <span className="gp-turn think" aria-label="Thinking">Thinking <i /><i /><i /></span>)}
     </div>
   );
 

@@ -68,6 +68,7 @@ function Game({ n }: { n: number }) {
   const ls = useMemo(() => lines(p), [p]);
   const sol = useMemo(() => solutionBoard(pp), [pp]);
   const data = useData();
+  const timer = data.settings.showTimer !== false;
   const { settings } = data;
   const rec0 = useMemo(() => record(getData(), 'tents', n), [n]);
 
@@ -78,6 +79,23 @@ function Game({ n }: { n: number }) {
     return { b, mask };
   });
   const board = state.b;
+  // Trees give a small rustle when a tent is pitched beside them.
+  const prevBoard = useRef(board);
+  const sway = useRef<Record<number, number>>({});
+  if (prevBoard.current !== board) {
+    const before = prevBoard.current;
+    for (let i = 0; i < board.length; i++) {
+      if (board[i] !== TENT || before[i] === TENT) continue;
+      const r = Math.floor(i / p.cols), c = i % p.cols;
+      for (const [dr, dc] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) {
+        const rr = r + dr, cc = c + dc;
+        if (rr < 0 || cc < 0 || rr >= p.rows || cc >= p.cols) continue;
+        const t = rr * p.cols + cc;
+        if (board[t] === TREE) sway.current[t] = (sway.current[t] ?? 0) + 1;
+      }
+    }
+    prevBoard.current = board;
+  }
   const setBoard = (b: Board) => setState({ b, mask: new Uint8Array(b.length) });
   const [preview, setPreview] = useState<Board | null>(null);
   const [past, setPast] = useState<St[]>([]);
@@ -370,8 +388,8 @@ function Game({ n }: { n: number }) {
 
       <div style={{ display: 'flex', justifyContent: 'center', gap: 10, alignItems: 'center' }}>
         <span className="chip" style={{ background: 'var(--tents-tint)', color: 'var(--tents-ink)' }}>{GRADE_NAMES[pp.grade]}</span>
-        <span className="num muted" style={{ fontSize: 13 }}>{fmt(elapsed)}</span>
-        <span className="muted" style={{ fontSize: 13 }}>·</span>
+        {timer && <><span className="num muted" style={{ fontSize: 13 }}>{fmt(elapsed)}</span>
+        <span className="muted" style={{ fontSize: 13 }}>·</span></>}
         <span className="num muted" style={{ fontSize: 13 }}>{placed} of {p.trees.length} tents</span>
       </div>
 
@@ -404,9 +422,12 @@ function Game({ n }: { n: number }) {
                     className={`cell${highlight.has(i) ? ' hl' : ''}`}
                     style={{ background: bg, boxShadow: `inset ${c ? 1 : 0}px ${r ? 1 : 0}px 0 var(--line)`, transition: 'background 160ms' }}
                   >
-                    {v === TREE && <Tree size={cell * 0.84} />}
-                    {v === TENT && <span className="pop" style={{ display: 'flex' }}><Tent size={cell * 0.82} /></span>}
-                    {v === GRASS && <Grass size={cell * 0.7} />}
+                    {v === TREE && (
+                      <span key={sway.current[i] ?? 0} className={solved ? 'tree-wave' : sway.current[i] ? 'tree-sway' : undefined}
+                        style={{ display: 'flex', animationDelay: solved ? `${(r + c) * 55}ms` : undefined }}><Tree size={cell * 0.84} /></span>
+                    )}
+                    {v === TENT && <span className="tent-pitch" style={{ display: 'flex' }}><Tent size={cell * 0.82} /></span>}
+                    {v === GRASS && <span className="grass-grow" style={{ display: 'flex' }}><Grass size={cell * 0.7} /></span>}
                   </div>
                 );
               }),
@@ -420,7 +441,7 @@ function Game({ n }: { n: number }) {
       )}
 
       {solved && (
-        <ResultCard cardRef={cardRef} name="Tents" n={n} time={fmt(elapsed)} hints={rec.hints} mistakes={rec.mistakes}
+        <ResultCard cardRef={cardRef} name="Tents" n={n} time={timer ? fmt(elapsed) : null} hints={rec.hints} mistakes={rec.mistakes}
           mastered={newTechs.length ? { title: `Mastered: ${newTechs.join(', ')}`, sub: `${masteredCount} of 7 Tents techniques mastered` } : null}
           theme={{ accent: 'var(--tents)', tint: 'var(--tents-tint)', ink: 'var(--tents-ink)' }} listHref="#/tents" next={next} nextHref={next ? `#/tents/${next}` : null} />
       )}

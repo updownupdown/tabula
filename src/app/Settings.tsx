@@ -80,6 +80,7 @@ export function SettingsModal({ onClose, game, puzzle }: { onClose: () => void; 
           ))}
         </div>
         <Toggle label="Sound" sub="Soft taps and a gentle chord when you finish." on={settings.sound} onChange={(v) => set('sound', v)} />
+        <Toggle label="Show timer" sub="A clock while you play, and your time when you finish." on={settings.showTimer !== false} onChange={(v) => set('showTimer', v)} />
       </Group>
       <AppVersion />
       <p className="muted" style={{ fontSize: 15, marginTop: 14, paddingInline: 4 }}>Progress is saved on this device.</p>

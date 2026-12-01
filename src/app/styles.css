@@ -349,6 +349,8 @@ h1, h2, h3, p { margin: 0; }
   --hush-tint: #f1e5d8; --hush-ink-text: #5e3c20; --hush-sky: #f2e8dc; --hush-fade: #ebdfd0; --hush-tile: #fffaf3; --hush-ink: #2e2925; --hush-on-ink: rgba(255, 250, 240, 0.42);
   --mines-tint: #dfeaec; --mines-ink: #2c5560; --mines-sky: #e3ecec; --mines-fade: #d7e3e4; --mines-bed: #d3dcdb; --mines-open: #f3f0e8; --mines-cover: #aac1c3; --mines-cover-edge: #95aeb1; --mines-cover-hi: rgba(255, 255, 255, 0.45); --mines-flag: #d0503e; --mines-pole: #3a3632; --mines-mine: #2a2724; --mines-boom-bg: #f3d4cc; --mn-1: #2f68b0; --mn-2: #2e8550; --mn-3: #c4473c; --mn-4: #3a3f94; --mn-5: #8e3a2c; --mn-6: #23807e; --mn-7: #3a3632; --mn-8: #7a746c;
   --stars-tint: #e2e4f4; --stars-ink: #353f88; --stars-sky: #e6e7f3; --stars-fade: #dcdeef; --stars-r0: #f6efdc; --stars-r1: #d9ecef; --stars-r2: #f5e0e6; --stars-r3: #e1eedc; --stars-r4: #e9e1f5; --stars-r5: #f8e4cf; --stars-grid: rgba(40, 44, 80, 0.12); --stars-wall: #3b3f5c; --stars-star: #f0b83a; --stars-star-edge: #c58a14; --stars-dot: rgba(40, 44, 80, 0.4);
+  --isl: #2f7bb0; --isl-tint: #dcebf5; --isl-ink: #245a80; --isl-sky: #e3eef3; --isl-fade: #d8e7ee; --isl-sea: #5d9ccb; --isl-wave: rgba(255, 255, 255, 0.45); --isl-sand: #f4e6c4; --isl-dot: #b48a4a;
+  --bin: #3f6fb8; --bin-tint: #e0e8f5; --bin-ink: #2d5596; --bin-sky: #ece8e1; --bin-fade: #e3ded5; --bin-zero: #f7d3ac; --bin-one: #bcd1ef; --bin-zero-ink: #8a4a12; --bin-one-ink: #1f4680; --bin-tile: #fbf8f2;
   --np: #2f6f62; --np-tint: #dcece7; --np-ink: #22574c; --np-sky: #e5eee9; --np-fade: #d9e6e0; --np-tile: #fbfaf5; --np-tile-2: #eef3ef;
   --dots: #df5a45; --dots-tint: #f8e1db; --dots-ink: #b0402e; --dots-sky: #f5ebe3; --dots-fade: #eee0d6; --dots-paper: #fffdf8; --dots-dot: #3a3632; --dots-hint: rgba(58, 54, 50, 0.13); --dots-a: #df5a45; --dots-b: #2a8f8a; --dots-a-tint: #f8d9d1; --dots-b-tint: #d3ece9;
   --hex: #3d6fb6; --hex-tint: #e0e8f4; --hex-ink: #2b5290; --hex-sky: #e7ecf3; --hex-fade: #dde4ee; --hex-bed: #fbf9f4; --hex-cell: #ece7dc; --hex-gap: #fbf9f4; --hex-red: #d6533f; --hex-blue: #3d6fb6;
@@ -374,6 +376,8 @@ h1, h2, h3, p { margin: 0; }
     --hush: #c4916a; --hush-tint: #33271e; --hush-ink-text: #e8c3a3; --hush-sky: #26201b; --hush-fade: #2b241e; --hush-tile: #3a322b; --hush-ink: #0d0c0b; --hush-on-ink: rgba(255, 250, 240, 0.3);
     --mines: #7fb3bf; --mines-tint: #1f2f33; --mines-ink: #a9d2da; --mines-sky: #1c2628; --mines-fade: #1f2a2c; --mines-bed: #151c1d; --mines-open: #2a2f30; --mines-cover: #4b6265; --mines-cover-edge: #3d5154; --mines-cover-hi: rgba(255, 255, 255, 0.14); --mines-flag: #ef6b56; --mines-pole: #d9d3c8; --mines-mine: #e6e0d6; --mines-boom-bg: #5a2a24; --mn-1: #7fb0ee; --mn-2: #7ccf95; --mn-3: #f08a7c; --mn-4: #a9adf5; --mn-5: #e0a08a; --mn-6: #6fd0cb; --mn-7: #e6e0d6; --mn-8: #a8a197;
     --stars: #99a3f0; --stars-tint: #262a45; --stars-ink: #c3c9f7; --stars-sky: #1d1f2e; --stars-fade: #222436; --stars-r0: #2c2b27; --stars-r1: #232a35; --stars-r2: #33282c; --stars-r3: #25302a; --stars-r4: #2d2836; --stars-r5: #352d22; --stars-grid: rgba(255, 255, 255, 0.08); --stars-wall: #aeb3d6; --stars-star: #f3c04a; --stars-star-edge: #b8860f; --stars-dot: rgba(255, 255, 255, 0.4);
+    --isl: #79b6e2; --isl-tint: #1c2b37; --isl-ink: #f4e6c4; --isl-sky: #1a232a; --isl-fade: #1d2830; --isl-sea: #2f6188; --isl-wave: rgba(255, 255, 255, 0.25); --isl-sand: #5a4c33; --isl-dot: #e0c48c;
+    --bin: #85aef0; --bin-tint: #1f2939; --bin-ink: #b9d0f5; --bin-sky: #23211e; --bin-fade: #29261f; --bin-zero: #6b4a2a; --bin-one: #2f4a72; --bin-zero-ink: #ffd2a6; --bin-one-ink: #cfe0fb; --bin-tile: #2e2c29;
     --np: #6cc0ad; --np-tint: #1d302b; --np-ink: #a5dccf; --np-sky: #1b2523; --np-fade: #1f2a27; --np-tile: #2e3633; --np-tile-2: #252d2a;
     --dots: #f07a64; --dots-tint: #3a2420; --dots-ink: #f6ad9e; --dots-sky: #251f1c; --dots-fade: #2b2420; --dots-paper: #2a2826; --dots-dot: #e6e0d6; --dots-hint: rgba(230, 224, 214, 0.14); --dots-a: #f07a64; --dots-b: #4cbab3; --dots-a-tint: #4a2a24; --dots-b-tint: #1f3e3b;
     --hex: #7ea8e8; --hex-tint: #1f2a3a; --hex-ink: #b4cdf2; --hex-sky: #1b2029; --hex-fade: #1f252f; --hex-bed: #23262b; --hex-cell: #33373d; --hex-gap: #23262b; --hex-red: #e0644f; --hex-blue: #5288d6;
@@ -399,6 +403,8 @@ h1, h2, h3, p { margin: 0; }
   --hush: #c4916a; --hush-tint: #33271e; --hush-ink-text: #e8c3a3; --hush-sky: #26201b; --hush-fade: #2b241e; --hush-tile: #3a322b; --hush-ink: #0d0c0b; --hush-on-ink: rgba(255, 250, 240, 0.3);
   --mines: #7fb3bf; --mines-tint: #1f2f33; --mines-ink: #a9d2da; --mines-sky: #1c2628; --mines-fade: #1f2a2c; --mines-bed: #151c1d; --mines-open: #2a2f30; --mines-cover: #4b6265; --mines-cover-edge: #3d5154; --mines-cover-hi: rgba(255, 255, 255, 0.14); --mines-flag: #ef6b56; --mines-pole: #d9d3c8; --mines-mine: #e6e0d6; --mines-boom-bg: #5a2a24; --mn-1: #7fb0ee; --mn-2: #7ccf95; --mn-3: #f08a7c; --mn-4: #a9adf5; --mn-5: #e0a08a; --mn-6: #6fd0cb; --mn-7: #e6e0d6; --mn-8: #a8a197;
   --stars: #99a3f0; --stars-tint: #262a45; --stars-ink: #c3c9f7; --stars-sky: #1d1f2e; --stars-fade: #222436; --stars-r0: #2c2b27; --stars-r1: #232a35; --stars-r2: #33282c; --stars-r3: #25302a; --stars-r4: #2d2836; --stars-r5: #352d22; --stars-grid: rgba(255, 255, 255, 0.08); --stars-wall: #aeb3d6; --stars-star: #f3c04a; --stars-star-edge: #b8860f; --stars-dot: rgba(255, 255, 255, 0.4);
+  --isl: #79b6e2; --isl-tint: #1c2b37; --isl-ink: #f4e6c4; --isl-sky: #1a232a; --isl-fade: #1d2830; --isl-sea: #2f6188; --isl-wave: rgba(255, 255, 255, 0.25); --isl-sand: #5a4c33; --isl-dot: #e0c48c;
+  --bin: #85aef0; --bin-tint: #1f2939; --bin-ink: #b9d0f5; --bin-sky: #23211e; --bin-fade: #29261f; --bin-zero: #6b4a2a; --bin-one: #2f4a72; --bin-zero-ink: #ffd2a6; --bin-one-ink: #cfe0fb; --bin-tile: #2e2c29;
   --np: #6cc0ad; --np-tint: #1d302b; --np-ink: #a5dccf; --np-sky: #1b2523; --np-fade: #1f2a27; --np-tile: #2e3633; --np-tile-2: #252d2a;
   --dots: #f07a64; --dots-tint: #3a2420; --dots-ink: #f6ad9e; --dots-sky: #251f1c; --dots-fade: #2b2420; --dots-paper: #2a2826; --dots-dot: #e6e0d6; --dots-hint: rgba(230, 224, 214, 0.14); --dots-a: #f07a64; --dots-b: #4cbab3; --dots-a-tint: #4a2a24; --dots-b-tint: #1f3e3b;
   --hex: #7ea8e8; --hex-tint: #1f2a3a; --hex-ink: #b4cdf2; --hex-sky: #1b2029; --hex-fade: #1f252f; --hex-bed: #23262b; --hex-cell: #33373d; --hex-gap: #23262b; --hex-red: #e0644f; --hex-blue: #5288d6;
@@ -423,8 +429,9 @@ h1, h2, h3, p { margin: 0; }
 .gp-player { display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-radius: 18px; background: var(--card); box-shadow: var(--shadow); transition: box-shadow 200ms; }
 .gp-player.on { box-shadow: inset 0 0 0 2px var(--accent), var(--shadow); }
 .gp-turn { font-size: 13px; font-weight: 600; color: var(--accent-ink); background: var(--accent-tint); padding: 4px 10px; border-radius: 999px; }
-.gp-turn.think { display: inline-flex; gap: 4px; padding: 8px 12px; }
-.gp-turn.think i { width: 6px; height: 6px; border-radius: 3px; background: var(--accent); animation: gpdot 1s ease-in-out infinite; }
+.gp-turn.think { display: inline-flex; align-items: center; gap: 4px; }
+.gp-turn.think i:first-of-type { margin-left: 3px; }
+.gp-turn.think i { width: 4px; height: 4px; border-radius: 2px; background: var(--accent); animation: gpdot 1s ease-in-out infinite; }
 .gp-turn.think i:nth-child(2) { animation-delay: .15s; }
 .gp-turn.think i:nth-child(3) { animation-delay: .3s; }
 @keyframes gpdot { 50% { opacity: .25; transform: translateY(-2px); } }
@@ -434,7 +441,8 @@ h1, h2, h3, p { margin: 0; }
 /* Controls reminder: fades and folds away once the player knows it. */
 .help-line { text-align: center; font-size: 13px; max-height: 40px; overflow: hidden; transition: opacity 600ms ease, max-height 500ms ease 400ms, margin 500ms ease 400ms; }
 .help-line.out { opacity: 0; max-height: 0; margin-block: -7px; pointer-events: none; }
-.set-card { background: var(--sunk); border-radius: 20px; padding: 2px 16px 4px; }
+.set-card { padding: 0 2px 4px; border-bottom: 1px solid var(--line); }
+section:last-of-type > .set-card { border-bottom: 0; }
 .set-card > button[role='switch'] + button[role='switch'] { border-top: 1px solid var(--line) !important; }
 .numpad { animation: enter 240ms cubic-bezier(.2, .8, .2, 1); }
 .result-card { margin-top: auto; width: 100%; background: var(--card); border-radius: 28px; padding: 18px; display: flex; flex-direction: column; gap: 12px; box-shadow: var(--lift); animation: rise 520ms cubic-bezier(.2, .8, .2, 1) 120ms both; }
@@ -457,7 +465,10 @@ h1, h2, h3, p { margin: 0; }
 .shade-in { animation: zoom 160ms ease-out; transform-box: fill-box; transform-origin: center; }
 .mines-open { animation: mines-open 260ms ease-out both; transform-box: fill-box; transform-origin: center; }
 @keyframes mines-open { from { opacity: 0; transform: scale(0.82); } }
-.mines-flag { animation: zoom 160ms ease-out; transform-box: fill-box; transform-origin: bottom center; }
+.mines-flag { animation: mines-plant 420ms cubic-bezier(.3, 1.3, .5, 1) both; transform-box: fill-box; transform-origin: bottom center; }
+@keyframes mines-plant { 0% { transform: translateY(-70%); opacity: 0; } 55% { transform: translateY(4%) scaleY(0.94); opacity: 1; } 100% { transform: none; } }
+.mines-ring { animation: mines-ring 620ms ease-out forwards; transform-box: fill-box; transform-origin: center; opacity: 0; }
+@keyframes mines-ring { 0% { transform: scale(0.5); opacity: 0.55; } 100% { transform: scale(2.1); opacity: 0; } }
 .mines-burst { animation: mines-burst 420ms ease-out; transform-box: fill-box; transform-origin: center; }
 @keyframes mines-burst { from { transform: scale(0.3); opacity: 0; } 60% { transform: scale(1.15); } }
 .star-pop { animation: star-pop 280ms cubic-bezier(.2, 1.4, .4, 1); transform-box: fill-box; transform-origin: center; }
@@ -497,3 +508,33 @@ h1, h2, h3, p { margin: 0; }
 .try-text .kicker { font-size: 10.5px; letter-spacing: .1em; text-transform: uppercase; font-weight: 600; }
 .try-text .title { font-size: 17px; font-weight: 600; margin-top: 2px; }
 .try-text .sub { font-size: 12.5px; color: var(--muted); line-height: 1.35; margin-top: 2px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+.bin-in { animation: zoom 140ms ease-out; transform-box: fill-box; transform-origin: center; }
+/* Tents: a tent is pitched up from the ground, grass grows up, trees rustle. */
+.tent-pitch { animation: tent-pitch 340ms cubic-bezier(.3, 1.35, .5, 1) both; transform-origin: 50% 88%; }
+@keyframes tent-pitch { 0% { transform: scale(0.7, 0.05); opacity: 0; } 60% { opacity: 1; } }
+.grass-grow { animation: grass-grow 260ms cubic-bezier(.3, 1.3, .5, 1) both; transform-origin: 50% 80%; }
+@keyframes grass-grow { 0% { transform: scaleY(0.1); opacity: 0; } }
+.tree-sway { animation: tree-sway 620ms ease-in-out; transform-origin: 50% 92%; }
+@keyframes tree-sway { 25% { transform: rotate(-4deg); } 55% { transform: rotate(2.5deg); } 80% { transform: rotate(-1deg); } }
+.tree-wave { animation: tree-sway 820ms ease-in-out both; transform-origin: 50% 92%; }
+@media (prefers-reduced-motion: reduce) { .tent-pitch, .grass-grow, .tree-sway, .tree-wave, .mines-flag, .mines-ring, .star-pop { animation: none !important; } }
+/* Game home: room to breathe. Sections 25px apart, difficulty blocks 15px. */
+.gh-body { gap: 15px; padding-top: 25px; }
+.gh-progress { margin-bottom: 10px; padding-bottom: 0; }
+.gh-hero .text { border: 0; background: transparent; text-align: left; padding: 0; color: inherit; font: inherit; right: 64px; cursor: pointer; }
+.gh-info { position: absolute; right: 16px; bottom: 18px; width: 36px; height: 36px; border-radius: 18px; color: #fff; display: flex; align-items: center; justify-content: center; pointer-events: none; box-shadow: 0 6px 16px -6px rgba(0, 0, 0, 0.35); }
+.gh-info svg { width: 20px; height: 20px; }
+.about-layer { position: fixed; inset: 0; z-index: 60; background: rgba(20, 18, 15, 0); transition: background 380ms ease; display: flex; padding: calc(env(safe-area-inset-top) + 12px) 12px calc(env(safe-area-inset-bottom) + 12px); }
+.about-layer.on { background: rgba(20, 18, 15, 0.38); }
+.about-card { position: relative; flex: 1; max-width: 480px; margin: 0 auto; border-radius: 28px; overflow: hidden auto; transform-origin: 0 0; box-shadow: 0 30px 70px -24px rgba(0, 0, 0, 0.5); overscroll-behavior: contain; }
+.about-art { position: relative; height: 260px; overflow: hidden; }
+.about-art > svg { position: absolute; inset: 0; width: 100%; height: 300px; }
+.about-art .fade { position: absolute; inset: 0; }
+.about-close { position: absolute; top: 12px; right: 12px; background: color-mix(in srgb, var(--card) 72%, transparent); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+.about-text { padding: 0 24px 32px; margin-top: -54px; position: relative; opacity: 0; transform: translateY(10px); transition: opacity 320ms ease 120ms, transform 420ms cubic-bezier(.2, .85, .25, 1) 120ms; }
+.about-text.on { opacity: 1; transform: none; }
+.about-text .kicker { font-size: 12px; letter-spacing: .12em; text-transform: uppercase; font-weight: 600; }
+.about-text h2 { font-size: 40px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.05; margin: 2px 0 16px; }
+.about-text .about { color: var(--ink); }
+.about-text .about p:first-child { font-size: 19px; line-height: 1.45; color: var(--about-lead); font-weight: 500; }

@@ -95,9 +95,16 @@ function search<S, M>(def: Engine<S, M>, s: S, depth: number, alpha: number, bet
   return best;
 }
 
-function rootValues<S, M>(def: Engine<S, M>, s: S, depth: number, deadline: number): { m: M; v: number }[] {
+function rootValues<S, M>(def: Engine<S, M>, s: S, depth: number, deadline: number, prev?: { m: M; v: number }[]): { m: M; v: number }[] {
   let ms = def.candidates ? def.candidates(s) : def.moves(s);
   if (def.order) ms = def.order(s, ms);
+  // Search the moves that looked best last time first: alpha-beta then cuts far more.
+  if (prev) {
+    const sign = def.turn(s) === 0 ? 1 : -1;
+    const score = new Map(prev.map((x) => [JSON.stringify(x.m), x.v * sign]));
+    const at = (m: M) => score.get(JSON.stringify(m)) ?? -Infinity;
+    ms = ms.slice().sort((a, b) => at(b) - at(a));
+  }
   const nodes = { n: 0 };
   return ms.map((m) => ({ m, v: search(def, def.play(s, m), depth - 1, -Infinity, Infinity, 1, deadline, nodes) }));
 }
@@ -114,13 +121,13 @@ export function chooseMove<S, M>(def: Engine<S, M>, s: S, level: number, rnd = M
   const plan = [
     { depth: 2, ms: 400, slack: 0.35 },
     { depth: 3, ms: 700, slack: 0.08 },
-    { depth: 6, ms: 1200, slack: 0 },
-    { depth: 12, ms: 2200, slack: 0 },
+    { depth: 6, ms: 1800, slack: 0 },
+    { depth: 14, ms: 4000, slack: 0 },
   ][level] ?? { depth: 3, ms: 700, slack: 0 };
   const deadline = Date.now() + plan.ms;
   let vals = rootValues(def, s, 1, Infinity);
   for (let d = 2; d <= plan.depth; d++) {
-    try { vals = rootValues(def, s, d, deadline); } catch (e) { if (e instanceof Timeout) break; throw e; }
+    try { vals = rootValues(def, s, d, deadline, vals); } catch (e) { if (e instanceof Timeout) break; throw e; }
   }
   const scored = vals.map((x) => ({ m: x.m, v: x.v * sign })).sort((a, b) => b.v - a.v);
   const top = scored[0].v;

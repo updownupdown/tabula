@@ -40,7 +40,7 @@ export const TentsArt = () => (
 
 export function TentsList() {
   const d = useData();
-  const [modal, setModal] = useState<null | 'how' | 'about' | 'settings'>(null);
+  const [modal, setModal] = useState<null | 'how' | 'settings'>(null);
   const recs = d.puzzles.tents ?? {};
   const used = d.techniques.tents ?? {};
   const next = PACK.puzzles.find((p) => !recs[p.n]?.solved)?.n ?? 1;
@@ -92,7 +92,7 @@ export function TentsList() {
         accent="var(--tents)"
         next={{ label: `No. ${next}`, href: `#/tents/${next}` }}
         onHowTo={() => setModal('how')}
-        onAbout={() => setModal('about')}
+        about={<TentsAbout />}
         onSettings={() => setModal('settings')}
       />
       {modal === 'how' && (
@@ -117,16 +117,17 @@ export function TentsList() {
           </ol>
         </Modal>
       )}
-      {modal === 'about' && (
-        <Modal onClose={() => setModal(null)} title="About Tents">
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 12, fontSize: 15, lineHeight: 1.5, color: 'var(--ink-2)' }}>
-            <p>Tents was invented by Léon Balmaekers in the Netherlands in 1989 and first appeared in the Dutch puzzle magazine Breinbrekers. It is also known as Tents and Trees.</p>
-            <p>It is a placement puzzle: every tent belongs to one tree, so the counts on the edges and the no-touching rule have to work together. That pairing is what makes it unusual.</p>
-            <p>Every puzzle here has exactly one solution, found by reasoning alone. Numbers run from easiest to hardest, and the difficulty comes from the hardest technique a puzzle needs.</p>
-          </div>
-        </Modal>
-      )}
       {modal === 'settings' && <SettingsModal game="tents" onClose={() => setModal(null)} />}
+    </>
+  );
+}
+
+function TentsAbout() {
+  return (
+    <>
+      <p>Tents was invented by Léon Balmaekers in the Netherlands in 1989 and first appeared in the Dutch puzzle magazine Breinbrekers. It is also known as Tents and Trees.</p>
+      <p>It is a placement puzzle: every tent belongs to one tree, so the counts on the edges and the no-touching rule have to work together. That pairing is what makes it unusual.</p>
+      <p>Every puzzle here has exactly one solution, found by reasoning alone. Numbers run from easiest to hardest, and the difficulty comes from the hardest technique a puzzle needs.</p>
     </>
   );
 }

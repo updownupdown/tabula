@@ -37,7 +37,8 @@ export function useWinFlip(solved: boolean, board: RefObject<HTMLElement | null>
 export interface ResultProps {
   name: string;
   n: number;
-  time: string;
+  /** Null when the player hides the timer. */
+  time: string | null;
   hints: number;
   mistakes: number;
   /** A line about techniques mastered, or null. */
@@ -58,7 +59,7 @@ export function ResultCard({ cardRef, ...r }: ResultProps & { cardRef: RefObject
         <span style={{ fontSize: 14, color: r.theme.ink, fontWeight: 500 }}>{r.name} · No. {r.n}</span>
       </div>
       <div style={{ display: 'flex', gap: 8 }}>
-        {[[r.time, 'Time'], [String(r.hints), 'Hints'], [String(r.mistakes), 'Mistakes']].map(([v, l]) => (
+        {([[r.time, 'Time'], [String(r.hints), 'Hints'], [String(r.mistakes), 'Mistakes']].filter(([v]) => v !== null) as string[][]).map(([v, l]) => (
           <div key={l} style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2, padding: '10px 0', borderRadius: 16, background: 'var(--sunk)' }}>
             <span className="num" style={{ fontSize: 21, fontWeight: 600 }}>{v}</span>
             <span className="muted" style={{ fontSize: 12 }}>{l}</span>

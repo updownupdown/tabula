@@ -6,11 +6,14 @@ import { allOpen, applyStep, BOOM, deductions, dig, FLAG, load, MINE, Mines, Min
 
 const pack = lazyPack<MinesData>('mines', () => import('../../packs/mines.json'));
 
-const Flag = ({ x, y, s }: { x: number; y: number; s: number }) => (
-  <g transform={`translate(${x} ${y}) scale(${s / 24})`} className="mines-flag" pointerEvents="none">
-    <path d="M8.5 4.5v15" stroke="var(--mines-pole)" strokeWidth="1.8" strokeLinecap="round" />
-    <path d="M9 4.6l9 3.6-9 3.8z" fill="var(--mines-flag)" strokeLinejoin="round" stroke="var(--mines-flag)" strokeWidth="1" />
-    <path d="M5.5 19.5h6" stroke="var(--mines-pole)" strokeWidth="1.8" strokeLinecap="round" />
+const Flag = ({ x, y, s, plant }: { x: number; y: number; s: number; plant?: boolean }) => (
+  // The animation lives on an inner group so it doesn't replace the placement transform.
+  <g transform={`translate(${x} ${y}) scale(${s / 24})`} pointerEvents="none">
+    <g className={plant ? 'mines-flag' : undefined}>
+      <path d="M11 4.5v15" stroke="var(--mines-pole)" strokeWidth="1.8" strokeLinecap="round" />
+      <path d="M11.5 4.6l8 3.4-8 3.6z" fill="var(--mines-flag)" strokeLinejoin="round" stroke="var(--mines-flag)" strokeWidth="1" />
+      <path d="M8 19.5h6" stroke="var(--mines-pole)" strokeWidth="1.8" strokeLinecap="round" />
+    </g>
   </g>
 );
 
@@ -113,7 +116,12 @@ function Board({ p, st, commit, marks, width, readOnly, opts }: BoardProps<Mines
           <path d={`M${x + 1.5 + rr} ${y + 2.4}H${x + cell - 1.5 - rr}`} stroke="var(--mines-cover-hi)" strokeWidth={1.4} strokeLinecap="round" />
         </g>,
       );
-      if (v === FLAG) els.push(<Flag key={`f${i}`} x={x + cell * 0.17} y={y + cell * 0.15} s={cell * 0.66} />);
+      if (v === FLAG) {
+        const fresh = was[i] !== FLAG && was.length === st.v.length && !readOnly;
+        els.push(<Flag key={`f${i}`} x={x + cell * 0.14} y={y + cell * 0.15} s={cell * 0.68} plant={fresh} />);
+        // A soft ring spreads from the cell, so a flag planted under your thumb is still felt.
+        if (fresh) els.push(<circle key={`r${i}`} cx={x + cell / 2} cy={y + cell / 2} r={cell * 0.5} fill="none" stroke="var(--mines-flag)" strokeWidth={2} className="mines-ring" pointerEvents="none" />);
+      }
       if (v === FLAG && marks.wrong.has(i)) els.push(<rect key={`w${i}`} x={x + 2} y={y + 2} width={cell - 4} height={cell - 4} rx={rr} fill="none" stroke="var(--error)" strokeWidth={2.5} />);
     }
     if (marks.focus.has(i) && !marks.hl.has(i)) els.push(<rect key={`fo${i}`} x={x + 3} y={y + 3} width={cell - 6} height={cell - 6} rx={rr * 0.8} fill="none" stroke="var(--accent)" strokeOpacity={0.6} strokeWidth={2} strokeDasharray="4 3" pointerEvents="none" />);
@@ -135,7 +143,7 @@ function Board({ p, st, commit, marks, width, readOnly, opts }: BoardProps<Mines
 const Tile = ({ x, y, kind, n }: { x: number; y: number; kind: 'cover' | 'open' | 'flag'; n?: number }) => (
   <g>
     <rect x={x} y={y} width={20} height={20} rx={4} fill={kind === 'open' ? 'var(--mines-open)' : 'var(--mines-cover)'} stroke="var(--mines-cover-edge)" />
-    {kind === 'flag' && <Flag x={x + 3} y={y + 3} s={14} />}
+    {kind === 'flag' && <Flag x={x + 2} y={y + 3} s={15} />}
     {n ? <text x={x + 10} y={y + 10.5} textAnchor="middle" dominantBaseline="central" fontSize={12} fontWeight={700} fill={`var(--mn-${n})`}>{n}</text> : null}
   </g>
 );
