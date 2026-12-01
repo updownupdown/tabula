@@ -172,6 +172,7 @@ export const pearls: PuzzleDef<PearlsData, Pearls> = {
   pack,
   load: (e) => load(e.d),
   sizeLabel: (p) => `${p.size}×${p.size}`,
+  count: (p, st) => { const ps = p.pearls.map((k, i) => [k, i]).filter(([k]) => k > 0); return `${ps.filter(([, i]) => p.dir[i].some((e) => e >= 0 && st.v[e] === 1)).length} of ${ps.length} pearls on the loop`; },
   empty: (p) => ({ v: new Uint8Array(p.nE) }),
   wrong: (_p, st, sol) => { const w: number[] = []; st.v.forEach((x, e) => { if ((x === 1 && sol[e] !== 1) || (x === 2 && sol[e] === 1)) w.push(e); }); return w; },
   solved: (_p, st, sol) => st.v.every((x, e) => (x === 1) === (sol[e] === 1)),

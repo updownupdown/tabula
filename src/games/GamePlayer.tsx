@@ -1,7 +1,7 @@
 import { PlayHeader } from '../app/PlayHeader';
 import { GameDemo } from '../app/Demo';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Back, Help, Undo } from '../app/icons';
+import { Arrow, Back, Help, Undo } from '../app/icons';
 import { Modal } from '../app/Settings';
 import { haptic, sound } from '../app/sound';
 import { gameRecord, getData, setGame } from '../app/store';
@@ -39,6 +39,9 @@ function useWidth() {
   return w;
 }
 
+/** A small cup for a win, and a plain flag for a loss or draw. */
+const Cup = () => (<span className="rc-mark win"><svg width="28" height="28" viewBox="0 0 30 30" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 5h12v6a6 6 0 01-12 0zM9 7H5v2a4 4 0 004 4M21 7h4v2a4 4 0 01-4 4M15 17v5M10 25h10" /></svg></span>);
+const Flag = () => (<span className="rc-mark"><svg width="28" height="28" viewBox="0 0 30 30" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M8 25V6M8 6h13l-3 4 3 4H8" /></svg></span>);
 const NewIcon = () => (<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7" /><path d="M20 4v7h-7" /></svg>);
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -60,7 +63,7 @@ function Match({ def, level }: { def: GameDef<any, any>; level: number }) {
       const hist = [s];
       for (const m of rec.current.moves) {
         const legal = def.moves(s).find((x: M) => def.same(x, m));
-        if (!legal) break;
+        if (legal === undefined) break;
         s = def.play(s, legal);
         hist.push(s);
       }
@@ -83,6 +86,7 @@ function Match({ def, level }: { def: GameDef<any, any>; level: number }) {
   const dice = useMemo(() => (def.outcome(s) ? null : def.chance?.(s) ?? null), [s, def]);
   const legal = yourTurn && !thinking && !dice ? def.moves(s) : [];
   const recorded = useRef(false);
+  const [tally, setTally] = useState<{ w: number; l: number; d: number } | null>(null);
 
   // Save the game as it goes.
   useEffect(() => {
@@ -102,6 +106,7 @@ function Match({ def, level }: { def: GameDef<any, any>; level: number }) {
       r.results[level] = x;
       r.current = undefined;
     });
+    setTally(gameRecord(getData(), def.id).results[level] ?? null);
     if (over.winner === you) { sound.solved(); haptic(20); }
   }, [over, def.id, level, you]);
 
@@ -176,7 +181,8 @@ function Match({ def, level }: { def: GameDef<any, any>; level: number }) {
   const Board = def.Board;
   const Sw = def.Swatch;
   const avail = Math.min(width, 480) - 24;
-  const nextLevel = level < 3 ? level + 1 : null;
+  const rec = tally ?? gameRecord(getData(), def.id).results[level] ?? { w: 0, l: 0, d: 0 };
+  const yourMoves = hist.slice(0, -1).filter((h) => def.turn(h) === you && !def.chance?.(h)).length;
 
   const player = (side: Side, label: string, active: boolean, extra?: string) => (
     <div className={`gp-player${active ? ' on' : ''}`}>
@@ -198,19 +204,26 @@ function Match({ def, level }: { def: GameDef<any, any>; level: number }) {
         {player(you, `You · ${def.sides[you]}`, !over && toMove === you, st?.you)}
         {player((1 - you) as Side, `Opponent · ${def.sides[1 - you]}`, !over && toMove !== you, st?.them)}
       </div>
-      <div className="board-wrap gp-board" style={{ flexDirection: 'column', marginInline: -4 }}>
+      <div className={`board-wrap gp-board${over ? " over" : ""}`} style={{ flexDirection: 'column', marginInline: -4 }}>
         <Board s={s} moves={legal} onMove={onMove} last={last} you={you} width={avail} roll={yourTurn && dice ? roll : undefined} />
       </div>
 
       {over ? (
-        <section className="gp-result" role="status">
-          <div style={{ fontSize: 22, fontWeight: 600 }}>{over.winner === -1 ? 'A draw' : over.winner === you ? 'You won' : `${LEVELS[level].name} won`}</div>
-          <div className="muted" style={{ fontSize: 14 }}>{over.reason}</div>
-          <div style={{ display: 'flex', gap: 10, width: '100%', marginTop: 8 }}>
-            <button className="big-btn" style={{ background: 'var(--sunk)', fontWeight: 500 }} onClick={newGame}>Play again</button>
-            {over.winner === you && nextLevel !== null
-              ? <a className="big-btn" href={`#/${def.id}/${nextLevel + 1}`} style={{ background: def.theme.accent, color: '#fff', flex: 1.3 }}>Try {LEVELS[nextLevel].name}</a>
-              : <a className="big-btn" href={`#/${def.id}`} style={{ background: def.theme.accent, color: '#fff', flex: 1.3 }}>Done</a>}
+        <section className="gp-result result-card" role="status" style={{ ['--rc-accent' as string]: def.theme.accent, ['--rc-tint' as string]: def.theme.tint }}>
+          <div className="rc-top">
+            <div>
+              <h2>{over.winner === -1 ? 'A draw' : over.winner === you ? 'You won' : `${LEVELS[level].name} won`}</h2>
+              <div className="muted" style={{ fontSize: 15, marginTop: 2 }}>{over.reason}</div>
+            </div>
+            {over.winner === you ? <Cup /> : <Flag />}
+          </div>
+          <div className="rc-stats">
+            <div><b className="num">{yourMoves}</b><span>{yourMoves === 1 ? 'Move' : 'Moves'}</span></div>
+            <div><b className="num">{rec.w}–{rec.l}{rec.d ? `–${rec.d}` : ''}</b><span>vs {LEVELS[level].name}</span></div>
+          </div>
+          <div style={{ display: 'flex', gap: 10 }}>
+            <a className="big-btn" href={`#/${def.id}`} style={{ background: 'var(--sunk)', fontWeight: 500 }}><span style={{ display: 'inline-flex', transform: 'scaleX(-1)' }}><Arrow /></span>Games</a>
+            <button className="big-btn" style={{ background: def.theme.accent, color: '#fff', flex: 1.3 }} onClick={newGame}><NewIcon />Play again</button>
           </div>
         </section>
       ) : (

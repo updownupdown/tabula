@@ -148,6 +148,7 @@ export const rooms: PuzzleDef<RoomsData, Rooms> = {
   pack,
   load: (e) => load(e.d),
   sizeLabel: (p) => `${p.cols}×${p.rows}`,
+  count: (p, st) => { const ks = p.clues.map((k, g) => [k, g]).filter(([k]) => k > 0); return `${ks.filter(([k, g]) => p.cells[g].filter((i) => st.v[i] === SHADED).length === k).length} of ${ks.length} numbered rooms done`; },
   empty: (p) => ({ v: new Uint8Array(p.rows * p.cols) }),
   wrong: (_p, st, sol) => { const w: number[] = []; st.v.forEach((x, i) => { if ((x === SHADED && sol[i] !== SHADED) || (x === WHITE && sol[i] === SHADED)) w.push(i); }); return w; },
   solved: (_p, st, sol) => st.v.every((x, i) => (x === SHADED) === (sol[i] === SHADED)),

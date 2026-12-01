@@ -888,3 +888,11 @@ section:last-of-type > .set-card { border-bottom: 0; }
 .rc-stats span { font-size: 12px; color: var(--muted); }
 .rc-mast { text-align: center; font-size: 14px; color: var(--muted); }
 .result-card .big-btn svg { flex-shrink: 0; }
+/* Game result card (option A, cup and flag) */
+.gp-result.result-card { align-items: stretch; text-align: left; gap: 12px; padding: 18px; border-radius: 28px; animation: rise 420ms cubic-bezier(.2, .8, .2, 1) both; }
+.rc-mark { width: 48px; height: 48px; flex-shrink: 0; border-radius: 24px; display: flex; align-items: center; justify-content: center; background: var(--sunk); color: var(--muted); animation: rc-pop 420ms cubic-bezier(.2, 1.4, .4, 1) 250ms both; }
+.rc-mark.win { background: var(--rc-tint); color: var(--rc-accent); }
+@media (prefers-reduced-motion: reduce) { .rc-mark, .gp-result.result-card { animation: none; } }
+/* When a game ends, the board moves up under the players so the result card never covers it. */
+.gp-board.over > div { justify-content: flex-start; }
+.gp-board.over > div > :first-child { margin-block: 0 auto; transition: margin 400ms ease; }

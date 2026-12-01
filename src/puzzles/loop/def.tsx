@@ -179,6 +179,7 @@ export const loop: PuzzleDef<LoopData, Loop> = {
   pack,
   load: (e) => load(e.d),
   sizeLabel: (p) => `${p.cols}×${p.rows}`,
+  count: (p, st) => { const nums = p.clues.map((k, i) => [k, i]).filter(([k]) => k > 0); return `${nums.filter(([k, i]) => p.cellEdges[i].filter((e) => st.v[e] === 1).length === k).length} of ${nums.length} numbers met`; },
   empty: (p) => ({ v: new Uint8Array(p.nE) }),
   wrong: (_p, st, sol) => { const w: number[] = []; st.v.forEach((x, e) => { if ((x === 1 && sol[e] !== 1) || (x === 2 && sol[e] === 1)) w.push(e); }); return w; },
   solved: (_p, st, sol) => st.v.every((x, e) => (x === 1) === (sol[e] === 1)),
