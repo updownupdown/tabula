@@ -541,6 +541,24 @@ export const CATALOG: CatalogEntry[] = [
       </svg>
     ),
   },
+  {
+    id: 'shisima', origin: { place: 'Kenya', region: 'Africa', year: 1900 }, family: 'Morris', name: "Shisima", kind: 'game', tagline: "Three water bugs each, line up through the centre.",
+    color: 'var(--shisima)', tint: 'var(--shisima-tint)', inkColor: 'var(--shisima-ink)', ready: true,
+    icon: (
+      <svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true">
+        <circle cx="20" cy="20" r="17" fill="#cfe6e4" /><path d="M20 7L29.2 10.8L33 20L29.2 29.2L20 33L10.8 29.2L7 20L10.8 10.8ZM20 7V33M7 20H33M10.8 10.8L29.2 29.2M29.2 10.8L10.8 29.2" fill="none" stroke="#2f6f74" strokeWidth="1.4" strokeLinejoin="round" /><circle cx="20" cy="33" r="3.4" fill="#f4f1e8" stroke="#8a9a98" strokeWidth="0.8" /><circle cx="10.8" cy="29.2" r="3.4" fill="#f4f1e8" stroke="#8a9a98" strokeWidth="0.8" /><circle cx="20" cy="7" r="3.4" fill="#1f3a3d" /><circle cx="29.2" cy="10.8" r="3.4" fill="#1f3a3d" />
+      </svg>
+    ),
+  },
+  {
+    id: 'rooms', origin: { place: 'Japan', region: 'Asia', year: 1992 }, family: 'Shading', name: "Rooms", kind: 'puzzle', tagline: "Shade by room; no white line through three rooms.",
+    color: 'var(--rooms)', tint: 'var(--rooms-tint)', inkColor: 'var(--rooms-ink)', ready: true,
+    icon: (
+      <svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true">
+        <rect x="3" y="3" width="34" height="34" rx="9" fill="#f7f2ea" stroke="#5b4636" strokeWidth="2" /><path d="M18 3v17M3 20h34M26 20v17" stroke="#5b4636" strokeWidth="2" /><rect x="8" y="8" width="7" height="7" rx="2" fill="#5b4636" /><rect x="28" y="11" width="7" height="7" rx="2" fill="#5b4636" /><rect x="15" y="28" width="7" height="7" rx="2" fill="#5b4636" /><text x="22" y="9.5" textAnchor="middle" fontSize="6.5" fontWeight="700" fill="#b0532e">1</text>
+      </svg>
+    ),
+  },
 ];
 
 export const PUZZLE_FAMILIES = ['Placement', 'Shading', 'Deduction', 'Loops and lines', 'Numbers', 'Regions'];
