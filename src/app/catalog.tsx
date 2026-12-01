@@ -17,8 +17,8 @@ export interface CatalogEntry {
   origin: { place: string; region: Region; year: number };
 }
 
-export type Region = 'Africa' | 'Americas' | 'Asia' | 'Europe' | 'Middle East';
-export const REGIONS: Region[] = ['Africa', 'Americas', 'Asia', 'Europe', 'Middle East'];
+export type Region = 'Africa' | 'Americas' | 'Asia' | 'Europe' | 'Middle East' | 'Oceania';
+export const REGIONS: Region[] = ['Africa', 'Americas', 'Asia', 'Europe', 'Middle East', 'Oceania'];
 
 /** Broad periods for sorting by date. Years before 0 are BCE. */
 export const ERAS: { name: string; until: number }[] = [
@@ -286,6 +286,15 @@ export const CATALOG: CatalogEntry[] = [
     icon: (
       <svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true">
         <rect x="3" y="3" width="34" height="34" rx="8" fill="#5b9cc9" /><rect x="7" y="7" width="11" height="11" rx="3" fill="#f3e3bf" /><rect x="7" y="18" width="11" height="6" rx="2" fill="#f3e3bf" /><rect x="24" y="22" width="10" height="10" rx="3" fill="#f3e3bf" /><text x="12.5" y="12.8" textAnchor="middle" dominantBaseline="central" fontSize="8" fontWeight="700" fill="#2a5677">2</text><text x="29" y="27.3" textAnchor="middle" dominantBaseline="central" fontSize="8" fontWeight="700" fill="#2a5677">1</text>
+      </svg>
+    ),
+  },
+  {
+    id: 'konane', origin: { place: 'Hawaiʻi', region: 'Oceania', year: 1700 }, family: 'Others', name: "K\u014dnane", kind: 'game', tagline: "Every move is a jump. Run out and you lose.",
+    color: 'var(--konane)', tint: 'var(--konane-tint)', inkColor: 'var(--konane-ink)', ready: true,
+    icon: (
+      <svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true">
+        <rect x="3" y="3" width="34" height="34" rx="9" fill="#7a6d62" /><circle cx="13" cy="13" r="5.5" fill="#24201d" /><circle cx="27" cy="13" r="5.5" fill="#f1ebdf" /><circle cx="13" cy="27" r="5.5" fill="#f1ebdf" /><circle cx="27" cy="27" r="4" fill="#5d534b" />
       </svg>
     ),
   },
