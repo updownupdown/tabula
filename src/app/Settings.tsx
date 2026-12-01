@@ -59,7 +59,6 @@ export function SettingsModal({ onClose, game, puzzle }: { onClose: () => void; 
     <Modal onClose={onClose} title="Settings">
       {game === 'tents' && (
         <Group title="Tents settings">
-          <Toggle label="Auto-grass" sub="When you place a tent, fill grass around it, and finish a line once it has all its tents. Removing the tent takes that grass away again." on={settings.autoGrass} onChange={(v) => set('autoGrass', v)} />
           <Toggle label="Fade finished clues" sub="Grey out a row or column number once its count is met." on={settings.showClueState} onChange={(v) => set('showClueState', v)} />
         </Group>
       )}

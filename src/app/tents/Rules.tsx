@@ -17,7 +17,7 @@ export function TentsRules() {
       </ul>
       <h3 style={{ fontSize: 16, fontWeight: 600, marginTop: 18 }}>Controls</h3>
       <p className="muted" style={{ fontSize: 14, lineHeight: 1.5, marginTop: 6 }}>
-        Tap a cell for a tent, tap again for grass, and once more to clear it. Drag across empty cells to paint grass, or start a drag on grass to erase it.
+        Tap a cell for a tent, tap again for grass, and once more to clear it. Press and hold a cell to mark it as grass. Drag across empty cells to paint grass (you can start the drag beside the board), or start a drag on grass to erase it.
       </p>
       <p className="muted" style={{ fontSize: 14, lineHeight: 1.5, marginTop: 8 }}>
         Every puzzle has exactly one solution and can be solved by reasoning alone. No guessing needed.

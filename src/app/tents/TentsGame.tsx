@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Board, emptyBoard, EMPTY, GRASS, lines, matchesSolution, TENT, TREE } from '../../engine/tents/model';
-import { AUTO, Mask, reconcile } from '../../engine/tents/autograss';
+import { AUTO, Mask } from '../../engine/tents/autograss';
 import { attribute, Deduction, nextDeduction, TECHNIQUE_BY_ID } from '../../engine/tents/solver';
 import { GRADE_NAMES } from '../../packs/types';
 import { Arrow, Back, Bulb, Help, Check, Grass, Redo, Sliders, Tent, Tree, Undo } from '../icons';
@@ -24,6 +24,16 @@ type Hint =
 function fmt(ms: number) {
   const s = Math.floor(ms / 1000);
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+}
+
+function useHeight() {
+  const [h, setH] = useState(() => window.innerHeight);
+  useEffect(() => {
+    const on = () => setH(window.innerHeight);
+    window.addEventListener("resize", on);
+    return () => window.removeEventListener("resize", on);
+  }, []);
+  return h;
 }
 
 function useWidth() {
@@ -167,41 +177,59 @@ function Game({ n }: { n: number }) {
     const changes: { i: number; v: number }[] = [];
     for (let i = 0; i < next.length; i++) if (next[i] !== prev[i]) changes.push({ i, v: next[i] });
     if (!changes.length) return;
-    const r = reconcile(p, ls, next, state.mask, changes.map((c) => c.i), settings.autoGrass);
-    const final = r.b;
     setPast((h) => [...h.slice(-199), state]);
     setFuture([]);
-    setState(r);
+    setState({ b: next, mask: new Uint8Array(next.length) });
     setWrong(new Set());
     if (opts.credit) credit(prev, changes);
-    if (matchesSolution(final, sol)) finish(final);
-  }, [settings.autoGrass, p, ls, state, credit, sol, finish]);
+    if (matchesSolution(next, sol)) finish(next);
+  }, [state, credit, sol, finish]);
 
-  // ---- Gestures: tap cycles, drag paints or erases grass ----
-  const drag = useRef<{ start: number; mode: 'paint' | 'erase' | null; moved: boolean; base: Board; cur: Board } | null>(null);
+  // ---- Gestures: tap cycles, long press marks grass, drag paints or erases grass ----
+  // A drag can start anywhere around the board (on the clues or the margin):
+  // the first cell it reaches decides whether it paints or erases.
+  type Drag = { start: number; mode: 'paint' | 'erase' | null; moved: boolean; base: Board; cur: Board; timer?: ReturnType<typeof setTimeout>; long: boolean };
+  const drag = useRef<Drag | null>(null);
   const cellAt = (x: number, y: number) => {
     const el = (document.elementFromPoint(x, y) as HTMLElement | null)?.closest('[data-i]') as HTMLElement | null;
     return el ? Number(el.dataset.i) : -1;
   };
+  const modeFor = (v: number) => (v === EMPTY ? 'paint' : v === GRASS ? 'erase' : null);
   const onDown = (e: React.PointerEvent) => {
-    if (solved) return;
+    if (solved || hint) return;
     const i = cellAt(e.clientX, e.clientY);
-    if (i < 0 || board[i] === TREE) return;
+    if (i >= 0 && board[i] === TREE) return;
     (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
-    drag.current = { start: i, mode: board[i] === EMPTY ? 'paint' : board[i] === GRASS ? 'erase' : null, moved: false, base: board, cur: board.slice() };
+    const dr: Drag = { start: i, mode: i >= 0 ? modeFor(board[i]) : null, moved: false, base: board, cur: board.slice(), long: false };
+    if (i >= 0) {
+      dr.timer = setTimeout(() => {
+        if (drag.current !== dr || dr.moved) return;
+        // Long press: grass (or clear it if it's already grass).
+        dr.long = true;
+        const next = board.slice();
+        next[i] = board[i] === GRASS ? EMPTY : GRASS;
+        sound.soft();
+        haptic(15);
+        commit(board, next, { credit: true });
+      }, 420);
+    }
+    drag.current = dr;
   };
-  const paintCell = (dr: NonNullable<typeof drag.current>, i: number) => {
+  const paintCell = (dr: Drag, i: number) => {
     if (dr.mode === 'paint' && dr.cur[i] === EMPTY) dr.cur[i] = GRASS;
     else if (dr.mode === 'erase' && dr.cur[i] === GRASS) dr.cur[i] = EMPTY;
   };
   const onMove = (e: React.PointerEvent) => {
     const dr = drag.current;
-    if (!dr || !dr.mode) return;
+    if (!dr || dr.long) return;
     const j = cellAt(e.clientX, e.clientY);
     if (j < 0 || (j === dr.start && !dr.moved)) return;
+    if (dr.start < 0 && !dr.moved && !dr.mode) dr.mode = modeFor(dr.cur[j]);
+    if (!dr.mode) return;
     if (!dr.moved) {
       dr.moved = true;
-      paintCell(dr, dr.start);
+      clearTimeout(dr.timer);
+      if (dr.start >= 0) paintCell(dr, dr.start);
     }
     const before = dr.cur[j];
     paintCell(dr, j);
@@ -214,11 +242,14 @@ function Game({ n }: { n: number }) {
     const dr = drag.current;
     drag.current = null;
     if (!dr) return;
+    clearTimeout(dr.timer);
     setPreview(null);
+    if (dr.long) return;
     if (dr.moved) {
       commit(dr.base, dr.cur, { credit: true });
       return;
     }
+    if (dr.start < 0) return;
     const i = dr.start;
     const next = board.slice();
     next[i] = board[i] === EMPTY ? TENT : board[i] === TENT ? GRASS : EMPTY;
@@ -273,8 +304,12 @@ function Game({ n }: { n: number }) {
 
   // ---- Layout ----
   const width = useWidth();
-  const avail = Math.min(width, 480) - 32 - 22 - 28;
-  const cell = Math.max(22, Math.min(44, Math.floor(avail / p.cols)));
+  const height = useHeight();
+  // Screen gutters (2 × 8, the board reaches into the padding), board padding (6 + 8), clue column (24).
+  const avail = Math.min(width, 480) - 16 - 14 - 24;
+  // Leave room above and below for the header, toolbar and hint panel.
+  const tall = Math.floor((height - 330) / (p.rows + 0.7));
+  const cell = Math.max(22, Math.min(60, Math.floor(avail / p.cols), tall));
   const clueSize = cell >= 34 ? 15 : 13;
 
   const highlight = new Set<number>();
@@ -317,16 +352,12 @@ function Game({ n }: { n: number }) {
         <span className="num muted" style={{ fontSize: 13 }}>{placed} of {p.trees.length} tents</span>
       </div>
 
-      <div className="board-wrap">
-        <div className="board">
+      <div className="board-wrap" style={{ marginInline: -8 }} onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}>
+        <div className="board" style={{ padding: '10px 8px 8px 6px' }}>
           <div
             role="grid"
             aria-label={`Tents puzzle ${n}, ${p.rows} by ${p.cols}`}
-            onPointerDown={onDown}
-            onPointerMove={onMove}
-            onPointerUp={onUp}
-            onPointerCancel={onUp}
-            style={{ display: 'grid', gridTemplateColumns: `28px repeat(${p.cols}, ${cell}px)`, gridTemplateRows: `26px repeat(${p.rows}, ${cell}px)`, touchAction: 'none' }}
+            style={{ display: 'grid', gridTemplateColumns: `24px repeat(${p.cols}, ${cell}px)`, gridTemplateRows: `26px repeat(${p.rows}, ${cell}px)`, touchAction: 'none' }}
           >
             <div />
             {p.colClues.map((c, k) => (
@@ -367,7 +398,7 @@ function Game({ n }: { n: number }) {
 
       {!hint && (
         <>
-          <p className="muted" style={{ textAlign: 'center', fontSize: 13 }}>Tap for a tent, tap again for grass. Drag to paint grass.</p>
+          <p className="muted" style={{ textAlign: 'center', fontSize: 13 }}>Tap to cycle. Hold or drag for grass.</p>
           <div className="toolbar">
             <button className="tool" onClick={undo} disabled={!past.length}><Undo />Undo</button>
             <button className="tool" onClick={redo} disabled={!future.length}><Redo />Redo</button>

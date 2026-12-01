@@ -21,7 +21,6 @@ export interface PuzzleRecord {
 export interface Settings {
   theme: 'system' | 'light' | 'dark';
   sound: boolean;
-  autoGrass: boolean;
   showClueState: boolean;
 }
 
@@ -43,7 +42,7 @@ export interface Data {
 
 const KEY = 'tabula:v1';
 const DEFAULTS: Data = {
-  settings: { theme: 'system', sound: false, autoGrass: true, showClueState: true },
+  settings: { theme: 'system', sound: false, showClueState: true },
   puzzles: {},
   techniques: {},
   favourites: [],
