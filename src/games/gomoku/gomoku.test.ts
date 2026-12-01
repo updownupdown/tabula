@@ -22,11 +22,20 @@ describe('gomoku', () => {
     const m = chooseMove(gomoku, s, 1);
     expect([at(7, 3), at(7, 8)]).toContain(m);
   });
-  it('finishes self-play at every level', () => {
-    for (const level of [0, 1, 2]) {
+  it('finishes self-play at the quick levels', () => {
+    for (const level of [0, 1]) {
       let s = initial();
       for (let ply = 0; ply < 225 && !outcome(s); ply++) s = play(s, chooseMove(gomoku, s, level));
       expect(outcome(s)).not.toBeNull();
     }
   }, 120000);
+  it('plays legal opening moves at Master', () => {
+    // Master thinks for up to ~2 s a move, so a whole game is too slow for CI.
+    let s = initial();
+    for (let ply = 0; ply < 6; ply++) {
+      const m = chooseMove(gomoku, s, 2);
+      expect(s.b[m]).toBe(0);
+      s = play(s, m);
+    }
+  }, 60000);
 });
