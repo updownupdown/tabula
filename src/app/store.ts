@@ -31,6 +31,8 @@ export interface Settings {
   theme: 'system' | 'light' | 'dark';
   sound: boolean;
   showClueState: boolean;
+  /** Show the clock while playing and on the result card. */
+  showTimer?: boolean;
 }
 
 export interface Data {

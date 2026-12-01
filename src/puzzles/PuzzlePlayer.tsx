@@ -11,6 +11,19 @@ import { cloneSt, dec, Deduction, enc, Marks, optsFor, PuzzleDef, sameSt, St } f
 
 export const MASTERY = 3;
 
+/** True once this puzzle's pack has arrived (fetching it the first time). */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export function usePack(def: PuzzleDef<any, any>) {
+  const [ready, setReady] = useState(def.pack.loaded);
+  useEffect(() => {
+    if (ready) return;
+    let live = true;
+    def.pack.ensure().then(() => { if (live) setReady(true); });
+    return () => { live = false; };
+  }, [def, ready]);
+  return ready;
+}
+
 type Hint =
   | { kind: 'mistake'; cells: number[]; stage: number }
   | { kind: 'step'; d: Deduction; stage: number }
@@ -34,7 +47,9 @@ function useWidth() {
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export function PuzzlePlayer({ def, n }: { def: PuzzleDef<any, any>; n: number }) {
+  const ready = usePack(def);
   const e = def.pack.puzzles[n - 1];
+  if (!ready && e) return <main className="screen" aria-busy="true" />;
   if (!e) {
     return (
       <main className="screen">
@@ -52,6 +67,7 @@ function Game({ def, n }: { def: PuzzleDef<any, any>; n: number }) {
   const p = useMemo(() => def.load(e), [def, e]);
   const sol = useMemo(() => Uint8Array.from(e.sol), [e]);
   const data = useData();
+  const timer = data.settings.showTimer !== false;
   const opts = optsFor(def, data.puzzleOpts?.[def.id]);
   const rec0 = useMemo(() => record(getData(), def.id, n), [def.id, n]);
   const fresh = useMemo(() => def.empty(p), [def, p]);
@@ -230,8 +246,8 @@ function Game({ def, n }: { def: PuzzleDef<any, any>; n: number }) {
 
       <div style={{ display: 'flex', justifyContent: 'center', gap: 10, alignItems: 'center' }}>
         <span className="chip" style={{ background: def.theme.tint, color: def.theme.ink }}>{GRADE_NAMES[e.grade]}</span>
-        <span className="num muted" style={{ fontSize: 13 }}>{fmt(elapsed)}</span>
-        <span className="muted" style={{ fontSize: 13 }}>·</span>
+        {timer && <><span className="num muted" style={{ fontSize: 13 }}>{fmt(elapsed)}</span>
+        <span className="muted" style={{ fontSize: 13 }}>·</span></>}
         <span className="num muted" style={{ fontSize: 13 }}>{def.sizeLabel(p)}</span>
       </div>
 
@@ -244,7 +260,7 @@ function Game({ def, n }: { def: PuzzleDef<any, any>; n: number }) {
       {toast && <div role="status" className="toast">{toast}</div>}
 
       {solved && (
-        <ResultCard cardRef={cardRef} name={def.name} n={n} time={fmt(elapsed)} hints={rec.hints} mistakes={rec.mistakes}
+        <ResultCard cardRef={cardRef} name={def.name} n={n} time={timer ? fmt(elapsed) : null} hints={rec.hints} mistakes={rec.mistakes}
           mastered={newTechs.length ? { title: `Mastered: ${newTechs.join(', ')}`, sub: `${masteredCount} of ${def.techniques.length} ${def.name} techniques mastered` } : null}
           theme={def.theme} listHref={`#/${def.id}`} next={next} nextHref={next ? `#/${def.id}/${next}` : null} />
       )}

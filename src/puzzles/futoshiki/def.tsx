@@ -1,10 +1,10 @@
 import { useState } from 'react';
-import packJson from '../../packs/futoshiki.json';
 import { NoteMarks, NumPad, eraseCell, useDigitKeys, writeDigit } from '../digits';
-import { BoardProps, cloneSt, Pack, PuzzleDef, St } from '../kit';
+import { BoardProps, cloneSt, PuzzleDef, St } from '../kit';
+import { lazyPack } from '../lazyPack';
 import { deductions, Futoshiki, FutoshikiData, TECHNIQUES } from './engine';
 
-const pack = packJson as unknown as Pack<FutoshikiData>;
+const pack = lazyPack<FutoshikiData>('futoshiki', () => import('../../packs/futoshiki.json'));
 
 /** Gap between cells, as a fraction of a cell: the signs live there. */
 const GAP = 0.46;

@@ -1,10 +1,10 @@
 import { useId, useRef, useState } from 'react';
-import packJson from '../../packs/nonograms.json';
-import { BoardProps, cloneSt, Pack, PuzzleDef, St } from '../kit';
+import { BoardProps, cloneSt, PuzzleDef, St } from '../kit';
+import { lazyPack } from '../lazyPack';
 import { haptic } from '../../app/sound';
 import { clueOf, cluesOf, deductions, lineIdx, Nonogram, NonogramData, TECHNIQUES } from './engine';
 
-const pack = packJson as unknown as Pack<NonogramData>;
+const pack = lazyPack<NonogramData>('nonograms', () => import('../../packs/nonograms.json'));
 const INKS = 6;
 
 const same = (a: number[], b: number[]) => a.length === b.length && a.every((x, i) => x === b[i]);

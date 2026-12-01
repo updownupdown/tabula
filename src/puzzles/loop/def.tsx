@@ -1,9 +1,9 @@
 import { useRef } from 'react';
-import packJson from '../../packs/loop.json';
-import { BoardProps, cloneSt, Pack, PuzzleDef, St } from '../kit';
+import { BoardProps, cloneSt, PuzzleDef, St } from '../kit';
+import { lazyPack } from '../lazyPack';
 import { deductions, isSolved, load, Loop, LoopData, TECHNIQUES } from './engine';
 
-const pack = packJson as unknown as Pack<LoopData>;
+const pack = lazyPack<LoopData>('loop', () => import('../../packs/loop.json'));
 
 function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<Loop>) {
   const { rows: R, cols: C } = p;

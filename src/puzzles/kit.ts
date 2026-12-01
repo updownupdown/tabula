@@ -6,6 +6,7 @@
  * supplies its board, its rules and its solver.
  */
 import type { ComponentType, ReactNode } from 'react';
+import type { LazyPack } from './lazyPack';
 
 export interface Technique {
   id: string;
@@ -69,7 +70,8 @@ export interface BoardProps<P> {
 export interface PuzzleDef<D, P> {
   id: string;
   name: string;
-  pack: Pack<D>;
+  /** The numbered puzzles; their givens arrive on first use (see lazyPack). */
+  pack: LazyPack<D>;
   load: (e: PackEntry<D>) => P;
   sizeLabel: (p: P) => string;
   empty: (p: P) => St;

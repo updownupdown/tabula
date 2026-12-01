@@ -1,9 +1,9 @@
 import { useRef } from 'react';
-import packJson from '../../packs/lights.json';
-import { BoardProps, cloneSt, Pack, PuzzleDef } from '../kit';
+import { BoardProps, cloneSt, PuzzleDef } from '../kit';
+import { lazyPack } from '../lazyPack';
 import { deductions, DOT, LAMP, Lights, LightsData, litMap, load, TECHNIQUES, WHITE } from './engine';
 
-const pack = packJson as unknown as Pack<LightsData>;
+const pack = lazyPack<LightsData>('lights', () => import('../../packs/lights.json'));
 
 const Lamp = ({ x, y, s, wrong }: { x: number; y: number; s: number; wrong?: boolean }) => (
   <g pointerEvents="none">

@@ -240,7 +240,7 @@ export const CATALOG: CatalogEntry[] = [
     color: 'var(--gomoku)', tint: 'var(--gomoku-tint)', inkColor: 'var(--gomoku-ink)', ready: true,
     icon: (
       <svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true">
-        <rect x="2" y="2" width="36" height="36" rx="8" fill="#e2b878" /><g stroke="#7a5a2c" stroke-width="1" opacity="0.6"><path d="M8 2v36M16 2v36M24 2v36M32 2v36M2 8h36M2 16h36M2 24h36M2 32h36" /></g><g fill="#24211e"><circle cx="8" cy="32" r="3.4" /><circle cx="16" cy="24" r="3.4" /><circle cx="24" cy="16" r="3.4" /><circle cx="32" cy="8" r="3.4" /></g><g fill="#faf6ee" stroke="#bfae94" stroke-width="0.6"><circle cx="16" cy="16" r="3.4" /><circle cx="24" cy="24" r="3.4" /></g>
+        <rect x="2" y="2" width="36" height="36" rx="8" fill="#e2b878" /><g stroke="#7a5a2c" strokeWidth="1" opacity="0.6"><path d="M8 2v36M16 2v36M24 2v36M32 2v36M2 8h36M2 16h36M2 24h36M2 32h36" /></g><g fill="#24211e"><circle cx="8" cy="32" r="3.4" /><circle cx="16" cy="24" r="3.4" /><circle cx="24" cy="16" r="3.4" /><circle cx="32" cy="8" r="3.4" /></g><g fill="#faf6ee" stroke="#bfae94" strokeWidth="0.6"><circle cx="16" cy="16" r="3.4" /><circle cx="24" cy="24" r="3.4" /></g>
       </svg>
     ),
   },
@@ -249,7 +249,7 @@ export const CATALOG: CatalogEntry[] = [
     color: 'var(--hex)', tint: 'var(--hex-tint)', inkColor: 'var(--hex-ink)', ready: true,
     icon: (
       <svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true">
-        <g stroke="var(--card)" stroke-width="1.4"><path d="M13 4l6 3.5v7L13 18l-6-3.5v-7z" fill="#d6533f" /><path d="M25 4l6 3.5v7L25 18l-6-3.5v-7z" fill="#3d6fb6" opacity="0.35" /><path d="M19 15l6 3.5v7L19 29l-6-3.5v-7z" fill="#d6533f" /><path d="M31 15l6 3.5v7L31 29l-6-3.5v-7z" fill="#3d6fb6" /><path d="M25 26l6 3.5v7L25 40l-6-3.5v-7z" fill="#d6533f" /><path d="M7 15l6 3.5v7L7 29l-6-3.5v-7z" fill="#3d6fb6" opacity="0.35" /></g>
+        <g stroke="var(--card)" strokeWidth="1.4"><path d="M13 4l6 3.5v7L13 18l-6-3.5v-7z" fill="#d6533f" /><path d="M25 4l6 3.5v7L25 18l-6-3.5v-7z" fill="#3d6fb6" opacity="0.35" /><path d="M19 15l6 3.5v7L19 29l-6-3.5v-7z" fill="#d6533f" /><path d="M31 15l6 3.5v7L31 29l-6-3.5v-7z" fill="#3d6fb6" /><path d="M25 26l6 3.5v7L25 40l-6-3.5v-7z" fill="#d6533f" /><path d="M7 15l6 3.5v7L7 29l-6-3.5v-7z" fill="#3d6fb6" opacity="0.35" /></g>
       </svg>
     ),
   },
@@ -258,7 +258,34 @@ export const CATALOG: CatalogEntry[] = [
     color: 'var(--dots)', tint: 'var(--dots-tint)', inkColor: 'var(--dots-ink)', ready: true,
     icon: (
       <svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true">
-        <rect x="6" y="6" width="14" height="14" rx="2" fill="#f6d3cb" /><g stroke-width="3" stroke-linecap="round"><path d="M6 6h14M6 6v14" stroke="#df5a45" /><path d="M20 6v14M6 20h14" stroke="#2a8f8a" /><path d="M20 6h14" stroke="#df5a45" /><path d="M20 20v14" stroke="#2a8f8a" /></g><g fill="#3a3632"><circle cx="6" cy="6" r="2.2" /><circle cx="20" cy="6" r="2.2" /><circle cx="34" cy="6" r="2.2" /><circle cx="6" cy="20" r="2.2" /><circle cx="20" cy="20" r="2.2" /><circle cx="34" cy="20" r="2.2" /><circle cx="6" cy="34" r="2.2" /><circle cx="20" cy="34" r="2.2" /><circle cx="34" cy="34" r="2.2" /></g>
+        <rect x="6" y="6" width="14" height="14" rx="2" fill="#f6d3cb" /><g strokeWidth="3" stroke-linecap="round"><path d="M6 6h14M6 6v14" stroke="#df5a45" /><path d="M20 6v14M6 20h14" stroke="#2a8f8a" /><path d="M20 6h14" stroke="#df5a45" /><path d="M20 20v14" stroke="#2a8f8a" /></g><g fill="#3a3632"><circle cx="6" cy="6" r="2.2" /><circle cx="20" cy="6" r="2.2" /><circle cx="34" cy="6" r="2.2" /><circle cx="6" cy="20" r="2.2" /><circle cx="20" cy="20" r="2.2" /><circle cx="34" cy="20" r="2.2" /><circle cx="6" cy="34" r="2.2" /><circle cx="20" cy="34" r="2.2" /><circle cx="34" cy="34" r="2.2" /></g>
+      </svg>
+    ),
+  },
+  {
+    id: 'numberplace', origin: { place: 'United States', region: 'Americas', year: 1979 }, family: 'Numbers', name: "Number Place", kind: 'puzzle', tagline: "Each digit once in every row, column and box.",
+    color: 'var(--np)', tint: 'var(--np-tint)', inkColor: 'var(--np-ink)', ready: true,
+    icon: (
+      <svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true">
+        <rect x="3" y="3" width="34" height="34" rx="7" fill="none" stroke="var(--np)" strokeWidth="2.2" /><path d="M14.3 3v34M25.7 3v34M3 14.3h34M3 25.7h34" stroke="var(--np)" strokeWidth="1.2" opacity="0.5" /><text x="8.7" y="10" textAnchor="middle" dominantBaseline="central" fontSize="8" fontWeight="700" fill="var(--np)">5</text><text x="20" y="21" textAnchor="middle" dominantBaseline="central" fontSize="8" fontWeight="700" fill="var(--np)">3</text><text x="31.3" y="32" textAnchor="middle" dominantBaseline="central" fontSize="8" fontWeight="700" fill="var(--np)">9</text>
+      </svg>
+    ),
+  },
+  {
+    id: 'binary', origin: { place: 'Netherlands', region: 'Europe', year: 2005 }, family: 'Placement', name: "Binary", kind: 'puzzle', tagline: "Half 0s, half 1s, never three alike.",
+    color: 'var(--bin)', tint: 'var(--bin-tint)', inkColor: 'var(--bin-ink)', ready: true,
+    icon: (
+      <svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true">
+        <rect x="3" y="3" width="16" height="16" rx="4" fill="#f1a35c" /><rect x="21" y="3" width="16" height="16" rx="4" fill="#4d7fc4" /><rect x="3" y="21" width="16" height="16" rx="4" fill="#4d7fc4" /><rect x="21" y="21" width="16" height="16" rx="4" fill="#f1a35c" /><ellipse cx="11" cy="11" rx="3" ry="4" fill="none" stroke="#fff" strokeWidth="1.6" /><path d="M27.5 8.5l1.6-1.4v8" fill="none" stroke="#fff" strokeWidth="1.6" strokeLinecap="round" />
+      </svg>
+    ),
+  },
+  {
+    id: 'islands', origin: { place: 'Japan', region: 'Asia', year: 1991 }, family: 'Shading', name: "Islands", kind: 'puzzle', tagline: "Shade the sea around numbered islands.",
+    color: 'var(--isl)', tint: 'var(--isl-tint)', inkColor: 'var(--isl-ink)', ready: true,
+    icon: (
+      <svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true">
+        <rect x="3" y="3" width="34" height="34" rx="8" fill="#5b9cc9" /><rect x="7" y="7" width="11" height="11" rx="3" fill="#f3e3bf" /><rect x="7" y="18" width="11" height="6" rx="2" fill="#f3e3bf" /><rect x="24" y="22" width="10" height="10" rx="3" fill="#f3e3bf" /><text x="12.5" y="12.8" textAnchor="middle" dominantBaseline="central" fontSize="8" fontWeight="700" fill="#2a5677">2</text><text x="29" y="27.3" textAnchor="middle" dominantBaseline="central" fontSize="8" fontWeight="700" fill="#2a5677">1</text>
       </svg>
     ),
   },

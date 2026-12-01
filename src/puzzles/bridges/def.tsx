@@ -1,10 +1,10 @@
 import { useRef } from 'react';
-import packJson from '../../packs/bridges.json';
 import { haptic } from '../../app/sound';
-import { BoardProps, cloneSt, Pack, PuzzleDef } from '../kit';
+import { BoardProps, cloneSt, PuzzleDef } from '../kit';
+import { lazyPack } from '../lazyPack';
 import { Bridges, BridgesData, deductions, load, TECHNIQUES } from './engine';
 
-const pack = packJson as unknown as Pack<BridgesData>;
+const pack = lazyPack<BridgesData>('bridges', () => import('../../packs/bridges.json'));
 
 function Board({ p, st, commit, marks, width, readOnly }: BoardProps<Bridges>) {
   const { rows, cols } = p;

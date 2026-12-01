@@ -1,0 +1,165 @@
+import { useRef } from 'react';
+import { BoardProps, cloneSt, PuzzleDef, St } from '../kit';
+import { lazyPack } from '../lazyPack';
+import { deductions, Islands, IslandsData, LAND, load, SEA, TECHNIQUES } from './engine';
+
+const pack = lazyPack<IslandsData>('islands', () => import('../../packs/islands.json'));
+
+function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<Islands>) {
+  const { rows, cols } = p;
+  const pad = 6;
+  const cell = Math.min(54, (width - pad * 2) / cols);
+  const W = cols * cell + pad * 2, H = rows * cell + pad * 2;
+  const svg = useRef<SVGSVGElement>(null);
+  const g = useRef<{ start: number; val: number; painting: boolean; next: St } | null>(null);
+
+  const cellAt = (e: React.PointerEvent) => {
+    const r = svg.current!.getBoundingClientRect();
+    const x = ((e.clientX - r.left) * W) / r.width - pad, y = ((e.clientY - r.top) * H) / r.height - pad;
+    const c = Math.floor(x / cell), rr = Math.floor(y / cell);
+    return c < 0 || rr < 0 || c >= cols || rr >= rows ? -1 : rr * cols + c;
+  };
+  const down = (e: React.PointerEvent) => {
+    if (readOnly) return;
+    const i = cellAt(e);
+    if (i < 0 || p.clues[i]) return;
+    (e.target as Element).setPointerCapture?.(e.pointerId);
+    const next = cloneSt(st);
+    const val = st.v[i] === 0 ? SEA : st.v[i] === SEA ? LAND : 0;
+    next.v[i] = val;
+    g.current = { start: i, val, painting: false, next };
+    preview(cloneSt(next));
+  };
+  const move = (e: React.PointerEvent) => {
+    const cur = g.current;
+    if (!cur) return;
+    const i = cellAt(e);
+    if (i < 0 || p.clues[i] || (i === cur.start && !cur.painting)) return;
+    cur.painting = true;
+    if (cur.next.v[i] !== cur.val) { cur.next.v[i] = cur.val; preview(cloneSt(cur.next)); }
+  };
+  const up = () => {
+    const cur = g.current;
+    g.current = null;
+    if (!cur) return;
+    commit(cur.next, cur.val === SEA ? 'place' : 'soft');
+  };
+
+  const sea = (i: number) => st.v[i] === SEA;
+  const els = [];
+  for (let i = 0; i < rows * cols; i++) {
+    const c = i % cols, r = Math.floor(i / cols);
+    const x = pad + c * cell, y = pad + r * cell;
+    const v = st.v[i];
+    const wrong = marks.wrong.has(i);
+    if (v === SEA) {
+      // Sea cells merge with sea neighbours, so the water reads as one body.
+      const l = c > 0 && sea(i - 1), rt = c < cols - 1 && sea(i + 1), t = r > 0 && sea(i - cols), b = r < rows - 1 && sea(i + cols);
+      const ins = 1.5;
+      els.push(<rect key={`s${i}`} x={x + (l ? 0 : ins)} y={y + (t ? 0 : ins)} width={cell - (l ? 0 : ins) - (rt ? 0 : ins)} height={cell - (t ? 0 : ins) - (b ? 0 : ins)} rx={l || rt || t || b ? cell * 0.08 : cell * 0.2}
+        fill={wrong ? 'var(--error)' : 'var(--isl-sea)'} className="isl-sea" />);
+      els.push(<path key={`w${i}`} d={`M${x + cell * 0.28} ${y + cell * 0.56}q${cell * 0.11} ${-cell * 0.09} ${cell * 0.22} 0t${cell * 0.22} 0`} fill="none" stroke="var(--isl-wave)" strokeWidth={1.6} strokeLinecap="round" pointerEvents="none" />);
+    } else {
+      els.push(<rect key={`l${i}`} x={x + 1.5} y={y + 1.5} width={cell - 3} height={cell - 3} rx={cell * 0.2} fill={p.clues[i] || v === LAND ? 'var(--isl-sand)' : 'var(--card)'} />);
+      if (v === LAND && !p.clues[i]) els.push(<circle key={`d${i}`} cx={x + cell / 2} cy={y + cell / 2} r={Math.max(2.6, cell * 0.08)} fill={wrong ? 'var(--error)' : 'var(--isl-dot)'} />);
+      if (p.clues[i]) els.push(<text key={`n${i}`} x={x + cell / 2} y={y + cell / 2 + 1} textAnchor="middle" dominantBaseline="central" fontSize={cell * 0.5} fontWeight={650} fill="var(--isl-ink)" className="num" pointerEvents="none">{p.clues[i]}</text>);
+    }
+    if (marks.focus.has(i) && !marks.hl.has(i)) els.push(<rect key={`f${i}`} x={x + 3} y={y + 3} width={cell - 6} height={cell - 6} rx={cell * 0.16} fill="var(--accent)" fillOpacity={0.14} pointerEvents="none" />);
+    if (marks.hl.has(i)) els.push(<rect key={`h${i}`} className="hl" x={x + 2.5} y={y + 2.5} width={cell - 5} height={cell - 5} rx={cell * 0.16} fill="none" stroke="var(--accent)" strokeWidth={3} pointerEvents="none" />);
+  }
+
+  return (
+    <div className="pz-board" style={{ width: W, padding: 0 }}>
+      <svg ref={svg} className="pz-svg" width={W} height={H} viewBox={`0 0 ${W} ${H}`} onPointerDown={down} onPointerMove={move} onPointerUp={up}
+        onPointerCancel={() => { g.current = null; preview(null); }} role="img" aria-label={`${cols} by ${rows} islands puzzle`} style={{ touchAction: 'none' }}>
+        <rect x={pad} y={pad} width={cols * cell} height={rows * cell} rx={cell * 0.22} fill="var(--line)" opacity={0.4} />
+        {els}
+      </svg>
+    </div>
+  );
+}
+
+const Mini = ({ n, cells }: { n: number; cells: string }) => {
+  const s = 13;
+  return (
+    <svg width={n * s + 2} height={Math.ceil(cells.length / n) * s + 2} viewBox={`0 0 ${n * s + 2} ${Math.ceil(cells.length / n) * s + 2}`} aria-hidden="true">
+      {[...cells].map((ch, k) => {
+        const x = 1 + (k % n) * s, y = 1 + Math.floor(k / n) * s;
+        return (
+          <g key={k}>
+            <rect x={x + 0.5} y={y + 0.5} width={s - 1} height={s - 1} rx={2.5} fill={ch === '~' ? 'var(--isl-sea)' : ch === '.' ? 'var(--card)' : 'var(--isl-sand)'} stroke="var(--line)" strokeWidth={0.5} />
+            {/\d/.test(ch) && <text x={x + s / 2} y={y + s / 2 + 0.5} textAnchor="middle" dominantBaseline="central" fontSize={8.5} fontWeight={700} fill="var(--isl-ink)">{ch}</text>}
+          </g>
+        );
+      })}
+    </svg>
+  );
+};
+
+function Rules() {
+  return (
+    <div className="rules">
+      <ul>
+        <li><span className="ic"><Mini n={4} cells={'3o~2~o~o~~~~1~~~'} /></span>Each number sits on an island of exactly that many cells. Every island has one number. Everything else is sea.</li>
+        <li><span className="ic"><Mini n={3} cells={'2~1o~~~~~'} /></span>Islands never touch side by side (corners are fine), and all the sea joins up into one piece.</li>
+        <li><span className="ic"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect x="2" y="2" width="14" height="14" rx="3" fill="var(--isl-sea)" /><rect x="18" y="2" width="14" height="14" rx="3" fill="var(--isl-sea)" /><rect x="2" y="18" width="14" height="14" rx="3" fill="var(--isl-sea)" /><rect x="18" y="18" width="14" height="14" rx="3" fill="var(--isl-sea)" opacity="0.35" /><path d="M21 21l8 8M29 21l-8 8" stroke="var(--error)" strokeWidth="2" strokeLinecap="round" /></svg></span>The sea never forms a 2×2 pool. Every puzzle has one answer.</li>
+      </ul>
+      <h3>Controls</h3>
+      <p>Tap a cell for sea, again for a dot (land), and once more to clear it. Drag from a cell to paint the same thing across several.</p>
+    </div>
+  );
+}
+
+function About() {
+  return (
+    <>
+      <p>This puzzle was first published in Japan in 1991, where its name means roughly “wall”: you are building the sea walls around the islands.</p>
+      <p>Two habits get you far: close off finished islands with sea straight away, and keep an eye on the sea, which has to stay in one piece and can never pool.</p>
+    </>
+  );
+}
+
+function Art() {
+  const s = 42, ox = 15, oy = 6, n = 8;
+  const map = [
+    '~~~~~~~~', '~3o~~2~~', '~o~~~o~~', '~~~1~~~4', '~~~~~~oo', '2o~~5o~o', '~~~~oo~~',
+  ];
+  return (
+    <svg viewBox="0 0 366 300" preserveAspectRatio="xMidYMin slice" aria-hidden="true">
+      <rect width="366" height="300" fill="var(--isl-sky)" />
+      {map.flatMap((row, r) => [...row].map((ch, c) => {
+        const x = ox + c * s, y = oy + r * s, k = r * n + c;
+        return (
+          <g key={k}>
+            <rect x={x + 1.5} y={y + 1.5} width={s - 3} height={s - 3} rx="8" fill={ch === '~' ? 'var(--isl-sea)' : 'var(--isl-sand)'} />
+            {ch === '~' && <path d={`M${x + 12} ${y + 23}q4.5 -4 9 0t9 0`} fill="none" stroke="var(--isl-wave)" strokeWidth="1.8" strokeLinecap="round" />}
+            {/\d/.test(ch) && <text x={x + s / 2} y={y + s / 2 + 1} textAnchor="middle" dominantBaseline="central" fontSize="19" fontWeight="650" fill="var(--isl-ink)" style={{ fontFamily: 'var(--font)' }}>{ch}</text>}
+          </g>
+        );
+      }))}
+    </svg>
+  );
+}
+
+export const islands: PuzzleDef<IslandsData, Islands> = {
+  id: 'islands',
+  name: 'Islands',
+  pack,
+  load: (e) => load(e.d),
+  sizeLabel: (p) => `${p.cols}×${p.rows}`,
+  empty: (p) => ({ v: new Uint8Array(p.rows * p.cols) }),
+  wrong: (p, st, sol) => { const w: number[] = []; st.v.forEach((x, i) => { if (x && !p.clues[i] && x !== sol[i]) w.push(i); }); return w; },
+  solved: (p, st, sol) => st.v.every((x, i) => p.clues[i] || (x === SEA) === (sol[i] === SEA)),
+  finish: (p, _st, sol) => ({ v: Uint8Array.from(sol, (x, i) => (p.clues[i] ? 0 : x === SEA ? SEA : 0)) }),
+  deductions: (p, st) => deductions(p, st.v),
+  creditMax: 6,
+  techniques: TECHNIQUES,
+  Board,
+  Rules,
+  About,
+  Art,
+  theme: { accent: 'var(--isl)', tint: 'var(--isl-tint)', ink: 'var(--isl-ink)', sky: 'var(--isl-sky)', fade: 'var(--isl-fade)' },
+  kicker: 'Japan · 1991',
+  intro: 'Every number is an island of that size. Shade the sea around them: one connected sea, no islands touching, and no 2×2 pools.',
+  howTo: 'Tap for sea, again for land. Drag to paint.',
+};

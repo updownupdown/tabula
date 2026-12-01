@@ -1,5 +1,5 @@
-import { ReactNode, useState } from 'react';
-import { Back, Book, Chevron, Info, Play, Sliders, Star } from './icons';
+import { ReactNode, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { Back, Book, Chevron, Close, Info, Play, Sliders, Star } from './icons';
 import { toggleFavourite, useData } from './store';
 
 /** One difficulty step (a puzzle band or an AI opponent). Index picks its shared colour. */
@@ -31,7 +31,8 @@ export interface GameHomeProps {
   accent: string;
   next: { label: string; href: string; kicker?: string };
   onHowTo: () => void;
-  onAbout: () => void;
+  /** The story behind the game, shown when the intro card is opened. */
+  about: ReactNode;
   /** Only when the game has its own settings. */
   onSettings?: () => void;
 }
@@ -48,25 +49,44 @@ export function GameHome(p: GameHomeProps) {
     return n;
   });
   const h = p.hero;
+  const heroRef = useRef<HTMLElement>(null);
+  const [about, setAbout] = useState(false);
+  const [spin, setSpin] = useState(0);
+  // The Next label is big when it fits, and steps down until it does.
+  const fitLine = useRef<HTMLSpanElement>(null);
+  useLayoutEffect(() => {
+    const el = fitLine.current;
+    if (!el) return;
+    const fit = () => {
+      for (let px = 25; px >= 15; px--) { el.style.fontSize = `${px}px`; if (el.scrollWidth <= el.clientWidth + 0.5) break; }
+    };
+    fit();
+    window.addEventListener('resize', fit);
+    return () => window.removeEventListener('resize', fit);
+  }, [p.next.label, p.next.kicker]);
   return (
     <>
-      <section className="gh-hero" style={{ background: h.bg, color: h.ink, maxWidth: 456, marginInline: 'max(12px, calc(50% - 228px))' }}>
+      <section ref={heroRef} className="gh-hero" style={{ background: h.bg, color: h.ink, maxWidth: 456, marginInline: 'max(12px, calc(50% - 228px))' }}>
         {h.art}
-        <div className="fade" style={{ background: `linear-gradient(180deg, transparent 34%, ${h.fade} 64%)` }} />
+        <div className="fade" style={{ background: `linear-gradient(180deg, transparent 16%, ${h.fade} 50%)` }} />
         <div className="icons">
           <a className="round-btn" href={p.back} aria-label="Back"><Back /></a>
           <div style={{ display: 'flex', gap: 8 }}>
-            <button className={`round-btn${fav ? ' star-on' : ''}`} aria-pressed={fav} aria-label={fav ? 'Remove from favourites' : 'Add to favourites'} onClick={() => toggleFavourite(p.id)}><Star filled={fav} /></button>
-            <button className="round-btn" aria-label="About" onClick={p.onAbout}><Info /></button>
+            <button className={`round-btn${fav ? ' star-on' : ''}`} aria-pressed={fav} aria-label={fav ? 'Remove from favourites' : 'Add to favourites'} onClick={() => { setSpin((n) => n + 1); toggleFavourite(p.id); }}>
+              <span key={spin} className={spin ? (fav ? 'star-spin on' : 'star-spin') : undefined}><Star filled={fav} /></span>
+              {spin > 0 && fav && <span key={`r${spin}`} className="star-ring" />}
+            </button>
             {p.onSettings && <button className="round-btn" aria-label={`${h.title} settings`} onClick={p.onSettings}><Sliders /></button>}
           </div>
         </div>
-        <div className="text">
+        <button className="text" onClick={() => setAbout(true)} aria-label={`About ${h.title}`}>
           <div className="kicker" style={{ color: h.sub }}>{h.kicker}</div>
           <h1>{h.title}</h1>
           <p style={{ color: h.sub }}>{h.intro}</p>
-        </div>
+        </button>
+        <span className="gh-info" style={{ background: p.accent }} aria-hidden="true"><Info /></span>
       </section>
+      {about && <AboutCard hero={h} from={heroRef} accent={p.accent} onClose={() => setAbout(false)}>{p.about}</AboutCard>}
 
       <main className="gh-body">
         <section className="gh-progress" aria-label={p.progress.label}>
@@ -102,11 +122,68 @@ export function GameHome(p: GameHomeProps) {
         <div>
           <button className="how" onClick={p.onHowTo}><Book />How to play</button>
           <a className="next" href={p.next.href} style={{ background: p.accent }}>
-            <span className="lines"><span style={{ opacity: 0.85 }}>{p.next.kicker ?? 'Next'}</span><span style={{ fontWeight: 600 }}>{p.next.label}</span></span>
+            <span className="line" ref={fitLine}><span className="k">{p.next.kicker ?? 'Next'}</span> <b>{p.next.label}</b></span>
             <span className="play"><Play /></span>
           </a>
         </div>
       </div>
     </>
+  );
+}
+
+/**
+ * The intro card opens into the full story: the panel grows out of the card
+ * it came from, in the game's own colours, and shrinks back into it on close.
+ */
+function AboutCard({ hero, from, accent, onClose, children }: { hero: GameHomeProps['hero']; from: React.RefObject<HTMLElement | null>; accent: string; onClose: () => void; children: ReactNode }) {
+  const panel = useRef<HTMLDivElement>(null);
+  const [shown, setShown] = useState(false);
+  const closing = useRef(false);
+  const delta = () => {
+    const a = from.current?.getBoundingClientRect(), b = panel.current?.getBoundingClientRect();
+    if (!a || !b) return 'none';
+    return `translate(${a.left - b.left}px, ${a.top - b.top}px) scale(${a.width / b.width}, ${a.height / b.height})`;
+  };
+  useLayoutEffect(() => {
+    const el = panel.current;
+    if (!el) return;
+    el.style.transition = 'none';
+    el.style.transform = delta();
+    void el.offsetHeight;
+    el.style.transition = 'transform 460ms cubic-bezier(.2, .85, .25, 1)';
+    el.style.transform = 'none';
+    requestAnimationFrame(() => setShown(true));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  const close = () => {
+    if (closing.current) return;
+    closing.current = true;
+    setShown(false);
+    const el = panel.current;
+    if (!el) return onClose();
+    el.style.transition = 'transform 380ms cubic-bezier(.4, 0, .3, 1)';
+    el.style.transform = delta();
+    setTimeout(onClose, 380);
+  };
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && close();
+    window.addEventListener('keydown', onKey);
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => { window.removeEventListener('keydown', onKey); document.body.style.overflow = prev; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  return (
+    <div className={`about-layer${shown ? ' on' : ''}`} onClick={close}>
+      <div ref={panel} className="about-card" role="dialog" aria-modal="true" aria-label={`About ${hero.title}`} style={{ background: `linear-gradient(180deg, ${hero.bg} 45%, color-mix(in srgb, ${accent} 20%, ${hero.bg}))` }} onClick={(e) => e.stopPropagation()}>
+        <div className="about-art">{hero.art}<div className="fade" style={{ background: `linear-gradient(180deg, transparent 30%, ${hero.bg} 96%)` }} /></div>
+        <button className="round-btn about-close" aria-label="Close" onClick={close}><Close /></button>
+        <div className={`about-text${shown ? ' on' : ''}`} style={{ color: hero.ink }}>
+          <div className="kicker" style={{ color: hero.sub }}>{hero.kicker}</div>
+          <h2>{hero.title}</h2>
+          <div className="about" style={{ ['--about-lead' as string]: hero.ink }}>{children}</div>
+        </div>
+      </div>
+    </div>
   );
 }

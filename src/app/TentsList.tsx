@@ -1,3 +1,4 @@
+import { Techniques } from './Techniques';
 import { TentsDemo } from './Demo';
 import { useState } from 'react';
 import { GameHome, Level } from './GameHome';
@@ -40,7 +41,7 @@ export const TentsArt = () => (
 
 export function TentsList() {
   const d = useData();
-  const [modal, setModal] = useState<null | 'how' | 'about' | 'settings'>(null);
+  const [modal, setModal] = useState<null | 'how' | 'settings'>(null);
   const recs = d.puzzles.tents ?? {};
   const used = d.techniques.tents ?? {};
   const next = PACK.puzzles.find((p) => !recs[p.n]?.solved)?.n ?? 1;
@@ -92,41 +93,27 @@ export function TentsList() {
         accent="var(--tents)"
         next={{ label: `No. ${next}`, href: `#/tents/${next}` }}
         onHowTo={() => setModal('how')}
-        onAbout={() => setModal('about')}
+        about={<TentsAbout />}
         onSettings={() => setModal('settings')}
       />
       {modal === 'how' && (
         <Modal onClose={() => setModal(null)} title="How to play Tents">
           <TentsDemo />
           <TentsRules />
-          <h3 style={{ fontSize: 16, fontWeight: 600, marginTop: 22 }}>Techniques</h3>
-          <p className="muted" style={{ fontSize: 14, marginTop: 4 }}>Use a technique {MASTERY} times without a hint to master it.</p>
-          <ol style={{ listStyle: 'none', padding: 0, margin: '12px 0 0', display: 'flex', flexDirection: 'column', gap: 14 }}>
-            {TECHNIQUES.map((t) => {
-              const n = Math.min(used[t.id] ?? 0, MASTERY);
-              return (
-                <li key={t.id} style={{ display: 'flex', gap: 12 }}>
-                  <span className="num" style={{ width: 28, height: 28, borderRadius: 14, flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 13, fontWeight: 600, background: n >= MASTERY ? 'var(--tents)' : 'var(--chip)', color: n >= MASTERY ? '#fff' : 'var(--ink-2)' }}>{t.tier}</span>
-                  <div>
-                    <div style={{ fontWeight: 600 }}>{t.name} <span className="muted num" style={{ fontWeight: 400, fontSize: 13 }}>{n}/{MASTERY}</span></div>
-                    <div className="muted" style={{ fontSize: 14, marginTop: 2, lineHeight: 1.4 }}>{t.summary}</div>
-                  </div>
-                </li>
-              );
-            })}
-          </ol>
-        </Modal>
-      )}
-      {modal === 'about' && (
-        <Modal onClose={() => setModal(null)} title="About Tents">
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 12, fontSize: 15, lineHeight: 1.5, color: 'var(--ink-2)' }}>
-            <p>Tents was invented by Léon Balmaekers in the Netherlands in 1989 and first appeared in the Dutch puzzle magazine Breinbrekers. It is also known as Tents and Trees.</p>
-            <p>It is a placement puzzle: every tent belongs to one tree, so the counts on the edges and the no-touching rule have to work together. That pairing is what makes it unusual.</p>
-            <p>Every puzzle here has exactly one solution, found by reasoning alone. Numbers run from easiest to hardest, and the difficulty comes from the hardest technique a puzzle needs.</p>
-          </div>
+          <Techniques techniques={TECHNIQUES} used={used} accent={'var(--tents)'} />
         </Modal>
       )}
       {modal === 'settings' && <SettingsModal game="tents" onClose={() => setModal(null)} />}
+    </>
+  );
+}
+
+function TentsAbout() {
+  return (
+    <>
+      <p>Tents was invented by Léon Balmaekers in the Netherlands in 1989 and first appeared in the Dutch puzzle magazine Breinbrekers. It is also known as Tents and Trees.</p>
+      <p>It is a placement puzzle: every tent belongs to one tree, so the counts on the edges and the no-touching rule have to work together. That pairing is what makes it unusual.</p>
+      <p>Every puzzle here has exactly one solution, found by reasoning alone. Numbers run from easiest to hardest, and the difficulty comes from the hardest technique a puzzle needs.</p>
     </>
   );
 }
