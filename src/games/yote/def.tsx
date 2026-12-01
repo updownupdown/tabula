@@ -93,8 +93,8 @@ function Board({ s, moves: legal, onMove, last, width }: GameBoardProps<YState, 
       <div className="muted" style={{ fontSize: 14, minHeight: 20, textAlign: 'center', padding: '0 12px' }}>{hint}</div>
       {pend && (
         <div style={{ display: 'flex', gap: 8 }}>
-          {fromHand && <button className="small" onClick={() => onMove(fromHand)}>Take one from their hand</button>}
-          <button className="small" onClick={() => setPend(null)}>Back</button>
+          {fromHand && <button className="pill-btn" onClick={() => onMove(fromHand)}>Take one from their hand</button>}
+          <button className="pill-btn" onClick={() => setPend(null)}>Back</button>
         </div>
       )}
     </div>

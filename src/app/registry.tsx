@@ -19,6 +19,7 @@ import { thermo } from '../puzzles/thermo/def';
 import { regions } from '../puzzles/regions/def';
 import { blocks } from '../puzzles/blocks/def';
 import { rects } from '../puzzles/rects/def';
+import { numPath } from '../puzzles/numpath/def';
 import { fleet } from '../puzzles/fleet/def';
 import { pearls } from '../puzzles/pearls/def';
 import { nonograms } from '../puzzles/nonograms/def';
@@ -32,6 +33,7 @@ import { morris } from '../games/morris/def';
 import { draughts } from '../games/draughts/def';
 import { fourRow } from '../games/fourrow/def';
 import { reversi } from '../games/reversi/def';
+import { hnefatafl } from '../games/hnefatafl/def';
 import { yote } from '../games/yote/def';
 import { surakarta } from '../games/surakarta/def';
 import { hareHounds } from '../games/harehounds/def';
@@ -60,7 +62,7 @@ export interface Playable {
 }
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-export const KIT: Record<string, PuzzleDef<any, any>> = { futoshiki, nonograms, bridges, 'cross-sums': crossSums, loop, towers, lights, shade, mines, stars, numberplace: numberPlace, binary, islands, cages, thermo, regions, fleet, pearls, blocks, rects };
+export const KIT: Record<string, PuzzleDef<any, any>> = { futoshiki, nonograms, bridges, 'cross-sums': crossSums, loop, towers, lights, shade, mines, stars, numberplace: numberPlace, binary, islands, cages, thermo, regions, fleet, pearls, blocks, rects, numpath: numPath };
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const fromDef = (def: PuzzleDef<any, any>): Playable => ({
@@ -76,4 +78,4 @@ export const PLAYABLE: Record<string, Playable> = {
 };
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-export const GAMES: Record<string, GameDef<any, any>> = { oware, morris, draughts, 'four-in-a-row': fourRow, reversi, 'mancala': mancala, 'gomoku': gomoku, 'hex': hex, 'dots': dots, 'konane': konane, 'fox-and-geese': foxGeese, 'brandubh': brandubh, 'tablut': tablut, 'twelve-morris': twelve, 'alquerque': alquerque, 'ur': ur, 'backgammon': backgammon, 'mu-torere': muTorere, 'nine-holes': nineHoles, 'senet': senet, 'fanorona': fanorona, 'hare-and-hounds': hareHounds, 'surakarta': surakarta, 'yote': yote };
+export const GAMES: Record<string, GameDef<any, any>> = { oware, morris, draughts, 'four-in-a-row': fourRow, reversi, 'mancala': mancala, 'gomoku': gomoku, 'hex': hex, 'dots': dots, 'konane': konane, 'fox-and-geese': foxGeese, 'brandubh': brandubh, 'tablut': tablut, 'twelve-morris': twelve, 'alquerque': alquerque, 'ur': ur, 'backgammon': backgammon, 'mu-torere': muTorere, 'nine-holes': nineHoles, 'senet': senet, 'fanorona': fanorona, 'hare-and-hounds': hareHounds, 'surakarta': surakarta, 'yote': yote, 'hnefatafl': hnefatafl };
