@@ -406,6 +406,33 @@ export const CATALOG: CatalogEntry[] = [
       </svg>
     ),
   },
+  {
+    id: 'mu-torere', origin: { place: 'Aotearoa New Zealand', region: 'Oceania', year: 1800 }, family: 'Others', name: "M\u016b T\u014drere", kind: 'game', tagline: "Four pieces each on an eight-pointed star.",
+    color: 'var(--mutorere)', tint: 'var(--mutorere-tint)', inkColor: 'var(--mutorere-ink)', ready: true,
+    icon: (
+      <svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true">
+        <circle cx="20" cy="20" r="17" fill="#efe2cf" /><path d="M20 5L22 18L35 20L22 22L20 35L18 22L5 20L18 18ZM9.4 9.4L21 19L30.6 9.4L21 21L30.6 30.6L19 21L9.4 30.6L19 19Z" fill="#d9c3a3" stroke="#8a5a3c" strokeWidth="0.9" strokeLinejoin="round" /><circle cx="20" cy="6" r="3.3" fill="#b5362a" /><circle cx="30" cy="10" r="3.3" fill="#b5362a" /><circle cx="20" cy="34" r="3.3" fill="#24201d" /><circle cx="10" cy="30" r="3.3" fill="#24201d" />
+      </svg>
+    ),
+  },
+  {
+    id: 'nine-holes', origin: { place: 'England', region: 'Europe', year: 1200 }, family: 'Morris', name: "Nine Holes", kind: 'game', tagline: "Three stones each, three in a row wins.",
+    color: 'var(--nineholes)', tint: 'var(--nineholes-tint)', inkColor: 'var(--nineholes-ink)', ready: true,
+    icon: (
+      <svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true">
+        <rect x="3" y="3" width="34" height="34" rx="9" fill="#d8c7a8" /><path d="M10 10h20M10 20h20M10 30h20M10 10v20M20 10v20M30 10v20" stroke="#8c7656" strokeWidth="1.8" strokeLinecap="round" /><circle cx="10" cy="10" r="4" fill="#f6f0e4" stroke="#a69476" strokeWidth="0.8" /><circle cx="20" cy="20" r="4" fill="#f6f0e4" stroke="#a69476" strokeWidth="0.8" /><circle cx="30" cy="10" r="4" fill="#3a332c" /><circle cx="10" cy="30" r="4" fill="#3a332c" />
+      </svg>
+    ),
+  },
+  {
+    id: 'senet', origin: { place: 'Egypt', region: 'Africa', year: -3000 }, family: 'Race games', name: "Senet", kind: 'game', tagline: "The game of the pharaohs.",
+    color: 'var(--senet)', tint: 'var(--senet-tint)', inkColor: 'var(--senet-ink)', ready: true,
+    icon: (
+      <svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true">
+        <rect x="3" y="10" width="34" height="20" rx="4" fill="#3d6f8e" /><rect x="5" y="12" width="6" height="5" rx="1" fill="#f0dfb8" /><rect x="12" y="12" width="6" height="5" rx="1" fill="#e6cf9e" /><rect x="19" y="12" width="6" height="5" rx="1" fill="#f0dfb8" /><rect x="26" y="12" width="9" height="5" rx="1" fill="#e6cf9e" /><rect x="5" y="18" width="30" height="4" rx="1" fill="#f0dfb8" /><rect x="5" y="23" width="30" height="5" rx="1" fill="#e6cf9e" /><path d="M8 16.5l1.5-4 1.5 4z" fill="#c9a24a" /><path d="M27 13h4l-1 2 1 2h-4l1-2z" fill="#2a3a52" />
+      </svg>
+    ),
+  },
 ];
 
 export const PUZZLE_FAMILIES = ['Placement', 'Shading', 'Deduction', 'Loops and lines', 'Numbers', 'Regions'];

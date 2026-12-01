@@ -8,6 +8,9 @@ import * as morris from './morris/rules';
 import * as draughts from './draughts/rules';
 import * as fourRow from './fourrow/rules';
 import * as reversi from './reversi/rules';
+import * as senet from './senet/rules';
+import * as nineHoles from './nineholes/rules';
+import * as muTorere from './mutorere/rules';
 import * as backgammon from './backgammon/rules';
 import * as ur from './ur/rules';
 import * as alquerque from './alquerque/rules';
@@ -32,6 +35,9 @@ export const ENGINES: Record<string, Any> = {
   draughts: e(draughts),
   'four-in-a-row': e(fourRow),
   reversi: e(reversi),
+  'senet': e(senet),
+  'nine-holes': e(nineHoles),
+  'mu-torere': e(muTorere),
   'backgammon': e(backgammon),
   'ur': e(ur),
   'alquerque': e(alquerque),

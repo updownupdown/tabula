@@ -30,6 +30,9 @@ import { morris } from '../games/morris/def';
 import { draughts } from '../games/draughts/def';
 import { fourRow } from '../games/fourrow/def';
 import { reversi } from '../games/reversi/def';
+import { senet } from '../games/senet/def';
+import { nineHoles } from '../games/nineholes/def';
+import { muTorere } from '../games/mutorere/def';
 import { backgammon } from '../games/backgammon/def';
 import { ur } from '../games/ur/def';
 import { alquerque } from '../games/alquerque/def';
@@ -67,4 +70,4 @@ export const PLAYABLE: Record<string, Playable> = {
 };
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-export const GAMES: Record<string, GameDef<any, any>> = { oware, morris, draughts, 'four-in-a-row': fourRow, reversi, 'mancala': mancala, 'gomoku': gomoku, 'hex': hex, 'dots': dots, 'konane': konane, 'fox-and-geese': foxGeese, 'brandubh': brandubh, 'tablut': tablut, 'twelve-morris': twelve, 'alquerque': alquerque, 'ur': ur, 'backgammon': backgammon };
+export const GAMES: Record<string, GameDef<any, any>> = { oware, morris, draughts, 'four-in-a-row': fourRow, reversi, 'mancala': mancala, 'gomoku': gomoku, 'hex': hex, 'dots': dots, 'konane': konane, 'fox-and-geese': foxGeese, 'brandubh': brandubh, 'tablut': tablut, 'twelve-morris': twelve, 'alquerque': alquerque, 'ur': ur, 'backgammon': backgammon, 'mu-torere': muTorere, 'nine-holes': nineHoles, 'senet': senet };
