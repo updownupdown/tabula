@@ -5,7 +5,12 @@ import { VitePWA } from 'vite-plugin-pwa';
 // GitHub Pages serves the app from /tabula/. Override with BASE=/ for a custom domain.
 const base = process.env.BASE ?? '/tabula/';
 
+// Build number shown in Settings: the Actions run number on deploys, "dev" locally.
+const BUILD = process.env.GITHUB_RUN_NUMBER ?? 'dev';
+const COMMIT = (process.env.GITHUB_SHA ?? '').slice(0, 7);
+
 export default defineConfig({
+  define: { __BUILD__: JSON.stringify(BUILD), __COMMIT__: JSON.stringify(COMMIT), __BUILT_AT__: JSON.stringify(new Date().toISOString()) },
   base,
   plugins: [
     react(),

@@ -1,4 +1,5 @@
-import { ReactNode, useEffect } from 'react';
+import { ReactNode, useEffect, useState } from 'react';
+import { applyUpdate, checkForUpdate } from './pwa';
 import { Close } from './icons';
 import { applyTheme, Settings, update, useData } from './store';
 
@@ -70,7 +71,31 @@ export function SettingsModal({ onClose, game }: { onClose: () => void; game?: '
         </div>
         <Toggle label="Sound" sub="Soft taps and a gentle chord when you finish." on={settings.sound} onChange={(v) => set('sound', v)} />
       </Group>
+      <AppVersion />
       <p className="muted" style={{ fontSize: 13, marginTop: 12 }}>Progress is saved on this device.</p>
     </Modal>
+  );
+}
+
+function AppVersion() {
+  const [state, setState] = useState<'idle' | 'checking' | 'ready' | 'current' | 'offline' | 'unavailable'>('idle');
+  const check = async () => {
+    setState('checking');
+    setState(await checkForUpdate());
+  };
+  const note = { idle: '', checking: 'Checking…', current: 'You have the latest build.', offline: 'Could not reach the server.', unavailable: 'Updates are not available in this browser view.', ready: 'A newer build is ready.' }[state];
+  const built = new Date(__BUILT_AT__);
+  return (
+    <Group title="App">
+      <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '10px 0' }}>
+        <div style={{ flex: 1 }}>
+          <div style={{ fontSize: 16, fontWeight: 500 }} className="num">Build {__BUILD__}{__COMMIT__ && <span className="muted" style={{ fontWeight: 400 }}> · {__COMMIT__}</span>}</div>
+          <div className="muted num" style={{ fontSize: 13, marginTop: 2 }}>{note || `Built ${built.toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}, ${built.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })}`}</div>
+        </div>
+        {state === 'ready'
+          ? <button className="pill-btn" style={{ background: 'var(--ink)', color: 'var(--paper)' }} onClick={applyUpdate}>Reload</button>
+          : <button className="pill-btn" onClick={check} disabled={state === 'checking'}>Check for update</button>}
+      </div>
+    </Group>
   );
 }
