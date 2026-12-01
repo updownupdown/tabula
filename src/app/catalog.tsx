@@ -131,6 +131,18 @@ export const CATALOG: CatalogEntry[] = [
     ),
   },
   {
+    id: 'stars', origin: { place: 'Netherlands', region: 'Europe', year: 2003 }, family: 'Placement', name: 'Stars', kind: 'puzzle', tagline: 'A star in every row, column and region.',
+    color: 'var(--stars)', tint: 'var(--stars-tint)', inkColor: 'var(--stars-ink)', ready: true,
+    icon: (
+      <svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true">
+        <rect x="3" y="3" width="34" height="34" rx="7" fill="none" stroke="var(--stars)" strokeWidth="2.4" />
+        <path d="M3 20h17V3" fill="none" stroke="var(--stars)" strokeWidth="2.4" />
+        <path d="M11.5 6.6l1.6 3.4 3.7.4-2.8 2.5.8 3.6-3.3-1.9-3.3 1.9.8-3.6-2.8-2.5 3.7-.4z" fill="var(--stars)" />
+        <path d="M28.5 23.6l1.6 3.4 3.7.4-2.8 2.5.8 3.6-3.3-1.9-3.3 1.9.8-3.6-2.8-2.5 3.7-.4z" fill="var(--stars)" />
+      </svg>
+    ),
+  },
+  {
     id: 'bridges', origin: { place: 'Japan', region: 'Asia', year: 1990 }, family: 'Loops and lines', name: 'Bridges', kind: 'puzzle', tagline: 'Link every island with the right bridges.',
     color: 'var(--bridges)', tint: 'var(--bridges-tint)', inkColor: 'var(--bridges-ink)', ready: true,
     icon: (
@@ -211,6 +223,15 @@ export const CATALOG: CatalogEntry[] = [
         <rect x="1" y="1" width="30" height="30" rx="6" fill="var(--reversi-felt)" />
         <circle cx="11" cy="11" r="5" fill="var(--reversi-light)" /><circle cx="21" cy="11" r="5" fill="var(--reversi-dark)" />
         <circle cx="11" cy="21" r="5" fill="var(--reversi-dark)" /><circle cx="21" cy="21" r="5" fill="var(--reversi-light)" />
+      </svg>
+    ),
+  },
+  {
+    id: 'mancala', origin: { place: 'United States', region: 'Americas', year: 1940 }, family: 'Mancala', name: "Mancala", kind: 'game', tagline: "Sow to your store; chain extra turns.",
+    color: 'var(--mancala)', tint: 'var(--mancala-tint)', inkColor: 'var(--mancala-ink)', ready: true,
+    icon: (
+      <svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true">
+        <rect x="1" y="9" width="38" height="22" rx="11" fill="#c99a62" /><rect x="4" y="12" width="5" height="16" rx="2.5" fill="#9c6a35" /><rect x="31" y="12" width="5" height="16" rx="2.5" fill="#9c6a35" /><g fill="#9c6a35"><circle cx="15" cy="15.5" r="3.6" /><circle cx="25" cy="15.5" r="3.6" /><circle cx="15" cy="24.5" r="3.6" /><circle cx="25" cy="24.5" r="3.6" /></g><circle cx="14.5" cy="15" r="1.4" fill="#3aa6a0" /><circle cx="25.5" cy="24" r="1.4" fill="#e0a13a" /><circle cx="33.5" cy="18" r="1.4" fill="#d06a7a" />
       </svg>
     ),
   },

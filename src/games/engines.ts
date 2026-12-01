@@ -1,0 +1,25 @@
+/**
+ * The rules of every game without any of its drawing code, so the computer
+ * opponent can think in a background worker and never freeze the screen.
+ */
+import type { Engine } from './kit';
+import * as oware from './oware/rules';
+import * as morris from './morris/rules';
+import * as draughts from './draughts/rules';
+import * as fourRow from './fourrow/rules';
+import * as reversi from './reversi/rules';
+import * as mancala from './mancala/rules';
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type Any = Engine<any, any>;
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const e = (r: any): Any => ({ initial: r.initial, moves: r.moves, play: r.play, outcome: r.outcome, evaluate: r.evaluate, order: r.order, turn: r.turn ?? ((s: { turn: 0 | 1 }) => s.turn) });
+
+export const ENGINES: Record<string, Any> = {
+  oware: e(oware),
+  morris: e(morris),
+  draughts: e(draughts),
+  'four-in-a-row': e(fourRow),
+  reversi: e(reversi),
+  'mancala': e(mancala),
+};

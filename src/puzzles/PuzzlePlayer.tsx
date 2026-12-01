@@ -144,7 +144,8 @@ function Game({ def, n }: { def: PuzzleDef<any, any>; n: number }) {
     setFuture([]);
     setSt(next);
     setWrong(new Set());
-    if (!byHint) { credit(st, next); noteUse(def.id, 'move'); }
+    // Credit needs the solver, which can take a moment on big boards: do it after the move has painted.
+    if (!byHint) { const before = st; setTimeout(() => credit(before, next), 30); noteUse(def.id, 'move'); }
     if (!byHint && def.mistakes) mistakesRef.current += def.mistakes(p, st, next);
     if (def.solved(p, next, sol)) finish(next);
   }, [st, def, p, sol, credit, finish]);
