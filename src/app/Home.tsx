@@ -1,15 +1,15 @@
-import { useEffect, useRef, useState } from 'react';
-import { byId, CATALOG, CatalogEntry, GAME_FAMILIES, PUZZLE_FAMILIES } from './catalog';
-import { GridIcon, HomeIcon, Sliders, Star, StonesIcon } from './icons';
-import { Data, record, useData } from './store';
+import { ReactNode, useEffect, useRef, useState } from 'react';
+import { byId, CATALOG, CatalogEntry, eraOf, ERAS, GAME_FAMILIES, PUZZLE_FAMILIES, REGIONS } from './catalog';
+import { GridIcon, HomeIcon, Play, Sliders, Star, StonesIcon } from './icons';
+import { Data, record, update, useData } from './store';
 import { PACK } from './tents/pack';
 import { GRADE_NAMES } from '../packs/types';
 import { SettingsModal } from './Settings';
 import type { Tab } from './router';
-import { TentsMini } from './tents/TentsMini';
+import { TentsArt } from './TentsList';
 
-const TABS: { id: Tab; label: string; icon: React.ReactNode }[] = [
-  { id: 'today', label: 'Today', icon: <HomeIcon /> },
+const TABS: { id: Tab; label: string; icon: ReactNode }[] = [
+  { id: 'today', label: 'Home', icon: <HomeIcon /> },
   { id: 'puzzles', label: 'Puzzles', icon: <GridIcon /> },
   { id: 'games', label: 'Games', icon: <StonesIcon /> },
 ];
@@ -20,11 +20,11 @@ function nextUnsolved(d: Data, type: string): number {
   return PACK.puzzles.length;
 }
 
-/** Same puzzle for everyone on a given local date. Drawn from the middle of the list. */
+/** Same puzzle for everyone on a given local date. Drawn from Medium and Hard. */
 export function dailyPuzzle(date = new Date()) {
   const day = Math.floor(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / 86400000);
   const h = Math.imul(day ^ 0x9e3779b9, 2654435761) >>> 0;
-  return { type: 'tents', n: 26 + (h % 125) };
+  return { type: 'tents', n: 52 + (h % 149) };
 }
 
 function fmtTime(ms: number) {
@@ -32,36 +32,47 @@ function fmtTime(ms: number) {
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 }
 
-function PuzzleCard({ type, n, label }: { type: string; n: number; label: string }) {
+/** The puzzle of the day, drawn in its puzzle's scenery. Name and number sit on separate lines so long names fit. */
+function DailyCard() {
   const d = useData();
-  const c = byId(type)!;
+  const { type, n } = dailyPuzzle();
   const pp = PACK.puzzles[n - 1];
   const r = record(d, type, n);
   const status = r.solved ? 'Solved' : r.elapsed > 0 ? `${fmtTime(r.elapsed)} so far` : `${pp.rows}×${pp.cols}`;
   return (
-    <a href={`#/${type}/${n}`} style={{ display: 'flex', alignItems: 'center', gap: 16, borderRadius: 24, background: c.tint, padding: '16px 16px 16px 20px', boxShadow: 'var(--shadow)' }}>
-      <div style={{ flex: 1, minWidth: 0 }}>
-        <div style={{ fontSize: 12, letterSpacing: '.08em', textTransform: 'uppercase', color: c.inkColor, fontWeight: 600 }}>{label}</div>
-        <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, marginTop: 6 }}>
-          <span style={{ fontSize: 24, fontWeight: 600 }}>{c.name}</span>
-          <span className="num" style={{ fontSize: 24, fontWeight: 300 }}>No. {n}</span>
+    <a href={`#/${type}/${n}`} className="daily">
+      <TentsArt />
+      <div className="fade" />
+      <div className="text">
+        <div>
+          <div className="kicker">Puzzle of the day</div>
+          <div className="title">{byId(type)!.name}</div>
+          <div className="meta num">No. {n} · {GRADE_NAMES[pp.grade]} · {status}</div>
         </div>
-        <div style={{ display: 'flex', gap: 8, alignItems: 'center', marginTop: 10 }}>
-          <span className="chip" style={{ background: c.color, color: '#fff' }}>{GRADE_NAMES[pp.grade]}</span>
-          <span className="num" style={{ fontSize: 13, color: c.inkColor }}>{status}</span>
-        </div>
+        <span className="go" aria-hidden="true"><Play /></span>
       </div>
-      <TentsMini n={n} size={88} board={r.solved ? undefined : r.board} solved={r.solved} />
     </a>
   );
 }
 
-function EntryRow({ c, d }: { c: CatalogEntry; d: Data }) {
+function MiniCard({ label, c, title, sub, href }: { label: string; c: CatalogEntry; title: string; sub: string; href: string }) {
+  return (
+    <a href={href} className="mini-card" style={{ background: c.tint }}>
+      <div className="kicker" style={{ color: c.inkColor }}>{label}</div>
+      <div className="title">{title}</div>
+      <div className="sub num">{sub}</div>
+    </a>
+  );
+}
+
+function EntryRow({ c, d, detail }: { c: CatalogEntry; d: Data; detail?: string }) {
   const fav = d.favourites.includes(c.id);
-  const solved = c.ready && c.id === 'tents' ? Object.values(d.puzzles[c.id] ?? {}).filter((r) => r.solved).length : 0;
-  const total = c.ready && c.id === 'tents' ? PACK.puzzles.length : 0;
-  const next = c.ready && c.id === 'tents' ? nextUnsolved(d, c.id) : 0;
+  const isTents = c.ready && c.id === 'tents';
+  const solved = isTents ? Object.values(d.puzzles[c.id] ?? {}).filter((r) => r.solved).length : 0;
+  const total = isTents ? PACK.puzzles.length : 0;
+  const next = isTents ? nextUnsolved(d, c.id) : 0;
   const Row = c.ready ? 'a' : 'div';
+  const sub = c.ready ? `Next: No. ${next} · ${GRADE_NAMES[PACK.puzzles[next - 1].grade]}` : detail ? `${detail} · Coming soon` : 'Coming soon';
   return (
     <Row className="row" href={c.ready ? `#/${c.id}` : undefined} aria-disabled={!c.ready}>
       <div className="tile" style={{ background: c.tint }}>{c.icon}</div>
@@ -70,9 +81,9 @@ function EntryRow({ c, d }: { c: CatalogEntry; d: Data }) {
           {c.name}
           {fav && <span className="star-on" aria-label="Favourite"><Star filled size={15} /></span>}
         </div>
-        <div className="sub">{c.ready ? `Next: No. ${next} · ${GRADE_NAMES[PACK.puzzles[next - 1].grade]}` : 'Coming soon'}</div>
+        <div className="sub">{c.ready && detail ? `${detail} · ${sub}` : sub}</div>
       </div>
-      {c.ready && total > 0 && (
+      {total > 0 && (
         <div className="num muted" style={{ fontSize: 13, textAlign: 'right' }}>
           {solved} / {total}
           <div className="bar"><div style={{ width: `${(solved / total) * 100}%`, background: c.color }} /></div>
@@ -82,24 +93,40 @@ function EntryRow({ c, d }: { c: CatalogEntry; d: Data }) {
   );
 }
 
-function Listing({ kind, families }: { kind: 'puzzle' | 'game'; families: string[] }) {
+type Grouping = { id: string; label: string; group: (c: CatalogEntry) => string; order: string[]; detail?: (c: CatalogEntry) => string; sort?: (a: CatalogEntry, b: CatalogEntry) => number };
+const AZ: Grouping = { id: 'az', label: 'A to Z', group: (c) => c.name[0].toUpperCase(), order: [], sort: (a, b) => a.name.localeCompare(b.name) };
+const REGION: Grouping = { id: 'region', label: 'Region', group: (c) => c.origin.region, order: REGIONS, detail: (c) => c.origin.place };
+const ERA: Grouping = { id: 'era', label: 'Era', group: (c) => eraOf(c.origin.year), order: ERAS.map((e) => e.name), detail: (c) => c.origin.place, sort: (a, b) => a.origin.year - b.origin.year };
+const GROUPINGS: Record<'puzzle' | 'game', Grouping[]> = {
+  puzzle: [{ id: 'type', label: 'Type', group: (c) => c.family, order: PUZZLE_FAMILIES }, REGION, ERA, AZ],
+  game: [{ id: 'type', label: 'Type', group: (c) => c.family, order: GAME_FAMILIES }, REGION, ERA, AZ],
+};
+
+function Listing({ kind }: { kind: 'puzzle' | 'game' }) {
   const d = useData();
+  const options = GROUPINGS[kind];
+  const g = options.find((o) => o.id === d.listSort?.[kind]) ?? options[0];
   const all = CATALOG.filter((c) => c.kind === kind);
   const favs = all.filter((c) => d.favourites.includes(c.id));
-  const rest = all.filter((c) => !d.favourites.includes(c.id));
-  const groups = families.map((f) => ({ f, items: rest.filter((c) => c.family === f) })).filter((g) => g.items.length);
+  const rest = all.filter((c) => !d.favourites.includes(c.id)).sort(g.sort ?? (() => 0));
+  const names = [...new Set(rest.map(g.group))].sort((a, b) => (g.order.length ? g.order.indexOf(a) - g.order.indexOf(b) : a.localeCompare(b)));
   return (
     <>
+      <div className="seg" role="group" aria-label="Group by">
+        {options.map((o) => (
+          <button key={o.id} aria-pressed={o.id === g.id} onClick={() => update((x) => { x.listSort = { ...x.listSort, [kind]: o.id }; })}>{o.label}</button>
+        ))}
+      </div>
       {favs.length > 0 && (
         <section className="group">
           <h2 className="group-title">Favourites</h2>
-          {favs.map((c) => <EntryRow key={c.id} c={c} d={d} />)}
+          {favs.map((c) => <EntryRow key={c.id} c={c} d={d} detail={g.detail?.(c)} />)}
         </section>
       )}
-      {groups.map((g) => (
-        <section className="group" key={g.f}>
-          <h2 className="group-title">{g.f}</h2>
-          {g.items.map((c) => <EntryRow key={c.id} c={c} d={d} />)}
+      {names.map((name) => (
+        <section className="group" key={name}>
+          <h2 className="group-title">{name}</h2>
+          {rest.filter((c) => g.group(c) === name).map((c) => <EntryRow key={c.id} c={c} d={d} detail={g.detail?.(c)} />)}
         </section>
       ))}
     </>
@@ -123,16 +150,25 @@ function Today({ onSettings }: { onSettings: () => void }) {
   const daily = dailyPuzzle();
   const last = d.lastPlayed;
   const lastRec = last ? record(d, last.type, last.n) : undefined;
-  const inProgress = last && lastRec && !lastRec.solved && lastRec.board && !(last.type === daily.type && last.n === daily.n) ? last : null;
-  const upNext = { type: 'tents', n: nextUnsolved(d, 'tents') };
+  const cont = last && lastRec && !lastRec.solved && lastRec.board && !(last.type === daily.type && last.n === daily.n) ? last : null;
+  const nextN = nextUnsolved(d, 'tents');
+  const showNext = nextN !== daily.n && !(cont && cont.type === 'tents' && cont.n === nextN);
+  const tents = byId('tents')!;
   const favs = CATALOG.filter((c) => d.favourites.includes(c.id));
   return (
     <main className="screen">
       <Header title="Tabula" onSettings={onSettings} />
-      <PuzzleCard type={daily.type} n={daily.n} label="Puzzle of the day" />
-      {inProgress
-        ? <PuzzleCard type={inProgress.type} n={inProgress.n} label="Continue" />
-        : upNext.n !== daily.n && <PuzzleCard type={upNext.type} n={upNext.n} label="Up next" />}
+      <DailyCard />
+      {(cont || showNext) && (
+        <div style={{ display: 'flex', gap: 10 }}>
+          {cont && (() => {
+            const c = byId(cont.type)!;
+            const r = record(d, cont.type, cont.n);
+            return <MiniCard label="Continue" c={c} title={c.name} sub={`No. ${cont.n} · ${fmtTime(r.elapsed)}`} href={`#/${cont.type}/${cont.n}`} />;
+          })()}
+          {showNext && <MiniCard label="Up next" c={tents} title={tents.name} sub={`No. ${nextN} · ${GRADE_NAMES[PACK.puzzles[nextN - 1].grade]}`} href={`#/tents/${nextN}`} />}
+        </div>
+      )}
       <section className="group">
         <h2 className="group-title">Favourites</h2>
         {favs.length
@@ -180,8 +216,8 @@ export function Home({ tab }: { tab: Tab }) {
     <>
       <div className="pager" ref={pager}>
         <div className="page"><Today onSettings={open} /></div>
-        <div className="page"><main className="screen"><Header title="Puzzles" onSettings={open} /><Listing kind="puzzle" families={PUZZLE_FAMILIES} /></main></div>
-        <div className="page"><main className="screen"><Header title="Games" onSettings={open} /><Listing kind="game" families={GAME_FAMILIES} /></main></div>
+        <div className="page"><main className="screen"><Header title="Puzzles" onSettings={open} /><Listing kind="puzzle" /></main></div>
+        <div className="page"><main className="screen"><Header title="Games" onSettings={open} /><Listing kind="game" /></main></div>
       </div>
       <nav className="tabbar" role="tablist" aria-label="Sections">
         {TABS.map((t) => (

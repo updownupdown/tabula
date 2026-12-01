@@ -35,6 +35,8 @@ export interface Data {
   favourites: string[];
   /** Pack numbering each type's progress refers to. */
   packVersions?: Record<string, number>;
+  /** How each list on the home screen is grouped: kind -> grouping id. */
+  listSort?: Record<string, string>;
 }
 
 const KEY = 'tabula:v1';
