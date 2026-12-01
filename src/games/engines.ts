@@ -8,6 +8,7 @@ import * as morris from './morris/rules';
 import * as draughts from './draughts/rules';
 import * as fourRow from './fourrow/rules';
 import * as reversi from './reversi/rules';
+import * as alquerque from './alquerque/rules';
 import * as twelve from './twelve/rules';
 import * as tablut from './tablut/rules';
 import * as brandubh from './brandubh/rules';
@@ -29,6 +30,7 @@ export const ENGINES: Record<string, Any> = {
   draughts: e(draughts),
   'four-in-a-row': e(fourRow),
   reversi: e(reversi),
+  'alquerque': e(alquerque),
   'twelve-morris': e(twelve),
   'tablut': e(tablut),
   'brandubh': e(brandubh),

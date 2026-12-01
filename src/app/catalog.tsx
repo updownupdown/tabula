@@ -343,6 +343,15 @@ export const CATALOG: CatalogEntry[] = [
       </svg>
     ),
   },
+  {
+    id: 'alquerque', origin: { place: 'Moorish Spain', region: 'Europe', year: 1283 }, family: 'Draughts', name: "Alquerque", kind: 'game', tagline: "The jumping game that became draughts.",
+    color: 'var(--alquerque)', tint: 'var(--alquerque-tint)', inkColor: 'var(--alquerque-ink)', ready: true,
+    icon: (
+      <svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true">
+        <rect x="3" y="3" width="34" height="34" rx="8" fill="#efe1c4" /><path d="M8 8h24v24H8zM20 8v24M8 20h24M8 8l24 24M32 8L8 32" stroke="#9a7a50" stroke-width="1.5" fill="none" /><circle cx="8" cy="8" r="3.6" fill="#3d5a9a" /><circle cx="20" cy="8" r="3.6" fill="#3d5a9a" /><circle cx="32" cy="8" r="3.6" fill="#3d5a9a" /><circle cx="8" cy="32" r="3.6" fill="#c2503a" /><circle cx="20" cy="32" r="3.6" fill="#c2503a" /><circle cx="32" cy="32" r="3.6" fill="#c2503a" /><circle cx="32" cy="20" r="3.6" fill="#c2503a" />
+      </svg>
+    ),
+  },
 ];
 
 export const PUZZLE_FAMILIES = ['Placement', 'Shading', 'Deduction', 'Loops and lines', 'Numbers', 'Regions'];
