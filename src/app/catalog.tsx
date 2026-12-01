@@ -298,6 +298,15 @@ export const CATALOG: CatalogEntry[] = [
       </svg>
     ),
   },
+  {
+    id: 'fox-and-geese', origin: { place: 'Northern Europe', region: 'Europe', year: 1450 }, family: 'Tafl', name: "Fox and Geese", kind: 'game', tagline: "One fox against thirteen geese.",
+    color: 'var(--foxgeese)', tint: 'var(--foxgeese-tint)', inkColor: 'var(--foxgeese-ink)', ready: true,
+    icon: (
+      <svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true">
+        <path d="M14 3h12v11h11v12H26v11H14V26H3V14h11z" fill="#e7efe0" stroke="#a9b99a" stroke-width="1" /><circle cx="20" cy="9" r="4.2" fill="#fffdf6" stroke="#c9c2b2" /><circle cx="14" cy="14.5" r="4.2" fill="#fffdf6" stroke="#c9c2b2" /><circle cx="26" cy="14.5" r="4.2" fill="#fffdf6" stroke="#c9c2b2" /><path d="M15.5 23l1-4 3 2.4zM24.5 23l-1-4-3 2.4z" fill="#9a4a1c" /><circle cx="20" cy="25.5" r="5" fill="#d9752f" />
+      </svg>
+    ),
+  },
 ];
 
 export const PUZZLE_FAMILIES = ['Placement', 'Shading', 'Deduction', 'Loops and lines', 'Numbers', 'Regions'];
