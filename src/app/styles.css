@@ -9,7 +9,7 @@
   --chip: #ece6da;
   --sunk: #f3eee4;
   --shadow: 0 1px 0 rgba(29, 27, 23, 0.06), 0 0 0 1px rgba(29, 27, 23, 0.05);
-  --lift: 0 1px 0 rgba(29, 27, 23, 0.05), 0 12px 32px -18px rgba(29, 27, 23, 0.35);
+  --lift: 0 0 0 1px rgba(29, 27, 23, 0.035), 0 1px 8px -1px rgba(29, 27, 23, 0.09), 0 16px 34px -16px rgba(29, 27, 23, 0.34);
   --hero: #1d1b17;
   --hero-ink: #f6f3ec;
 
@@ -63,7 +63,7 @@
     --chip: #2a2e33;
     --sunk: #2a2e33;
     --shadow: 0 0 0 1px rgba(255, 255, 255, 0.06);
-    --lift: 0 0 0 1px rgba(255, 255, 255, 0.06), 0 16px 40px -20px rgba(0, 0, 0, 0.8);
+    --lift: 0 0 0 1px rgba(255, 255, 255, 0.06), 0 1px 10px rgba(0, 0, 0, 0.35), 0 16px 40px -18px rgba(0, 0, 0, 0.8);
     --hero: #f1ede4;
     --hero-ink: #16181b;
     --tents: #4fa46f;
@@ -107,7 +107,7 @@
   --chip: #2a2e33;
   --sunk: #2a2e33;
   --shadow: 0 0 0 1px rgba(255, 255, 255, 0.06);
-  --lift: 0 0 0 1px rgba(255, 255, 255, 0.06), 0 16px 40px -20px rgba(0, 0, 0, 0.8);
+  --lift: 0 0 0 1px rgba(255, 255, 255, 0.06), 0 1px 10px rgba(0, 0, 0, 0.35), 0 16px 40px -18px rgba(0, 0, 0, 0.8);
   --hero: #f1ede4;
   --hero-ink: #16181b;
   --tents: #4fa46f;
@@ -180,8 +180,8 @@ h1, h2, h3, p { margin: 0; }
 .section-head h2 { font-size: 20px; font-weight: 600; }
 
 .toolbar {
-  display: flex; justify-content: space-between; background: var(--card); border-radius: 22px;
-  padding: 6px 8px; box-shadow: var(--shadow);
+  display: flex; justify-content: space-between; background: none; border: 0;
+  padding: 0 4px; box-shadow: none; animation: enter 260ms cubic-bezier(.2, .8, .2, 1);
 }
 .tool {
   display: flex; flex-direction: column; align-items: center; gap: 4px; border: 0; background: transparent;
@@ -322,22 +322,24 @@ h1, h2, h3, p { margin: 0; }
 .numpad button:active { transform: scale(0.95); }
 .numpad button[aria-pressed='true'] { background: var(--accent); color: #fff; }
 .numpad .small { font-size: 13px; font-weight: 600; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
-.about { display: flex; flex-direction: column; gap: 12px; font-size: 15px; line-height: 1.5; color: var(--ink-2); }
+.about { display: flex; flex-direction: column; gap: 12px; font-size: 17px; line-height: 1.5; color: var(--ink-2); }
 .rules ul { list-style: none; padding: 0; margin: 8px 0 0; display: flex; flex-direction: column; gap: 12px; }
-.rules li { display: flex; gap: 12px; align-items: center; font-size: 15px; line-height: 1.4; }
+.rules li { display: flex; gap: 12px; align-items: center; font-size: 17px; line-height: 1.4; }
 .rules .ic { width: 44px; height: 44px; border-radius: 12px; background: var(--accent-tint, var(--chip)); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
-.rules h3 { font-size: 16px; font-weight: 600; margin-top: 18px; }
-.rules p { font-size: 14px; line-height: 1.5; margin-top: 6px; color: var(--muted); }
+.rules h3 { font-size: 18px; font-weight: 600; margin-top: 18px; }
+.rules p { font-size: 16px; line-height: 1.5; margin-top: 6px; color: var(--muted); }
 
 /* ---- Puzzle themes (batch 1) ---- */
 :root {
   --crosssums-tint: #f6e3d6; --crosssums-ink: #9a3f10; --crosssums-sky: #f5e6da; --crosssums-fade: #efdccd; --crosssums-tile: #fffaf4; --crosssums-block: #4a3b33; --crosssums-block-hot: #6e4a36; --crosssums-clue: #fff6ec; --crosssums-clue-done: rgba(255, 246, 236, 0.38); --crosssums-diag: rgba(255, 255, 255, 0.22);
   --loop-tint: #f6e0e3; --loop-ink: #8f2236; --loop-sky: #f7e6e8; --loop-fade: #f0d9dc;
+  --loop-line: #c23b4e; --loop-shadow: rgba(120, 20, 40, 0.18); --loop-dot: #c9bfb4;
   --oware: #9a5a2c; --oware-tint: #f1e2d3; --oware-ink: #7a4420; --oware-sky: #f4e6d4; --oware-fade: #ecdcc7; --oware-sun: #f0c87a; --oware-wood: #b9773f; --oware-pit: #a5662f; --oware-pit-deep: #8b5224; --oware-seed: #efe3cf; --oware-seed-2: #c9b79c; --oware-count: #fff3e2; --oware-last: #fff3e2;
   --morris: #4f6b5a; --morris-tint: #e1eae3; --morris-ink: #35503f; --morris-sky: #e5ece4; --morris-fade: #dbe4da; --morris-board: #e9dcc0; --morris-line: #7a6446; --morris-white: #fbf8f1; --morris-white-edge: #cfc6b4; --morris-black: #2d2b29; --morris-black-edge: #141312;
   --draughts: #9c2f2f; --draughts-tint: #f4dfdc; --draughts-ink: #7a2020; --draughts-sky: #f3e4df; --draughts-fade: #ecd8d2; --draughts-light: #efe1c6; --draughts-dark: #6f8f6a; --draughts-red: #b8322e; --draughts-red-edge: #7e1d1b; --draughts-white: #f6f1e6; --draughts-white-edge: #bdb3a0;
   --bridges: #19808a; --bridges-tint: #dcefef; --bridges-ink: #135f67; --bridges-sky: #e1f0ef; --bridges-fade: #d3e9e8; --bridges-water: #f3f9f8; --bridges-island: #fffdf8;
   --nonograms-tint: #e2e8f5; --nonograms-ink: #23407f; --nonograms-sky: #e6ebf5; --nonograms-sun: #e9b949; --nonograms-fade: #d9e1f1;
+  --nonograms-paper: #fdfaf2; --nink-0: #24366e; --nink-1: #7a3b1d; --nink-2: #a3302a; --nink-3: #1e5c57; --nink-4: #5a2a63; --nink-5: #2c4a2e;
   --futoshiki-tint: #f1e4f1; --futoshiki-ink: #6e2f73; --futoshiki-sky: #efe3f0; --futoshiki-sky-2: #e3d0e6; --futoshiki-tile: #fffaf6; --futoshiki-fade: #e8d8ea;
   --towers-tint: #dde9f0; --towers-ink: #1f5470; --towers-sky: #e2ecf2; --towers-sky-2: #cddfe9; --towers-fade: #d6e4ec; --towers-b1: #9fbfd0; --towers-b2: #6f9db5; --towers-b3: #467c99;
   --lights-tint: #f6e9d0; --lights-ink: #8a5610; --lights-sky: #f4ead8; --lights-sky-2: #e9dcc4; --lights-fade: #efe2c8; --lights-wall: #3a3530; --lights-num: #fbf4e6; --lights-num-done: rgba(251, 244, 230, 0.38); --lights-lit: #fbecb8; --lights-halo: rgba(255, 214, 102, 0.45); --lights-bulb: #ffd45c; --lights-bulb-edge: #c99419; --lights-base: #8b8173;
@@ -348,11 +350,13 @@ h1, h2, h3, p { margin: 0; }
   :root:not([data-theme='light']) {
     --kakuro: #d2693a; --crosssums-tint: #3a2519; --crosssums-ink: #f0b08c; --crosssums-sky: #2c211b; --crosssums-fade: #30241d; --crosssums-tile: #3b2f28; --crosssums-block: #121416; --crosssums-block-hot: #3e2a20; --crosssums-clue: #f1e4d8; --crosssums-clue-done: rgba(241, 228, 216, 0.35); --crosssums-diag: rgba(255, 255, 255, 0.16);
     --loop: #d9566b; --loop-tint: #3a1f25; --loop-ink: #f2a3b0; --loop-sky: #2c1d21; --loop-fade: #2f2024;
+    --loop-line: #e0687c; --loop-shadow: rgba(0, 0, 0, 0.45); --loop-dot: #5a5049;
     --oware: #c9824a; --oware-tint: #3a2a1d; --oware-ink: #eab98c; --oware-sky: #2a211a; --oware-fade: #2e241c; --oware-sun: #c99a52; --oware-wood: #6e4423; --oware-pit: #5e391c; --oware-pit-deep: #4a2c15; --oware-seed: #e8dcc6; --oware-seed-2: #b9a88d;
     --morris: #7fa58d; --morris-tint: #21302a; --morris-ink: #a9cfb6; --morris-sky: #1d2622; --morris-fade: #202a25; --morris-board: #3a3226; --morris-line: #b59a72;
     --draughts: #d0524c; --draughts-tint: #3a2120; --draughts-ink: #f0a39d; --draughts-sky: #2b1e1d; --draughts-fade: #2e2120; --draughts-light: #4a4236; --draughts-dark: #2f3d2d;
     --bridges: #2a9aa5; --bridges-tint: #1b3134; --bridges-ink: #8fd3d8; --bridges-sky: #192a2c; --bridges-fade: #1c2e30; --bridges-water: #1d2629; --bridges-island: #24303a;
     --nonograms: #5a7fd6; --nonograms-tint: #1f2740; --nonograms-ink: #a9c0f2; --nonograms-sky: #1c2233; --nonograms-sun: #d9a940; --nonograms-fade: #1f2638;
+    --nonograms-paper: #23252b; --nink-0: #9fb3ec; --nink-1: #dcaa7f; --nink-2: #ef8d7d; --nink-3: #7fcac2; --nink-4: #cf9bd6; --nink-5: #9ccc9c;
     --futoshiki: #ad62b3; --futoshiki-tint: #33233a; --futoshiki-ink: #e1b3e4; --futoshiki-sky: #2a2130; --futoshiki-sky-2: #352840; --futoshiki-tile: #3d3046; --futoshiki-fade: #2f2436;
     --towers: #5a9cc0; --towers-tint: #1b2b35; --towers-ink: #a6d0e6; --towers-sky: #18232b; --towers-sky-2: #20303b; --towers-fade: #1c2a33; --towers-b1: #2c4554; --towers-b2: #3b5e72; --towers-b3: #4d7a93;
     --lights: #e0a03c; --lights-tint: #3a2e1a; --lights-ink: #f2cd8a; --lights-sky: #2a241a; --lights-sky-2: #352d20; --lights-fade: #2f281c; --lights-wall: #0f0e0d; --lights-num: #efe5d2; --lights-num-done: rgba(239, 229, 210, 0.32); --lights-lit: #4a3d1f; --lights-halo: rgba(255, 200, 80, 0.28); --lights-bulb: #ffcf55; --lights-bulb-edge: #b8860f; --lights-base: #7c7364;
@@ -363,11 +367,13 @@ h1, h2, h3, p { margin: 0; }
 :root[data-theme='dark'] {
   --kakuro: #d2693a; --crosssums-tint: #3a2519; --crosssums-ink: #f0b08c; --crosssums-sky: #2c211b; --crosssums-fade: #30241d; --crosssums-tile: #3b2f28; --crosssums-block: #121416; --crosssums-block-hot: #3e2a20; --crosssums-clue: #f1e4d8; --crosssums-clue-done: rgba(241, 228, 216, 0.35); --crosssums-diag: rgba(255, 255, 255, 0.16);
   --loop: #d9566b; --loop-tint: #3a1f25; --loop-ink: #f2a3b0; --loop-sky: #2c1d21; --loop-fade: #2f2024;
+  --loop-line: #e0687c; --loop-shadow: rgba(0, 0, 0, 0.45); --loop-dot: #5a5049;
   --oware: #c9824a; --oware-tint: #3a2a1d; --oware-ink: #eab98c; --oware-sky: #2a211a; --oware-fade: #2e241c; --oware-sun: #c99a52; --oware-wood: #6e4423; --oware-pit: #5e391c; --oware-pit-deep: #4a2c15; --oware-seed: #e8dcc6; --oware-seed-2: #b9a88d;
   --morris: #7fa58d; --morris-tint: #21302a; --morris-ink: #a9cfb6; --morris-sky: #1d2622; --morris-fade: #202a25; --morris-board: #3a3226; --morris-line: #b59a72;
   --draughts: #d0524c; --draughts-tint: #3a2120; --draughts-ink: #f0a39d; --draughts-sky: #2b1e1d; --draughts-fade: #2e2120; --draughts-light: #4a4236; --draughts-dark: #2f3d2d;
   --bridges: #2a9aa5; --bridges-tint: #1b3134; --bridges-ink: #8fd3d8; --bridges-sky: #192a2c; --bridges-fade: #1c2e30; --bridges-water: #1d2629; --bridges-island: #24303a;
   --nonograms: #5a7fd6; --nonograms-tint: #1f2740; --nonograms-ink: #a9c0f2; --nonograms-sky: #1c2233; --nonograms-sun: #d9a940; --nonograms-fade: #1f2638;
+  --nonograms-paper: #23252b; --nink-0: #9fb3ec; --nink-1: #dcaa7f; --nink-2: #ef8d7d; --nink-3: #7fcac2; --nink-4: #cf9bd6; --nink-5: #9ccc9c;
   --futoshiki: #ad62b3; --futoshiki-tint: #33233a; --futoshiki-ink: #e1b3e4; --futoshiki-sky: #2a2130; --futoshiki-sky-2: #352840; --futoshiki-tile: #3d3046; --futoshiki-fade: #2f2436;
   --towers: #5a9cc0; --towers-tint: #1b2b35; --towers-ink: #a6d0e6; --towers-sky: #18232b; --towers-sky-2: #20303b; --towers-fade: #1c2a33; --towers-b1: #2c4554; --towers-b2: #3b5e72; --towers-b3: #4d7a93;
   --lights: #e0a03c; --lights-tint: #3a2e1a; --lights-ink: #f2cd8a; --lights-sky: #2a241a; --lights-sky-2: #352d20; --lights-fade: #2f281c; --lights-wall: #0f0e0d; --lights-num: #efe5d2; --lights-num-done: rgba(239, 229, 210, 0.32); --lights-lit: #4a3d1f; --lights-halo: rgba(255, 200, 80, 0.28); --lights-bulb: #ffcf55; --lights-bulb-edge: #b8860f; --lights-base: #7c7364;
@@ -397,3 +403,27 @@ h1, h2, h3, p { margin: 0; }
 @keyframes gpdot { 50% { opacity: .25; transform: translateY(-2px); } }
 .gp-result { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 18px; border-radius: 24px; background: var(--card); box-shadow: var(--lift); text-align: center; animation: rise 220ms ease; }
 @keyframes fall { from { transform: translateY(var(--fall)); } }
+
+/* Controls reminder: fades and folds away once the player knows it. */
+.help-line { text-align: center; font-size: 13px; max-height: 40px; overflow: hidden; transition: opacity 600ms ease, max-height 500ms ease 400ms, margin 500ms ease 400ms; }
+.help-line.out { opacity: 0; max-height: 0; margin-block: -7px; pointer-events: none; }
+.set-card { background: var(--sunk); border-radius: 20px; padding: 2px 16px 4px; }
+.set-card > button[role='switch'] + button[role='switch'] { border-top: 1px solid var(--line) !important; }
+.numpad { animation: enter 240ms cubic-bezier(.2, .8, .2, 1); }
+.result-card { margin-top: auto; width: 100%; background: var(--card); border-radius: 28px; padding: 18px; display: flex; flex-direction: column; gap: 12px; box-shadow: var(--lift); animation: rise 520ms cubic-bezier(.2, .8, .2, 1) 120ms both; }
+.ink-drop { transform-box: fill-box; transform-origin: center; animation: inkdrop 260ms cubic-bezier(.2, .9, .3, 1.2); }
+@keyframes inkdrop { from { transform: scale(0.35); opacity: 0.2; } }
+@media (prefers-reduced-motion: reduce) { .ink-drop { animation: none; } }
+.confirm { width: 100%; max-width: 360px; background: var(--card); border-radius: 26px; padding: 22px 20px 18px; box-shadow: 0 24px 60px -20px rgba(0, 0, 0, 0.45); animation: zoom 200ms cubic-bezier(.2, .9, .25, 1); }
+.nav-actions { display: flex; gap: 8px; }
+.loop-seg { stroke-dasharray: 1 0; animation: loopdraw 180ms ease-out; }
+@keyframes loopdraw { from { stroke-dasharray: 0 1; } }
+.loop-fill { opacity: 0.12; animation: loopfill 700ms ease both; }
+@keyframes loopfill { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .loop-seg, .loop-fill { animation: none; } }
+.demo { margin: 4px 0 8px; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.demo-stage { width: 100%; display: flex; flex-direction: column; align-items: center; padding: 16px 0; border-radius: 22px; background: var(--accent-tint, var(--sunk)); }
+.demo figcaption { font-size: 14px; color: var(--muted); text-align: center; }
+.rules .ic { width: 60px; height: 60px; border-radius: 16px; }
+.rules .ic > svg { width: 78%; height: 78%; }
+.rules .ic.num { font-size: 18px; }

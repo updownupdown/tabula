@@ -1,7 +1,7 @@
 import { useRef } from 'react';
 import packJson from '../../packs/loop.json';
 import { BoardProps, cloneSt, Pack, PuzzleDef, St } from '../kit';
-import { deductions, load, Loop, LoopData, TECHNIQUES } from './engine';
+import { deductions, isSolved, load, Loop, LoopData, TECHNIQUES } from './engine';
 
 const pack = packJson as unknown as Pack<LoopData>;
 
@@ -84,20 +84,43 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<Lo
     const on = p.cellEdges[k].filter((e) => st.v[e] === 1).length;
     const done = on === clue && (clue > 0 || p.cellEdges[k].every((e) => st.v[e] === 2));
     const col = on > clue ? 'var(--error)' : done ? 'var(--faint)' : 'var(--ink)';
-    els.push(<text key={`c${k}`} x={pad + ((k % C) + 0.5) * cell} y={pad + (Math.floor(k / C) + 0.5) * cell + 1} textAnchor="middle" dominantBaseline="central" fontSize={cell * 0.46} fontWeight={500} fill={col} className="num">{clue}</text>);
+    els.push(<text key={`c${k}`} x={pad + ((k % C) + 0.5) * cell} y={pad + (Math.floor(k / C) + 0.5) * cell + 1} textAnchor="middle" dominantBaseline="central" fontSize={cell * 0.46} fontWeight={600} fill={col} className="num">{clue}</text>);
   }
+  // Inside the finished loop, cells fill with a soft wash: the shape you drew.
+  const done = isSolved(p, st.v);
+  const fill: React.ReactNode[] = [];
+  if (done) {
+    for (let c = 0; c < C; c++) {
+      let inside = false;
+      for (let r = 0; r < R; r++) {
+        if (st.v[p.cellEdges[r * C + c][0]] === 1) inside = !inside;
+        if (inside) fill.push(<rect key={`in${r}-${c}`} x={pad + c * cell - 0.5} y={pad + r * cell - 0.5} width={cell + 1} height={cell + 1} fill="var(--loop)" />);
+      }
+    }
+  }
+  if (fill.length) els.unshift(<g key="fill" className="loop-fill">{fill}</g>);
+  const lw = Math.max(3.5, cell * 0.13);
+  const lines: React.ReactNode[] = [], shadows: React.ReactNode[] = [];
+  const lit = new Set<number>();
   for (let e = 0; e < p.nE; e++) {
     const [a, b] = p.edgeVerts[e];
     const x1 = vx(a), y1 = vy(a), x2 = vx(b), y2 = vy(b);
     const wrong = marks.wrong.has(e);
     if (marks.hl.has(e)) els.push(<line key={`h${e}`} className="hl" x1={x1} y1={y1} x2={x2} y2={y2} stroke="var(--accent)" strokeOpacity={0.45} strokeWidth={cell * 0.32} strokeLinecap="round" />);
-    if (st.v[e] === 1) els.push(<line key={e} x1={x1} y1={y1} x2={x2} y2={y2} stroke={wrong ? 'var(--error)' : 'var(--loop-ink)'} strokeWidth={Math.max(3, cell * 0.11)} strokeLinecap="round" />);
-    else if (st.v[e] === 2) {
-      const mx = (x1 + x2) / 2, my = (y1 + y2) / 2, s = cell * 0.08;
-      els.push(<path key={e} d={`M${mx - s} ${my - s}L${mx + s} ${my + s}M${mx + s} ${my - s}L${mx - s} ${my + s}`} stroke={wrong ? 'var(--error)' : 'var(--muted)'} strokeWidth={1.6} strokeLinecap="round" />);
+    if (st.v[e] === 1) {
+      lit.add(a); lit.add(b);
+      shadows.push(<line key={`s${e}`} x1={x1} y1={y1 + 1.5} x2={x2} y2={y2 + 1.5} stroke="var(--loop-shadow)" strokeWidth={lw} strokeLinecap="round" />);
+      lines.push(<line key={e} className="loop-seg" pathLength={1} x1={x1} y1={y1} x2={x2} y2={y2} stroke={wrong ? 'var(--error)' : 'var(--loop-line)'} strokeWidth={lw} strokeLinecap="round" />);
+    } else if (st.v[e] === 2) {
+      const mx = (x1 + x2) / 2, my = (y1 + y2) / 2, s = Math.max(2.5, cell * 0.07);
+      els.push(<path key={e} d={`M${mx - s} ${my - s}L${mx + s} ${my + s}M${mx + s} ${my - s}L${mx - s} ${my + s}`} stroke={wrong ? 'var(--error)' : 'var(--faint)'} strokeWidth={1.6} strokeLinecap="round" />);
     }
   }
-  for (let v = 0; v < (R + 1) * (C + 1); v++) els.push(<circle key={`v${v}`} cx={vx(v)} cy={vy(v)} r={Math.max(2, cell * 0.055)} fill="var(--ink-2)" />);
+  els.push(<g key="sh">{shadows}</g>, <g key="ln">{lines}</g>);
+  for (let v = 0; v < (R + 1) * (C + 1); v++) {
+    if (lit.has(v)) continue;
+    els.push(<circle key={`v${v}`} cx={vx(v)} cy={vy(v)} r={Math.max(2, cell * 0.05)} fill="var(--loop-dot)" />);
+  }
 
   return (
     <div className="pz-board" style={{ width: W }}>

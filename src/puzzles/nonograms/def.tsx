@@ -1,9 +1,11 @@
-import { useRef, useState } from 'react';
+import { useId, useRef, useState } from 'react';
 import packJson from '../../packs/nonograms.json';
 import { BoardProps, cloneSt, Pack, PuzzleDef, St } from '../kit';
+import { haptic } from '../../app/sound';
 import { clueOf, cluesOf, deductions, lineIdx, Nonogram, NonogramData, TECHNIQUES } from './engine';
 
 const pack = packJson as unknown as Pack<NonogramData>;
+const INKS = 6;
 
 const same = (a: number[], b: number[]) => a.length === b.length && a.every((x, i) => x === b[i]);
 
@@ -20,8 +22,11 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<No
   const { rows, cols } = p;
   const [mode, setMode] = useState<1 | 2>(1);
   const [focus, setFocus] = useState<number | null>(null);
-  const drag = useRef<{ start: number; target: number; paint: boolean; base: St; last: number } | null>(null);
+  const drag = useRef<{ start: number; target: number; paint: boolean; base: St; last: number; long: boolean; timer?: ReturnType<typeof setTimeout> } | null>(null);
   const svg = useRef<SVGSVGElement>(null);
+  const fid = useId().replace(/:/g, '');
+  /** Each puzzle gets its own ink. */
+  const inkIx = (p as Nonogram & { ink?: number }).ink ?? 0;
 
   const rk = Math.max(1, ...p.rowClues.map((c) => c.length));
   const ck = Math.max(1, ...p.colClues.map((c) => c.length));
@@ -63,15 +68,27 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<No
     if (i === null) return;
     (e.target as Element).setPointerCapture?.(e.pointerId);
     const paint = st.v[i] !== mode;
-    drag.current = { start: i, target: mode, paint, base: st, last: i };
+    const d = { start: i, target: mode, paint, base: st, last: i, long: false, timer: undefined as ReturnType<typeof setTimeout> | undefined };
+    // Holding still marks the other way: a cross in Shade mode, a shade in Cross mode.
+    d.timer = setTimeout(() => {
+      if (drag.current !== d || d.last !== d.start) return;
+      d.long = true;
+      const other = mode === 1 ? 2 : 1;
+      const next = cloneSt(st);
+      next.v[i] = st.v[i] === other ? 0 : other;
+      haptic(15);
+      commit(next, other === 1 && next.v[i] ? 'place' : 'soft');
+    }, 420);
+    drag.current = d;
     setFocus(i);
     preview(apply(st, [i], mode, paint));
   };
   const move = (e: React.PointerEvent) => {
     const d = drag.current;
-    if (!d) return;
+    if (!d || d.long) return;
     const i = cellAt(e);
     if (i === null || i === d.last) return;
+    clearTimeout(d.timer);
     d.last = i;
     setFocus(i);
     preview(apply(d.base, path(d.start, i), d.target, d.paint));
@@ -80,6 +97,8 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<No
     const d = drag.current;
     if (!d) return;
     drag.current = null;
+    clearTimeout(d.timer);
+    if (d.long) return;
     const next = apply(d.base, path(d.start, d.last), d.target, d.paint);
     commit(next, d.paint && d.target === 1 ? 'place' : 'soft');
   };
@@ -107,12 +126,22 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<No
         fill={s.over ? 'var(--error)' : s.done ? 'var(--faint)' : 'var(--ink)'} fontWeight={500} className="num">{n}</text>,
     ));
   }
+  // Shaded cells are drawn as ink: runs flow together, and only the outer corners round off.
+  const ink: React.ReactNode[] = [];
+  const on = (r: number, c: number) => r >= 0 && c >= 0 && r < rows && c < cols && st.v[r * cols + c] === 1;
+  const blot = (i: number, x: number, y: number) => {
+    const r = Math.floor(i / cols), c = i % cols, k = cell * 0.34, e = 0.3;
+    const n = on(r - 1, c), s = on(r + 1, c), w = on(r, c - 1), ea = on(r, c + 1);
+    const tl = !n && !w ? k : 0, tr = !n && !ea ? k : 0, br = !s && !ea ? k : 0, bl = !s && !w ? k : 0;
+    const x0 = x - (w ? e : -1), x1 = x + cell + (ea ? e : -1), y0 = y - (n ? e : -1), y1 = y + cell + (s ? e : -1);
+    return `M${x0 + tl} ${y0}H${x1 - tr}Q${x1} ${y0} ${x1} ${y0 + tr}V${y1 - br}Q${x1} ${y1} ${x1 - br} ${y1}H${x0 + bl}Q${x0} ${y1} ${x0} ${y1 - bl}V${y0 + tl}Q${x0} ${y0} ${x0 + tl} ${y0}Z`;
+  };
   for (let i = 0; i < rows * cols; i++) {
     const r = Math.floor(i / cols), c = i % cols;
     const x = left + c * cell, y = top + r * cell;
     const v = st.v[i];
     const wrong = marks.wrong.has(i);
-    if (v === 1) els.push(<rect key={`v${i}`} x={x + 1} y={y + 1} width={cell - 2} height={cell - 2} rx={Math.min(4, cell * 0.14)} fill={wrong ? 'var(--error)' : 'var(--nonograms-ink)'} />);
+    if (v === 1) ink.push(<path key={`v${i}`} className="ink-drop" d={blot(i, x, y)} fill={wrong ? 'var(--error)' : 'var(--ink-c)'} />);
     else if (v === 2) {
       const m = cell * 0.32;
       els.push(<path key={`v${i}`} d={`M${x + m} ${y + m}L${x + cell - m} ${y + cell - m}M${x + cell - m} ${y + m}L${x + m} ${y + cell - m}`} stroke={wrong ? 'var(--error)' : 'var(--muted)'} strokeWidth={wrong ? 2.4 : 1.6} strokeLinecap="round" />);
@@ -132,19 +161,21 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<No
 
   return (
     <>
-      <div className="pz-board" style={{ width: W }}>
+      <div className="pz-board" style={{ width: W, ['--ink-c' as string]: `var(--nink-${inkIx})` }}>
         <svg ref={svg} className="pz-svg" width={W} height={H} viewBox={`0 0 ${W} ${H}`} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}
           role="grid" aria-label={`${rows} by ${cols} nonogram`}>
-          <rect x={left} y={top} width={cols * cell} height={rows * cell} fill="var(--card)" />
+          <defs><filter id={`ink-${fid}`} x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="2" seed={inkIx + 3} /><feDisplacementMap in="SourceGraphic" scale={Math.max(1.5, cell * 0.09)} /></filter></defs>
+          <rect x={left} y={top} width={cols * cell} height={rows * cell} fill="var(--nonograms-paper)" />
           {focusRects}
           {grid}
+          <g filter={`url(#ink-${fid})`} opacity={0.92}>{ink}</g>
           {els}
         </svg>
       </div>
       {!readOnly && (
         <div className="seg" role="group" aria-label="What a tap does" style={{ width: 220, marginTop: 12 }}>
           <button aria-pressed={mode === 1} onClick={() => setMode(1)} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
-            <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="1" y="1" width="14" height="14" rx="3" fill="var(--nonograms-ink)" /></svg>Shade
+            <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="1" y="1" width="14" height="14" rx="5" fill={`var(--nink-${inkIx})`} /></svg>Shade
           </button>
           <button aria-pressed={mode === 2} onClick={() => setMode(2)} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
             <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>Cross
@@ -219,7 +250,7 @@ export const nonograms: PuzzleDef<NonogramData, Nonogram> = {
   id: 'nonograms',
   name: 'Nonograms',
   pack,
-  load: (e) => e.d,
+  load: (e) => ({ ...e.d, ink: (e.n * 7) % INKS }),
   sizeLabel: (p) => `${p.cols}×${p.rows}`,
   empty: (p) => ({ v: new Uint8Array(p.rows * p.cols) }),
   wrong: (_p, st, sol) => { const w: number[] = []; st.v.forEach((x, i) => { if ((x === 1 && sol[i] !== 1) || (x === 2 && sol[i] === 1)) w.push(i); }); return w; },

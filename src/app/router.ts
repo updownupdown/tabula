@@ -38,3 +38,59 @@ export function useRoute(): Route {
 export function go(path: string) {
   location.hash = path;
 }
+
+/*
+ * Back means "up". In-app links that go deeper add a history entry; links
+ * that go up or sideways reuse the entries we already have, so the system
+ * back gesture always climbs the same hierarchy as the on-screen back button.
+ */
+const depth = (hash: string) => {
+  const r = parse(hash);
+  return r.name === 'home' ? 0 : r.name === 'type' ? 1 : 2;
+};
+const norm = (h: string) => (h && h !== '#' ? h : '#/');
+const STACK_KEY = 'tabula:stack';
+let stack: string[] = (() => {
+  try { const s = JSON.parse(sessionStorage.getItem(STACK_KEY) || 'null'); if (Array.isArray(s) && s[s.length - 1] === norm(location.hash)) return s; } catch { /* ignore */ }
+  return [norm(location.hash)];
+})();
+let replacing = false;
+let afterBack: string | null = null;
+const save = () => { try { sessionStorage.setItem(STACK_KEY, JSON.stringify(stack)); } catch { /* ignore */ } };
+
+window.addEventListener('hashchange', () => {
+  const h = norm(location.hash);
+  if (replacing) { replacing = false; stack[stack.length - 1] = h; }
+  else if (stack.length > 1 && stack[stack.length - 2] === h) stack.pop();
+  else if (afterBack) stack[stack.length - 1] = h;
+  else stack.push(h);
+  save();
+  if (afterBack) {
+    const t = afterBack;
+    afterBack = null;
+    if (t !== h) { replacing = true; location.replace(t); }
+  }
+});
+
+export function navigate(href: string) {
+  const to = norm(href), here = norm(location.hash);
+  if (to === here) return;
+  if (depth(to) > depth(here)) { location.hash = to; return; }
+  const prev = stack[stack.length - 2];
+  if (prev !== undefined && depth(prev) === depth(to)) {
+    // Climb back to the entry we came from; land on the exact target if it differs (another tab, say).
+    if (prev !== to) afterBack = to;
+    history.back();
+    return;
+  }
+  replacing = true;
+  location.replace(to);
+}
+
+document.addEventListener('click', (e) => {
+  if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  const a = (e.target as Element | null)?.closest?.('a[href^="#"]') as HTMLAnchorElement | null;
+  if (!a || a.target) return;
+  e.preventDefault();
+  navigate(a.getAttribute('href')!);
+});

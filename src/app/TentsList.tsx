@@ -1,3 +1,4 @@
+import { TentsDemo } from './Demo';
 import { useState } from 'react';
 import { GameHome, Level } from './GameHome';
 import { Modal, SettingsModal } from './Settings';
@@ -96,6 +97,7 @@ export function TentsList() {
       />
       {modal === 'how' && (
         <Modal onClose={() => setModal(null)} title="How to play Tents">
+          <TentsDemo />
           <TentsRules />
           <h3 style={{ fontSize: 16, fontWeight: 600, marginTop: 22 }}>Techniques</h3>
           <p className="muted" style={{ fontSize: 14, marginTop: 4 }}>Use a technique {MASTERY} times without a hint to master it.</p>
