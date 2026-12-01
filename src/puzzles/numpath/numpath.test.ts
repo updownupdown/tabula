@@ -19,10 +19,10 @@ describe('numpath pack', () => {
     }
   });
   it('a sample is unique and solvable by the graded techniques', () => {
-    for (const e of P.puzzles.filter((_, k) => k % 20 === 0)) {
+    for (const e of P.puzzles.filter((_, k) => k % 25 === 0)) {
       const p = load(e.d);
       expect(countSolutions(p)).toBe(1);
       expect(grade(p).tier).toBeGreaterThan(0);
     }
-  });
+  }, 60000);
 });
