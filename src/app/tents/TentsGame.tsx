@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Board, emptyBoard, EMPTY, GRASS, lines, matchesSolution, TENT, TREE } from '../../engine/tents/model';
+import { around, Board, emptyBoard, EMPTY, GRASS, lines, matchesSolution, TENT, TREE } from '../../engine/tents/model';
 import { AUTO, Mask, reconcile } from '../../engine/tents/autograss';
 import { attribute, Deduction, nextDeduction, TECHNIQUE_BY_ID } from '../../engine/tents/solver';
 import { GRADE_NAMES } from '../../packs/types';
@@ -296,6 +296,9 @@ function Game({ n }: { n: number }) {
     return t > clue ? 'over' : t === clue && settings.showClueState ? 'done' : '';
   };
   const placed = shown.filter((v) => v === TENT).length;
+  // Rule breaks show at once; a legal but wrong placement only shows on Check.
+  const touching = new Set<number>();
+  for (let i = 0; i < shown.length; i++) if (shown[i] === TENT && around(p, i).some((x) => shown[x] === TENT)) touching.add(i);
 
   if (solved) return <Solved n={n} elapsed={elapsed} board={board} cell={Math.min(cell, 30)} newTechs={newTechs} />;
 
@@ -337,7 +340,7 @@ function Game({ n }: { n: number }) {
               ...Array.from({ length: p.cols }, (_, c) => {
                 const i = r * p.cols + c;
                 const v = shown[i];
-                const bg = wrong.has(i) ? 'color-mix(in srgb, var(--error) 22%, var(--card))'
+                const bg = wrong.has(i) || touching.has(i) ? 'color-mix(in srgb, var(--error) 22%, var(--card))'
                   : highlight.has(i) ? 'color-mix(in srgb, var(--tents) 20%, var(--card))'
                     : focus.has(i) ? 'color-mix(in srgb, var(--tents) 9%, var(--card))'
                       : v === GRASS ? 'var(--tents-grass)' : 'var(--card)';
@@ -346,7 +349,7 @@ function Game({ n }: { n: number }) {
                     key={i}
                     data-i={i}
                     role="gridcell"
-                    aria-label={`Row ${r + 1}, column ${c + 1}: ${v === TREE ? 'tree' : v === TENT ? 'tent' : v === GRASS ? 'grass' : 'empty'}`}
+                    aria-label={`Row ${r + 1}, column ${c + 1}: ${v === TREE ? 'tree' : v === TENT ? (touching.has(i) ? 'tent, touching another tent' : 'tent') : v === GRASS ? 'grass' : 'empty'}`}
                     className={`cell${highlight.has(i) ? ' hl' : ''}`}
                     style={{ background: bg, boxShadow: `inset ${c ? 1 : 0}px ${r ? 1 : 0}px 0 var(--line)`, transition: 'background 160ms' }}
                   >
