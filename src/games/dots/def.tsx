@@ -114,6 +114,8 @@ function Art() {
   );
 }
 
+const boxes = (n: number) => (n === 1 ? "1 box" : `${n} boxes`);
+
 export const dots: GameDef<DotsState, number> = {
   id: 'dots',
   name: 'Dots and Boxes',
@@ -131,7 +133,7 @@ export const dots: GameDef<DotsState, number> = {
   Art,
   Swatch,
   sides: ['Coral', 'Teal'],
-  status: (s, you) => ({ you: `${s.score[you]} boxes`, them: `${s.score[1 - you]} boxes` }),
+  status: (s, you) => ({ you: boxes(s.score[you]), them: boxes(s.score[1 - you]) }),
   theme: { accent: 'var(--dots)', tint: 'var(--dots-tint)', ink: 'var(--dots-ink)', sky: 'var(--dots-sky)', fade: 'var(--dots-fade)' },
   kicker: 'France · 1889',
   intro: 'Draw lines between dots. Close a box to claim it and go again. Most boxes wins, and the endgame is subtler than it looks.',
