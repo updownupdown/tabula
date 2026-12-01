@@ -145,6 +145,7 @@ export const sight: PuzzleDef<SightData, Sight> = {
   pack,
   load: (e) => load(e.d),
   sizeLabel: (p) => `${p.cols}×${p.rows}`,
+  count: (p, st) => { const ks = p.clues.map((k, i) => [k, i]).filter(([k]) => k > 0); const sees = (i: number) => 1 + p.rays[i].reduce((a, ray) => { let n = 0; for (const j of ray) { if (st.v[j] === SHADED) break; n++; } return a + n; }, 0); return `${ks.filter(([k, i]) => sees(i) === k).length} of ${ks.length} numbers met`; },
   empty: (p) => ({ v: new Uint8Array(p.rows * p.cols) }),
   wrong: (p, st, sol) => { const w: number[] = []; st.v.forEach((x, i) => { if (!p.clues[i] && ((x === SHADED && sol[i] !== SHADED) || (x === WHITE && sol[i] === SHADED))) w.push(i); }); return w; },
   solved: (_p, st, sol) => st.v.every((x, i) => (x === SHADED) === (sol[i] === SHADED)),

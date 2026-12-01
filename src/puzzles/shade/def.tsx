@@ -129,6 +129,7 @@ export const shade: PuzzleDef<ShadeData, Shade> = {
   pack,
   load: (e) => load(e.d),
   sizeLabel: (p) => `${p.size}×${p.size}`,
+  count: (p, st) => { const N = p.size; let ok = 0; for (let k = 0; k < 2 * N; k++) { const cells = Array.from({ length: N }, (_, j) => (k < N ? k * N + j : j * N + (k - N))); const seen = cells.filter((i) => st.v[i] !== SHADED).map((i) => p.n[i]); if (new Set(seen).size === seen.length) ok++; } return `${ok} of ${2 * N} lines without repeats`; },
   empty: (p) => ({ v: new Uint8Array(p.size * p.size) }),
   wrong: (_p, st, sol) => { const w: number[] = []; st.v.forEach((x, i) => { if ((x === SHADED && sol[i] !== SHADED) || (x === KEPT && sol[i] === SHADED)) w.push(i); }); return w; },
   solved: (_p, st, sol) => st.v.every((x, i) => (x === SHADED) === (sol[i] === SHADED)),
