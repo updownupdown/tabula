@@ -1,6 +1,7 @@
 import { ReactNode, useEffect, useState } from 'react';
 import { applyUpdate, checkForUpdate } from './pwa';
 import { Close } from './icons';
+import { optsFor, type PuzzleDef } from '../puzzles/kit';
 import { applyTheme, Settings, update, useData } from './store';
 
 /** Full-screen modal with a margin all round; a close button, Escape, or a tap outside closes it. */
@@ -49,8 +50,10 @@ const Group = ({ title, children }: { title: string; children: ReactNode }) => (
 );
 
 /** App settings; inside a game, that game's own settings appear first, labelled with its name. */
-export function SettingsModal({ onClose, game }: { onClose: () => void; game?: 'tents' }) {
-  const { settings } = useData();
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export function SettingsModal({ onClose, game, puzzle }: { onClose: () => void; game?: 'tents'; puzzle?: PuzzleDef<any, any> }) {
+  const data = useData();
+  const { settings } = data;
   const set = <K extends keyof Settings>(k: K, v: Settings[K]) => update((d) => { d.settings[k] = v; });
   return (
     <Modal onClose={onClose} title="Settings">
@@ -60,7 +63,15 @@ export function SettingsModal({ onClose, game }: { onClose: () => void; game?: '
           <Toggle label="Fade finished clues" sub="Grey out a row or column number once its count is met." on={settings.showClueState} onChange={(v) => set('showClueState', v)} />
         </Group>
       )}
-      <Group title={game ? 'All games' : 'General'}>
+      {puzzle && puzzle.options && puzzle.options.length > 0 && (
+        <Group title={`${puzzle.name} settings`}>
+          {puzzle.options.map((o) => {
+            const on = optsFor(puzzle, data.puzzleOpts?.[puzzle.id])[o.key];
+            return <Toggle key={o.key} label={o.label} sub={o.sub} on={on} onChange={(v) => update((d) => { d.puzzleOpts = { ...d.puzzleOpts, [puzzle.id]: { ...d.puzzleOpts?.[puzzle.id], [o.key]: v } }; })} />;
+          })}
+        </Group>
+      )}
+      <Group title={game || puzzle ? 'All games' : 'General'}>
         <div style={{ padding: '8px 0 6px', fontSize: 16, fontWeight: 500 }}>Appearance</div>
         <div className="seg">
           {(['system', 'light', 'dark'] as const).map((t) => (

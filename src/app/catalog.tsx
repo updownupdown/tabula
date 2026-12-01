@@ -61,7 +61,7 @@ export const CATALOG: CatalogEntry[] = [
   },
   {
     id: 'futoshiki', origin: { place: 'Japan', region: 'Asia', year: 2001 }, family: 'Numbers', name: 'Futoshiki', kind: 'puzzle', tagline: 'Fill the square; respect every sign.',
-    color: 'var(--futoshiki)', tint: 'rgba(138,63,143,.14)', inkColor: 'var(--futoshiki)', ready: false,
+    color: 'var(--futoshiki)', tint: 'var(--futoshiki-tint)', inkColor: 'var(--futoshiki-ink)', ready: true,
     icon: (
       <svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true">
         <rect x="2" y="10" width="15" height="15" rx="4" fill="var(--futoshiki)" />

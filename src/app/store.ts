@@ -37,6 +37,8 @@ export interface Data {
   packVersions?: Record<string, number>;
   /** How each list on the home screen is grouped: kind -> grouping id. */
   listSort?: Record<string, string>;
+  /** Per-puzzle settings: type -> key -> on. */
+  puzzleOpts?: Record<string, Record<string, boolean>>;
 }
 
 const KEY = 'tabula:v1';

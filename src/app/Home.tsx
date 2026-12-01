@@ -2,11 +2,10 @@ import { ReactNode, useEffect, useRef, useState } from 'react';
 import { byId, CATALOG, CatalogEntry, eraOf, ERAS, GAME_FAMILIES, PUZZLE_FAMILIES, REGIONS } from './catalog';
 import { GridIcon, HomeIcon, Play, Sliders, Star, StonesIcon } from './icons';
 import { Data, record, update, useData } from './store';
-import { PACK } from './tents/pack';
 import { GRADE_NAMES } from '../packs/types';
 import { SettingsModal } from './Settings';
 import type { Tab } from './router';
-import { TentsArt } from './TentsList';
+import { PLAYABLE } from './registry';
 
 const TABS: { id: Tab; label: string; icon: ReactNode }[] = [
   { id: 'today', label: 'Home', icon: <HomeIcon /> },
@@ -16,15 +15,21 @@ const TABS: { id: Tab; label: string; icon: ReactNode }[] = [
 
 function nextUnsolved(d: Data, type: string): number {
   const recs = d.puzzles[type] ?? {};
-  for (const p of PACK.puzzles) if (!recs[p.n]?.solved) return p.n;
-  return PACK.puzzles.length;
+  const list = PLAYABLE[type].list;
+  for (const p of list) if (!recs[p.n]?.solved) return p.n;
+  return list.length;
 }
 
-/** Same puzzle for everyone on a given local date. Drawn from Medium and Hard. */
+const gradeOf = (type: string, n: number) => GRADE_NAMES[PLAYABLE[type].list[n - 1].grade];
+
+/** Same puzzle for everyone on a given local date: the puzzles take turns, drawn from Medium and Hard. */
 export function dailyPuzzle(date = new Date()) {
   const day = Math.floor(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / 86400000);
   const h = Math.imul(day ^ 0x9e3779b9, 2654435761) >>> 0;
-  return { type: 'tents', n: 52 + (h % 149) };
+  const types = Object.keys(PLAYABLE);
+  const type = types[day % types.length];
+  const pool = PLAYABLE[type].list.filter((p) => p.grade === 3 || p.grade === 4);
+  return { type, n: pool[h % pool.length].n };
 }
 
 function fmtTime(ms: number) {
@@ -36,18 +41,18 @@ function fmtTime(ms: number) {
 function DailyCard() {
   const d = useData();
   const { type, n } = dailyPuzzle();
-  const pp = PACK.puzzles[n - 1];
+  const P = PLAYABLE[type];
   const r = record(d, type, n);
-  const status = r.solved ? 'Solved' : r.elapsed > 0 ? `${fmtTime(r.elapsed)} so far` : `${pp.rows}×${pp.cols}`;
+  const status = r.solved ? 'Solved' : r.elapsed > 0 ? `${fmtTime(r.elapsed)} so far` : P.size(n);
   return (
     <a href={`#/${type}/${n}`} className="daily">
-      <TentsArt />
+      <P.Art />
       <div className="fade" />
       <div className="text">
         <div>
           <div className="kicker">Puzzle of the day</div>
           <div className="title">{byId(type)!.name}</div>
-          <div className="meta num">No. {n} · {GRADE_NAMES[pp.grade]} · {status}</div>
+          <div className="meta num">No. {n} · {gradeOf(type, n)} · {status}</div>
         </div>
         <span className="go" aria-hidden="true"><Play /></span>
       </div>
@@ -67,12 +72,12 @@ function MiniCard({ label, c, title, sub, href }: { label: string; c: CatalogEnt
 
 function EntryRow({ c, d, detail }: { c: CatalogEntry; d: Data; detail?: string }) {
   const fav = d.favourites.includes(c.id);
-  const isTents = c.ready && c.id === 'tents';
-  const solved = isTents ? Object.values(d.puzzles[c.id] ?? {}).filter((r) => r.solved).length : 0;
-  const total = isTents ? PACK.puzzles.length : 0;
-  const next = isTents ? nextUnsolved(d, c.id) : 0;
+  const ok = c.ready && !!PLAYABLE[c.id];
+  const solved = ok ? Object.values(d.puzzles[c.id] ?? {}).filter((r) => r.solved).length : 0;
+  const total = ok ? PLAYABLE[c.id].list.length : 0;
+  const next = ok ? nextUnsolved(d, c.id) : 0;
   const Row = c.ready ? 'a' : 'div';
-  const sub = c.ready ? `Next: No. ${next} · ${GRADE_NAMES[PACK.puzzles[next - 1].grade]}` : detail ? `${detail} · Coming soon` : 'Coming soon';
+  const sub = ok ? `Next: No. ${next} · ${gradeOf(c.id, next)}` : c.ready ? 'Play' : detail ? `${detail} · Coming soon` : 'Coming soon';
   return (
     <Row className="row" href={c.ready ? `#/${c.id}` : undefined} aria-disabled={!c.ready}>
       <div className="tile" style={{ background: c.tint }}>{c.icon}</div>
@@ -151,9 +156,10 @@ function Today({ onSettings }: { onSettings: () => void }) {
   const last = d.lastPlayed;
   const lastRec = last ? record(d, last.type, last.n) : undefined;
   const cont = last && lastRec && !lastRec.solved && lastRec.board && !(last.type === daily.type && last.n === daily.n) ? last : null;
-  const nextN = nextUnsolved(d, 'tents');
-  const showNext = nextN !== daily.n && !(cont && cont.type === 'tents' && cont.n === nextN);
-  const tents = byId('tents')!;
+  const upType = last && PLAYABLE[last.type] ? last.type : 'tents';
+  const nextN = nextUnsolved(d, upType);
+  const showNext = !(upType === daily.type && nextN === daily.n) && !(cont && cont.type === upType && cont.n === nextN);
+  const up = byId(upType)!;
   const favs = CATALOG.filter((c) => d.favourites.includes(c.id));
   return (
     <main className="screen">
@@ -166,7 +172,7 @@ function Today({ onSettings }: { onSettings: () => void }) {
             const r = record(d, cont.type, cont.n);
             return <MiniCard label="Continue" c={c} title={c.name} sub={`No. ${cont.n} · ${fmtTime(r.elapsed)}`} href={`#/${cont.type}/${cont.n}`} />;
           })()}
-          {showNext && <MiniCard label="Up next" c={tents} title={tents.name} sub={`No. ${nextN} · ${GRADE_NAMES[PACK.puzzles[nextN - 1].grade]}`} href={`#/tents/${nextN}`} />}
+          {showNext && <MiniCard label="Up next" c={up} title={up.name} sub={`No. ${nextN} · ${gradeOf(upType, nextN)}`} href={`#/${upType}/${nextN}`} />}
         </div>
       )}
       <section className="group">
