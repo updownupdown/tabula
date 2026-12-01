@@ -613,6 +613,24 @@ export const CATALOG: CatalogEntry[] = [
       </svg>
     ),
   },
+  {
+    id: 'dotpairs', origin: { place: 'Poland', region: 'Europe', year: 2005 }, family: 'Numbers', name: "Dot Pairs", kind: 'puzzle', tagline: "White dots join neighbours, black dots join doubles.",
+    color: 'var(--dotpairs)', tint: 'var(--dotpairs-tint)', inkColor: 'var(--dotpairs-ink)', ready: true,
+    icon: (
+      <svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true">
+        <rect x="3" y="3" width="34" height="34" rx="9" fill="#e4efef" /><rect x="7" y="8" width="11" height="11" rx="3" fill="#ffffff" /><rect x="22" y="8" width="11" height="11" rx="3" fill="#ffffff" /><rect x="7" y="22" width="11" height="11" rx="3" fill="#ffffff" /><rect x="22" y="22" width="11" height="11" rx="3" fill="#ffffff" /><text x="12.5" y="14" textAnchor="middle" dominantBaseline="central" fontSize="7" fontWeight="700" fill="#1f555c">3</text><text x="27.5" y="14" textAnchor="middle" dominantBaseline="central" fontSize="7" fontWeight="700" fill="#1f555c">6</text><text x="12.5" y="28" textAnchor="middle" dominantBaseline="central" fontSize="7" fontWeight="700" fill="#1f555c">4</text><text x="27.5" y="28" textAnchor="middle" dominantBaseline="central" fontSize="7" fontWeight="700" fill="#1f555c">5</text><circle cx="20" cy="13.5" r="2.6" fill="#26282c" /><circle cx="20" cy="27.5" r="2.6" fill="#ffffff" stroke="#26282c" strokeWidth="1.2" /><circle cx="27.5" cy="20.5" r="2.6" fill="#ffffff" stroke="#26282c" strokeWidth="1.2" />
+      </svg>
+    ),
+  },
+  {
+    id: 'letters', origin: { place: 'Japan', region: 'Asia', year: 1995 }, family: 'Placement', name: "Letters", kind: 'puzzle', tagline: "Each letter once per line; the edge says which comes first.",
+    color: 'var(--letters)', tint: 'var(--letters-tint)', inkColor: 'var(--letters-ink)', ready: true,
+    icon: (
+      <svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true">
+        <rect x="3" y="3" width="34" height="34" rx="9" fill="#ece8f5" /><text x="14" y="8.5" textAnchor="middle" dominantBaseline="central" fontSize="6.5" fontWeight="700" fill="#4a3a80">B</text><text x="27" y="8.5" textAnchor="middle" dominantBaseline="central" fontSize="6.5" fontWeight="700" fill="#4a3a80">A</text><rect x="8" y="13" width="11" height="10" rx="3" fill="#ffffff" /><rect x="21" y="13" width="11" height="10" rx="3" fill="#ffffff" /><rect x="8" y="25" width="11" height="10" rx="3" fill="#ffffff" /><rect x="21" y="25" width="11" height="10" rx="3" fill="#ffffff" /><text x="13.5" y="18.5" textAnchor="middle" dominantBaseline="central" fontSize="7" fontWeight="700" fill="#2a2540">B</text><text x="26.5" y="18.5" textAnchor="middle" dominantBaseline="central" fontSize="7" fontWeight="700" fill="#2a2540">A</text><text x="13.5" y="30.5" textAnchor="middle" dominantBaseline="central" fontSize="7" fontWeight="700" fill="#2a2540">A</text><path d="M24.5 28l4 4m0-4l-4 4" stroke="#9a93b0" strokeWidth="1.3" strokeLinecap="round" />
+      </svg>
+    ),
+  },
 ];
 
 export const PUZZLE_FAMILIES = ['Placement', 'Shading', 'Deduction', 'Loops and lines', 'Numbers', 'Regions'];

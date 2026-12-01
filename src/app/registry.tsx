@@ -26,6 +26,8 @@ import { tanks } from '../puzzles/tanks/def';
 import { slant } from '../puzzles/slant/def';
 import { weights } from '../puzzles/weights/def';
 import { dominoes } from '../puzzles/dominoes/def';
+import { dotPairs } from '../puzzles/dotpairs/def';
+import { letters } from '../puzzles/letters/def';
 import { rooms } from '../puzzles/rooms/def';
 import { fleet } from '../puzzles/fleet/def';
 import { pearls } from '../puzzles/pearls/def';
@@ -74,7 +76,7 @@ export interface Playable {
 }
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-export const KIT: Record<string, PuzzleDef<any, any>> = { futoshiki, nonograms, bridges, 'cross-sums': crossSums, loop, towers, lights, shade, mines, stars, numberplace: numberPlace, binary, islands, cages, thermo, regions, fleet, pearls, blocks, rects, numpath: numPath, sight, tetro, rooms, tanks, slant, weights, dominoes };
+export const KIT: Record<string, PuzzleDef<any, any>> = { futoshiki, nonograms, bridges, 'cross-sums': crossSums, loop, towers, lights, shade, mines, stars, numberplace: numberPlace, binary, islands, cages, thermo, regions, fleet, pearls, blocks, rects, numpath: numPath, sight, tetro, rooms, tanks, slant, weights, dominoes, dotpairs: dotPairs, letters };
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const fromDef = (def: PuzzleDef<any, any>): Playable => ({
