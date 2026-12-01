@@ -142,14 +142,13 @@ function Listing({ kind }: { kind: 'puzzle' | 'game' }) {
   );
 }
 
-function Header({ title, onSettings }: { title: string; onSettings: () => void }) {
+function Header({ title }: { title: string }) {
   return (
-    <header style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 4px' }}>
+    <header style={{ display: 'flex', alignItems: 'center', minHeight: 44, padding: '0 56px 0 4px' }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
         {title === 'Tabula' && <img src={`${import.meta.env.BASE_URL}icon.svg`} width={32} height={32} alt="" style={{ borderRadius: 8 }} />}
         <h1 style={{ fontSize: 28, fontWeight: 600, letterSpacing: '-0.02em' }}>{title}</h1>
       </div>
-      <button className="round-btn" aria-label="Settings" onClick={onSettings}><Sliders /></button>
     </header>
   );
 }
@@ -253,12 +252,12 @@ function TrySomethingNew() {
   );
 }
 
-function Today({ onSettings }: { onSettings: () => void }) {
+function Today() {
   const d = useData();
   const favs = CATALOG.filter((c) => d.favourites.includes(c.id));
   return (
     <main className="screen">
-      <Header title="Tabula" onSettings={onSettings} />
+      <Header title="Tabula" />
       <DailyCard />
       <WeekStrip />
       <JumpBackIn />
@@ -310,9 +309,9 @@ export function Home({ tab }: { tab: Tab }) {
   return (
     <>
       <div className="pager" ref={pager}>
-        <div className="page"><Today onSettings={open} /></div>
-        <div className="page"><main className="screen"><Header title="Puzzles" onSettings={open} /><Listing kind="puzzle" /></main></div>
-        <div className="page"><main className="screen"><Header title="Games" onSettings={open} /><Listing kind="game" /></main></div>
+        <div className="page"><Today /></div>
+        <div className="page"><main className="screen"><Header title="Puzzles" /><Listing kind="puzzle" /></main></div>
+        <div className="page"><main className="screen"><Header title="Games" /><Listing kind="game" /></main></div>
       </div>
       <nav className="tabbar" role="tablist" aria-label="Sections">
         {TABS.map((t) => (
@@ -321,6 +320,8 @@ export function Home({ tab }: { tab: Tab }) {
           </button>
         ))}
       </nav>
+      {/* Settings live only here, in a button that stays at the top right. */}
+      <button className="round-btn home-settings" aria-label="Settings" onClick={open}><Sliders /></button>
       {settings && <SettingsModal onClose={() => setSettings(false)} />}
     </>
   );

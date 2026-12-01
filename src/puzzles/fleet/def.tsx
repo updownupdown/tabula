@@ -188,6 +188,7 @@ export const fleet: PuzzleDef<FleetData, Fleet> = {
   pack,
   load: (e) => load(e.d),
   sizeLabel: (p) => `${p.size}×${p.size}`,
+  count: (p, st) => `${st.v.filter((x, i) => x === SHIP && !p.givens[i]).length + p.givens.filter((g) => g >= G_SINGLE).length} of ${p.rows.reduce((a, x) => a + x, 0)} ship cells`,
   empty: (p) => ({ v: new Uint8Array(p.size * p.size) }),
   wrong: (p, st, sol) => { const w: number[] = []; st.v.forEach((x, i) => { if (x && !p.givens[i] && (x === SHIP) !== (sol[i] === SHIP)) w.push(i); }); return w; },
   solved: (p, st, sol) => st.v.every((x, i) => p.givens[i] || (x === SHIP) === (sol[i] === SHIP)),

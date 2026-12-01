@@ -1,11 +1,11 @@
 import { PuzzleDemo } from '../app/Demo';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Back, Bulb, Check, Help, Redo, Reset, Sliders, Undo } from '../app/icons';
+import { Back, Bulb, Check, Help, Redo, Reset, Undo } from '../app/icons';
 import { HelpLine } from '../app/HelpLine';
 import { PlayHeader, PuzzleTitle } from '../app/PlayHeader';
 import { ResultCard, useWinFlip } from '../app/win';
 import { getData, knows, noteUse, record, setRecord, update, useData } from '../app/store';
-import { Confirm, Modal, SettingsModal } from '../app/Settings';
+import { Confirm, Modal } from '../app/Settings';
 import { haptic, sound } from '../app/sound';
 import { cloneSt, dec, Deduction, enc, Marks, optsFor, PuzzleDef, sameSt, St } from './kit';
 
@@ -223,6 +223,7 @@ function Game({ def, n }: { def: PuzzleDef<any, any>; n: number }) {
   const Board = def.Board;
   const avail = Math.min(width, 480) - 32;
   const boardRef = useRef<HTMLDivElement>(null);
+  const count = def.count?.(p, shown);
   const cardRef = useRef<HTMLElement>(null);
   useWinFlip(solved, boardRef, cardRef);
   const rec = record(getData(), def.id, n);
@@ -236,10 +237,10 @@ function Game({ def, n }: { def: PuzzleDef<any, any>; n: number }) {
         right={<>
           {timer && <span className="timer">{fmt(elapsed)}</span>}
           <button className="round-btn" aria-label="How to play" onClick={() => setModal('rules')}><Help /></button>
-          <button className="round-btn" aria-label="Settings" onClick={() => setModal('settings')}><Sliders /></button>
         </>} />
 
-      <div className="board-wrap" style={{ flexDirection: 'column'}}>
+      <div className="board-wrap" style={{ flexDirection: 'column' }}>
+        {!solved && count && <div className="pz-count num">{count}</div>}
         <div ref={boardRef} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
           <Board p={p} st={shown} commit={commit} preview={setPreview} marks={marks} width={avail} readOnly={!!hint || solved} opts={opts} />
         </div>
@@ -268,7 +269,6 @@ function Game({ def, n }: { def: PuzzleDef<any, any>; n: number }) {
 
       {hint && <HintPanel def={def} hint={hint} setStage={(s) => setHint({ ...hint, stage: s })} onApply={applyHint} onClose={() => setHint(null)} />}
       {modal === 'rules' && <Modal onClose={() => setModal(null)} title={`How to play ${def.name}`}><PuzzleDemo def={def} /><def.Rules /></Modal>}
-      {modal === 'settings' && <SettingsModal onClose={() => setModal(null)} puzzle={def} />}
       {modal === 'reset' && <Confirm title="Start over?" body="This clears everything on the board and restarts the timer. You can still undo it." yes="Start over" onYes={reset} onClose={() => setModal(null)} />}
     </main>
   );

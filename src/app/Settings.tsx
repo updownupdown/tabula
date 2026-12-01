@@ -29,10 +29,10 @@ export function Modal({ onClose, children, title }: { onClose: () => void; child
   );
 }
 
-function Toggle({ label, sub, on, onChange }: { label: string; sub?: string; on: boolean; onChange: (v: boolean) => void }) {
+export function Toggle({ label, sub, on, onChange }: { label: string; sub?: string; on: boolean; onChange: (v: boolean) => void }) {
   return (
     <button role="switch" aria-checked={on} onClick={() => onChange(!on)}
-      style={{ display: 'flex', alignItems: 'center', gap: 12, width: '100%', padding: '12px 0', border: 0, background: 'transparent', textAlign: 'left' }}>
+      style={{ display: 'flex', alignItems: 'center', gap: 12, width: '100%', padding: '16px 0', border: 0, background: 'transparent', textAlign: 'left' }}>
       <span style={{ flex: 1 }}>
         <span style={{ display: 'block', fontSize: 18, fontWeight: 500 }}>{label}</span>
         {sub && <span className="muted" style={{ display: 'block', fontSize: 15, marginTop: 2, lineHeight: 1.35 }}>{sub}</span>}
@@ -49,28 +49,29 @@ const Group = ({ title, children }: { title: string; children: ReactNode }) => (
   </section>
 );
 
-/** App settings; inside a game, that game's own settings appear first, labelled with its name. */
+/** One puzzle's own settings, shown on its home page above the progress. */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-export function SettingsModal({ onClose, game, puzzle }: { onClose: () => void; game?: 'tents'; puzzle?: PuzzleDef<any, any> }) {
+export function PuzzleSettings({ puzzle }: { puzzle: PuzzleDef<any, any> }) {
+  const data = useData();
+  if (!puzzle.options?.length) return null;
+  return (
+    <section className="gh-settings set-card" aria-label={`${puzzle.name} settings`}>
+      {puzzle.options.map((o) => {
+        const on = optsFor(puzzle, data.puzzleOpts?.[puzzle.id])[o.key];
+        return <Toggle key={o.key} label={o.label} sub={o.sub} on={on} onChange={(v) => update((d) => { d.puzzleOpts = { ...d.puzzleOpts, [puzzle.id]: { ...d.puzzleOpts?.[puzzle.id], [o.key]: v } }; })} />;
+      })}
+    </section>
+  );
+}
+
+/** App settings, opened from the home screens only. */
+export function SettingsModal({ onClose }: { onClose: () => void }) {
   const data = useData();
   const { settings } = data;
   const set = <K extends keyof Settings>(k: K, v: Settings[K]) => update((d) => { d.settings[k] = v; });
   return (
     <Modal onClose={onClose} title="Settings">
-      {game === 'tents' && (
-        <Group title="Tents settings">
-          <Toggle label="Fade finished clues" sub="Grey out a row or column number once its count is met." on={settings.showClueState} onChange={(v) => set('showClueState', v)} />
-        </Group>
-      )}
-      {puzzle && puzzle.options && puzzle.options.length > 0 && (
-        <Group title={`${puzzle.name} settings`}>
-          {puzzle.options.map((o) => {
-            const on = optsFor(puzzle, data.puzzleOpts?.[puzzle.id])[o.key];
-            return <Toggle key={o.key} label={o.label} sub={o.sub} on={on} onChange={(v) => update((d) => { d.puzzleOpts = { ...d.puzzleOpts, [puzzle.id]: { ...d.puzzleOpts?.[puzzle.id], [o.key]: v } }; })} />;
-          })}
-        </Group>
-      )}
-      <Group title={game || puzzle ? 'All games' : 'General'}>
+      <Group title="General">
         <div style={{ padding: '14px 0 8px', fontSize: 18, fontWeight: 500 }}>Appearance</div>
         <div className="seg">
           {(['system', 'light', 'dark'] as const).map((t) => (

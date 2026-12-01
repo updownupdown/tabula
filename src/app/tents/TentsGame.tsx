@@ -3,12 +3,12 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Board, emptyBoard, EMPTY, GRASS, lines, matchesSolution, TENT, TREE } from '../../engine/tents/model';
 import { AUTO, Mask } from '../../engine/tents/autograss';
 import { attribute, Deduction, nextDeduction, TECHNIQUE_BY_ID } from '../../engine/tents/solver';
-import { Back, Bulb, Help, Check, Grass, Redo, Reset, Sliders, Tent, Tree, Undo } from '../icons';
+import { Back, Bulb, Help, Check, Grass, Redo, Reset, Tent, Tree, Undo } from '../icons';
 import { ResultCard, useWinFlip } from '../win';
 import { getData, knows, noteUse, record, setRecord, update, useData } from '../store';
 import { HelpLine } from '../HelpLine';
 import { PlayHeader, PuzzleTitle } from '../PlayHeader';
-import { Confirm, Modal, SettingsModal } from '../Settings';
+import { Confirm, Modal } from '../Settings';
 import { sound, haptic } from '../sound';
 import { MASTERY } from '../TentsList';
 import { getPuzzle, PACK, solutionBoard, toPuzzle } from './pack';
@@ -69,7 +69,6 @@ function Game({ n }: { n: number }) {
   const sol = useMemo(() => solutionBoard(pp), [pp]);
   const data = useData();
   const timer = data.settings.showTimer !== false;
-  const { settings } = data;
   const rec0 = useMemo(() => record(getData(), 'tents', n), [n]);
 
   const [state, setState] = useState<St>(() => {
@@ -106,7 +105,6 @@ function Game({ n }: { n: number }) {
   const [wrong, setWrong] = useState<Set<number>>(new Set());
   const [toast, setToast] = useState<string | null>(null);
   const [rules, setRules] = useState(false);
-  const [settingsOpen, setSettingsOpen] = useState(false);
   const [confirmReset, setConfirmReset] = useState(false);
   const emptyB = useMemo(() => emptyBoard(p), [p]);
   const [newTechs, setNewTechs] = useState<string[]>([]);
@@ -367,7 +365,7 @@ function Game({ n }: { n: number }) {
 
   const lineState = (cells: number[], clue: number) => {
     const t = cells.filter((i) => shown[i] === TENT).length;
-    return t > clue ? 'over' : t === clue && settings.showClueState ? 'done' : '';
+    return t > clue ? 'over' : t === clue ? 'done' : '';
   };
 
 
@@ -377,10 +375,10 @@ function Game({ n }: { n: number }) {
         right={<>
           {timer && <span className="timer">{fmt(elapsed)}</span>}
           <button className="round-btn" aria-label="How to play" onClick={() => setRules(true)}><Help /></button>
-          <button className="round-btn" aria-label="Settings" onClick={() => setSettingsOpen(true)}><Sliders /></button>
         </>} />
 
-      <div className="board-wrap" onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}>
+      <div className="board-wrap" style={{ flexDirection: 'column' }} onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}>
+        {!solved && <div className="pz-count num">{shown.filter((x) => x === TENT).length} of {shown.filter((x) => x === TREE).length} tents</div>}
         <div ref={boardRef} className="board" style={{ padding: '2px 8px 8px 2px' }}>
           <div
             role="grid"
@@ -448,7 +446,6 @@ function Game({ n }: { n: number }) {
 
       {hint && <HintPanel hint={hint} setStage={(s) => setHint({ ...hint, stage: s })} onApply={applyHint} onClose={() => setHint(null)} />}
       {rules && <Modal onClose={() => setRules(false)} title="How to play Tents"><TentsDemo /><TentsRules /></Modal>}
-      {settingsOpen && <SettingsModal game="tents" onClose={() => setSettingsOpen(false)} />}
       {confirmReset && <Confirm title="Start over?" body="This clears everything on the board and restarts the timer. You can still undo it." yes="Start over" onYes={reset} onClose={() => setConfirmReset(false)} />}
     </main>
   );

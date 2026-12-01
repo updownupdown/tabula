@@ -8,7 +8,7 @@ const pack = lazyPack<BlocksData>('blocks', () => import('../../packs/blocks.jso
 
 const DIGITS = Array.from({ length: MAXV }, (_, k) => k + 1);
 
-function Board({ p, st, commit, preview, marks, width, readOnly, opts }: BoardProps<Blocks>) {
+function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<Blocks>) {
   const R = p.rows, C = p.cols;
   const [sel, setSel] = useState<number | null>(null);
   const [notes, setNotes] = useState(false);
@@ -95,7 +95,7 @@ function Board({ p, st, commit, preview, marks, width, readOnly, opts }: BoardPr
     const wrong = marks.wrong.has(i);
     let fill = v ? 'var(--nb-open)' : 'var(--card)';
     if (shape.done[i]) fill = `var(--nb-${v})`;
-    if (!readOnly && opts.same && selV && v === selV && !shape.done[i]) fill = 'var(--accent-tint)';
+    if (!readOnly && selV && v === selV && !shape.done[i]) fill = 'var(--accent-tint)';
     if (wrong) fill = 'color-mix(in srgb, var(--error) 14%, var(--card))';
     const joined = L || Rt || T || B;
     const ink = shape.over[i] || wrong ? 'var(--error)' : given(i) ? 'var(--ink)' : 'var(--accent-ink)';
@@ -210,6 +210,7 @@ export const blocks: PuzzleDef<BlocksData, Blocks> = {
   pack,
   load: (e) => load(e.d),
   sizeLabel: (p) => `${p.cols}×${p.rows}`,
+  count: (p, st) => `${st.v.filter((x) => x > 0).length} of ${p.rows * p.cols} cells filled`,
   empty: (p) => ({ v: Uint8Array.from(p.givens), notes: new Uint16Array(p.rows * p.cols) }),
   wrong: (p, st, sol) => { const w: number[] = []; st.v.forEach((x, i) => { if (x && !p.givens[i] && x !== sol[i]) w.push(i); }); return w; },
   solved: (_p, st, sol) => st.v.every((x, i) => x === sol[i]),
@@ -224,9 +225,6 @@ export const blocks: PuzzleDef<BlocksData, Blocks> = {
   Rules,
   About,
   Art,
-  options: [
-    { key: 'same', label: 'Highlight same numbers', sub: 'Tint every cell holding the number you have selected.', def: true },
-  ],
   theme: { accent: 'var(--blocks)', tint: 'var(--blocks-tint)', ink: 'var(--blocks-ink)', sky: 'var(--blocks-sky)', fade: 'var(--blocks-fade)' },
   kicker: 'Japan · 1980s',
   intro: 'Fill every cell with a number so that each block of matching numbers has exactly that many cells.',

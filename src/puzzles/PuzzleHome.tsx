@@ -2,7 +2,7 @@ import { Techniques } from '../app/Techniques';
 import { PuzzleDemo } from '../app/Demo';
 import { useState } from 'react';
 import { GameHome, Level } from '../app/GameHome';
-import { Modal, SettingsModal } from '../app/Settings';
+import { Modal, PuzzleSettings } from '../app/Settings';
 import { useData } from '../app/store';
 import { GRADE_NAMES } from '../packs/types';
 import type { PuzzleDef } from './kit';
@@ -13,7 +13,7 @@ const BANDS = ['Easy', 'Medium', 'Hard', 'Expert'];
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export function PuzzleHome({ def }: { def: PuzzleDef<any, any> }) {
   const d = useData();
-  const [modal, setModal] = useState<null | 'how' | 'settings'>(null);
+  const [modal, setModal] = useState<null | 'how'>(null);
   const recs = d.puzzles[def.id] ?? {};
   const used = d.techniques[def.id] ?? {};
   const all = def.pack.puzzles;
@@ -59,7 +59,7 @@ export function PuzzleHome({ def }: { def: PuzzleDef<any, any> }) {
         next={{ label: `No. ${next}`, href: `#/${def.id}/${next}` }}
         onHowTo={() => setModal('how')}
         about={<def.About />}
-        onSettings={def.options?.length ? () => setModal('settings') : undefined}
+        settings={def.options?.length ? <PuzzleSettings puzzle={def} /> : undefined}
       />
       {modal === 'how' && (
         <Modal onClose={() => setModal(null)} title={`How to play ${def.name}`}>
@@ -68,7 +68,6 @@ export function PuzzleHome({ def }: { def: PuzzleDef<any, any> }) {
           <Techniques techniques={def.techniques} used={used} accent={def.theme.accent} />
         </Modal>
       )}
-      {modal === 'settings' && <SettingsModal puzzle={def} onClose={() => setModal(null)} />}
     </>
   );
 }
