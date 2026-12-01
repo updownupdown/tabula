@@ -307,6 +307,15 @@ export const CATALOG: CatalogEntry[] = [
       </svg>
     ),
   },
+  {
+    id: 'brandubh', origin: { place: 'Ireland', region: 'Europe', year: 950 }, family: 'Tafl', name: "Brandubh", kind: 'game', tagline: "Get the king to a corner. Irish tafl.",
+    color: 'var(--brandubh)', tint: 'var(--brandubh-tint)', inkColor: 'var(--brandubh-ink)', ready: true,
+    icon: (
+      <svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true">
+        <rect x="3" y="3" width="34" height="34" rx="8" fill="#c9a978" /><rect x="15" y="15" width="10" height="10" rx="2.5" fill="#a9875a" /><circle cx="20" cy="20" r="4.6" fill="#f4ecdc" stroke="#a08a64" /><path d="M17.4 21.2l-.2-3 1.6 1.3 1.2-2.2 1.2 2.2 1.6-1.3-.2 3z" fill="#d9a52e" /><circle cx="20" cy="8.5" r="3.6" fill="#2d3a2f" /><circle cx="20" cy="31.5" r="3.6" fill="#2d3a2f" /><circle cx="8.5" cy="20" r="3.6" fill="#2d3a2f" /><circle cx="31.5" cy="20" r="3.6" fill="#2d3a2f" />
+      </svg>
+    ),
+  },
 ];
 
 export const PUZZLE_FAMILIES = ['Placement', 'Shading', 'Deduction', 'Loops and lines', 'Numbers', 'Regions'];

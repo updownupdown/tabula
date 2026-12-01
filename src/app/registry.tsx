@@ -25,6 +25,7 @@ import { morris } from '../games/morris/def';
 import { draughts } from '../games/draughts/def';
 import { fourRow } from '../games/fourrow/def';
 import { reversi } from '../games/reversi/def';
+import { brandubh } from '../games/brandubh/def';
 import { foxGeese } from '../games/foxgeese/def';
 import { konane } from '../games/konane/def';
 import { dots } from '../games/dots/def';
@@ -56,4 +57,4 @@ export const PLAYABLE: Record<string, Playable> = {
 };
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-export const GAMES: Record<string, GameDef<any, any>> = { oware, morris, draughts, 'four-in-a-row': fourRow, reversi, 'mancala': mancala, 'gomoku': gomoku, 'hex': hex, 'dots': dots, 'konane': konane, 'fox-and-geese': foxGeese };
+export const GAMES: Record<string, GameDef<any, any>> = { oware, morris, draughts, 'four-in-a-row': fourRow, reversi, 'mancala': mancala, 'gomoku': gomoku, 'hex': hex, 'dots': dots, 'konane': konane, 'fox-and-geese': foxGeese, 'brandubh': brandubh };
