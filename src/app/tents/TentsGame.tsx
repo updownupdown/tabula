@@ -1,11 +1,14 @@
+import { TentsDemo } from '../Demo';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Board, emptyBoard, EMPTY, GRASS, lines, matchesSolution, TENT, TREE } from '../../engine/tents/model';
 import { AUTO, Mask } from '../../engine/tents/autograss';
 import { attribute, Deduction, nextDeduction, TECHNIQUE_BY_ID } from '../../engine/tents/solver';
 import { GRADE_NAMES } from '../../packs/types';
-import { Arrow, Back, Bulb, Help, Check, Grass, Redo, Sliders, Tent, Tree, Undo } from '../icons';
-import { getData, record, setRecord, update, useData } from '../store';
-import { Modal, SettingsModal } from '../Settings';
+import { Back, Bulb, Help, Check, Grass, Redo, Reset, Sliders, Tent, Tree, Undo } from '../icons';
+import { ResultCard, useWinFlip } from '../win';
+import { getData, knows, noteUse, record, setRecord, update, useData } from '../store';
+import { HelpLine } from '../HelpLine';
+import { Confirm, Modal, SettingsModal } from '../Settings';
 import { sound, haptic } from '../sound';
 import { MASTERY } from '../TentsList';
 import { getPuzzle, PACK, solutionBoard, toPuzzle } from './pack';
@@ -64,7 +67,8 @@ function Game({ n }: { n: number }) {
   const p = useMemo(() => toPuzzle(pp), [pp]);
   const ls = useMemo(() => lines(p), [p]);
   const sol = useMemo(() => solutionBoard(pp), [pp]);
-  const { settings } = useData();
+  const data = useData();
+  const { settings } = data;
   const rec0 = useMemo(() => record(getData(), 'tents', n), [n]);
 
   const [state, setState] = useState<St>(() => {
@@ -85,8 +89,9 @@ function Game({ n }: { n: number }) {
   const [toast, setToast] = useState<string | null>(null);
   const [rules, setRules] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [confirmReset, setConfirmReset] = useState(false);
+  const emptyB = useMemo(() => emptyBoard(p), [p]);
   const [newTechs, setNewTechs] = useState<string[]>([]);
-  const [lastSet, setLastSet] = useState<number | null>(null);
   const hintsRef = useRef(rec0.solved ? 0 : rec0.hints);
   const mistakesRef = useRef(rec0.solved ? 0 : rec0.mistakes);
 
@@ -210,6 +215,7 @@ function Game({ n }: { n: number }) {
         next[i] = board[i] === GRASS ? EMPTY : GRASS;
         sound.soft();
         haptic(15);
+        noteUse('tents', 'grass');
         commit(board, next, { credit: true });
       }, 420);
     }
@@ -246,6 +252,7 @@ function Game({ n }: { n: number }) {
     setPreview(null);
     if (dr.long) return;
     if (dr.moved) {
+      if (dr.mode === 'paint') noteUse('tents', 'grass');
       commit(dr.base, dr.cur, { credit: true });
       return;
     }
@@ -256,7 +263,7 @@ function Game({ n }: { n: number }) {
     if (next[i] === TENT) sound.place();
     else sound.soft();
     haptic();
-    setLastSet(i);
+    noteUse('tents', 'tap');
     commit(board, next, { credit: true });
   };
 
@@ -266,6 +273,14 @@ function Game({ n }: { n: number }) {
     setState(past[past.length - 1]);
     setPast((h) => h.slice(0, -1));
     setWrong(new Set());
+  };
+  const reset = () => {
+    setPast((h) => [...h.slice(-199), state]);
+    setFuture([]);
+    setState({ b: emptyB.slice(), mask: new Uint8Array(emptyB.length) });
+    setWrong(new Set());
+    setElapsed(0);
+    sound.soft();
   };
   const redo = () => {
     if (!future.length) return;
@@ -305,12 +320,18 @@ function Game({ n }: { n: number }) {
   // ---- Layout ----
   const width = useWidth();
   const height = useHeight();
-  // Screen gutters (2 × 8, the board reaches into the padding), board padding (6 + 8), clue column (24).
-  const avail = Math.min(width, 480) - 16 - 14 - 24;
+  // Screen gutters (2 × 16, same as the header), board padding (6 + 8), clue column (24).
+  const avail = Math.min(width, 480) - 32 - 14 - 24;
   // Leave room above and below for the header, toolbar and hint panel.
   const tall = Math.floor((height - 330) / (p.rows + 0.7));
   const cell = Math.max(22, Math.min(60, Math.floor(avail / p.cols), tall));
   const clueSize = cell >= 34 ? 15 : 13;
+  const boardRef = useRef<HTMLDivElement>(null);
+  const cardRef = useRef<HTMLElement>(null);
+  useWinFlip(solved, boardRef, cardRef);
+  const rec = record(getData(), 'tents', n);
+  const next = n < PACK.puzzles.length ? n + 1 : null;
+  const masteredCount = Object.values(getData().techniques.tents ?? {}).filter((v) => v >= MASTERY).length;
 
   const highlight = new Set<number>();
   const focus = new Set<number>();
@@ -332,17 +353,19 @@ function Game({ n }: { n: number }) {
   };
   const placed = shown.filter((v) => v === TENT).length;
 
-  if (solved) return <Solved n={n} elapsed={elapsed} board={board} cell={Math.min(cell, 30)} newTechs={newTechs} />;
 
   return (
     <main className="screen" style={{ gap: 14, minHeight: '100dvh' }}>
-      <nav style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+      <nav style={{ display: 'grid', gridTemplateColumns: '1fr auto 1fr', alignItems: 'center' }}>
         <a className="round-btn" href="#/tents" aria-label="Back to Tents"><Back /></a>
         <div style={{ textAlign: 'center' }}>
           <div className="muted" style={{ fontSize: 13, fontWeight: 500 }}>Tents</div>
           <div style={{ fontSize: 22, fontWeight: 300, marginTop: -2 }}>No. <span style={{ fontWeight: 600 }} className="num">{n}</span></div>
         </div>
-        <button className="round-btn" aria-label="Settings" onClick={() => setSettingsOpen(true)}><Sliders /></button>
+        <div className="nav-actions" style={{ justifySelf: 'end' }}>
+          <button className="round-btn" aria-label="How to play" onClick={() => setRules(true)}><Help /></button>
+          <button className="round-btn" aria-label="Settings" onClick={() => setSettingsOpen(true)}><Sliders /></button>
+        </div>
       </nav>
 
       <div style={{ display: 'flex', justifyContent: 'center', gap: 10, alignItems: 'center' }}>
@@ -352,8 +375,8 @@ function Game({ n }: { n: number }) {
         <span className="num muted" style={{ fontSize: 13 }}>{placed} of {p.trees.length} tents</span>
       </div>
 
-      <div className="board-wrap" style={{ marginInline: -8 }} onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}>
-        <div className="board" style={{ padding: '10px 8px 8px 6px' }}>
+      <div className="board-wrap" onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}>
+        <div ref={boardRef} className="board" style={{ padding: '10px 8px 8px 6px' }}>
           <div
             role="grid"
             aria-label={`Tents puzzle ${n}, ${p.rows} by ${p.cols}`}
@@ -382,7 +405,7 @@ function Game({ n }: { n: number }) {
                     style={{ background: bg, boxShadow: `inset ${c ? 1 : 0}px ${r ? 1 : 0}px 0 var(--line)`, transition: 'background 160ms' }}
                   >
                     {v === TREE && <Tree size={cell * 0.84} />}
-                    {v === TENT && <span key={`t${i}${lastSet === i ? 'x' : ''}`} className="pop" style={{ display: 'flex' }}><Tent size={cell * 0.82} /></span>}
+                    {v === TENT && <span className="pop" style={{ display: 'flex' }}><Tent size={cell * 0.82} /></span>}
                     {v === GRASS && <Grass size={cell * 0.7} />}
                   </div>
                 );
@@ -396,22 +419,29 @@ function Game({ n }: { n: number }) {
         <div role="status" style={{ position: 'fixed', left: '50%', bottom: 'calc(110px + env(safe-area-inset-bottom))', transform: 'translateX(-50%)', background: 'var(--hero)', color: 'var(--hero-ink)', padding: '10px 16px', borderRadius: 14, fontSize: 14, fontWeight: 500, zIndex: 30, animation: 'rise 200ms ease' }}>{toast}</div>
       )}
 
-      {!hint && (
+      {solved && (
+        <ResultCard cardRef={cardRef} name="Tents" n={n} time={fmt(elapsed)} hints={rec.hints} mistakes={rec.mistakes}
+          mastered={newTechs.length ? { title: `Mastered: ${newTechs.join(', ')}`, sub: `${masteredCount} of 7 Tents techniques mastered` } : null}
+          theme={{ accent: 'var(--tents)', tint: 'var(--tents-tint)', ink: 'var(--tents-ink)' }} listHref="#/tents" next={next} nextHref={next ? `#/tents/${next}` : null} />
+      )}
+
+      {!hint && !solved && (
         <>
-          <p className="muted" style={{ textAlign: 'center', fontSize: 13 }}>Tap to cycle. Hold or drag for grass.</p>
+          <HelpLine text="Tap to cycle. Hold or drag for grass." known={knows(data, 'tents', { tap: 4, grass: 2 })} />
           <div className="toolbar">
             <button className="tool" onClick={undo} disabled={!past.length}><Undo />Undo</button>
             <button className="tool" onClick={redo} disabled={!future.length}><Redo />Redo</button>
             <button className="tool" onClick={openHint}><Bulb />Hint</button>
             <button className="tool" onClick={check}><Check />Check</button>
-            <button className="tool" onClick={() => setRules(true)}><Help />Rules</button>
+            <button className="tool" onClick={() => setConfirmReset(true)} disabled={board.every((v, i) => v === emptyB[i])}><Reset />Reset</button>
           </div>
         </>
       )}
 
       {hint && <HintPanel hint={hint} setStage={(s) => setHint({ ...hint, stage: s })} onApply={applyHint} onClose={() => setHint(null)} />}
-      {rules && <Modal onClose={() => setRules(false)} title="How to play Tents"><TentsRules /></Modal>}
+      {rules && <Modal onClose={() => setRules(false)} title="How to play Tents"><TentsDemo /><TentsRules /></Modal>}
       {settingsOpen && <SettingsModal game="tents" onClose={() => setSettingsOpen(false)} />}
+      {confirmReset && <Confirm title="Start over?" body="This clears everything on the board and restarts the timer. You can still undo it." yes="Start over" onYes={reset} onClose={() => setConfirmReset(false)} />}
     </main>
   );
 }
@@ -454,53 +484,3 @@ function HintPanel({ hint, setStage, onApply, onClose }: { hint: Hint; setStage:
   );
 }
 
-function Solved({ n, elapsed, board, cell, newTechs }: { n: number; elapsed: number; board: Board; cell: number; newTechs: string[] }) {
-  const pp = getPuzzle(n)!;
-  const r = record(getData(), 'tents', n);
-  const next = n < PACK.puzzles.length ? n + 1 : null;
-  const used = getData().techniques.tents ?? {};
-  const masteredCount = Object.values(used).filter((v) => v >= MASTERY).length;
-  return (
-    <main className="screen" style={{ background: 'var(--tents-tint)', maxWidth: 'none', alignItems: 'center' }}>
-      <div style={{ width: '100%', maxWidth: 448, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 20, flex: 1 }}>
-        <div className="board" style={{ padding: 10, marginTop: 12, animation: 'pop 380ms cubic-bezier(.3,1.4,.5,1)' }}>
-          <div style={{ display: 'grid', gridTemplateColumns: `repeat(${pp.cols}, ${cell}px)` }}>
-            {Array.from(board, (v, i) => (
-              <div key={i} className="cell" style={{ width: cell, height: cell, background: v === GRASS ? 'var(--tents-grass)' : 'var(--card)', boxShadow: `inset ${i % pp.cols ? 1 : 0}px ${i >= pp.cols ? 1 : 0}px 0 var(--line)` }}>
-                {v === TREE && <Tree size={cell * 0.84} />}
-                {v === TENT && <Tent size={cell * 0.82} />}
-              </div>
-            ))}
-          </div>
-        </div>
-        <div style={{ textAlign: 'center' }}>
-          <div style={{ fontSize: 15, color: 'var(--tents-ink)', fontWeight: 500 }}>Tents · No. {n}</div>
-          <h1 style={{ fontSize: 40, fontWeight: 600, letterSpacing: '-0.02em' }}>Solved</h1>
-        </div>
-        <section style={{ marginTop: 'auto', width: '100%', background: 'var(--card)', borderRadius: 28, padding: 18, display: 'flex', flexDirection: 'column', gap: 14, boxShadow: 'var(--shadow)' }}>
-          <div style={{ display: 'flex', gap: 8 }}>
-            {[[fmt(elapsed), 'Time'], [String(r.hints), 'Hints'], [String(r.mistakes), 'Mistakes']].map(([v, l]) => (
-              <div key={l} style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2, padding: '12px 0', borderRadius: 16, background: 'var(--sunk)' }}>
-                <span className="num" style={{ fontSize: 22, fontWeight: 600 }}>{v}</span>
-                <span className="muted" style={{ fontSize: 12 }}>{l}</span>
-              </div>
-            ))}
-          </div>
-          {(newTechs.length > 0 || (r.hints === 0 && r.mistakes === 0)) && (
-            <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '12px 14px', borderRadius: 16, background: 'var(--tents-tint)' }}>
-              <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="16" fill="var(--tents)" /><path d="M10 17.5l4.5 4.5L24 12.5" fill="none" stroke="#fff" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
-              <div>
-                <div style={{ fontSize: 15, fontWeight: 600 }}>{newTechs.length ? `Mastered: ${newTechs.join(', ')}` : 'Clean solve'}</div>
-                <div style={{ fontSize: 13, color: 'var(--tents-ink)' }}>{newTechs.length ? `${masteredCount} of 7 Tents techniques mastered` : 'No hints, no mistakes'}</div>
-              </div>
-            </div>
-          )}
-          <div style={{ display: 'flex', gap: 10 }}>
-            <a href="#/tents" className="big-btn" style={{ background: 'var(--sunk)', fontWeight: 500 }}>All puzzles</a>
-            {next && <a href={`#/tents/${next}`} className="big-btn" style={{ background: 'var(--tents)', color: '#fff', flex: 1.4 }}>Next: No. {next} <Arrow /></a>}
-          </div>
-        </section>
-      </div>
-    </main>
-  );
-}

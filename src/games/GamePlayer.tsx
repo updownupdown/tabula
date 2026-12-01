@@ -1,3 +1,4 @@
+import { GameDemo } from '../app/Demo';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Back, Help, Undo } from '../app/icons';
 import { Modal } from '../app/Settings';
@@ -177,7 +178,7 @@ function Match({ def, level }: { def: GameDef<any, any>; level: number }) {
           <button className="tool" onClick={() => setModal('rules')}><Help />Rules</button>
         </div>
       )}
-      {modal === 'rules' && <Modal onClose={() => setModal(null)} title={`How to play ${def.name}`}><def.Rules /></Modal>}
+      {modal === 'rules' && <Modal onClose={() => setModal(null)} title={`How to play ${def.name}`}><GameDemo def={def} /><def.Rules /></Modal>}
     </main>
   );
 }

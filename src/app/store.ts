@@ -47,6 +47,8 @@ export interface Data {
   listSort?: Record<string, string>;
   /** Two-player games: id -> record. */
   games?: Record<string, GameRecord>;
+  /** Controls the player has shown they know: game id -> action -> times used. */
+  learned?: Record<string, Record<string, number>>;
   /** Per-puzzle settings: type -> key -> on. */
   puzzleOpts?: Record<string, Record<string, boolean>>;
 }
@@ -165,3 +167,11 @@ export function setGame(id: string, fn: (r: GameRecord) => void) {
     d.games[id] = r;
   });
 }
+
+/** Count a use of a control, so its help line can fade once it is familiar. */
+export function noteUse(id: string, action: string) {
+  const cur = getData().learned?.[id]?.[action] ?? 0;
+  if (cur >= 20) return;
+  update((d) => { d.learned = { ...d.learned, [id]: { ...d.learned?.[id], [action]: cur + 1 } }; });
+}
+export const knows = (d: Data, id: string, needs: Record<string, number>) => Object.entries(needs).every(([a, k]) => (d.learned?.[id]?.[a] ?? 0) >= k);
