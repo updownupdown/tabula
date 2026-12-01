@@ -1,0 +1,128 @@
+/**
+ * The shared shape of every two-player game. A game supplies its rules as
+ * pure functions, a board, and an evaluation; the player shell handles turns,
+ * the computer opponent, undo, saving and results.
+ */
+import type { ComponentType } from 'react';
+
+export type Side = 0 | 1;
+
+export interface Outcome {
+  /** 0 or 1, or -1 for a draw. */
+  winner: Side | -1;
+  /** One short sentence: "No moves left", "Reduced to two stones". */
+  reason: string;
+}
+
+export interface GameBoardProps<S, M> {
+  s: S;
+  /** Moves the person may make now (empty while the computer thinks). */
+  moves: M[];
+  onMove: (m: M) => void;
+  /** The last move played, to show where it happened. */
+  last: M | null;
+  you: Side;
+  width: number;
+}
+
+export interface GameDef<S, M> {
+  id: string;
+  name: string;
+  initial: () => S;
+  turn: (s: S) => Side;
+  moves: (s: S) => M[];
+  play: (s: S, m: M) => S;
+  /** Null while the game goes on. */
+  outcome: (s: S) => Outcome | null;
+  /** Static value from side 0's point of view. Wins are handled by the search. */
+  evaluate: (s: S) => number;
+  /** Optional move ordering for the search (best first). */
+  order?: (s: S, ms: M[]) => M[];
+  /** Two equal moves compare equal; used to restore saved games. */
+  same: (a: M, b: M) => boolean;
+  Board: ComponentType<GameBoardProps<S, M>>;
+  Rules: ComponentType;
+  About: ComponentType;
+  Art: ComponentType;
+  /** Names for the two sides, e.g. ['Light', 'Dark']. */
+  sides: [string, string];
+  /** Small swatch for each side. */
+  Swatch: ComponentType<{ side: Side; size?: number }>;
+  /** Status under the board: stones in hand, seeds captured... */
+  status?: (s: S, you: Side) => { you: string; them: string };
+  theme: { accent: string; tint: string; ink: string; sky: string; fade: string };
+  kicker: string;
+  intro: string;
+  /** Who moves first in this game's tradition. */
+  firstSide: Side;
+}
+
+export const LEVELS = [
+  { name: 'Novice', blurb: 'Plays sensibly but misses things. A fair first opponent.' },
+  { name: 'Club', blurb: 'Looks a few moves ahead and punishes loose play.' },
+  { name: 'Master', blurb: 'Reads deep and rarely blunders.' },
+  { name: 'Elder', blurb: 'Thinks as long as it needs. Beat this and you know the game.' },
+];
+
+const WIN = 1e6;
+
+class Timeout extends Error {}
+
+/**
+ * Minimax with alpha-beta. Works for games where a side can move twice in a
+ * row (sowing games), because it asks whose turn it is at every node.
+ */
+function search<S, M>(def: GameDef<S, M>, s: S, depth: number, alpha: number, beta: number, ply: number, deadline: number, nodes: { n: number }): number {
+  if ((++nodes.n & 1023) === 0 && Date.now() > deadline) throw new Timeout();
+  const o = def.outcome(s);
+  if (o) return o.winner === 0 ? WIN - ply : o.winner === 1 ? -WIN + ply : 0;
+  if (depth <= 0) return def.evaluate(s);
+  let ms = def.moves(s);
+  if (def.order) ms = def.order(s, ms);
+  const max = def.turn(s) === 0;
+  let best = max ? -Infinity : Infinity;
+  for (const m of ms) {
+    const v = search(def, def.play(s, m), depth - 1, alpha, beta, ply + 1, deadline, nodes);
+    if (max) { if (v > best) best = v; if (best > alpha) alpha = best; }
+    else { if (v < best) best = v; if (best < beta) beta = best; }
+    if (alpha >= beta) break;
+  }
+  return best;
+}
+
+function rootValues<S, M>(def: GameDef<S, M>, s: S, depth: number, deadline: number): { m: M; v: number }[] {
+  let ms = def.moves(s);
+  if (def.order) ms = def.order(s, ms);
+  const nodes = { n: 0 };
+  return ms.map((m) => ({ m, v: search(def, def.play(s, m), depth - 1, -Infinity, Infinity, 1, deadline, nodes) }));
+}
+
+/**
+ * The computer's move at a level (0 Novice ... 3 Elder). Lower levels look
+ * less far and sometimes pick a decent move that isn't the best.
+ */
+export function chooseMove<S, M>(def: GameDef<S, M>, s: S, level: number, rnd = Math.random): M {
+  const ms = def.moves(s);
+  if (ms.length === 1) return ms[0];
+  const me = def.turn(s);
+  const sign = me === 0 ? 1 : -1;
+  const plan = [
+    { depth: 2, ms: 400, slack: 0.35 },
+    { depth: 3, ms: 700, slack: 0.08 },
+    { depth: 6, ms: 1200, slack: 0 },
+    { depth: 12, ms: 2200, slack: 0 },
+  ][level] ?? { depth: 3, ms: 700, slack: 0 };
+  const deadline = Date.now() + plan.ms;
+  let vals = rootValues(def, s, 1, Infinity);
+  for (let d = 2; d <= plan.depth; d++) {
+    try { vals = rootValues(def, s, d, deadline); } catch (e) { if (e instanceof Timeout) break; throw e; }
+  }
+  const scored = vals.map((x) => ({ m: x.m, v: x.v * sign })).sort((a, b) => b.v - a.v);
+  const top = scored[0].v;
+  if (!plan.slack || top > WIN / 2) return pickAmong(scored.filter((x) => x.v === top), rnd);
+  // Near-best moves, never one that throws away a won position or walks into a forced loss.
+  const spread = Math.max(1, Math.abs(top) * plan.slack + 30 * plan.slack);
+  const ok = scored.filter((x) => x.v >= top - spread && x.v > -WIN / 2);
+  return pickAmong(ok.length ? ok : scored.slice(0, 1), rnd);
+}
+const pickAmong = <M>(xs: { m: M }[], rnd: () => number) => xs[Math.floor(rnd() * xs.length)].m;

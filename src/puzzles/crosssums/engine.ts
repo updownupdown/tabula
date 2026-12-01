@@ -216,11 +216,12 @@ function singles(p: CrossSums, c: Uint16Array, v: ArrayLike<number>): Found[] {
   return out;
 }
 
-export function grade(p: CrossSums): { tier: number; steps: number } {
+export function grade(p: CrossSums, deadline = Infinity): { tier: number; steps: number } {
   const v = new Array(p.white.length).fill(0);
   let tier = 1, steps = 0;
   for (let guard = 0; guard < 300; guard++) {
     if (p.white.every((w, i) => !w || v[i])) return { tier, steps };
+    if (Date.now() > deadline) return { tier: 0, steps };
     const ds = deductions(p, v);
     if (!ds.length) return { tier: 0, steps };
     tier = Math.max(tier, TIER[ds[0].technique]);
@@ -231,10 +232,12 @@ export function grade(p: CrossSums): { tier: number; steps: number } {
 }
 
 /** Up to `limit` solutions, each as one digit per cell (0 on blocks). */
-export function solutions(p: CrossSums, limit = 2): number[][] {
+/** Up to `limit` solutions. Gives up (returning null) after `budget` search nodes. */
+export function solutions(p: CrossSums, limit = 2, budget = Infinity): number[][] | null {
+  let nodes = 0;
   const out: number[][] = [];
   const rec = (c: Uint16Array) => {
-    if (out.length >= limit) return;
+    if (out.length >= limit || nodes++ > budget) return;
     if (!reduce(p, c, 2, new Set())) return;
     let best = -1, bc = 99;
     for (let i = 0; i < c.length; i++) { const n = pop(c[i]); if (n > 1 && n < bc) { bc = n; best = i; } }
@@ -254,6 +257,6 @@ export function solutions(p: CrossSums, limit = 2): number[][] {
     }
   };
   rec(base(p, []));
-  return out;
+  return nodes > budget ? null : out;
 }
-export const countSolutions = (p: CrossSums, limit = 2) => solutions(p, limit).length;
+export const countSolutions = (p: CrossSums, limit = 2) => solutions(p, limit)!.length;

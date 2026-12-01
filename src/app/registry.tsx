@@ -8,7 +8,13 @@ import { TentsArt } from './TentsList';
 import { futoshiki } from '../puzzles/futoshiki/def';
 import { nonograms } from '../puzzles/nonograms/def';
 import { bridges } from '../puzzles/bridges/def';
+import { crossSums } from '../puzzles/crosssums/def';
+import { loop } from '../puzzles/loop/def';
 import type { PuzzleDef } from '../puzzles/kit';
+import type { GameDef } from '../games/kit';
+import { oware } from '../games/oware/def';
+import { morris } from '../games/morris/def';
+import { draughts } from '../games/draughts/def';
 
 export interface Playable {
   id: string;
@@ -18,7 +24,7 @@ export interface Playable {
 }
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-export const KIT: Record<string, PuzzleDef<any, any>> = { futoshiki, nonograms, bridges };
+export const KIT: Record<string, PuzzleDef<any, any>> = { futoshiki, nonograms, bridges, 'cross-sums': crossSums, loop };
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const fromDef = (def: PuzzleDef<any, any>): Playable => ({
@@ -32,3 +38,6 @@ export const PLAYABLE: Record<string, Playable> = {
   tents: { id: 'tents', list: PACK.puzzles, size: (n) => { const p = PACK.puzzles[n - 1]; return `${p.rows}×${p.cols}`; }, Art: TentsArt },
   ...Object.fromEntries(Object.values(KIT).map((d) => [d.id, fromDef(d)])),
 };
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export const GAMES: Record<string, GameDef<any, any>> = { oware, morris, draughts };

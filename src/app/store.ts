@@ -18,6 +18,15 @@ export interface PuzzleRecord {
   clean?: boolean;
 }
 
+export interface GameRecord {
+  /** Per level (0 Novice .. 3 Elder): wins, losses, draws. */
+  results: Record<number, { w: number; l: number; d: number }>;
+  /** A game in progress: level, your side, and the moves so far. */
+  current?: { level: number; you: 0 | 1; moves: unknown[] };
+  /** Who started the last game, so starts alternate. */
+  lastYou?: 0 | 1;
+}
+
 export interface Settings {
   theme: 'system' | 'light' | 'dark';
   sound: boolean;
@@ -36,6 +45,8 @@ export interface Data {
   packVersions?: Record<string, number>;
   /** How each list on the home screen is grouped: kind -> grouping id. */
   listSort?: Record<string, string>;
+  /** Two-player games: id -> record. */
+  games?: Record<string, GameRecord>;
   /** Per-puzzle settings: type -> key -> on. */
   puzzleOpts?: Record<string, Record<string, boolean>>;
 }
@@ -139,5 +150,18 @@ export function applyTheme(theme: Settings['theme']) {
 export function toggleFavourite(id: string) {
   update((d) => {
     d.favourites = d.favourites.includes(id) ? d.favourites.filter((x) => x !== id) : [...d.favourites, id];
+  });
+}
+
+export function gameRecord(d: Data, id: string): GameRecord {
+  return d.games?.[id] ?? { results: {} };
+}
+
+export function setGame(id: string, fn: (r: GameRecord) => void) {
+  update((d) => {
+    d.games ??= {};
+    const r = d.games[id] ?? { results: {} };
+    fn(r);
+    d.games[id] = r;
   });
 }
