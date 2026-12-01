@@ -29,7 +29,7 @@ export interface GameHomeProps {
   /** Levels open on arrival. */
   open: number[];
   accent: string;
-  next: { label: string; href: string };
+  next: { label: string; href: string; kicker?: string };
   onHowTo: () => void;
   onAbout: () => void;
   /** Only when the game has its own settings. */
@@ -102,7 +102,7 @@ export function GameHome(p: GameHomeProps) {
         <div>
           <button className="how" onClick={p.onHowTo}><Book />How to play</button>
           <a className="next" href={p.next.href} style={{ background: p.accent }}>
-            <span className="lines"><span style={{ opacity: 0.85 }}>Next</span><span style={{ fontWeight: 600 }}>{p.next.label}</span></span>
+            <span className="lines"><span style={{ opacity: 0.85 }}>{p.next.kicker ?? 'Next'}</span><span style={{ fontWeight: 600 }}>{p.next.label}</span></span>
             <span className="play"><Play /></span>
           </a>
         </div>

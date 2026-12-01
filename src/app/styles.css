@@ -327,18 +327,33 @@ h1, h2, h3, p { margin: 0; }
 
 /* ---- Puzzle themes (batch 1) ---- */
 :root {
+  --crosssums-tint: #f6e3d6; --crosssums-ink: #9a3f10; --crosssums-sky: #f5e6da; --crosssums-fade: #efdccd; --crosssums-tile: #fffaf4; --crosssums-block: #4a3b33; --crosssums-block-hot: #6e4a36; --crosssums-clue: #fff6ec; --crosssums-clue-done: rgba(255, 246, 236, 0.38); --crosssums-diag: rgba(255, 255, 255, 0.22);
+  --loop-tint: #f6e0e3; --loop-ink: #8f2236; --loop-sky: #f7e6e8; --loop-fade: #f0d9dc;
+  --oware: #9a5a2c; --oware-tint: #f1e2d3; --oware-ink: #7a4420; --oware-sky: #f4e6d4; --oware-fade: #ecdcc7; --oware-sun: #f0c87a; --oware-wood: #b9773f; --oware-pit: #a5662f; --oware-pit-deep: #8b5224; --oware-seed: #efe3cf; --oware-seed-2: #c9b79c; --oware-count: #fff3e2; --oware-last: #fff3e2;
+  --morris: #4f6b5a; --morris-tint: #e1eae3; --morris-ink: #35503f; --morris-sky: #e5ece4; --morris-fade: #dbe4da; --morris-board: #e9dcc0; --morris-line: #7a6446; --morris-white: #fbf8f1; --morris-white-edge: #cfc6b4; --morris-black: #2d2b29; --morris-black-edge: #141312;
+  --draughts: #9c2f2f; --draughts-tint: #f4dfdc; --draughts-ink: #7a2020; --draughts-sky: #f3e4df; --draughts-fade: #ecd8d2; --draughts-light: #efe1c6; --draughts-dark: #6f8f6a; --draughts-red: #b8322e; --draughts-red-edge: #7e1d1b; --draughts-white: #f6f1e6; --draughts-white-edge: #bdb3a0;
   --bridges: #19808a; --bridges-tint: #dcefef; --bridges-ink: #135f67; --bridges-sky: #e1f0ef; --bridges-fade: #d3e9e8; --bridges-water: #f3f9f8; --bridges-island: #fffdf8;
   --nonograms-tint: #e2e8f5; --nonograms-ink: #23407f; --nonograms-sky: #e6ebf5; --nonograms-sun: #e9b949; --nonograms-fade: #d9e1f1;
   --futoshiki-tint: #f1e4f1; --futoshiki-ink: #6e2f73; --futoshiki-sky: #efe3f0; --futoshiki-sky-2: #e3d0e6; --futoshiki-tile: #fffaf6; --futoshiki-fade: #e8d8ea;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
+    --kakuro: #d2693a; --crosssums-tint: #3a2519; --crosssums-ink: #f0b08c; --crosssums-sky: #2c211b; --crosssums-fade: #30241d; --crosssums-tile: #3b2f28; --crosssums-block: #121416; --crosssums-block-hot: #3e2a20; --crosssums-clue: #f1e4d8; --crosssums-clue-done: rgba(241, 228, 216, 0.35); --crosssums-diag: rgba(255, 255, 255, 0.16);
+    --loop: #d9566b; --loop-tint: #3a1f25; --loop-ink: #f2a3b0; --loop-sky: #2c1d21; --loop-fade: #2f2024;
+    --oware: #c9824a; --oware-tint: #3a2a1d; --oware-ink: #eab98c; --oware-sky: #2a211a; --oware-fade: #2e241c; --oware-sun: #c99a52; --oware-wood: #6e4423; --oware-pit: #5e391c; --oware-pit-deep: #4a2c15; --oware-seed: #e8dcc6; --oware-seed-2: #b9a88d;
+    --morris: #7fa58d; --morris-tint: #21302a; --morris-ink: #a9cfb6; --morris-sky: #1d2622; --morris-fade: #202a25; --morris-board: #3a3226; --morris-line: #b59a72;
+    --draughts: #d0524c; --draughts-tint: #3a2120; --draughts-ink: #f0a39d; --draughts-sky: #2b1e1d; --draughts-fade: #2e2120; --draughts-light: #4a4236; --draughts-dark: #2f3d2d;
     --bridges: #2a9aa5; --bridges-tint: #1b3134; --bridges-ink: #8fd3d8; --bridges-sky: #192a2c; --bridges-fade: #1c2e30; --bridges-water: #1d2629; --bridges-island: #24303a;
     --nonograms: #5a7fd6; --nonograms-tint: #1f2740; --nonograms-ink: #a9c0f2; --nonograms-sky: #1c2233; --nonograms-sun: #d9a940; --nonograms-fade: #1f2638;
     --futoshiki: #ad62b3; --futoshiki-tint: #33233a; --futoshiki-ink: #e1b3e4; --futoshiki-sky: #2a2130; --futoshiki-sky-2: #352840; --futoshiki-tile: #3d3046; --futoshiki-fade: #2f2436;
   }
 }
 :root[data-theme='dark'] {
+  --kakuro: #d2693a; --crosssums-tint: #3a2519; --crosssums-ink: #f0b08c; --crosssums-sky: #2c211b; --crosssums-fade: #30241d; --crosssums-tile: #3b2f28; --crosssums-block: #121416; --crosssums-block-hot: #3e2a20; --crosssums-clue: #f1e4d8; --crosssums-clue-done: rgba(241, 228, 216, 0.35); --crosssums-diag: rgba(255, 255, 255, 0.16);
+  --loop: #d9566b; --loop-tint: #3a1f25; --loop-ink: #f2a3b0; --loop-sky: #2c1d21; --loop-fade: #2f2024;
+  --oware: #c9824a; --oware-tint: #3a2a1d; --oware-ink: #eab98c; --oware-sky: #2a211a; --oware-fade: #2e241c; --oware-sun: #c99a52; --oware-wood: #6e4423; --oware-pit: #5e391c; --oware-pit-deep: #4a2c15; --oware-seed: #e8dcc6; --oware-seed-2: #b9a88d;
+  --morris: #7fa58d; --morris-tint: #21302a; --morris-ink: #a9cfb6; --morris-sky: #1d2622; --morris-fade: #202a25; --morris-board: #3a3226; --morris-line: #b59a72;
+  --draughts: #d0524c; --draughts-tint: #3a2120; --draughts-ink: #f0a39d; --draughts-sky: #2b1e1d; --draughts-fade: #2e2120; --draughts-light: #4a4236; --draughts-dark: #2f3d2d;
   --bridges: #2a9aa5; --bridges-tint: #1b3134; --bridges-ink: #8fd3d8; --bridges-sky: #192a2c; --bridges-fade: #1c2e30; --bridges-water: #1d2629; --bridges-island: #24303a;
   --nonograms: #5a7fd6; --nonograms-tint: #1f2740; --nonograms-ink: #a9c0f2; --nonograms-sky: #1c2233; --nonograms-sun: #d9a940; --nonograms-fade: #1f2638;
   --futoshiki: #ad62b3; --futoshiki-tint: #33233a; --futoshiki-ink: #e1b3e4; --futoshiki-sky: #2a2130; --futoshiki-sky-2: #352840; --futoshiki-tile: #3d3046; --futoshiki-fade: #2f2436;
@@ -346,9 +361,22 @@ h1, h2, h3, p { margin: 0; }
 .pz-svg text { font-family: var(--font); }
 .pz-svg .hl { animation: pzstroke 1.4s ease-in-out infinite; }
 @keyframes pzstroke { 50% { stroke-opacity: 0.25; } }
+.pz-svg-pulse { animation: pzstroke 1.1s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .pz-svg-pulse, .pz-svg .hl { animation: none; } }
 .numpad .on { background: var(--accent); color: #fff; }
 .numpad button:disabled { opacity: 0.4; }
 .numpad .done { color: var(--faint); }
 .numpad-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
 .numpad-actions button { height: 44px; flex-direction: row !important; gap: 8px !important; font-size: 15px !important; font-weight: 500 !important; }
 .numpad .noting { font-size: 15px; color: var(--accent-ink); font-weight: 600; }
+
+/* ---- Two-player games ---- */
+.gp-player { display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-radius: 18px; background: var(--card); box-shadow: var(--shadow); transition: box-shadow 200ms; }
+.gp-player.on { box-shadow: inset 0 0 0 2px var(--accent), var(--shadow); }
+.gp-turn { font-size: 13px; font-weight: 600; color: var(--accent-ink); background: var(--accent-tint); padding: 4px 10px; border-radius: 999px; }
+.gp-turn.think { display: inline-flex; gap: 4px; padding: 8px 12px; }
+.gp-turn.think i { width: 6px; height: 6px; border-radius: 3px; background: var(--accent); animation: gpdot 1s ease-in-out infinite; }
+.gp-turn.think i:nth-child(2) { animation-delay: .15s; }
+.gp-turn.think i:nth-child(3) { animation-delay: .3s; }
+@keyframes gpdot { 50% { opacity: .25; transform: translateY(-2px); } }
+.gp-result { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 18px; border-radius: 24px; background: var(--card); box-shadow: var(--lift); text-align: center; animation: rise 220ms ease; }

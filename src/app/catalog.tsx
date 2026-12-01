@@ -72,7 +72,7 @@ export const CATALOG: CatalogEntry[] = [
   },
   {
     id: 'cross-sums', origin: { place: 'United States', region: 'Americas', year: 1950 }, family: 'Numbers', name: 'Cross Sums', kind: 'puzzle', tagline: 'Digits that add up, never repeating.',
-    color: 'var(--kakuro)', tint: 'rgba(194,87,27,.14)', inkColor: 'var(--kakuro)', ready: false,
+    color: 'var(--kakuro)', tint: 'var(--crosssums-tint)', inkColor: 'var(--crosssums-ink)', ready: true,
     icon: (
       <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
         <rect x="1" y="1" width="14" height="14" rx="3" fill="var(--kakuro)" />
@@ -98,7 +98,7 @@ export const CATALOG: CatalogEntry[] = [
   },
   {
     id: 'loop', origin: { place: 'Japan', region: 'Asia', year: 1989 }, family: 'Loops and lines', name: 'Loop', kind: 'puzzle', tagline: 'Draw one loop that fits every number.',
-    color: 'var(--loop)', tint: 'rgba(194,59,78,.14)', inkColor: 'var(--loop)', ready: false,
+    color: 'var(--loop)', tint: 'var(--loop-tint)', inkColor: 'var(--loop-ink)', ready: true,
     icon: (
       <svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true">
         <g fill="var(--faint)">
@@ -112,7 +112,7 @@ export const CATALOG: CatalogEntry[] = [
   },
   {
     id: 'morris', origin: { place: 'Roman Empire', region: 'Europe', year: 100 }, family: 'Morris', name: "Nine Men's Morris", kind: 'game', tagline: 'Form mills, take stones. Roman era.',
-    color: '#5c5a55', tint: 'rgba(92,90,85,.16)', inkColor: '#5c5a55', ready: false,
+    color: 'var(--morris)', tint: 'var(--morris-tint)', inkColor: 'var(--morris-ink)', ready: true,
     icon: (
       <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
         <g fill="none" stroke="var(--muted)" strokeWidth="1.6">
@@ -126,7 +126,7 @@ export const CATALOG: CatalogEntry[] = [
   },
   {
     id: 'oware', origin: { place: 'Ghana', region: 'Africa', year: 1600 }, family: 'Mancala', name: 'Oware', kind: 'game', tagline: 'Sow seeds, capture twos and threes.',
-    color: '#7a4a26', tint: 'rgba(122,74,38,.16)', inkColor: '#7a4a26', ready: false,
+    color: 'var(--oware)', tint: 'var(--oware-tint)', inkColor: 'var(--oware-ink)', ready: true,
     icon: (
       <svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true">
         <rect x="1" y="8" width="38" height="24" rx="12" fill="#7a4a26" />
@@ -137,7 +137,7 @@ export const CATALOG: CatalogEntry[] = [
   },
   {
     id: 'draughts', origin: { place: 'England', region: 'Europe', year: 1550 }, family: 'Draughts', name: 'English draughts', kind: 'game', tagline: 'Jump, crown, and clear the board.',
-    color: '#7e2a2a', tint: 'rgba(126,42,42,.14)', inkColor: '#7e2a2a', ready: false,
+    color: 'var(--draughts)', tint: 'var(--draughts-tint)', inkColor: 'var(--draughts-ink)', ready: true,
     icon: (
       <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
         <g fill="#e9d9c2"><rect x="0" y="0" width="8" height="8" /><rect x="16" y="0" width="8" height="8" /><rect x="8" y="8" width="8" height="8" /><rect x="24" y="8" width="8" height="8" /><rect x="0" y="16" width="8" height="8" /><rect x="16" y="16" width="8" height="8" /><rect x="8" y="24" width="8" height="8" /><rect x="24" y="24" width="8" height="8" /></g>
