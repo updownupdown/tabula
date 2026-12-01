@@ -559,6 +559,24 @@ export const CATALOG: CatalogEntry[] = [
       </svg>
     ),
   },
+  {
+    id: 'tanks', origin: { place: 'Online', region: 'Europe', year: 2010 }, family: 'Shading', name: "Water Tanks", kind: 'puzzle', tagline: "Fill the tanks; water always settles flat.",
+    color: 'var(--tanks)', tint: 'var(--tanks-tint)', inkColor: 'var(--tanks-ink)', ready: true,
+    icon: (
+      <svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true">
+        <rect x="3" y="3" width="34" height="34" rx="9" fill="#f3f7f9" /><rect x="3" y="21" width="16" height="16" fill="#4a9fd0" /><rect x="19" y="12" width="18" height="25" fill="#4a9fd0" /><rect x="3" y="3" width="34" height="34" rx="9" fill="none" stroke="#2d4a5a" strokeWidth="2" /><path d="M19 3v34M3 14h16" stroke="#2d4a5a" strokeWidth="2" />
+      </svg>
+    ),
+  },
+  {
+    id: 'dara', origin: { place: 'Nigeria', region: 'Africa', year: 1800 }, family: 'Morris', name: "Dara", kind: 'game', tagline: "Drop twelve, then line up exactly three to capture.",
+    color: 'var(--dara)', tint: 'var(--dara-tint)', inkColor: 'var(--dara-ink)', ready: true,
+    icon: (
+      <svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true">
+        <rect x="3" y="3" width="34" height="34" rx="9" fill="#e2c9a0" /><g fill="#c9ab7c"><circle cx="11" cy="11" r="4.2" /><circle cx="20" cy="11" r="4.2" /><circle cx="29" cy="11" r="4.2" /><circle cx="11" cy="20" r="4.2" /><circle cx="20" cy="20" r="4.2" /><circle cx="29" cy="20" r="4.2" /><circle cx="11" cy="29" r="4.2" /><circle cx="20" cy="29" r="4.2" /><circle cx="29" cy="29" r="4.2" /></g><ellipse cx="11" cy="11" rx="3" ry="3.8" fill="#f7eedf" stroke="#a08060" strokeWidth="0.7" /><ellipse cx="11" cy="20" rx="3" ry="3.8" fill="#f7eedf" stroke="#a08060" strokeWidth="0.7" /><ellipse cx="11" cy="29" rx="3" ry="3.8" fill="#f7eedf" stroke="#a08060" strokeWidth="0.7" /><circle cx="29" cy="11" r="3.6" fill="#3a3430" /><circle cx="20" cy="29" r="3.6" fill="#3a3430" />
+      </svg>
+    ),
+  },
 ];
 
 export const PUZZLE_FAMILIES = ['Placement', 'Shading', 'Deduction', 'Loops and lines', 'Numbers', 'Regions'];
