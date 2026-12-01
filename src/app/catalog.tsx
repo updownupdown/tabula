@@ -17,8 +17,8 @@ export interface CatalogEntry {
   origin: { place: string; region: Region; year: number };
 }
 
-export type Region = 'Africa' | 'Americas' | 'Asia' | 'Europe' | 'Middle East';
-export const REGIONS: Region[] = ['Africa', 'Americas', 'Asia', 'Europe', 'Middle East'];
+export type Region = 'Africa' | 'Americas' | 'Asia' | 'Europe' | 'Middle East' | 'Oceania';
+export const REGIONS: Region[] = ['Africa', 'Americas', 'Asia', 'Europe', 'Middle East', 'Oceania'];
 
 /** Broad periods for sorting by date. Years before 0 are BCE. */
 export const ERAS: { name: string; until: number }[] = [
@@ -286,6 +286,42 @@ export const CATALOG: CatalogEntry[] = [
     icon: (
       <svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true">
         <rect x="3" y="3" width="34" height="34" rx="8" fill="#5b9cc9" /><rect x="7" y="7" width="11" height="11" rx="3" fill="#f3e3bf" /><rect x="7" y="18" width="11" height="6" rx="2" fill="#f3e3bf" /><rect x="24" y="22" width="10" height="10" rx="3" fill="#f3e3bf" /><text x="12.5" y="12.8" textAnchor="middle" dominantBaseline="central" fontSize="8" fontWeight="700" fill="#2a5677">2</text><text x="29" y="27.3" textAnchor="middle" dominantBaseline="central" fontSize="8" fontWeight="700" fill="#2a5677">1</text>
+      </svg>
+    ),
+  },
+  {
+    id: 'konane', origin: { place: 'Hawaiʻi', region: 'Oceania', year: 1700 }, family: 'Others', name: "K\u014dnane", kind: 'game', tagline: "Every move is a jump. Run out and you lose.",
+    color: 'var(--konane)', tint: 'var(--konane-tint)', inkColor: 'var(--konane-ink)', ready: true,
+    icon: (
+      <svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true">
+        <rect x="3" y="3" width="34" height="34" rx="9" fill="#7a6d62" /><circle cx="13" cy="13" r="5.5" fill="#24201d" /><circle cx="27" cy="13" r="5.5" fill="#f1ebdf" /><circle cx="13" cy="27" r="5.5" fill="#f1ebdf" /><circle cx="27" cy="27" r="4" fill="#5d534b" />
+      </svg>
+    ),
+  },
+  {
+    id: 'fox-and-geese', origin: { place: 'Northern Europe', region: 'Europe', year: 1450 }, family: 'Tafl', name: "Fox and Geese", kind: 'game', tagline: "One fox against thirteen geese.",
+    color: 'var(--foxgeese)', tint: 'var(--foxgeese-tint)', inkColor: 'var(--foxgeese-ink)', ready: true,
+    icon: (
+      <svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true">
+        <path d="M14 3h12v11h11v12H26v11H14V26H3V14h11z" fill="#e7efe0" stroke="#a9b99a" stroke-width="1" /><circle cx="20" cy="9" r="4.2" fill="#fffdf6" stroke="#c9c2b2" /><circle cx="14" cy="14.5" r="4.2" fill="#fffdf6" stroke="#c9c2b2" /><circle cx="26" cy="14.5" r="4.2" fill="#fffdf6" stroke="#c9c2b2" /><path d="M15.5 23l1-4 3 2.4zM24.5 23l-1-4-3 2.4z" fill="#9a4a1c" /><circle cx="20" cy="25.5" r="5" fill="#d9752f" />
+      </svg>
+    ),
+  },
+  {
+    id: 'brandubh', origin: { place: 'Ireland', region: 'Europe', year: 950 }, family: 'Tafl', name: "Brandubh", kind: 'game', tagline: "Get the king to a corner. Irish tafl.",
+    color: 'var(--brandubh)', tint: 'var(--brandubh-tint)', inkColor: 'var(--brandubh-ink)', ready: true,
+    icon: (
+      <svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true">
+        <rect x="3" y="3" width="34" height="34" rx="8" fill="#c9a978" /><rect x="15" y="15" width="10" height="10" rx="2.5" fill="#a9875a" /><circle cx="20" cy="20" r="4.6" fill="#f4ecdc" stroke="#a08a64" /><path d="M17.4 21.2l-.2-3 1.6 1.3 1.2-2.2 1.2 2.2 1.6-1.3-.2 3z" fill="#d9a52e" /><circle cx="20" cy="8.5" r="3.6" fill="#2d3a2f" /><circle cx="20" cy="31.5" r="3.6" fill="#2d3a2f" /><circle cx="8.5" cy="20" r="3.6" fill="#2d3a2f" /><circle cx="31.5" cy="20" r="3.6" fill="#2d3a2f" />
+      </svg>
+    ),
+  },
+  {
+    id: 'cages', origin: { place: 'Japan', region: 'Asia', year: 2004 }, family: 'Numbers', name: "Cages", kind: 'puzzle', tagline: "A Latin square with sums and products.",
+    color: 'var(--cages)', tint: 'var(--cages-tint)', inkColor: 'var(--cages-ink)', ready: true,
+    icon: (
+      <svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true">
+        <rect x="3" y="3" width="34" height="34" rx="8" fill="#8a5a2b" /><rect x="5" y="5" width="18" height="14" rx="5" fill="#fffdf8" /><rect x="25" y="5" width="10" height="30" rx="5" fill="#fffdf8" /><rect x="5" y="21" width="18" height="14" rx="5" fill="#fffdf8" /><text x="7.5" y="11.5" fontSize="6" fontWeight="700" fill="#b0602a">7+</text><text x="26.5" y="11.5" fontSize="6" fontWeight="700" fill="#b0602a">2÷</text><text x="7.5" y="27.5" fontSize="6" fontWeight="700" fill="#b0602a">6×</text>
       </svg>
     ),
   },

@@ -8,6 +8,9 @@ import * as morris from './morris/rules';
 import * as draughts from './draughts/rules';
 import * as fourRow from './fourrow/rules';
 import * as reversi from './reversi/rules';
+import * as brandubh from './brandubh/rules';
+import * as foxGeese from './foxgeese/rules';
+import * as konane from './konane/rules';
 import * as dots from './dots/rules';
 import * as hex from './hex/rules';
 import * as gomoku from './gomoku/rules';
@@ -24,6 +27,9 @@ export const ENGINES: Record<string, Any> = {
   draughts: e(draughts),
   'four-in-a-row': e(fourRow),
   reversi: e(reversi),
+  'brandubh': e(brandubh),
+  'fox-and-geese': e(foxGeese),
+  'konane': e(konane),
   'dots': e(dots),
   'hex': e(hex),
   'gomoku': e(gomoku),
