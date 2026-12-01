@@ -8,6 +8,9 @@ import { TentsArt } from './TentsList';
 import { futoshiki } from '../puzzles/futoshiki/def';
 import { towers } from '../puzzles/towers/def';
 import { lights } from '../puzzles/lights/def';
+import { shade } from '../puzzles/shade/def';
+import { mines } from '../puzzles/mines/def';
+import { stars } from '../puzzles/stars/def';
 import { nonograms } from '../puzzles/nonograms/def';
 import { bridges } from '../puzzles/bridges/def';
 import { crossSums } from '../puzzles/crosssums/def';
@@ -19,6 +22,10 @@ import { morris } from '../games/morris/def';
 import { draughts } from '../games/draughts/def';
 import { fourRow } from '../games/fourrow/def';
 import { reversi } from '../games/reversi/def';
+import { dots } from '../games/dots/def';
+import { hex } from '../games/hex/def';
+import { gomoku } from '../games/gomoku/def';
+import { mancala } from '../games/mancala/def';
 
 export interface Playable {
   id: string;
@@ -28,7 +35,7 @@ export interface Playable {
 }
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-export const KIT: Record<string, PuzzleDef<any, any>> = { futoshiki, nonograms, bridges, 'cross-sums': crossSums, loop, towers, lights };
+export const KIT: Record<string, PuzzleDef<any, any>> = { futoshiki, nonograms, bridges, 'cross-sums': crossSums, loop, towers, lights, shade, mines, stars };
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const fromDef = (def: PuzzleDef<any, any>): Playable => ({
@@ -44,4 +51,4 @@ export const PLAYABLE: Record<string, Playable> = {
 };
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-export const GAMES: Record<string, GameDef<any, any>> = { oware, morris, draughts, 'four-in-a-row': fourRow, reversi };
+export const GAMES: Record<string, GameDef<any, any>> = { oware, morris, draughts, 'four-in-a-row': fourRow, reversi, 'mancala': mancala, 'gomoku': gomoku, 'hex': hex, 'dots': dots };

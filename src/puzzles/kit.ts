@@ -96,6 +96,8 @@ export interface PuzzleDef<D, P> {
   /** Applying a hint: some puzzles also want to clear notes etc. */
   applyHint?: (p: P, st: St, d: Deduction) => St;
   extra?: ReactNode;
+  /** Mistakes a move makes on its own, for puzzles where a move can reveal one (a mine dug up). */
+  mistakes?: (p: P, before: St, after: St) => number;
 }
 
 export const enc = (st: St) => {

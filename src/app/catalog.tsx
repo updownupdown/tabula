@@ -106,6 +106,43 @@ export const CATALOG: CatalogEntry[] = [
     ),
   },
   {
+    id: 'shade', origin: { place: 'Japan', region: 'Asia', year: 1990 }, family: 'Shading', name: 'Shade', kind: 'puzzle', tagline: 'Black out repeats; keep the whites joined.',
+    color: 'var(--hush)', tint: 'var(--hush-tint)', inkColor: 'var(--hush-ink-text)', ready: true,
+    icon: (
+      <svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true">
+        <rect x="3" y="3" width="15" height="15" rx="4" fill="var(--hush)" />
+        <rect x="22" y="3" width="15" height="15" rx="4" fill="var(--hush)" opacity="0.22" />
+        <rect x="3" y="22" width="15" height="15" rx="4" fill="var(--hush)" opacity="0.22" />
+        <rect x="22" y="22" width="15" height="15" rx="4" fill="var(--hush)" />
+      </svg>
+    ),
+  },
+  {
+    id: 'mines', origin: { place: 'United States', region: 'Americas', year: 1990 }, family: 'Deduction', name: 'Mines', kind: 'puzzle', tagline: 'Clear the field. No guessing, ever.',
+    color: 'var(--mines)', tint: 'var(--mines-tint)', inkColor: 'var(--mines-ink)', ready: true,
+    icon: (
+      <svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true">
+        <rect x="3" y="3" width="15" height="15" rx="4" fill="var(--mines)" opacity="0.3" />
+        <rect x="22" y="3" width="15" height="15" rx="4" fill="var(--mines)" />
+        <rect x="3" y="22" width="15" height="15" rx="4" fill="var(--mines)" />
+        <rect x="22" y="22" width="15" height="15" rx="4" fill="var(--mines)" opacity="0.3" />
+        <path d="M10.5 6.5v8M11 6.5l4.5 2-4.5 2" stroke="var(--mines)" strokeWidth="1.6" fill="var(--mines)" strokeLinejoin="round" />
+      </svg>
+    ),
+  },
+  {
+    id: 'stars', origin: { place: 'Netherlands', region: 'Europe', year: 2003 }, family: 'Placement', name: 'Stars', kind: 'puzzle', tagline: 'A star in every row, column and region.',
+    color: 'var(--stars)', tint: 'var(--stars-tint)', inkColor: 'var(--stars-ink)', ready: true,
+    icon: (
+      <svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true">
+        <rect x="3" y="3" width="34" height="34" rx="7" fill="none" stroke="var(--stars)" strokeWidth="2.4" />
+        <path d="M3 20h17V3" fill="none" stroke="var(--stars)" strokeWidth="2.4" />
+        <path d="M11.5 6.6l1.6 3.4 3.7.4-2.8 2.5.8 3.6-3.3-1.9-3.3 1.9.8-3.6-2.8-2.5 3.7-.4z" fill="var(--stars)" />
+        <path d="M28.5 23.6l1.6 3.4 3.7.4-2.8 2.5.8 3.6-3.3-1.9-3.3 1.9.8-3.6-2.8-2.5 3.7-.4z" fill="var(--stars)" />
+      </svg>
+    ),
+  },
+  {
     id: 'bridges', origin: { place: 'Japan', region: 'Asia', year: 1990 }, family: 'Loops and lines', name: 'Bridges', kind: 'puzzle', tagline: 'Link every island with the right bridges.',
     color: 'var(--bridges)', tint: 'var(--bridges-tint)', inkColor: 'var(--bridges-ink)', ready: true,
     icon: (
@@ -189,8 +226,44 @@ export const CATALOG: CatalogEntry[] = [
       </svg>
     ),
   },
+  {
+    id: 'mancala', origin: { place: 'United States', region: 'Americas', year: 1940 }, family: 'Mancala', name: "Mancala", kind: 'game', tagline: "Sow to your store; chain extra turns.",
+    color: 'var(--mancala)', tint: 'var(--mancala-tint)', inkColor: 'var(--mancala-ink)', ready: true,
+    icon: (
+      <svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true">
+        <rect x="1" y="9" width="38" height="22" rx="11" fill="#c99a62" /><rect x="4" y="12" width="5" height="16" rx="2.5" fill="#9c6a35" /><rect x="31" y="12" width="5" height="16" rx="2.5" fill="#9c6a35" /><g fill="#9c6a35"><circle cx="15" cy="15.5" r="3.6" /><circle cx="25" cy="15.5" r="3.6" /><circle cx="15" cy="24.5" r="3.6" /><circle cx="25" cy="24.5" r="3.6" /></g><circle cx="14.5" cy="15" r="1.4" fill="#3aa6a0" /><circle cx="25.5" cy="24" r="1.4" fill="#e0a13a" /><circle cx="33.5" cy="18" r="1.4" fill="#d06a7a" />
+      </svg>
+    ),
+  },
+  {
+    id: 'gomoku', origin: { place: 'Japan', region: 'Asia', year: 1850 }, family: 'Lines', name: "Five in a Row", kind: 'game', tagline: "Make five in a line before they do.",
+    color: 'var(--gomoku)', tint: 'var(--gomoku-tint)', inkColor: 'var(--gomoku-ink)', ready: true,
+    icon: (
+      <svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true">
+        <rect x="2" y="2" width="36" height="36" rx="8" fill="#e2b878" /><g stroke="#7a5a2c" stroke-width="1" opacity="0.6"><path d="M8 2v36M16 2v36M24 2v36M32 2v36M2 8h36M2 16h36M2 24h36M2 32h36" /></g><g fill="#24211e"><circle cx="8" cy="32" r="3.4" /><circle cx="16" cy="24" r="3.4" /><circle cx="24" cy="16" r="3.4" /><circle cx="32" cy="8" r="3.4" /></g><g fill="#faf6ee" stroke="#bfae94" stroke-width="0.6"><circle cx="16" cy="16" r="3.4" /><circle cx="24" cy="24" r="3.4" /></g>
+      </svg>
+    ),
+  },
+  {
+    id: 'hex', origin: { place: 'Denmark', region: 'Europe', year: 1942 }, family: 'Connection', name: "Hex", kind: 'game', tagline: "Join your two sides before they join theirs.",
+    color: 'var(--hex)', tint: 'var(--hex-tint)', inkColor: 'var(--hex-ink)', ready: true,
+    icon: (
+      <svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true">
+        <g stroke="var(--card)" stroke-width="1.4"><path d="M13 4l6 3.5v7L13 18l-6-3.5v-7z" fill="#d6533f" /><path d="M25 4l6 3.5v7L25 18l-6-3.5v-7z" fill="#3d6fb6" opacity="0.35" /><path d="M19 15l6 3.5v7L19 29l-6-3.5v-7z" fill="#d6533f" /><path d="M31 15l6 3.5v7L31 29l-6-3.5v-7z" fill="#3d6fb6" /><path d="M25 26l6 3.5v7L25 40l-6-3.5v-7z" fill="#d6533f" /><path d="M7 15l6 3.5v7L7 29l-6-3.5v-7z" fill="#3d6fb6" opacity="0.35" /></g>
+      </svg>
+    ),
+  },
+  {
+    id: 'dots', origin: { place: 'France', region: 'Europe', year: 1889 }, family: 'Territory', name: "Dots and Boxes", kind: 'game', tagline: "Close a box, claim it, go again.",
+    color: 'var(--dots)', tint: 'var(--dots-tint)', inkColor: 'var(--dots-ink)', ready: true,
+    icon: (
+      <svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true">
+        <rect x="6" y="6" width="14" height="14" rx="2" fill="#f6d3cb" /><g stroke-width="3" stroke-linecap="round"><path d="M6 6h14M6 6v14" stroke="#df5a45" /><path d="M20 6v14M6 20h14" stroke="#2a8f8a" /><path d="M20 6h14" stroke="#df5a45" /><path d="M20 20v14" stroke="#2a8f8a" /></g><g fill="#3a3632"><circle cx="6" cy="6" r="2.2" /><circle cx="20" cy="6" r="2.2" /><circle cx="34" cy="6" r="2.2" /><circle cx="6" cy="20" r="2.2" /><circle cx="20" cy="20" r="2.2" /><circle cx="34" cy="20" r="2.2" /><circle cx="6" cy="34" r="2.2" /><circle cx="20" cy="34" r="2.2" /><circle cx="34" cy="34" r="2.2" /></g>
+      </svg>
+    ),
+  },
 ];
 
-export const PUZZLE_FAMILIES = ['Placement', 'Shading', 'Loops and lines', 'Numbers', 'Regions'];
-export const GAME_FAMILIES = ['Mancala', 'Morris', 'Tafl', 'Draughts', 'Race games', 'Others'];
+export const PUZZLE_FAMILIES = ['Placement', 'Shading', 'Deduction', 'Loops and lines', 'Numbers', 'Regions'];
+export const GAME_FAMILIES = ['Mancala', 'Morris', 'Draughts', 'Lines', 'Territory', 'Connection', 'Tafl', 'Race games', 'Others'];
 export const byId = (id: string) => CATALOG.find((c) => c.id === id);

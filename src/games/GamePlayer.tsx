@@ -6,6 +6,27 @@ import { haptic, sound } from '../app/sound';
 import { gameRecord, getData, setGame } from '../app/store';
 import { LEVEL_COLOURS } from '../app/GameHome';
 import { chooseMove, GameDef, LEVELS, Side } from './kit';
+import { ENGINES } from './engines';
+
+let worker: Worker | null | undefined;
+let seq = 0;
+const waiting = new Map<number, (m: unknown) => void>();
+/** The computer's move, worked out off the main thread when the browser allows it. */
+function think<S, M>(def: GameDef<S, M>, s: S, level: number): Promise<M> {
+  if (worker === undefined) {
+    try {
+      worker = new Worker(new URL('./ai.worker.ts', import.meta.url), { type: 'module' });
+      worker.onmessage = (e: MessageEvent<{ seq: number; m: unknown }>) => { waiting.get(e.data.seq)?.(e.data.m); waiting.delete(e.data.seq); };
+      worker.onerror = () => { worker = null; };
+    } catch { worker = null; }
+  }
+  if (!worker || !ENGINES[def.id]) return new Promise((res) => setTimeout(() => res(chooseMove(def, s, level)), 60));
+  const id = ++seq;
+  return new Promise((res) => {
+    waiting.set(id, res as (m: unknown) => void);
+    worker!.postMessage({ seq: id, id: def.id, s, level });
+  });
+}
 
 function useWidth() {
   const [w, setW] = useState(() => window.innerWidth);
@@ -86,18 +107,21 @@ function Match({ def, level }: { def: GameDef<any, any>; level: number }) {
   useEffect(() => {
     if (over || toMove === you) return;
     setThinking(true);
-    const t = setTimeout(() => {
-      const started = Date.now();
-      const m = chooseMove(def, s, level);
-      const wait = Math.max(0, 450 - (Date.now() - started));
-      setTimeout(() => {
+    let live = true;
+    let t: ReturnType<typeof setTimeout> | undefined;
+    const started = Date.now();
+    think(def, s, level).then((m) => {
+      if (!live) return;
+      // Never answer instantly: a short beat reads as thinking.
+      t = setTimeout(() => {
+        if (!live) return;
         setHist((h) => [...h, def.play(s, m)]);
         setMoves((ms) => [...ms, m]);
         setThinking(false);
         sound.place();
-      }, wait);
-    }, 60);
-    return () => clearTimeout(t);
+      }, Math.max(0, 450 - (Date.now() - started)));
+    });
+    return () => { live = false; clearTimeout(t); };
   }, [s, over, toMove, you, def, level]);
 
   const onMove = (m: M) => {
