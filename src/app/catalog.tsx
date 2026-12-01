@@ -505,6 +505,24 @@ export const CATALOG: CatalogEntry[] = [
       </svg>
     ),
   },
+  {
+    id: 'sight', origin: { place: 'Japan', region: 'Asia', year: 1991 }, family: 'Shading', name: "Sightlines", kind: 'puzzle', tagline: "Each number sees exactly that many white cells.",
+    color: 'var(--sight)', tint: 'var(--sight-tint)', inkColor: 'var(--sight-ink)', ready: true,
+    icon: (
+      <svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true">
+        <rect x="3" y="3" width="34" height="34" rx="9" fill="#dcd7cf" /><rect x="5" y="5" width="9" height="9" rx="2.5" fill="#fbf8f2" /><rect x="15.5" y="5" width="9" height="9" rx="2.5" fill="#3e3a5c" /><rect x="26" y="5" width="9" height="9" rx="2.5" fill="#fbf8f2" /><rect x="5" y="15.5" width="9" height="9" rx="2.5" fill="#fbf8f2" /><rect x="15.5" y="15.5" width="9" height="9" rx="2.5" fill="#e5e1f3" /><rect x="26" y="15.5" width="9" height="9" rx="2.5" fill="#fbf8f2" /><rect x="5" y="26" width="9" height="9" rx="2.5" fill="#3e3a5c" /><rect x="15.5" y="26" width="9" height="9" rx="2.5" fill="#fbf8f2" /><rect x="26" y="26" width="9" height="9" rx="2.5" fill="#fbf8f2" /><text x="20" y="23" textAnchor="middle" fontSize="8" fontWeight="700" fill="#4a3f8c">4</text>
+      </svg>
+    ),
+  },
+  {
+    id: 'toguz', origin: { place: 'Kyrgyzstan and Kazakhstan', region: 'Asia', year: 1500 }, family: 'Mancala', name: "Toguz Korgool", kind: 'game', tagline: "Nine holes, nine stones, and a tuzdyk to claim.",
+    color: 'var(--toguz)', tint: 'var(--toguz-tint)', inkColor: 'var(--toguz-ink)', ready: true,
+    icon: (
+      <svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true">
+        <rect x="2" y="6" width="36" height="28" rx="10" fill="#b9804c" /><g fill="#7a4a24"><rect x="5" y="9" width="5" height="9" rx="2.5" /><rect x="12" y="9" width="5" height="9" rx="2.5" /><rect x="19" y="9" width="5" height="9" rx="2.5" /><rect x="26" y="9" width="5" height="9" rx="2.5" /><rect x="5" y="22" width="5" height="9" rx="2.5" /><rect x="12" y="22" width="5" height="9" rx="2.5" /><rect x="19" y="22" width="5" height="9" rx="2.5" /><rect x="26" y="22" width="5" height="9" rx="2.5" /></g><g fill="#f2ead9"><circle cx="7.5" cy="12" r="1.3" /><circle cx="7.5" cy="15" r="1.3" /><circle cx="21.5" cy="13.5" r="1.3" /><circle cx="14.5" cy="26.5" r="1.3" /><circle cx="28.5" cy="25" r="1.3" /><circle cx="28.5" cy="28" r="1.3" /></g><path d="M35 15l1 2 2 .3-1.5 1.4.4 2.2-1.9-1-1.9 1 .4-2.2-1.5-1.4 2-.3z" fill="#f2c14e" />
+      </svg>
+    ),
+  },
 ];
 
 export const PUZZLE_FAMILIES = ['Placement', 'Shading', 'Deduction', 'Loops and lines', 'Numbers', 'Regions'];
