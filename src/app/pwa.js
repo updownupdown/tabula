@@ -1,18 +1,9 @@
 import { registerSW } from 'virtual:pwa-register';
 let ready = false;
 const subs = new Set();
-const CHECK_EVERY = 30 * 60 * 1000;
+let registration;
 const update = registerSW({
-    // Look for a new version now and then, and whenever the app comes back to the foreground.
-    onRegisteredSW(_url, reg) {
-        if (!reg)
-            return;
-        const check = () => { if (navigator.onLine)
-            void reg.update().catch(() => { }); };
-        setInterval(check, CHECK_EVERY);
-        document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible')
-            check(); });
-    },
+    onRegisteredSW(_url, reg) { registration = reg; },
     onNeedRefresh() {
         ready = true;
         subs.forEach((s) => s());
@@ -26,4 +17,24 @@ export function onUpdateReady(fn) {
 }
 export function applyUpdate() {
     void update(true);
+}
+/** Ask the server for a newer build now. Resolves with whether one is waiting. */
+export async function checkForUpdate() {
+    if (!registration)
+        return 'unavailable';
+    if (!navigator.onLine)
+        return 'offline';
+    try {
+        await registration.update();
+    }
+    catch {
+        return 'offline';
+    }
+    // A new worker installs in the background; give it a moment to reach "waiting".
+    for (let i = 0; i < 20 && !ready && (registration.installing || !registration.waiting); i++) {
+        if (!registration.installing && !registration.waiting)
+            break;
+        await new Promise((r) => setTimeout(r, 250));
+    }
+    return ready || registration.waiting ? 'ready' : 'current';
 }
