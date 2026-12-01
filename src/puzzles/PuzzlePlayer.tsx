@@ -117,7 +117,7 @@ function Game({ def, n }: { def: PuzzleDef<any, any>; n: number }) {
     if (def.wrong(p, before, sol).length) return;
     const changed: { i: number; v: number }[] = [];
     for (let i = 0; i < after.v.length; i++) if (after.v[i] !== before.v[i] && after.v[i] && after.v[i] === sol[i]) changed.push({ i, v: after.v[i] });
-    if (!changed.length || changed.length > 3) return;
+    if (!changed.length || changed.length > (def.creditMax ?? 3)) return;
     const ds = def.deductions(p, before);
     const fresh: string[] = [];
     update((d) => {

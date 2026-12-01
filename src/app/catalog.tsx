@@ -47,7 +47,7 @@ export const CATALOG: CatalogEntry[] = [
   },
   {
     id: 'nonograms', origin: { place: 'Japan', region: 'Asia', year: 1987 }, family: 'Shading', name: 'Nonograms', kind: 'puzzle', tagline: 'Paint the cells to match the clues.',
-    color: 'var(--nonograms)', tint: 'rgba(51,85,166,.14)', inkColor: 'var(--nonograms)', ready: false,
+    color: 'var(--nonograms)', tint: 'var(--nonograms-tint)', inkColor: 'var(--nonograms-ink)', ready: true,
     icon: (
       <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true">
         <g fill="var(--nonograms)">

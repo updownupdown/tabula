@@ -91,6 +91,8 @@ export interface PuzzleDef<D, P> {
   kicker: string;
   intro: string;
   howTo: string;
+  /** Most changes one move can make and still earn technique credit (default 3). */
+  creditMax?: number;
   /** Applying a hint: some puzzles also want to clear notes etc. */
   applyHint?: (p: P, st: St, d: Deduction) => St;
   extra?: ReactNode;

@@ -6,6 +6,7 @@ import type { ComponentType } from 'react';
 import { PACK } from './tents/pack';
 import { TentsArt } from './TentsList';
 import { futoshiki } from '../puzzles/futoshiki/def';
+import { nonograms } from '../puzzles/nonograms/def';
 import type { PuzzleDef } from '../puzzles/kit';
 
 export interface Playable {
@@ -16,7 +17,7 @@ export interface Playable {
 }
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-export const KIT: Record<string, PuzzleDef<any, any>> = { futoshiki };
+export const KIT: Record<string, PuzzleDef<any, any>> = { futoshiki, nonograms };
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const fromDef = (def: PuzzleDef<any, any>): Playable => ({
