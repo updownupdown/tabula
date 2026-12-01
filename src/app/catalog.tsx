@@ -523,6 +523,24 @@ export const CATALOG: CatalogEntry[] = [
       </svg>
     ),
   },
+  {
+    id: 'achi', origin: { place: 'Ghana', region: 'Africa', year: 1900 }, family: 'Morris', name: "Achi", kind: 'game', tagline: "Four pieces each, slide into the one gap.",
+    color: 'var(--achi)', tint: 'var(--achi-tint)', inkColor: 'var(--achi-ink)', ready: true,
+    icon: (
+      <svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true">
+        <rect x="3" y="3" width="34" height="34" rx="9" fill="#e4b98f" /><path d="M10 10h20M10 20h20M10 30h20M10 10v20M20 10v20M30 10v20M10 10L30 30M30 10L10 30" stroke="#8a4a2a" strokeWidth="1.6" strokeLinecap="round" /><circle cx="10" cy="10" r="4" fill="#f5ece0" stroke="#a48d76" strokeWidth="0.8" /><circle cx="20" cy="20" r="4" fill="#f5ece0" stroke="#a48d76" strokeWidth="0.8" /><ellipse cx="30" cy="10" rx="3.4" ry="4" fill="#5a2a1a" /><ellipse cx="10" cy="30" rx="3.4" ry="4" fill="#5a2a1a" />
+      </svg>
+    ),
+  },
+  {
+    id: 'tetro', origin: { place: 'Japan', region: 'Asia', year: 2005 }, family: 'Shading', name: "Tetrominoes", kind: 'puzzle', tagline: "One four-cell shape in every region.",
+    color: 'var(--tetro)', tint: 'var(--tetro-tint)', inkColor: 'var(--tetro-ink)', ready: true,
+    icon: (
+      <svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true">
+        <rect x="3" y="3" width="34" height="34" rx="9" fill="#f4f1ea" /><rect x="6" y="6" width="6.5" height="6.5" rx="1.8" fill="#2f8f8a" /><rect x="6" y="13.5" width="6.5" height="6.5" rx="1.8" fill="#2f8f8a" /><rect x="6" y="21" width="6.5" height="6.5" rx="1.8" fill="#2f8f8a" /><rect x="13.5" y="21" width="6.5" height="6.5" rx="1.8" fill="#2f8f8a" /><rect x="21" y="6" width="6.5" height="6.5" rx="1.8" fill="#e0a33a" /><rect x="28.5" y="6" width="6.5" height="6.5" rx="1.8" fill="#e0a33a" /><rect x="21" y="13.5" width="6.5" height="6.5" rx="1.8" fill="#e0a33a" /><rect x="21" y="28.5" width="6.5" height="6.5" rx="1.8" fill="#d0604a" /><rect x="28.5" y="28.5" width="6.5" height="6.5" rx="1.8" fill="#d0604a" /><rect x="28.5" y="21" width="6.5" height="6.5" rx="1.8" fill="#d0604a" /><path d="M17 3v15H37M3 18h14" stroke="#3b4a48" strokeWidth="1.4" fill="none" />
+      </svg>
+    ),
+  },
 ];
 
 export const PUZZLE_FAMILIES = ['Placement', 'Shading', 'Deduction', 'Loops and lines', 'Numbers', 'Regions'];

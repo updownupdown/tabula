@@ -1,0 +1,202 @@
+import { useMemo, useRef } from 'react';
+import { haptic } from '../../app/sound';
+import { BoardProps, cloneSt, PuzzleDef, St } from '../kit';
+import { lazyPack } from '../lazyPack';
+import { deductions, load, pieceIn, SHADED, Tetro, TetroData, TECHNIQUES, WHITE } from './engine';
+
+const pack = lazyPack<TetroData>('tetro', () => import('../../packs/tetro.json'));
+
+const SHAPE_FILL = ['var(--tt-l)', 'var(--tt-i)', 'var(--tt-t)', 'var(--tt-s)'];
+
+function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<Tetro>) {
+  const R = p.rows, C = p.cols;
+  const pad = 8;
+  const cell = Math.min(54, (width - pad * 2) / C);
+  const W = C * cell + pad * 2, H = R * cell + pad * 2;
+  const svg = useRef<SVGSVGElement>(null);
+  const g = useRef<{ start: number; val: number; painting: boolean; long: boolean; timer?: ReturnType<typeof setTimeout>; next: St } | null>(null);
+
+  // Finished pieces take their shape's colour; a region with too many shaded cells shows red.
+  const { shapeOf, over } = useMemo(() => {
+    const shapeOf = new Int8Array(R * C).fill(-1);
+    const over = new Set<number>();
+    p.cells.forEach((cs, k) => {
+      const f = pieceIn(p, st.v, k);
+      if (f) for (const x of f.cells) shapeOf[x] = f.shape;
+      const sh = cs.filter((x) => st.v[x] === SHADED);
+      if (sh.length > 4) for (const x of sh) over.add(x);
+    });
+    return { shapeOf, over };
+  }, [p, st, R, C]);
+
+  const cellAt = (e: React.PointerEvent) => {
+    const r = svg.current!.getBoundingClientRect();
+    const x = ((e.clientX - r.left) * W) / r.width - pad, y = ((e.clientY - r.top) * H) / r.height - pad;
+    const c = Math.floor(x / cell), rr = Math.floor(y / cell);
+    return c < 0 || rr < 0 || c >= C || rr >= R ? -1 : rr * C + c;
+  };
+  const cycle = (v: number) => (v === 0 ? SHADED : v === SHADED ? WHITE : 0);
+  const down = (e: React.PointerEvent) => {
+    if (readOnly) return;
+    const i = cellAt(e);
+    if (i < 0) return;
+    (e.target as Element).setPointerCapture?.(e.pointerId);
+    const cur = { start: i, val: cycle(st.v[i]), painting: false, long: false, timer: undefined as ReturnType<typeof setTimeout> | undefined, next: cloneSt(st) };
+    // Holding dots a cell as white (or clears that dot).
+    cur.timer = setTimeout(() => {
+      if (g.current !== cur || cur.painting) return;
+      cur.long = true;
+      const next = cloneSt(st);
+      next.v[i] = st.v[i] === WHITE ? 0 : WHITE;
+      haptic(15);
+      commit(next, 'soft');
+    }, 420);
+    g.current = cur;
+  };
+  const move = (e: React.PointerEvent) => {
+    const cur = g.current;
+    if (!cur || cur.long) return;
+    const i = cellAt(e);
+    if (i < 0 || (i === cur.start && !cur.painting)) return;
+    // Dragging paints every cell crossed the way the first one went.
+    if (!cur.painting) { cur.painting = true; clearTimeout(cur.timer); cur.next.v[cur.start] = cur.val; }
+    if (cur.next.v[i] !== cur.val) { cur.next.v[i] = cur.val; preview(cloneSt(cur.next)); }
+  };
+  const up = () => {
+    const cur = g.current;
+    g.current = null;
+    if (!cur) return;
+    clearTimeout(cur.timer);
+    if (cur.long) return;
+    if (cur.painting) return commit(cur.next, cur.val === SHADED ? 'place' : 'soft');
+    const next = cloneSt(st);
+    next.v[cur.start] = cur.val;
+    commit(next, cur.val === SHADED ? 'place' : 'soft');
+  };
+
+  const els = [];
+  const lines = [];
+  for (let i = 0; i < R * C; i++) {
+    const c = i % C, r = Math.floor(i / C);
+    const x = pad + c * cell, y = pad + r * cell;
+    const v = st.v[i];
+    els.push(<rect key={`t${i}`} x={x} y={y} width={cell} height={cell} fill="var(--card)" />);
+    if (v === SHADED) {
+      const wrong = marks.wrong.has(i) || over.has(i);
+      const fill = wrong ? 'var(--error)' : shapeOf[i] >= 0 ? SHAPE_FILL[shapeOf[i]] : 'var(--tt-shade)';
+      els.push(<rect key={`s${i}`} x={x + 2} y={y + 2} width={cell - 4} height={cell - 4} rx={cell * 0.16} fill={fill} className="shade-in" style={{ transition: 'fill 250ms ease' }} />);
+    }
+    if (v === WHITE) els.push(<circle key={`d${i}`} cx={x + cell / 2} cy={y + cell / 2} r={Math.max(2.4, cell * 0.07)} fill={marks.wrong.has(i) ? 'var(--error)' : 'var(--tt-dot)'} />);
+    if (marks.focus.has(i) && !marks.hl.has(i)) els.push(<rect key={`f${i}`} x={x + 3} y={y + 3} width={cell - 6} height={cell - 6} rx={6} fill="var(--accent)" fillOpacity={0.14} />);
+    if (marks.hl.has(i)) els.push(<rect key={`h${i}`} className="hl" x={x + 2.5} y={y + 2.5} width={cell - 5} height={cell - 5} rx={6} fill="none" stroke="var(--accent)" strokeWidth={3} />);
+    if (c + 1 < C) {
+      const thick = p.region[i] !== p.region[i + 1];
+      lines.push(<path key={`v${i}`} d={`M${x + cell} ${y}V${y + cell}`} stroke={thick ? 'var(--tt-wall)' : 'var(--tt-grid)'} strokeWidth={thick ? 2.6 : 1} strokeLinecap="round" />);
+    }
+    if (r + 1 < R) {
+      const thick = p.region[i] !== p.region[i + C];
+      lines.push(<path key={`h${i}`} d={`M${x} ${y + cell}H${x + cell}`} stroke={thick ? 'var(--tt-wall)' : 'var(--tt-grid)'} strokeWidth={thick ? 2.6 : 1} strokeLinecap="round" />);
+    }
+  }
+
+  return (
+    <div className="pz-board" style={{ width: W, padding: 0 }}>
+      <svg ref={svg} className="pz-svg" width={W} height={H} viewBox={`0 0 ${W} ${H}`} onPointerDown={down} onPointerMove={move} onPointerUp={up}
+        onPointerCancel={() => { if (g.current) clearTimeout(g.current.timer); g.current = null; preview(null); }} role="img" aria-label={`${R} by ${C} tetromino puzzle`} style={{ touchAction: 'none' }}>
+        <defs><clipPath id="tt-clip"><rect x={pad} y={pad} width={C * cell} height={R * cell} rx={cell * 0.16} /></clipPath></defs>
+        <g clipPath="url(#tt-clip)">{els}{lines}</g>
+        <rect x={pad} y={pad} width={C * cell} height={R * cell} rx={cell * 0.16} fill="none" stroke="var(--tt-wall)" strokeWidth={2.6} />
+      </svg>
+    </div>
+  );
+}
+
+/** The four shapes, each in its colour. */
+const SHAPE_CELLS: [number, number][][] = [
+  [[0, 0], [1, 0], [2, 0], [2, 1]],
+  [[0, 0], [1, 0], [2, 0], [3, 0]],
+  [[0, 0], [0, 1], [0, 2], [1, 1]],
+  [[0, 1], [0, 2], [1, 0], [1, 1]],
+];
+const ShapeIcon = ({ k, s = 7 }: { k: number; s?: number }) => {
+  const cs = SHAPE_CELLS[k];
+  const h = Math.max(...cs.map((c) => c[0])) + 1, w = Math.max(...cs.map((c) => c[1])) + 1;
+  return (
+    <svg width={w * s + 2} height={h * s + 2} viewBox={`0 0 ${w * s + 2} ${h * s + 2}`} aria-hidden="true">
+      {cs.map(([r, c], j) => <rect key={j} x={1 + c * s} y={1 + r * s} width={s - 1} height={s - 1} rx={1.5} fill={SHAPE_FILL[k]} />)}
+    </svg>
+  );
+};
+
+function Rules() {
+  return (
+    <div className="rules">
+      <ul>
+        <li><span className="ic" style={{ display: 'flex', gap: 2, alignItems: 'center' }}><ShapeIcon k={0} s={6} /><ShapeIcon k={2} s={6} /></span>In every outlined region, shade exactly four cells that join side by side to make one tetromino: an L, I, T or S shape.</li>
+        <li><span className="ic" style={{ display: 'flex', gap: 2, alignItems: 'center' }}><ShapeIcon k={3} s={6} /><ShapeIcon k={3} s={6} /></span>Two tetrominoes of the same shape never touch side by side across a border. Turned or mirrored shapes count as the same.</li>
+        <li><span className="ic num" style={{ fontWeight: 700, color: 'var(--tetro-ink)' }}>∞</span>All the shaded cells join into one connected piece.</li>
+        <li><span className="ic num" style={{ fontWeight: 700, color: 'var(--tetro-ink)' }}>⊞</span>No 2×2 block is ever fully shaded.</li>
+      </ul>
+      <h3>Good to know</h3>
+      <p>A finished piece takes its shape’s colour. A region turns red if it has more than four shaded cells. Every puzzle has one answer, reached by logic alone.</p>
+      <h3>Controls</h3>
+      <p>Tap a cell to shade it, again to dot it as white, once more to clear it. Drag to paint several cells the same way. Press and hold to dot a cell straight away.</p>
+    </div>
+  );
+}
+
+function About() {
+  return (
+    <>
+      <p>This shading puzzle was first published in Japan in the mid-2000s. Its usual name is made from the letters of the four shapes it uses, the same pieces as the falling-block video games.</p>
+      <p>The shapes are what make it tick: knowing an S can’t sit beside another S, or that a piece would have to fill a 2×2 block, rules out whole placements at once.</p>
+    </>
+  );
+}
+
+function Art() {
+  const s = 40, ox = 43, oy = 14;
+  // A 7×6 scene: regions and their pieces.
+  const shaded: [number, number, number][] = [
+    [0, 0, 1], [1, 0, 1], [2, 0, 1], [3, 0, 1],
+    [1, 1, 0], [1, 2, 0], [1, 3, 0], [2, 3, 0],
+    [3, 1, 2], [3, 2, 2], [3, 3, 2], [4, 2, 2],
+    [2, 4, 3], [2, 5, 3], [3, 5, 3], [3, 6, 3],
+    [0, 3, 1], [0, 4, 1], [0, 5, 1], [0, 6, 1],
+  ];
+  const on = new Map(shaded.map(([r, c, k]) => [`${r},${c}`, k]));
+  return (
+    <svg viewBox="0 0 366 300" preserveAspectRatio="xMidYMin slice" aria-hidden="true">
+      <rect width="366" height="300" fill="var(--tt-sky)" />
+      <rect x={ox - 6} y={oy - 6} width={7 * s + 12} height={6 * s + 12} rx="16" fill="var(--tt-board)" />
+      {Array.from({ length: 42 }, (_, k) => {
+        const r = Math.floor(k / 7), c = k % 7, key = `${r},${c}`, sh = on.get(key);
+        return <rect key={key} x={ox + c * s + 2} y={oy + r * s + 2} width={s - 4} height={s - 4} rx="8" fill={sh === undefined ? 'var(--tt-tile)' : SHAPE_FILL[sh]} />;
+      })}
+    </svg>
+  );
+}
+
+export const tetro: PuzzleDef<TetroData, Tetro> = {
+  id: 'tetro',
+  name: 'Tetrominoes',
+  pack,
+  load: (e) => load(e.d),
+  sizeLabel: (p) => `${p.cols}×${p.rows}`,
+  empty: (p) => ({ v: new Uint8Array(p.rows * p.cols) }),
+  wrong: (_p, st, sol) => { const w: number[] = []; st.v.forEach((x, i) => { if ((x === SHADED && sol[i] !== SHADED) || (x === WHITE && sol[i] === SHADED)) w.push(i); }); return w; },
+  solved: (_p, st, sol) => st.v.every((x, i) => (x === SHADED) === (sol[i] === SHADED)),
+  finish: (_p, _st, sol) => ({ v: Uint8Array.from(sol, (x) => (x === SHADED ? SHADED : 0)) }),
+  deductions: (p, st) => deductions(p, st.v),
+  creditMax: 8,
+  techniques: TECHNIQUES,
+  Board,
+  Rules,
+  About,
+  Art,
+  theme: { accent: 'var(--tetro)', tint: 'var(--tetro-tint)', ink: 'var(--tetro-ink)', sky: 'var(--tt-sky)', fade: 'var(--tetro-fade)' },
+  kicker: 'Japan · 2000s',
+  intro: 'Shade one tetromino in every region. Same shapes never touch, and all the shading joins up.',
+  howTo: 'Tap to shade, again to dot as white. Drag to paint several cells.',
+};
+
