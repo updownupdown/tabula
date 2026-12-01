@@ -1,0 +1,157 @@
+import { useRef } from 'react';
+import { BoardProps, cloneSt, PuzzleDef, St } from '../kit';
+import { lazyPack } from '../lazyPack';
+import { deductions, EMPTY, lines, lineSum, load, SHADED, TECHNIQUES, Weights, WeightsData } from './engine';
+
+const pack = lazyPack<WeightsData>('weights', () => import('../../packs/weights.json'));
+
+function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<Weights>) {
+  const N = p.size;
+  const pad = 6;
+  const cell = Math.min(50, (width - pad * 2) / (N + 1.4));
+  const lab = cell * 0.62, tot = cell * 0.78;
+  const ox = pad + lab, oy = pad + lab;
+  const W = ox + N * cell + tot + pad, H = oy + N * cell + tot + pad;
+  const svg = useRef<SVGSVGElement>(null);
+  const g = useRef<{ start: number; val: number; painting: boolean; next: St } | null>(null);
+
+  const cellAt = (e: React.PointerEvent) => {
+    const r = svg.current!.getBoundingClientRect();
+    const x = ((e.clientX - r.left) * W) / r.width - ox, y = ((e.clientY - r.top) * H) / r.height - oy;
+    const c = Math.floor(x / cell), rr = Math.floor(y / cell);
+    return c < 0 || rr < 0 || c >= N || rr >= N ? -1 : rr * N + c;
+  };
+  const cycle = (v: number) => (v === 0 ? SHADED : v === SHADED ? EMPTY : 0);
+  const down = (e: React.PointerEvent) => {
+    if (readOnly) return;
+    const i = cellAt(e);
+    if (i < 0) return;
+    (e.target as Element).setPointerCapture?.(e.pointerId);
+    g.current = { start: i, val: cycle(st.v[i]), painting: false, next: cloneSt(st) };
+  };
+  const move = (e: React.PointerEvent) => {
+    const cur = g.current;
+    if (!cur) return;
+    const i = cellAt(e);
+    if (i < 0 || (i === cur.start && !cur.painting)) return;
+    // Dragging paints every cell crossed the way the first one went.
+    if (!cur.painting) { cur.painting = true; cur.next.v[cur.start] = cur.val; }
+    if (cur.next.v[i] !== cur.val) { cur.next.v[i] = cur.val; preview(cloneSt(cur.next)); }
+  };
+  const up = () => {
+    const cur = g.current;
+    g.current = null;
+    if (!cur) return;
+    if (cur.painting) return commit(cur.next, cur.val === SHADED ? 'place' : 'soft');
+    const next = cloneSt(st);
+    next.v[cur.start] = cur.val;
+    commit(next, cur.val === SHADED ? 'place' : 'soft');
+  };
+
+  const els = [];
+  for (let i = 0; i < N * N; i++) {
+    const c = i % N, r = Math.floor(i / N);
+    const x = ox + c * cell, y = oy + r * cell;
+    const v = st.v[i], wrong = marks.wrong.has(i);
+    els.push(<rect key={`b${i}`} x={x + 2} y={y + 2} width={cell - 4} height={cell - 4} rx={cell * 0.18} fill="var(--wg-tile)" />);
+    if (v === SHADED) els.push(<rect key={`s${i}`} className="shade-in" x={x + 2} y={y + 2} width={cell - 4} height={cell - 4} rx={cell * 0.18} fill={wrong ? 'var(--error)' : 'var(--wg-shade)'} />);
+    if (v === EMPTY) els.push(<circle key={`d${i}`} cx={x + cell / 2} cy={y + cell / 2} r={Math.max(2.4, cell * 0.07)} fill={wrong ? 'var(--error)' : 'var(--wg-dot)'} />);
+    if (marks.focus.has(i) && !marks.hl.has(i)) els.push(<rect key={`f${i}`} x={x + 3} y={y + 3} width={cell - 6} height={cell - 6} rx={6} fill="var(--accent)" fillOpacity={0.16} />);
+    if (marks.hl.has(i)) els.push(<rect key={`h${i}`} className="hl" x={x + 2.5} y={y + 2.5} width={cell - 5} height={cell - 5} rx={6} fill="none" stroke="var(--accent)" strokeWidth={3} />);
+  }
+  const labels = [];
+  const fs = cell * 0.34;
+  for (let k = 0; k < N; k++) {
+    // Each cell's worth: its column number to the row, its row number to the column.
+    labels.push(<text key={`tw${k}`} x={ox + k * cell + cell / 2} y={pad + lab / 2} textAnchor="middle" dominantBaseline="central" fontSize={fs * 0.9} fill="var(--muted)" className="num">{k + 1}</text>);
+    labels.push(<text key={`lw${k}`} x={pad + lab / 2} y={oy + k * cell + cell / 2} textAnchor="middle" dominantBaseline="central" fontSize={fs * 0.9} fill="var(--muted)" className="num">{k + 1}</text>);
+  }
+  lines(p).forEach((ln, k) => {
+    const { have, open } = lineSum(ln.cells, ln.w, st.v);
+    const over = have > ln.total, done = !over && have === ln.total && open === 0;
+    const row = k < N, j = row ? k : k - N;
+    const x = row ? ox + N * cell + tot / 2 : ox + j * cell + cell / 2, y = row ? oy + j * cell + cell / 2 : oy + N * cell + tot / 2;
+    labels.push(<text key={`t${k}`} x={x} y={y} textAnchor="middle" dominantBaseline="central" fontSize={fs * 1.15} fontWeight={650} opacity={done ? 0.4 : 1} fill={over ? 'var(--error)' : 'var(--weights-ink)'} className="num">{ln.total}</text>);
+  });
+
+  return (
+    <div className="pz-board" style={{ width: W, padding: 0 }}>
+      <svg ref={svg} className="pz-svg" width={W} height={H} viewBox={`0 0 ${W} ${H}`} onPointerDown={down} onPointerMove={move} onPointerUp={up}
+        onPointerCancel={() => { g.current = null; preview(null); }} role="img" aria-label={`${N} by ${N} weights puzzle`} style={{ touchAction: 'none' }}>
+        {els}{labels}
+      </svg>
+    </div>
+  );
+}
+
+function Rules() {
+  return (
+    <div className="rules">
+      <ul>
+        <li><span className="ic num" style={{ fontWeight: 600, color: 'var(--muted)' }}>1 2 3</span>Small numbers along the top and left give each cell its worth: its column number counts towards its row, and its row number counts towards its column.</li>
+        <li><span className="ic"><svg width="30" height="22" viewBox="0 0 30 22" aria-hidden="true"><rect x="2" y="3" width="12" height="12" rx="3" fill="var(--wg-shade)" /><rect x="16" y="3" width="12" height="12" rx="3" fill="var(--wg-tile)" /></svg></span>Shade cells so that each row and each column adds up to the bold number at its end.</li>
+      </ul>
+      <h3>Good to know</h3>
+      <p>A total turns red if its line already adds up to more, and fades once its line is finished. Every puzzle has one answer, reached by logic alone.</p>
+      <h3>Controls</h3>
+      <p>Tap a cell to shade it, again to dot it as empty, once more to clear it. Drag to paint several cells the same way.</p>
+    </div>
+  );
+}
+
+function About() {
+  return (
+    <>
+      <p>This adding-up puzzle comes from Japan, where it appeared in puzzle magazines and later spread through apps under several names. Each cell is worth a different amount depending on which way you read it.</p>
+      <p>That double reading is the trick: a cell worth 1 to its row might be worth 6 to its column, so a single total often pins down a cell far away.</p>
+    </>
+  );
+}
+
+function Art() {
+  const s = 40, ox = 63, oy = 30, N = 6;
+  const shade = ['0,1', '0,4', '1,0', '1,2', '1,5', '2,3', '3,1', '3,4', '3,5', '4,0', '4,2', '5,3'];
+  return (
+    <svg viewBox="0 0 366 300" preserveAspectRatio="xMidYMin slice" aria-hidden="true">
+      <rect width="366" height="300" fill="var(--wg-sky)" />
+      {Array.from({ length: N }, (_, k) => (
+        <g key={k}>
+          <text x={ox + k * s + s / 2} y={oy - 10} textAnchor="middle" fontSize="12" fill="var(--muted)" style={{ fontFamily: 'var(--font)' }}>{k + 1}</text>
+          <text x={ox - 12} y={oy + k * s + s / 2 + 4} textAnchor="middle" fontSize="12" fill="var(--muted)" style={{ fontFamily: 'var(--font)' }}>{k + 1}</text>
+        </g>
+      ))}
+      {Array.from({ length: N * N }, (_, i) => {
+        const r = Math.floor(i / N), c = i % N, on = shade.includes(`${r},${c}`);
+        return <rect key={i} x={ox + c * s + 2} y={oy + r * s + 2} width={s - 4} height={s - 4} rx="7" fill={on ? 'var(--wg-shade)' : 'var(--card)'} />;
+      })}
+      {Array.from({ length: N }, (_, r) => {
+        const t = shade.filter((x) => +x.split(',')[0] === r).reduce((a, x) => a + +x.split(',')[1] + 1, 0);
+        return <text key={`r${r}`} x={ox + N * s + 18} y={oy + r * s + s / 2 + 5} textAnchor="middle" fontSize="15" fontWeight="700" fill="var(--weights-ink)" style={{ fontFamily: 'var(--font)' }}>{t}</text>;
+      })}
+    </svg>
+  );
+}
+
+export const weights: PuzzleDef<WeightsData, Weights> = {
+  id: 'weights',
+  name: 'Weights',
+  pack,
+  load: (e) => load(e.d),
+  sizeLabel: (p) => `${p.size}×${p.size}`,
+  count: (p, st) => `${lines(p).filter((ln) => lineSum(ln.cells, ln.w, st.v).have === ln.total).length} of ${2 * p.size} totals reached`,
+  empty: (p) => ({ v: new Uint8Array(p.size * p.size) }),
+  wrong: (_p, st, sol) => { const w: number[] = []; st.v.forEach((x, i) => { if ((x === SHADED && sol[i] !== SHADED) || (x === EMPTY && sol[i] === SHADED)) w.push(i); }); return w; },
+  solved: (_p, st, sol) => st.v.every((x, i) => (x === SHADED) === (sol[i] === SHADED)),
+  finish: (_p, _st, sol) => ({ v: Uint8Array.from(sol, (x) => (x === SHADED ? SHADED : 0)) }),
+  deductions: (p, st) => deductions(p, st.v),
+  creditMax: 8,
+  techniques: TECHNIQUES,
+  Board,
+  Rules,
+  About,
+  Art,
+  theme: { accent: 'var(--weights)', tint: 'var(--weights-tint)', ink: 'var(--weights-ink)', sky: 'var(--wg-sky)', fade: 'var(--weights-fade)' },
+  kicker: 'Japan · modern',
+  intro: 'Shade cells so every row and column adds up. Each cell is worth its column number to its row, and its row number to its column.',
+  howTo: 'Tap to shade, again to dot as empty. Drag to paint several cells.',
+};

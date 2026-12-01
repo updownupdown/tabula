@@ -595,6 +595,24 @@ export const CATALOG: CatalogEntry[] = [
       </svg>
     ),
   },
+  {
+    id: 'weights', origin: { place: 'Japan', region: 'Asia', year: 2000 }, family: 'Shading', name: "Weights", kind: 'puzzle', tagline: "Shade cells so every row and column adds up.",
+    color: 'var(--weights)', tint: 'var(--weights-tint)', inkColor: 'var(--weights-ink)', ready: true,
+    icon: (
+      <svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true">
+        <rect x="3" y="3" width="34" height="34" rx="9" fill="#f4f2ea" /><rect x="8" y="8" width="7" height="7" rx="2" fill="#3d6b4f" /><rect x="17" y="8" width="7" height="7" rx="2" fill="#dfe6da" /><rect x="8" y="17" width="7" height="7" rx="2" fill="#dfe6da" /><rect x="17" y="17" width="7" height="7" rx="2" fill="#3d6b4f" /><rect x="8" y="26" width="7" height="7" rx="2" fill="#3d6b4f" /><rect x="17" y="26" width="7" height="7" rx="2" fill="#dfe6da" /><text x="31" y="12" textAnchor="middle" dominantBaseline="central" fontSize="7" fontWeight="700" fill="#2b5a3d">1</text><text x="31" y="21" textAnchor="middle" dominantBaseline="central" fontSize="7" fontWeight="700" fill="#2b5a3d">2</text><text x="31" y="30" textAnchor="middle" dominantBaseline="central" fontSize="7" fontWeight="700" fill="#2b5a3d">1</text>
+      </svg>
+    ),
+  },
+  {
+    id: 'dominoes', origin: { place: 'Europe', region: 'Europe', year: 1990 }, family: 'Regions', name: "Dominoes", kind: 'puzzle', tagline: "Find where every domino of a full set lies.",
+    color: 'var(--dominoes)', tint: 'var(--dominoes-tint)', inkColor: 'var(--dominoes-ink)', ready: true,
+    icon: (
+      <svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true">
+        <rect x="3" y="3" width="34" height="34" rx="9" fill="#e7ebf3" /><rect x="7" y="8" width="26" height="11" rx="3.5" fill="#fbf8f0" stroke="#2f3d55" strokeWidth="1.6" /><line x1="20" y1="10" x2="20" y2="17" stroke="#2f3d55" strokeWidth="1" /><circle cx="13.5" cy="13.5" r="1.6" fill="#2f3d55" /><circle cx="24" cy="11.5" r="1.4" fill="#2f3d55" /><circle cx="29" cy="15.5" r="1.4" fill="#2f3d55" /><rect x="7" y="22" width="11" height="11" rx="3" fill="#d5dcea" /><rect x="21" y="22" width="12" height="11" rx="3" fill="#d5dcea" /><text x="12.5" y="28" textAnchor="middle" dominantBaseline="central" fontSize="7" fontWeight="700" fill="#22314d">5</text><text x="27" y="28" textAnchor="middle" dominantBaseline="central" fontSize="7" fontWeight="700" fill="#22314d">2</text>
+      </svg>
+    ),
+  },
 ];
 
 export const PUZZLE_FAMILIES = ['Placement', 'Shading', 'Deduction', 'Loops and lines', 'Numbers', 'Regions'];
