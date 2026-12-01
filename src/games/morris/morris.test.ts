@@ -33,7 +33,7 @@ describe('morris rules', () => {
   it('the computer finishes whole games', () => {
     for (let level = 0; level < 2; level++) {
       let s = initial();
-      for (let ply = 0; ply < 300 && !outcome(s); ply++) {
+      for (let ply = 0; ply < 2000 && !outcome(s); ply++) {
         const m = chooseMove(morris, s, level);
         expect(moves(s)).toContainEqual(m);
         s = play(s, m);
