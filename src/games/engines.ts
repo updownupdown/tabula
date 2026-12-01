@@ -8,6 +8,8 @@ import * as morris from './morris/rules';
 import * as draughts from './draughts/rules';
 import * as fourRow from './fourrow/rules';
 import * as reversi from './reversi/rules';
+import * as hareHounds from './harehounds/rules';
+import * as fanorona from './fanorona/rules';
 import * as senet from './senet/rules';
 import * as nineHoles from './nineholes/rules';
 import * as muTorere from './mutorere/rules';
@@ -35,6 +37,8 @@ export const ENGINES: Record<string, Any> = {
   draughts: e(draughts),
   'four-in-a-row': e(fourRow),
   reversi: e(reversi),
+  'hare-and-hounds': e(hareHounds),
+  'fanorona': e(fanorona),
   'senet': e(senet),
   'nine-holes': e(nineHoles),
   'mu-torere': e(muTorere),

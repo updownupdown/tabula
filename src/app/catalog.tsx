@@ -433,6 +433,33 @@ export const CATALOG: CatalogEntry[] = [
       </svg>
     ),
   },
+  {
+    id: 'blocks', origin: { place: 'Japan', region: 'Asia', year: 1980 }, family: 'Regions', name: "Number Blocks", kind: 'puzzle', tagline: "Every block as big as its number.",
+    color: 'var(--blocks)', tint: 'var(--blocks-tint)', inkColor: 'var(--blocks-ink)', ready: true,
+    icon: (
+      <svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true">
+        <rect x="3" y="3" width="34" height="34" rx="9" fill="#ddd5c8" /><rect x="5" y="5" width="20" height="9" rx="4" fill="#f6e3c4" /><rect x="5" y="5" width="9" height="20" rx="4" fill="#f6e3c4" /><rect x="27" y="5" width="8" height="9" rx="4" fill="#e4eedb" /><rect x="16" y="16" width="19" height="19" rx="5" fill="#f3dcd6" /><rect x="5" y="27" width="9" height="8" rx="4" fill="#e4eedb" /><text x="10" y="12.5" textAnchor="middle" fontSize="8" fontWeight="700" fill="#8a4d14">3</text><text x="31" y="12.5" textAnchor="middle" fontSize="8" fontWeight="700" fill="#8a4d14">1</text><text x="25.5" y="28.5" textAnchor="middle" fontSize="9" fontWeight="700" fill="#8a4d14">4</text>
+      </svg>
+    ),
+  },
+  {
+    id: 'fanorona', origin: { place: 'Madagascar', region: 'Africa', year: 1680 }, family: 'Draughts', name: "Fanorona", kind: 'game', tagline: "Capture by approach and by withdrawal.",
+    color: 'var(--fanorona)', tint: 'var(--fanorona-tint)', inkColor: 'var(--fanorona-ink)', ready: true,
+    icon: (
+      <svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true">
+        <rect x="2" y="9" width="36" height="22" rx="6" fill="#c98e5c" /><path d="M7 14h26M7 20h26M7 26h26M7 14v12M13.5 14v12M20 14v12M26.5 14v12M33 14v12M7 14l12 12M7 26l12-12M20 14l13 12M20 26l13-12" stroke="#6e3f22" strokeWidth="0.9" strokeLinecap="round" /><circle cx="7" cy="14" r="2.6" fill="#2a211c" /><circle cx="13.5" cy="14" r="2.6" fill="#2a211c" /><circle cx="26.5" cy="14" r="2.6" fill="#2a211c" /><circle cx="13.5" cy="26" r="2.6" fill="#f5ecdc" /><circle cx="26.5" cy="26" r="2.6" fill="#f5ecdc" /><circle cx="33" cy="26" r="2.6" fill="#f5ecdc" /><circle cx="7" cy="20" r="2.6" fill="#f5ecdc" /><circle cx="33" cy="20" r="2.6" fill="#2a211c" />
+      </svg>
+    ),
+  },
+  {
+    id: 'hare-and-hounds', origin: { place: 'France', region: 'Europe', year: 1850 }, family: 'Others', name: "Hare and Hounds", kind: 'game', tagline: "Three hounds corner one quick hare.",
+    color: 'var(--harehounds)', tint: 'var(--harehounds-tint)', inkColor: 'var(--harehounds-ink)', ready: true,
+    icon: (
+      <svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true">
+        <rect x="2" y="8" width="36" height="24" rx="7" fill="#cfdcb8" /><path d="M5 20L12 13H28L35 20L28 27H12ZM12 13v14M20 13v14M28 13v14M12 20h16M12 20l8-7 8 7-8 7z" fill="none" stroke="#5d6b40" strokeWidth="1" strokeLinejoin="round" /><circle cx="5" cy="20" r="3" fill="#a5643a" /><circle cx="12" cy="13" r="3" fill="#a5643a" /><circle cx="12" cy="27" r="3" fill="#a5643a" /><circle cx="28" cy="20" r="3" fill="#f4efe4" stroke="#7a6e5b" strokeWidth="0.8" />
+      </svg>
+    ),
+  },
 ];
 
 export const PUZZLE_FAMILIES = ['Placement', 'Shading', 'Deduction', 'Loops and lines', 'Numbers', 'Regions'];
