@@ -106,6 +106,18 @@ export const CATALOG: CatalogEntry[] = [
     ),
   },
   {
+    id: 'shade', origin: { place: 'Japan', region: 'Asia', year: 1990 }, family: 'Shading', name: 'Shade', kind: 'puzzle', tagline: 'Black out repeats; keep the whites joined.',
+    color: 'var(--hush)', tint: 'var(--hush-tint)', inkColor: 'var(--hush-ink-text)', ready: true,
+    icon: (
+      <svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true">
+        <rect x="3" y="3" width="15" height="15" rx="4" fill="var(--hush)" />
+        <rect x="22" y="3" width="15" height="15" rx="4" fill="var(--hush)" opacity="0.22" />
+        <rect x="3" y="22" width="15" height="15" rx="4" fill="var(--hush)" opacity="0.22" />
+        <rect x="22" y="22" width="15" height="15" rx="4" fill="var(--hush)" />
+      </svg>
+    ),
+  },
+  {
     id: 'bridges', origin: { place: 'Japan', region: 'Asia', year: 1990 }, family: 'Loops and lines', name: 'Bridges', kind: 'puzzle', tagline: 'Link every island with the right bridges.',
     color: 'var(--bridges)', tint: 'var(--bridges-tint)', inkColor: 'var(--bridges-ink)', ready: true,
     icon: (
