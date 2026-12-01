@@ -325,6 +325,15 @@ export const CATALOG: CatalogEntry[] = [
       </svg>
     ),
   },
+  {
+    id: 'tablut', origin: { place: 'Lapland', region: 'Europe', year: 1732 }, family: 'Tafl', name: "Tablut", kind: 'game', tagline: "The king runs for the edge. S\u00e1mi tafl.",
+    color: 'var(--tablut)', tint: 'var(--tablut-tint)', inkColor: 'var(--tablut-ink)', ready: true,
+    icon: (
+      <svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true">
+        <rect x="3" y="3" width="34" height="34" rx="8" fill="#c9a978" /><rect x="16" y="16" width="8" height="8" rx="2" fill="#a9875a" /><circle cx="20" cy="20" r="3.6" fill="#f4ecdc" stroke="#a08a64" /><circle cx="20" cy="12.5" r="2.8" fill="#f4ecdc" /><circle cx="20" cy="27.5" r="2.8" fill="#f4ecdc" /><circle cx="12.5" cy="20" r="2.8" fill="#f4ecdc" /><circle cx="27.5" cy="20" r="2.8" fill="#f4ecdc" /><circle cx="14" cy="6.5" r="2.6" fill="#2d3a2f" /><circle cx="20" cy="6.5" r="2.6" fill="#2d3a2f" /><circle cx="26" cy="6.5" r="2.6" fill="#2d3a2f" /><circle cx="14" cy="33.5" r="2.6" fill="#2d3a2f" /><circle cx="20" cy="33.5" r="2.6" fill="#2d3a2f" /><circle cx="26" cy="33.5" r="2.6" fill="#2d3a2f" /><circle cx="6.5" cy="20" r="2.6" fill="#2d3a2f" /><circle cx="33.5" cy="20" r="2.6" fill="#2d3a2f" />
+      </svg>
+    ),
+  },
 ];
 
 export const PUZZLE_FAMILIES = ['Placement', 'Shading', 'Deduction', 'Loops and lines', 'Numbers', 'Regions'];
