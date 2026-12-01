@@ -11,6 +11,19 @@ import { cloneSt, dec, Deduction, enc, Marks, optsFor, PuzzleDef, sameSt, St } f
 
 export const MASTERY = 3;
 
+/** True once this puzzle's pack has arrived (fetching it the first time). */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export function usePack(def: PuzzleDef<any, any>) {
+  const [ready, setReady] = useState(def.pack.loaded);
+  useEffect(() => {
+    if (ready) return;
+    let live = true;
+    def.pack.ensure().then(() => { if (live) setReady(true); });
+    return () => { live = false; };
+  }, [def, ready]);
+  return ready;
+}
+
 type Hint =
   | { kind: 'mistake'; cells: number[]; stage: number }
   | { kind: 'step'; d: Deduction; stage: number }
@@ -34,7 +47,9 @@ function useWidth() {
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export function PuzzlePlayer({ def, n }: { def: PuzzleDef<any, any>; n: number }) {
+  const ready = usePack(def);
   const e = def.pack.puzzles[n - 1];
+  if (!ready && e) return <main className="screen" aria-busy="true" />;
   if (!e) {
     return (
       <main className="screen">

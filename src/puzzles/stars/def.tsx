@@ -1,9 +1,9 @@
 import { useMemo, useRef } from 'react';
-import packJson from '../../packs/stars.json';
-import { BoardProps, cloneSt, Pack, PuzzleDef, St } from '../kit';
+import { BoardProps, cloneSt, PuzzleDef, St } from '../kit';
+import { lazyPack } from '../lazyPack';
 import { deductions, DOT, load, STAR, Stars, StarsData, TECHNIQUES } from './engine';
 
-const pack = packJson as unknown as Pack<StarsData>;
+const pack = lazyPack<StarsData>('stars', () => import('../../packs/stars.json'));
 
 /** A five-pointed star centred at (cx, cy). */
 export function starPath(cx: number, cy: number, R: number) {

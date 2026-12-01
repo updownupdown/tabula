@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Grass, Tent, Tree } from './icons';
 import type { GameDef } from '../games/kit';
 import { cloneSt, type PuzzleDef, type St } from '../puzzles/kit';
+import { usePack } from '../puzzles/PuzzlePlayer';
 
 /** Advances 0..n-1 on a timer, lingering on the last frame, then starts over. */
 function useFrames(n: number, step: number, hold: number) {
@@ -27,6 +28,12 @@ const Frame = ({ children, caption, theme }: { children: React.ReactNode; captio
  */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export function PuzzleDemo({ def }: { def: PuzzleDef<any, any> }) {
+  const ready = usePack(def);
+  return ready ? <Demo def={def} /> : <Frame theme={def.theme} caption="Watch a small one being solved, one step at a time."><div style={{ width: 280, height: 200 }} /></Frame>;
+}
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+function Demo({ def }: { def: PuzzleDef<any, any> }) {
   const { p, frames } = useMemo(() => {
     const e = def.pack.puzzles[0];
     const p = def.load(e);

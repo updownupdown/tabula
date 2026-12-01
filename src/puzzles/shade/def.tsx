@@ -1,10 +1,10 @@
 import { useRef } from 'react';
-import packJson from '../../packs/shade.json';
 import { haptic } from '../../app/sound';
-import { BoardProps, cloneSt, Pack, PuzzleDef } from '../kit';
+import { BoardProps, cloneSt, PuzzleDef } from '../kit';
+import { lazyPack } from '../lazyPack';
 import { deductions, KEPT, load, Shade, ShadeData, SHADED, TECHNIQUES } from './engine';
 
-const pack = packJson as unknown as Pack<ShadeData>;
+const pack = lazyPack<ShadeData>('shade', () => import('../../packs/shade.json'));
 
 function Board({ p, st, commit, marks, width, readOnly }: BoardProps<Shade>) {
   const N = p.size;

@@ -41,7 +41,7 @@ export const KIT: Record<string, PuzzleDef<any, any>> = { futoshiki, nonograms, 
 const fromDef = (def: PuzzleDef<any, any>): Playable => ({
   id: def.id,
   list: def.pack.puzzles,
-  size: (n) => def.sizeLabel(def.load(def.pack.puzzles[n - 1])),
+  size: (n) => def.pack.size(n),
   Art: def.Art,
 });
 

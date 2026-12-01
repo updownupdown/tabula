@@ -1,10 +1,10 @@
 import { useEffect, useRef } from 'react';
-import packJson from '../../packs/mines.json';
 import { haptic } from '../../app/sound';
-import { BoardProps, cloneSt, Pack, PuzzleDef } from '../kit';
+import { BoardProps, cloneSt, PuzzleDef } from '../kit';
+import { lazyPack } from '../lazyPack';
 import { allOpen, applyStep, BOOM, deductions, dig, FLAG, load, MINE, Mines, MinesData, OPEN, startState, TECHNIQUES } from './engine';
 
-const pack = packJson as unknown as Pack<MinesData>;
+const pack = lazyPack<MinesData>('mines', () => import('../../packs/mines.json'));
 
 const Flag = ({ x, y, s }: { x: number; y: number; s: number }) => (
   <g transform={`translate(${x} ${y}) scale(${s / 24})`} className="mines-flag" pointerEvents="none">

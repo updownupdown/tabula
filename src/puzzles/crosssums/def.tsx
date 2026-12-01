@@ -1,10 +1,10 @@
 import { useState } from 'react';
-import packJson from '../../packs/crosssums.json';
 import { NoteMarks, NumPad, eraseCell, useDigitKeys, writeDigit } from '../digits';
-import { BoardProps, cloneSt, Pack, PuzzleDef, St } from '../kit';
+import { BoardProps, cloneSt, PuzzleDef, St } from '../kit';
+import { lazyPack } from '../lazyPack';
 import { CrossSums, CrossSumsData, deductions, load, TECHNIQUES } from './engine';
 
-const pack = packJson as unknown as Pack<CrossSumsData>;
+const pack = lazyPack<CrossSumsData>('cross-sums', () => import('../../packs/crosssums.json'));
 const DIGITS = [1, 2, 3, 4, 5, 6, 7, 8, 9];
 
 function peersOf(p: CrossSums, i: number) {

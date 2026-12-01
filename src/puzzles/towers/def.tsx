@@ -1,10 +1,10 @@
 import { useState } from 'react';
-import packJson from '../../packs/towers.json';
 import { NoteMarks, NumPad, eraseCell, useDigitKeys, writeDigit } from '../digits';
-import { BoardProps, cloneSt, Pack, PuzzleDef, St } from '../kit';
+import { BoardProps, cloneSt, PuzzleDef, St } from '../kit';
+import { lazyPack } from '../lazyPack';
 import { clueCells, deductions, Towers, TowersData, TECHNIQUES } from './engine';
 
-const pack = packJson as unknown as Pack<TowersData>;
+const pack = lazyPack<TowersData>('towers', () => import('../../packs/towers.json'));
 
 /** Clue band, as a fraction of a cell. */
 const BAND = 0.72;
