@@ -5,7 +5,7 @@ import { Modal } from '../app/Settings';
 import { haptic, sound } from '../app/sound';
 import { gameRecord, getData, setGame } from '../app/store';
 import { LEVEL_COLOURS } from '../app/GameHome';
-import { chooseMove, GameDef, LEVELS, Side } from './kit';
+import { chooseMove, GameDef, LEVELS, rollDice, Side } from './kit';
 import { ENGINES } from './engines';
 
 let worker: Worker | null | undefined;
@@ -79,7 +79,8 @@ function Match({ def, level }: { def: GameDef<any, any>; level: number }) {
   const over = def.outcome(s);
   const toMove = def.turn(s);
   const yourTurn = !over && toMove === you;
-  const legal = yourTurn && !thinking ? def.moves(s) : [];
+  const dice = useMemo(() => (def.outcome(s) ? null : def.chance?.(s) ?? null), [s, def]);
+  const legal = yourTurn && !thinking && !dice ? def.moves(s) : [];
   const recorded = useRef(false);
 
   // Save the game as it goes.
@@ -103,9 +104,20 @@ function Match({ def, level }: { def: GameDef<any, any>; level: number }) {
     if (over.winner === you) { sound.solved(); haptic(20); }
   }, [over, def.id, level, you]);
 
+  // The computer rolls its own dice, after a short beat.
+  useEffect(() => {
+    if (over || toMove === you || !dice) return;
+    const t = setTimeout(() => {
+      const m = rollDice(dice);
+      setHist((h) => [...h, def.play(s, m)]);
+      setMoves((ms) => [...ms, m]);
+    }, 650);
+    return () => clearTimeout(t);
+  }, [s, over, toMove, you, def, dice]);
+
   // The computer's turn.
   useEffect(() => {
-    if (over || toMove === you) return;
+    if (over || toMove === you || dice) return;
     setThinking(true);
     let live = true;
     let t: ReturnType<typeof setTimeout> | undefined;
@@ -122,8 +134,15 @@ function Match({ def, level }: { def: GameDef<any, any>; level: number }) {
       }, Math.max(0, 450 - (Date.now() - started)));
     });
     return () => { live = false; clearTimeout(t); };
-  }, [s, over, toMove, you, def, level]);
+  }, [s, over, toMove, you, def, level, dice]);
 
+  const roll = () => {
+    if (!yourTurn || !dice) return;
+    haptic();
+    const m = rollDice(dice);
+    setHist((h) => [...h, def.play(s, m)]);
+    setMoves((ms) => [...ms, m]);
+  };
   const onMove = (m: M) => {
     if (!yourTurn) return;
     haptic();
@@ -134,12 +153,14 @@ function Match({ def, level }: { def: GameDef<any, any>; level: number }) {
   const undo = () => {
     // Back to the last position where it was your turn, before your move.
     let k = hist.length - 1;
-    do { k--; } while (k > 0 && def.turn(hist[k]) !== you);
-    if (k < 0 || def.turn(hist[k]) !== you) return;
+    // A roll can't be taken back, so stop after it, never before it.
+    const mine = (h: S) => def.turn(h) === you && !def.chance?.(h);
+    do { k--; } while (k > 0 && !mine(hist[k]));
+    if (k < 0 || !mine(hist[k])) return;
     setHist(hist.slice(0, k + 1));
     setMoves(moves.slice(0, k));
   };
-  const canUndo = !thinking && hist.slice(0, -1).some((h) => def.turn(h) === you) && !over;
+  const canUndo = !thinking && hist.slice(0, -1).some((h) => def.turn(h) === you && !def.chance?.(h)) && !over;
   const newGame = () => {
     recorded.current = false;
     const nextYou = (1 - you) as Side;
@@ -180,7 +201,7 @@ function Match({ def, level }: { def: GameDef<any, any>; level: number }) {
 
       {player((1 - you) as Side, `${LEVELS[level].name} · ${def.sides[1 - you]}`, !over && toMove !== you, st?.them)}
       <div className="board-wrap" style={{ flexDirection: 'column', marginInline: -4 }}>
-        <Board s={s} moves={legal} onMove={onMove} last={last} you={you} width={avail} />
+        <Board s={s} moves={legal} onMove={onMove} last={last} you={you} width={avail} roll={yourTurn && dice ? roll : undefined} />
       </div>
       {player(you, `You · ${def.sides[you]}`, !over && toMove === you, st?.you)}
 
