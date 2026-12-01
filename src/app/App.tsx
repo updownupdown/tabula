@@ -1,0 +1,31 @@
+import { useEffect, useState } from 'react';
+import { Home } from './Home';
+import { TentsList } from './TentsList';
+import { TentsGame } from './tents/TentsGame';
+import { useRoute } from './router';
+import { applyTheme, getData } from './store';
+import { onUpdateReady, applyUpdate } from './pwa';
+
+export function App() {
+  const route = useRoute();
+  const [updateReady, setUpdateReady] = useState(false);
+  useEffect(() => applyTheme(getData().settings.theme), []);
+  useEffect(() => onUpdateReady(() => setUpdateReady(true)), []);
+
+  let screen;
+  if (route.name === 'play' && route.type === 'tents') screen = <TentsGame n={route.n} />;
+  else if (route.name === 'type' && route.type === 'tents') screen = <TentsList />;
+  else screen = <Home />;
+
+  return (
+    <>
+      {screen}
+      {/* Updates are offered only away from a puzzle, never mid-solve. */}
+      {updateReady && route.name !== 'play' && (
+        <button onClick={applyUpdate} style={{ position: 'fixed', left: '50%', transform: 'translateX(-50%)', bottom: 'calc(16px + env(safe-area-inset-bottom))', border: 0, borderRadius: 16, padding: '12px 18px', background: 'var(--hero)', color: 'var(--hero-ink)', fontSize: 15, fontWeight: 500, zIndex: 40 }}>
+          A new version is ready · Reload
+        </button>
+      )}
+    </>
+  );
+}
