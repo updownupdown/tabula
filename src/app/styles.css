@@ -274,3 +274,19 @@ h1, h2, h3, p { margin: 0; }
 .gh-float .next { flex: 1; color: #fff; justify-content: space-between; padding: 0 8px 0 22px; }
 .gh-float .next .lines { display: flex; flex-direction: column; line-height: 1.15; }
 .gh-float .next .play { width: 44px; height: 44px; border-radius: 22px; background: rgba(255, 255, 255, 0.2); display: flex; align-items: center; justify-content: center; }
+
+/* Home: puzzle of the day and the small Continue / Up next cards. */
+.daily { position: relative; display: block; height: 220px; border-radius: 26px; overflow: hidden; background: var(--tents-sky); box-shadow: var(--shadow); }
+.daily > svg { position: absolute; left: 0; top: -44px; width: 100%; height: 300px; }
+.daily .fade { position: absolute; inset: 0; background: linear-gradient(180deg, transparent 42%, var(--tents-hill-2) 78%); }
+.daily .text { position: absolute; left: 18px; right: 16px; bottom: 16px; display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }
+.daily .kicker { font-size: 12px; letter-spacing: .12em; text-transform: uppercase; font-weight: 600; color: var(--tents-ink); }
+.daily .title { font-size: 30px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.1; margin-top: 2px; }
+.daily .meta { font-size: 14px; color: var(--tents-ink); margin-top: 2px; }
+.daily .go { width: 52px; height: 52px; border-radius: 26px; background: var(--tents); color: #fff; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.mini-card { flex: 1; min-width: 0; border-radius: 20px; padding: 14px; transition: transform 120ms ease; }
+.mini-card:active, .daily:active { transform: scale(0.985); }
+.mini-card .kicker { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; font-weight: 600; }
+.mini-card .title { font-size: 18px; font-weight: 600; margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mini-card .sub { font-size: 13px; color: var(--muted); margin-top: 1px; }
+.screen > .seg { margin-bottom: -4px; }

@@ -13,7 +13,23 @@ export interface CatalogEntry {
   inkColor: string;
   icon: ReactNode;
   ready: boolean;
+  /** Where and when it comes from, for sorting and the About screen. */
+  origin: { place: string; region: Region; year: number };
 }
+
+export type Region = 'Africa' | 'Americas' | 'Asia' | 'Europe' | 'Middle East';
+export const REGIONS: Region[] = ['Africa', 'Americas', 'Asia', 'Europe', 'Middle East'];
+
+/** Broad periods for sorting by date. Years before 0 are BCE. */
+export const ERAS: { name: string; until: number }[] = [
+  { name: 'Ancient', until: 500 },
+  { name: 'Medieval', until: 1500 },
+  { name: '1500 to 1900', until: 1900 },
+  { name: '20th century', until: 2000 },
+  { name: 'Since 2000', until: Infinity },
+];
+export const eraOf = (year: number) => ERAS.find((e) => year < e.until)!.name;
+export const yearLabel = (y: number) => (y < 0 ? `${-y} BCE` : y < 1000 ? `${y} CE` : String(y));
 
 const TentsIcon = ({ size = 34 }: { size?: number }) => (
   <span style={{ position: 'relative', width: size, height: size, display: 'inline-block' }} aria-hidden="true">
@@ -26,11 +42,11 @@ export const ICONS = { TentsIcon };
 
 export const CATALOG: CatalogEntry[] = [
   {
-    id: 'tents', family: 'Placement', name: 'Tents', kind: 'puzzle', tagline: 'A tent beside every tree. Tents never touch.',
+    id: 'tents', origin: { place: 'Netherlands', region: 'Europe', year: 1989 }, family: 'Placement', name: 'Tents', kind: 'puzzle', tagline: 'A tent beside every tree. Tents never touch.',
     color: 'var(--tents)', tint: 'var(--tents-tint)', inkColor: 'var(--tents-ink)', ready: true, icon: <TentsIcon />,
   },
   {
-    id: 'nonograms', family: 'Shading', name: 'Nonograms', kind: 'puzzle', tagline: 'Paint the cells to match the clues.',
+    id: 'nonograms', origin: { place: 'Japan', region: 'Asia', year: 1987 }, family: 'Shading', name: 'Nonograms', kind: 'puzzle', tagline: 'Paint the cells to match the clues.',
     color: 'var(--nonograms)', tint: 'rgba(51,85,166,.14)', inkColor: 'var(--nonograms)', ready: false,
     icon: (
       <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true">
@@ -44,7 +60,7 @@ export const CATALOG: CatalogEntry[] = [
     ),
   },
   {
-    id: 'futoshiki', family: 'Numbers', name: 'Futoshiki', kind: 'puzzle', tagline: 'Fill the square; respect every sign.',
+    id: 'futoshiki', origin: { place: 'Japan', region: 'Asia', year: 2001 }, family: 'Numbers', name: 'Futoshiki', kind: 'puzzle', tagline: 'Fill the square; respect every sign.',
     color: 'var(--futoshiki)', tint: 'rgba(138,63,143,.14)', inkColor: 'var(--futoshiki)', ready: false,
     icon: (
       <svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true">
@@ -55,7 +71,7 @@ export const CATALOG: CatalogEntry[] = [
     ),
   },
   {
-    id: 'cross-sums', family: 'Numbers', name: 'Cross Sums', kind: 'puzzle', tagline: 'Digits that add up, never repeating.',
+    id: 'cross-sums', origin: { place: 'United States', region: 'Americas', year: 1950 }, family: 'Numbers', name: 'Cross Sums', kind: 'puzzle', tagline: 'Digits that add up, never repeating.',
     color: 'var(--kakuro)', tint: 'rgba(194,87,27,.14)', inkColor: 'var(--kakuro)', ready: false,
     icon: (
       <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
@@ -68,7 +84,7 @@ export const CATALOG: CatalogEntry[] = [
     ),
   },
   {
-    id: 'bridges', family: 'Loops and lines', name: 'Bridges', kind: 'puzzle', tagline: 'Link every island with the right bridges.',
+    id: 'bridges', origin: { place: 'Japan', region: 'Asia', year: 1990 }, family: 'Loops and lines', name: 'Bridges', kind: 'puzzle', tagline: 'Link every island with the right bridges.',
     color: 'var(--hashi)', tint: 'rgba(25,128,138,.14)', inkColor: 'var(--hashi)', ready: false,
     icon: (
       <svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true">
@@ -81,7 +97,7 @@ export const CATALOG: CatalogEntry[] = [
     ),
   },
   {
-    id: 'loop', family: 'Loops and lines', name: 'Loop', kind: 'puzzle', tagline: 'Draw one loop that fits every number.',
+    id: 'loop', origin: { place: 'Japan', region: 'Asia', year: 1989 }, family: 'Loops and lines', name: 'Loop', kind: 'puzzle', tagline: 'Draw one loop that fits every number.',
     color: 'var(--loop)', tint: 'rgba(194,59,78,.14)', inkColor: 'var(--loop)', ready: false,
     icon: (
       <svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true">
@@ -95,7 +111,7 @@ export const CATALOG: CatalogEntry[] = [
     ),
   },
   {
-    id: 'morris', family: 'Morris', name: "Nine Men's Morris", kind: 'game', tagline: 'Form mills, take stones. Roman era.',
+    id: 'morris', origin: { place: 'Roman Empire', region: 'Europe', year: 100 }, family: 'Morris', name: "Nine Men's Morris", kind: 'game', tagline: 'Form mills, take stones. Roman era.',
     color: '#5c5a55', tint: 'rgba(92,90,85,.16)', inkColor: '#5c5a55', ready: false,
     icon: (
       <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
@@ -109,7 +125,7 @@ export const CATALOG: CatalogEntry[] = [
     ),
   },
   {
-    id: 'oware', family: 'Mancala', name: 'Oware', kind: 'game', tagline: 'Sow seeds, capture twos and threes.',
+    id: 'oware', origin: { place: 'Ghana', region: 'Africa', year: 1600 }, family: 'Mancala', name: 'Oware', kind: 'game', tagline: 'Sow seeds, capture twos and threes.',
     color: '#7a4a26', tint: 'rgba(122,74,38,.16)', inkColor: '#7a4a26', ready: false,
     icon: (
       <svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true">
@@ -120,7 +136,7 @@ export const CATALOG: CatalogEntry[] = [
     ),
   },
   {
-    id: 'draughts', family: 'Draughts', name: 'English draughts', kind: 'game', tagline: 'Jump, crown, and clear the board.',
+    id: 'draughts', origin: { place: 'England', region: 'Europe', year: 1550 }, family: 'Draughts', name: 'English draughts', kind: 'game', tagline: 'Jump, crown, and clear the board.',
     color: '#7e2a2a', tint: 'rgba(126,42,42,.14)', inkColor: '#7e2a2a', ready: false,
     icon: (
       <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">

@@ -26,7 +26,7 @@ const tent = (x: number, y: number, k: number) => (
   </g>
 );
 
-const Art = () => (
+export const TentsArt = () => (
   <svg viewBox="0 0 366 300" preserveAspectRatio="xMidYMin slice" aria-hidden="true">
     <rect width="366" height="300" fill="var(--tents-sky)" />
     <circle cx="300" cy="78" r="22" fill="var(--tents-sun)" />
@@ -81,7 +81,7 @@ export function TentsList() {
         id="tents"
         back="#/puzzles"
         hero={{
-          art: <Art />, bg: 'var(--tents-sky)', fade: 'var(--tents-hill-2)', ink: 'var(--ink)', sub: 'var(--tents-ink)',
+          art: <TentsArt />, bg: 'var(--tents-sky)', fade: 'var(--tents-hill-2)', ink: 'var(--ink)', sub: 'var(--tents-ink)',
           kicker: 'Netherlands · 1989', title: 'Tents',
           intro: 'Every tree needs one tent beside it, and no two tents may touch, not even at a corner.',
         }}
