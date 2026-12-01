@@ -3,11 +3,11 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Board, emptyBoard, EMPTY, GRASS, lines, matchesSolution, TENT, TREE } from '../../engine/tents/model';
 import { AUTO, Mask } from '../../engine/tents/autograss';
 import { attribute, Deduction, nextDeduction, TECHNIQUE_BY_ID } from '../../engine/tents/solver';
-import { GRADE_NAMES } from '../../packs/types';
 import { Back, Bulb, Help, Check, Grass, Redo, Reset, Sliders, Tent, Tree, Undo } from '../icons';
 import { ResultCard, useWinFlip } from '../win';
 import { getData, knows, noteUse, record, setRecord, update, useData } from '../store';
 import { HelpLine } from '../HelpLine';
+import { PlayHeader, PuzzleTitle } from '../PlayHeader';
 import { Confirm, Modal, SettingsModal } from '../Settings';
 import { sound, haptic } from '../sound';
 import { MASTERY } from '../TentsList';
@@ -369,36 +369,23 @@ function Game({ n }: { n: number }) {
     const t = cells.filter((i) => shown[i] === TENT).length;
     return t > clue ? 'over' : t === clue && settings.showClueState ? 'done' : '';
   };
-  const placed = shown.filter((v) => v === TENT).length;
 
 
   return (
     <main className="screen" style={{ gap: 14, minHeight: '100dvh' }}>
-      <nav style={{ display: 'grid', gridTemplateColumns: '1fr auto 1fr', alignItems: 'center' }}>
-        <a className="round-btn" href="#/tents" aria-label="Back to Tents"><Back /></a>
-        <div style={{ textAlign: 'center' }}>
-          <div className="muted" style={{ fontSize: 13, fontWeight: 500 }}>Tents</div>
-          <div style={{ fontSize: 22, fontWeight: 300, marginTop: -2 }}>No. <span style={{ fontWeight: 600 }} className="num">{n}</span></div>
-        </div>
-        <div className="nav-actions" style={{ justifySelf: 'end' }}>
+      <PlayHeader back="#/tents" backLabel="Back to Tents" name="Tents" title={<PuzzleTitle n={n} grade={pp.grade} />}
+        right={<>
+          {timer && <span className="timer">{fmt(elapsed)}</span>}
           <button className="round-btn" aria-label="How to play" onClick={() => setRules(true)}><Help /></button>
           <button className="round-btn" aria-label="Settings" onClick={() => setSettingsOpen(true)}><Sliders /></button>
-        </div>
-      </nav>
-
-      <div style={{ display: 'flex', justifyContent: 'center', gap: 10, alignItems: 'center' }}>
-        <span className="chip" style={{ background: 'var(--tents-tint)', color: 'var(--tents-ink)' }}>{GRADE_NAMES[pp.grade]}</span>
-        {timer && <><span className="num muted" style={{ fontSize: 13 }}>{fmt(elapsed)}</span>
-        <span className="muted" style={{ fontSize: 13 }}>·</span></>}
-        <span className="num muted" style={{ fontSize: 13 }}>{placed} of {p.trees.length} tents</span>
-      </div>
+        </>} />
 
       <div className="board-wrap" onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}>
-        <div ref={boardRef} className="board" style={{ padding: '10px 8px 8px 6px' }}>
+        <div ref={boardRef} className="board" style={{ padding: '2px 8px 8px 2px' }}>
           <div
             role="grid"
             aria-label={`Tents puzzle ${n}, ${p.rows} by ${p.cols}`}
-            style={{ display: 'grid', gridTemplateColumns: `24px repeat(${p.cols}, ${cell}px)`, gridTemplateRows: `26px repeat(${p.rows}, ${cell}px)`, touchAction: 'none' }}
+            style={{ display: 'grid', gridTemplateColumns: `28px repeat(${p.cols}, ${cell}px)`, gridTemplateRows: `28px repeat(${p.rows}, ${cell}px)`, touchAction: 'none' }}
           >
             <div />
             {p.colClues.map((c, k) => (

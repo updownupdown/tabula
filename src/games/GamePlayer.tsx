@@ -1,3 +1,4 @@
+import { PlayHeader } from '../app/PlayHeader';
 import { GameDemo } from '../app/Demo';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Back, Help, Undo } from '../app/icons';
@@ -179,31 +180,27 @@ function Match({ def, level }: { def: GameDef<any, any>; level: number }) {
 
   const player = (side: Side, label: string, active: boolean, extra?: string) => (
     <div className={`gp-player${active ? ' on' : ''}`}>
-      <Sw side={side} size={22} />
-      <div style={{ flex: 1, minWidth: 0 }}>
-        <div style={{ fontWeight: 600, fontSize: 15 }}>{label}</div>
-        {extra && <div className="muted num" style={{ fontSize: 13 }}>{extra}</div>}
-      </div>
-      {active && (side === you ? <span className="gp-turn">Your move</span> : <span className="gp-turn think" aria-label="Thinking">Thinking <i /><i /><i /></span>)}
+      <div className="who"><Sw side={side} size={22} /><b>{label}</b></div>
+      {extra && <div className="muted num" style={{ fontSize: 13 }}>{extra}</div>}
+      {side === you
+        ? <span className={`gp-turn${active ? '' : ' off'}`}>Your move</span>
+        : <span className={`gp-turn think${active ? '' : ' off'}`} aria-label="Thinking">Thinking <i /><i /><i /></span>}
     </div>
   );
 
   return (
     <main className="screen" style={{ gap: 12, minHeight: '100dvh', ['--accent' as string]: def.theme.accent, ['--accent-tint' as string]: def.theme.tint, ['--accent-ink' as string]: def.theme.ink }}>
-      <nav style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-        <a className="round-btn" href={`#/${def.id}`} aria-label={`Back to ${def.name}`}><Back /></a>
-        <div style={{ textAlign: 'center' }}>
-          <div className="muted" style={{ fontSize: 13, fontWeight: 500 }}>{def.name}</div>
-          <div style={{ fontSize: 20, fontWeight: 600, marginTop: -1, color: LEVEL_COLOURS[level] }}>vs {LEVELS[level].name}</div>
-        </div>
-        <button className="round-btn" aria-label="Rules" onClick={() => setModal('rules')}><Help /></button>
-      </nav>
+      <PlayHeader back={`#/${def.id}`} backLabel={`Back to ${def.name}`} name={def.name}
+        title={<span style={{ color: LEVEL_COLOURS[level] }}>{LEVELS[level].name}</span>}
+        right={<button className="round-btn" aria-label="Rules" onClick={() => setModal('rules')}><Help /></button>} />
 
-      {player((1 - you) as Side, `${LEVELS[level].name} · ${def.sides[1 - you]}`, !over && toMove !== you, st?.them)}
-      <div className="board-wrap" style={{ flexDirection: 'column', marginInline: -4 }}>
+      <div className="gp-players">
+        {player(you, `You · ${def.sides[you]}`, !over && toMove === you, st?.you)}
+        {player((1 - you) as Side, `Opponent · ${def.sides[1 - you]}`, !over && toMove !== you, st?.them)}
+      </div>
+      <div className="board-wrap gp-board" style={{ flexDirection: 'column', marginInline: -4 }}>
         <Board s={s} moves={legal} onMove={onMove} last={last} you={you} width={avail} roll={yourTurn && dice ? roll : undefined} />
       </div>
-      {player(you, `You · ${def.sides[you]}`, !over && toMove === you, st?.you)}
 
       {over ? (
         <section className="gp-result" role="status">

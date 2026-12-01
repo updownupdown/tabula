@@ -58,7 +58,7 @@ export function GameHome(p: GameHomeProps) {
     const el = fitLine.current;
     if (!el) return;
     const fit = () => {
-      for (let px = 25; px >= 15; px--) { el.style.fontSize = `${px}px`; if (el.scrollWidth <= el.clientWidth + 0.5) break; }
+      for (let px = 22; px >= 15; px--) { el.style.fontSize = `${px}px`; if (el.scrollWidth <= el.clientWidth + 0.5) break; }
     };
     fit();
     window.addEventListener('resize', fit);
@@ -69,23 +69,24 @@ export function GameHome(p: GameHomeProps) {
       <section ref={heroRef} className="gh-hero" style={{ background: h.bg, color: h.ink, maxWidth: 456, marginInline: 'max(12px, calc(50% - 228px))' }}>
         {h.art}
         <div className="fade" style={{ background: `linear-gradient(180deg, transparent 16%, ${h.fade} 50%)` }} />
-        <div className="icons">
-          <a className="round-btn" href={p.back} aria-label="Back"><Back /></a>
-          <div style={{ display: 'flex', gap: 8 }}>
-            <button className={`round-btn${fav ? ' star-on' : ''}`} aria-pressed={fav} aria-label={fav ? 'Remove from favourites' : 'Add to favourites'} onClick={() => { setSpin((n) => n + 1); toggleFavourite(p.id); }}>
-              <span key={spin} className={spin ? (fav ? 'star-spin on' : 'star-spin') : undefined}><Star filled={fav} /></span>
-              {spin > 0 && fav && <span key={`r${spin}`} className="star-ring" />}
-            </button>
-            {p.onSettings && <button className="round-btn" aria-label={`${h.title} settings`} onClick={p.onSettings}><Sliders /></button>}
-          </div>
-        </div>
         <button className="text" onClick={() => setAbout(true)} aria-label={`About ${h.title}`}>
           <div className="kicker" style={{ color: h.sub }}>{h.kicker}</div>
           <h1>{h.title}</h1>
           <p style={{ color: h.sub }}>{h.intro}</p>
         </button>
-        <span className="gh-info" style={{ background: p.accent }} aria-hidden="true"><Info /></span>
+        <button className="gh-info" onClick={() => setAbout(true)} aria-label={`About ${h.title}`}><Info /></button>
       </section>
+      {/* The back, favourite and settings buttons stay on top while the page scrolls. */}
+      <div className="gh-icons">
+        <a className="round-btn" href={p.back} aria-label="Back"><Back /></a>
+        <div style={{ display: 'flex', gap: 8 }}>
+          <button className={`round-btn${fav ? ' star-on' : ''}`} aria-pressed={fav} aria-label={fav ? 'Remove from favourites' : 'Add to favourites'} onClick={() => { setSpin((n) => n + 1); toggleFavourite(p.id); }}>
+            <span key={spin} className={spin ? (fav ? 'star-spin on' : 'star-spin') : undefined}><Star filled={fav} /></span>
+            {spin > 0 && fav && <span key={`r${spin}`} className="star-ring" />}
+          </button>
+          {p.onSettings && <button className="round-btn" aria-label={`${h.title} settings`} onClick={p.onSettings}><Sliders /></button>}
+        </div>
+      </div>
       {about && <AboutCard hero={h} from={heroRef} accent={p.accent} onClose={() => setAbout(false)}>{p.about}</AboutCard>}
 
       <main className="gh-body">
