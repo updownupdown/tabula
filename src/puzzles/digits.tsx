@@ -16,8 +16,10 @@ const Pencil = () => (
   </svg>
 );
 
-export function NumPad({ digits, onDigit, onErase, notes, onNotes, done, disabled }: {
+export function NumPad({ digits, onDigit, onErase, notes, onNotes, done, disabled, label = String }: {
   digits: number[];
+  /** How to show each value on its key: letters, say, instead of digits. */
+  label?: (d: number) => string;
   onDigit: (d: number) => void;
   onErase: () => void;
   notes: boolean;
@@ -29,8 +31,8 @@ export function NumPad({ digits, onDigit, onErase, notes, onNotes, done, disable
   return (
     <div className="numpad" style={{ gridTemplateColumns: `repeat(${Math.max(digits.length, 4)}, 1fr)` }}>
       {digits.map((d) => (
-        <button key={d} className={`num${done?.has(d) ? ' done' : ''}${notes ? ' noting' : ''}`} disabled={disabled} onClick={() => onDigit(d)} aria-label={`${notes ? 'Note' : 'Write'} ${d}`}>
-          {d}
+        <button key={d} className={`num${done?.has(d) ? ' done' : ''}${notes ? ' noting' : ''}`} disabled={disabled} onClick={() => onDigit(d)} aria-label={`${notes ? 'Note' : 'Write'} ${label(d)}`}>
+          {label(d)}
         </button>
       ))}
       <div className="numpad-actions" style={{ gridColumn: '1 / -1' }}>
@@ -69,7 +71,7 @@ export function eraseCell(st: St, i: number): St | null {
 }
 
 /** Pencil marks laid out in a 3×3 keypad pattern inside a cell. */
-export function NoteMarks({ x, y, size, mask, max, color }: { x: number; y: number; size: number; mask: number; max: number; color: string }) {
+export function NoteMarks({ x, y, size, mask, max, color, label = String }: { x: number; y: number; size: number; mask: number; max: number; color: string; label?: (d: number) => string }) {
   if (!mask) return null;
   const out = [];
   const g = max <= 4 ? 2 : 3;
@@ -78,7 +80,7 @@ export function NoteMarks({ x, y, size, mask, max, color }: { x: number; y: numb
     const k = d - 1;
     const cx = x + size * (0.5 + ((k % g) - (g - 1) / 2) * (g === 2 ? 0.36 : 0.29));
     const cy = y + size * (0.5 + (Math.floor(k / g) - (g - 1) / 2) * (g === 2 ? 0.36 : 0.29));
-    out.push(<text key={d} x={cx} y={cy} fontSize={size * (g === 2 ? 0.27 : 0.23)} fill={color} textAnchor="middle" dominantBaseline="central" fontWeight={500}>{d}</text>);
+    out.push(<text key={d} x={cx} y={cy} fontSize={size * (g === 2 ? 0.27 : 0.23)} fill={color} textAnchor="middle" dominantBaseline="central" fontWeight={500}>{label(d)}</text>);
   }
   return <g className="num">{out}</g>;
 }
