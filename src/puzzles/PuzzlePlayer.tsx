@@ -228,7 +228,6 @@ function Game({ def, n }: { def: PuzzleDef<any, any>; n: number }) {
   useWinFlip(solved, boardRef, cardRef);
   const rec = record(getData(), def.id, n);
   const next = n < def.pack.puzzles.length ? n + 1 : null;
-  const masteredCount = Object.values(getData().techniques[def.id] ?? {}).filter((v) => v >= MASTERY).length;
 
 
   return (
@@ -250,7 +249,7 @@ function Game({ def, n }: { def: PuzzleDef<any, any>; n: number }) {
 
       {solved && (
         <ResultCard cardRef={cardRef} name={def.name} n={n} time={timer ? fmt(elapsed) : null} hints={rec.hints} mistakes={rec.mistakes}
-          mastered={newTechs.length ? { title: `Mastered: ${newTechs.join(', ')}`, sub: `${masteredCount} of ${def.techniques.length} ${def.name} techniques mastered` } : null}
+          newMastered={newTechs.length}
           theme={def.theme} listHref={`#/${def.id}`} next={next} nextHref={next ? `#/${def.id}/${next}` : null} />
       )}
 

@@ -870,3 +870,21 @@ section:last-of-type > .set-card { border-bottom: 0; }
 .gh-settings > button[role='switch'] { padding-block: 14px !important; }
 .gp-result { position: fixed; z-index: 12; left: max(12px, calc(50% - 228px)); right: max(12px, calc(50% - 228px)); bottom: calc(env(safe-area-inset-bottom) + 12px); }
 .pz-count { font-size: 14px; color: var(--muted); margin-bottom: 10px; text-align: center; }
+/* Solved card (James picked option 1, pale plate) */
+.rc-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.rc-top h2 { font-size: 30px; font-weight: 600; letter-spacing: -0.02em; }
+.rc-check { flex-shrink: 0; overflow: visible; }
+.rc-check .c { fill: var(--rc-tint); transform-origin: 24px 24px; animation: rc-pop 420ms cubic-bezier(.2, 1.4, .4, 1) 300ms both; }
+.rc-check .k { fill: none; stroke: var(--rc-accent); stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 30; animation: rc-dash 380ms ease-out 560ms both; }
+.rc-check .p { fill: none; stroke: var(--rc-accent); stroke-width: 2; opacity: 0; transform-origin: 24px 24px; animation: rc-pulse 900ms ease-out 720ms both; }
+@keyframes rc-pop { from { transform: scale(.3); opacity: 0; } }
+@keyframes rc-dash { from { stroke-dashoffset: 30; } }
+@keyframes rc-pulse { 0% { opacity: .5; transform: scale(1); } 100% { opacity: 0; transform: scale(1.6); } }
+@media (prefers-reduced-motion: reduce) { .rc-check * { animation: none !important; } }
+.rc-stats { display: flex; }
+.rc-stats > div { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 1px; }
+.rc-stats > div + div { border-left: 1px solid var(--line); }
+.rc-stats b { font-size: 22px; font-weight: 600; }
+.rc-stats span { font-size: 12px; color: var(--muted); }
+.rc-mast { text-align: center; font-size: 14px; color: var(--muted); }
+.result-card .big-btn svg { flex-shrink: 0; }

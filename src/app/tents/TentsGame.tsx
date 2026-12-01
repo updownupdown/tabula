@@ -347,7 +347,6 @@ function Game({ n }: { n: number }) {
   useWinFlip(solved, boardRef, cardRef);
   const rec = record(getData(), 'tents', n);
   const next = n < PACK.puzzles.length ? n + 1 : null;
-  const masteredCount = Object.values(getData().techniques.tents ?? {}).filter((v) => v >= MASTERY).length;
 
   const highlight = new Set<number>();
   const focus = new Set<number>();
@@ -427,7 +426,7 @@ function Game({ n }: { n: number }) {
 
       {solved && (
         <ResultCard cardRef={cardRef} name="Tents" n={n} time={timer ? fmt(elapsed) : null} hints={rec.hints} mistakes={rec.mistakes}
-          mastered={newTechs.length ? { title: `Mastered: ${newTechs.join(', ')}`, sub: `${masteredCount} of 7 Tents techniques mastered` } : null}
+          newMastered={newTechs.length}
           theme={{ accent: 'var(--tents)', tint: 'var(--tents-tint)', ink: 'var(--tents-ink)' }} listHref="#/tents" next={next} nextHref={next ? `#/tents/${next}` : null} />
       )}
 
