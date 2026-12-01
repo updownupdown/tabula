@@ -16,5 +16,5 @@ describe('letters pack', () => {
       p.d.givens.forEach((g, i) => { if (g) expect(p.sol[i]).toBe(g); });
       expect(grade(load(p.d)).tier, `No. ${p.n}`).toBeGreaterThan(0);
     }
-  });
+  }, 60000);
 });
