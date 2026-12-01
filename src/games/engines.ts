@@ -8,6 +8,7 @@ import * as morris from './morris/rules';
 import * as draughts from './draughts/rules';
 import * as fourRow from './fourrow/rules';
 import * as reversi from './reversi/rules';
+import * as seega from './seega/rules';
 import * as dara from './dara/rules';
 import * as shisima from './shisima/rules';
 import * as achi from './achi/rules';
@@ -44,6 +45,7 @@ export const ENGINES: Record<string, Any> = {
   draughts: e(draughts),
   'four-in-a-row': e(fourRow),
   reversi: e(reversi),
+  'seega': e(seega),
   'dara': e(dara),
   'shisima': e(shisima),
   'achi': e(achi),
