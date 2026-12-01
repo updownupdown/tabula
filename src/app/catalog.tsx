@@ -258,7 +258,7 @@ export const CATALOG: CatalogEntry[] = [
     color: 'var(--dots)', tint: 'var(--dots-tint)', inkColor: 'var(--dots-ink)', ready: true,
     icon: (
       <svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true">
-        <rect x="6" y="6" width="14" height="14" rx="2" fill="#f6d3cb" /><g strokeWidth="3" stroke-linecap="round"><path d="M6 6h14M6 6v14" stroke="#df5a45" /><path d="M20 6v14M6 20h14" stroke="#2a8f8a" /><path d="M20 6h14" stroke="#df5a45" /><path d="M20 20v14" stroke="#2a8f8a" /></g><g fill="#3a3632"><circle cx="6" cy="6" r="2.2" /><circle cx="20" cy="6" r="2.2" /><circle cx="34" cy="6" r="2.2" /><circle cx="6" cy="20" r="2.2" /><circle cx="20" cy="20" r="2.2" /><circle cx="34" cy="20" r="2.2" /><circle cx="6" cy="34" r="2.2" /><circle cx="20" cy="34" r="2.2" /><circle cx="34" cy="34" r="2.2" /></g>
+        <rect x="6" y="6" width="14" height="14" rx="2" fill="#f6d3cb" /><g strokeWidth="3" strokeLinecap="round"><path d="M6 6h14M6 6v14" stroke="#df5a45" /><path d="M20 6v14M6 20h14" stroke="#2a8f8a" /><path d="M20 6h14" stroke="#df5a45" /><path d="M20 20v14" stroke="#2a8f8a" /></g><g fill="#3a3632"><circle cx="6" cy="6" r="2.2" /><circle cx="20" cy="6" r="2.2" /><circle cx="34" cy="6" r="2.2" /><circle cx="6" cy="20" r="2.2" /><circle cx="20" cy="20" r="2.2" /><circle cx="34" cy="20" r="2.2" /><circle cx="6" cy="34" r="2.2" /><circle cx="20" cy="34" r="2.2" /><circle cx="34" cy="34" r="2.2" /></g>
       </svg>
     ),
   },
@@ -303,7 +303,7 @@ export const CATALOG: CatalogEntry[] = [
     color: 'var(--foxgeese)', tint: 'var(--foxgeese-tint)', inkColor: 'var(--foxgeese-ink)', ready: true,
     icon: (
       <svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true">
-        <path d="M14 3h12v11h11v12H26v11H14V26H3V14h11z" fill="#e7efe0" stroke="#a9b99a" stroke-width="1" /><circle cx="20" cy="9" r="4.2" fill="#fffdf6" stroke="#c9c2b2" /><circle cx="14" cy="14.5" r="4.2" fill="#fffdf6" stroke="#c9c2b2" /><circle cx="26" cy="14.5" r="4.2" fill="#fffdf6" stroke="#c9c2b2" /><path d="M15.5 23l1-4 3 2.4zM24.5 23l-1-4-3 2.4z" fill="#9a4a1c" /><circle cx="20" cy="25.5" r="5" fill="#d9752f" />
+        <path d="M14 3h12v11h11v12H26v11H14V26H3V14h11z" fill="#e7efe0" stroke="#a9b99a" strokeWidth="1" /><circle cx="20" cy="9" r="4.2" fill="#fffdf6" stroke="#c9c2b2" /><circle cx="14" cy="14.5" r="4.2" fill="#fffdf6" stroke="#c9c2b2" /><circle cx="26" cy="14.5" r="4.2" fill="#fffdf6" stroke="#c9c2b2" /><path d="M15.5 23l1-4 3 2.4zM24.5 23l-1-4-3 2.4z" fill="#9a4a1c" /><circle cx="20" cy="25.5" r="5" fill="#d9752f" />
       </svg>
     ),
   },
@@ -339,7 +339,7 @@ export const CATALOG: CatalogEntry[] = [
     color: 'var(--twelve)', tint: 'var(--twelve-tint)', inkColor: 'var(--twelve-ink)', ready: true,
     icon: (
       <svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true">
-        <rect x="3" y="3" width="34" height="34" rx="7" fill="#e9dcc0" /><g stroke="#7a6446" stroke-width="1.6" fill="none"><rect x="7" y="7" width="26" height="26" /><rect x="14" y="14" width="12" height="12" /><path d="M7 7l7 7M33 7l-7 7M7 33l7-7M33 33l-7-7M20 7v7M20 26v7M7 20h7M26 20h7" /></g><circle cx="7" cy="7" r="3.4" fill="#2d2b29" /><circle cx="14" cy="14" r="3.4" fill="#2d2b29" /><circle cx="33" cy="33" r="3.4" fill="#fbf8f1" stroke="#cfc6b4" /><circle cx="20" cy="33" r="3.4" fill="#fbf8f1" stroke="#cfc6b4" />
+        <rect x="3" y="3" width="34" height="34" rx="7" fill="#e9dcc0" /><g stroke="#7a6446" strokeWidth="1.6" fill="none"><rect x="7" y="7" width="26" height="26" /><rect x="14" y="14" width="12" height="12" /><path d="M7 7l7 7M33 7l-7 7M7 33l7-7M33 33l-7-7M20 7v7M20 26v7M7 20h7M26 20h7" /></g><circle cx="7" cy="7" r="3.4" fill="#2d2b29" /><circle cx="14" cy="14" r="3.4" fill="#2d2b29" /><circle cx="33" cy="33" r="3.4" fill="#fbf8f1" stroke="#cfc6b4" /><circle cx="20" cy="33" r="3.4" fill="#fbf8f1" stroke="#cfc6b4" />
       </svg>
     ),
   },
@@ -348,7 +348,7 @@ export const CATALOG: CatalogEntry[] = [
     color: 'var(--alquerque)', tint: 'var(--alquerque-tint)', inkColor: 'var(--alquerque-ink)', ready: true,
     icon: (
       <svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true">
-        <rect x="3" y="3" width="34" height="34" rx="8" fill="#efe1c4" /><path d="M8 8h24v24H8zM20 8v24M8 20h24M8 8l24 24M32 8L8 32" stroke="#9a7a50" stroke-width="1.5" fill="none" /><circle cx="8" cy="8" r="3.6" fill="#3d5a9a" /><circle cx="20" cy="8" r="3.6" fill="#3d5a9a" /><circle cx="32" cy="8" r="3.6" fill="#3d5a9a" /><circle cx="8" cy="32" r="3.6" fill="#c2503a" /><circle cx="20" cy="32" r="3.6" fill="#c2503a" /><circle cx="32" cy="32" r="3.6" fill="#c2503a" /><circle cx="32" cy="20" r="3.6" fill="#c2503a" />
+        <rect x="3" y="3" width="34" height="34" rx="8" fill="#efe1c4" /><path d="M8 8h24v24H8zM20 8v24M8 20h24M8 8l24 24M32 8L8 32" stroke="#9a7a50" strokeWidth="1.5" fill="none" /><circle cx="8" cy="8" r="3.6" fill="#3d5a9a" /><circle cx="20" cy="8" r="3.6" fill="#3d5a9a" /><circle cx="32" cy="8" r="3.6" fill="#3d5a9a" /><circle cx="8" cy="32" r="3.6" fill="#c2503a" /><circle cx="20" cy="32" r="3.6" fill="#c2503a" /><circle cx="32" cy="32" r="3.6" fill="#c2503a" /><circle cx="32" cy="20" r="3.6" fill="#c2503a" />
       </svg>
     ),
   },
@@ -357,7 +357,25 @@ export const CATALOG: CatalogEntry[] = [
     color: 'var(--thermo)', tint: 'var(--thermo-tint)', inkColor: 'var(--thermo-ink)', ready: true,
     icon: (
       <svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true">
-        <rect x="3" y="3" width="34" height="34" rx="9" fill="#fbf8f2" stroke="#e3ddd0" /><path d="M10 12h20M12 22v8" stroke="#aebcc6" stroke-width="7" stroke-linecap="round" /><circle cx="10" cy="12" r="5" fill="#aebcc6" /><circle cx="12" cy="22" r="5" fill="#aebcc6" /><path d="M10 12h12" stroke="#d9483b" stroke-width="3.6" stroke-linecap="round" /><circle cx="10" cy="12" r="3.5" fill="#d9483b" /><circle cx="12" cy="22" r="3.5" fill="#d9483b" /><path d="M24 22v8" stroke="#aebcc6" stroke-width="7" stroke-linecap="round" /><circle cx="24" cy="22" r="5" fill="#aebcc6" />
+        <rect x="3" y="3" width="34" height="34" rx="9" fill="#fbf8f2" stroke="#e3ddd0" /><path d="M10 12h20M12 22v8" stroke="#aebcc6" strokeWidth="7" strokeLinecap="round" /><circle cx="10" cy="12" r="5" fill="#aebcc6" /><circle cx="12" cy="22" r="5" fill="#aebcc6" /><path d="M10 12h12" stroke="#d9483b" strokeWidth="3.6" strokeLinecap="round" /><circle cx="10" cy="12" r="3.5" fill="#d9483b" /><circle cx="12" cy="22" r="3.5" fill="#d9483b" /><path d="M24 22v8" stroke="#aebcc6" strokeWidth="7" strokeLinecap="round" /><circle cx="24" cy="22" r="5" fill="#aebcc6" />
+      </svg>
+    ),
+  },
+  {
+    id: 'regions', origin: { place: 'Japan', region: 'Asia', year: 2001 }, family: 'Numbers', name: "Regions", kind: 'puzzle', tagline: "Number each region; no digit touches its twin.",
+    color: 'var(--regions)', tint: 'var(--regions-tint)', inkColor: 'var(--regions-ink)', ready: true,
+    icon: (
+      <svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true">
+        <rect x="3" y="3" width="34" height="34" rx="9" fill="#d9d4c8" /><rect x="5" y="5" width="16" height="14" rx="5" fill="#e2f0ec" /><rect x="23" y="5" width="12" height="30" rx="5" fill="#f3ead9" /><rect x="5" y="21" width="16" height="14" rx="5" fill="#e6eaf5" /><text x="13" y="16" textAnchor="middle" fontSize="10" fontWeight="700" fill="#22695f">1</text><text x="29" y="24" textAnchor="middle" fontSize="10" fontWeight="700" fill="#22695f">3</text><text x="13" y="32" textAnchor="middle" fontSize="10" fontWeight="700" fill="#22695f">2</text>
+      </svg>
+    ),
+  },
+  {
+    id: 'fleet', origin: { place: 'Europe', region: 'Europe', year: 1982 }, family: 'Placement', name: "Fleet", kind: 'puzzle', tagline: "Find the hidden ships from the counts.",
+    color: 'var(--fleet)', tint: 'var(--fleet-tint)', inkColor: 'var(--fleet-ink)', ready: true,
+    icon: (
+      <svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true">
+        <rect x="3" y="3" width="34" height="34" rx="9" fill="#e4eef5" /><rect x="8" y="9" width="20" height="8" rx="4" fill="#2d5d80" /><circle cx="29" cy="29" r="4" fill="#2d5d80" /><rect x="8" y="22" width="8" height="12" rx="4" fill="#5d8fb3" /><path d="M22 26q2 -2 4 0" fill="none" stroke="#8fb3cc" strokeWidth="1.6" strokeLinecap="round" />
       </svg>
     ),
   },

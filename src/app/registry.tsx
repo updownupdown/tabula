@@ -16,6 +16,8 @@ import { binary } from '../puzzles/binary/def';
 import { islands } from '../puzzles/islands/def';
 import { cages } from '../puzzles/cages/def';
 import { thermo } from '../puzzles/thermo/def';
+import { regions } from '../puzzles/regions/def';
+import { fleet } from '../puzzles/fleet/def';
 import { nonograms } from '../puzzles/nonograms/def';
 import { bridges } from '../puzzles/bridges/def';
 import { crossSums } from '../puzzles/crosssums/def';
@@ -46,7 +48,7 @@ export interface Playable {
 }
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-export const KIT: Record<string, PuzzleDef<any, any>> = { futoshiki, nonograms, bridges, 'cross-sums': crossSums, loop, towers, lights, shade, mines, stars, numberplace: numberPlace, binary, islands, cages, thermo };
+export const KIT: Record<string, PuzzleDef<any, any>> = { futoshiki, nonograms, bridges, 'cross-sums': crossSums, loop, towers, lights, shade, mines, stars, numberplace: numberPlace, binary, islands, cages, thermo, regions, fleet };
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const fromDef = (def: PuzzleDef<any, any>): Playable => ({
