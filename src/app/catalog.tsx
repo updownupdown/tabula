@@ -85,7 +85,7 @@ export const CATALOG: CatalogEntry[] = [
   },
   {
     id: 'bridges', origin: { place: 'Japan', region: 'Asia', year: 1990 }, family: 'Loops and lines', name: 'Bridges', kind: 'puzzle', tagline: 'Link every island with the right bridges.',
-    color: 'var(--hashi)', tint: 'rgba(25,128,138,.14)', inkColor: 'var(--hashi)', ready: false,
+    color: 'var(--bridges)', tint: 'var(--bridges-tint)', inkColor: 'var(--bridges-ink)', ready: true,
     icon: (
       <svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true">
         <path d="M10 13 H30 M10 17 H30" stroke="var(--hashi)" strokeWidth="2" />

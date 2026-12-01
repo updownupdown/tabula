@@ -327,16 +327,19 @@ h1, h2, h3, p { margin: 0; }
 
 /* ---- Puzzle themes (batch 1) ---- */
 :root {
+  --bridges: #19808a; --bridges-tint: #dcefef; --bridges-ink: #135f67; --bridges-sky: #e1f0ef; --bridges-fade: #d3e9e8; --bridges-water: #f3f9f8; --bridges-island: #fffdf8;
   --nonograms-tint: #e2e8f5; --nonograms-ink: #23407f; --nonograms-sky: #e6ebf5; --nonograms-sun: #e9b949; --nonograms-fade: #d9e1f1;
   --futoshiki-tint: #f1e4f1; --futoshiki-ink: #6e2f73; --futoshiki-sky: #efe3f0; --futoshiki-sky-2: #e3d0e6; --futoshiki-tile: #fffaf6; --futoshiki-fade: #e8d8ea;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
+    --bridges: #2a9aa5; --bridges-tint: #1b3134; --bridges-ink: #8fd3d8; --bridges-sky: #192a2c; --bridges-fade: #1c2e30; --bridges-water: #1d2629; --bridges-island: #24303a;
     --nonograms: #5a7fd6; --nonograms-tint: #1f2740; --nonograms-ink: #a9c0f2; --nonograms-sky: #1c2233; --nonograms-sun: #d9a940; --nonograms-fade: #1f2638;
     --futoshiki: #ad62b3; --futoshiki-tint: #33233a; --futoshiki-ink: #e1b3e4; --futoshiki-sky: #2a2130; --futoshiki-sky-2: #352840; --futoshiki-tile: #3d3046; --futoshiki-fade: #2f2436;
   }
 }
 :root[data-theme='dark'] {
+  --bridges: #2a9aa5; --bridges-tint: #1b3134; --bridges-ink: #8fd3d8; --bridges-sky: #192a2c; --bridges-fade: #1c2e30; --bridges-water: #1d2629; --bridges-island: #24303a;
   --nonograms: #5a7fd6; --nonograms-tint: #1f2740; --nonograms-ink: #a9c0f2; --nonograms-sky: #1c2233; --nonograms-sun: #d9a940; --nonograms-fade: #1f2638;
   --futoshiki: #ad62b3; --futoshiki-tint: #33233a; --futoshiki-ink: #e1b3e4; --futoshiki-sky: #2a2130; --futoshiki-sky-2: #352840; --futoshiki-tile: #3d3046; --futoshiki-fade: #2f2436;
 }
