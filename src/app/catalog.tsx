@@ -352,6 +352,15 @@ export const CATALOG: CatalogEntry[] = [
       </svg>
     ),
   },
+  {
+    id: 'thermo', origin: { place: 'Europe', region: 'Europe', year: 2005 }, family: 'Shading', name: "Thermometers", kind: 'puzzle', tagline: "Fill from the bulb up to match the counts.",
+    color: 'var(--thermo)', tint: 'var(--thermo-tint)', inkColor: 'var(--thermo-ink)', ready: true,
+    icon: (
+      <svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true">
+        <rect x="3" y="3" width="34" height="34" rx="9" fill="#fbf8f2" stroke="#e3ddd0" /><path d="M10 12h20M12 22v8" stroke="#aebcc6" stroke-width="7" stroke-linecap="round" /><circle cx="10" cy="12" r="5" fill="#aebcc6" /><circle cx="12" cy="22" r="5" fill="#aebcc6" /><path d="M10 12h12" stroke="#d9483b" stroke-width="3.6" stroke-linecap="round" /><circle cx="10" cy="12" r="3.5" fill="#d9483b" /><circle cx="12" cy="22" r="3.5" fill="#d9483b" /><path d="M24 22v8" stroke="#aebcc6" stroke-width="7" stroke-linecap="round" /><circle cx="24" cy="22" r="5" fill="#aebcc6" />
+      </svg>
+    ),
+  },
 ];
 
 export const PUZZLE_FAMILIES = ['Placement', 'Shading', 'Deduction', 'Loops and lines', 'Numbers', 'Regions'];
