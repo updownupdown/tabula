@@ -9,6 +9,7 @@ import { onUpdateReady, applyUpdate } from './pwa';
 export function App() {
   const route = useRoute();
   const [updateReady, setUpdateReady] = useState(false);
+  const [dismissed, setDismissed] = useState(false);
   useEffect(() => applyTheme(getData().settings.theme), []);
   useEffect(() => onUpdateReady(() => setUpdateReady(true)), []);
 
@@ -21,10 +22,17 @@ export function App() {
     <>
       {screen}
       {/* Updates are offered only away from a puzzle, never mid-solve. */}
-      {updateReady && route.name !== 'play' && (
-        <button onClick={applyUpdate} style={{ position: 'fixed', left: '50%', transform: 'translateX(-50%)', top: 'calc(12px + env(safe-area-inset-top))', boxShadow: '0 12px 30px -12px rgba(0,0,0,.45)', border: 0, borderRadius: 16, padding: '12px 18px', background: 'var(--hero)', color: 'var(--hero-ink)', fontSize: 15, fontWeight: 500, zIndex: 40 }}>
-          A new version is ready · Reload
-        </button>
+      {updateReady && !dismissed && route.name !== 'play' && (
+        <div className="update-banner" role="status">
+          <span className="ub-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7" /><path d="M20 4v7h-7" /></svg>
+          </span>
+          <span className="ub-text"><strong>New version ready</strong><span>Takes a second.</span></span>
+          <button className="ub-reload" onClick={applyUpdate}>Reload</button>
+          <button className="ub-close" aria-label="Not now" onClick={() => setDismissed(true)}>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><path d="M6 6l12 12M18 6L6 18" /></svg>
+          </button>
+        </div>
       )}
     </>
   );
