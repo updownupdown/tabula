@@ -79,7 +79,7 @@ function Board({ p, st, commit, marks, width, readOnly, opts }: BoardProps<Regio
     const g = 1.8;
     const v = st.v[i];
     const isSel = !readOnly && sel === i;
-    const sameD = !readOnly && opts.same && selV && v === selV;
+    const sameD = !readOnly && selV && v === selV;
     const wrong = marks.wrong.has(i);
     const base = `var(--rg-${tint[p.region[i]] + 1})`;
     let fill = given(i) ? `color-mix(in srgb, var(--ink) 6%, ${base})` : base;
@@ -191,6 +191,7 @@ export const regions: PuzzleDef<RegionsData, Regions> = {
   pack,
   load: (e) => load(e.d),
   sizeLabel: (p) => `${p.cols}×${p.rows}`,
+  count: (p, st) => `${st.v.filter((x) => x > 0).length} of ${p.rows * p.cols} cells filled`,
   empty: (p) => ({ v: Uint8Array.from(p.givens), notes: new Uint16Array(p.rows * p.cols) }),
   wrong: (p, st, sol) => { const w: number[] = []; st.v.forEach((x, i) => { if (x && !p.givens[i] && x !== sol[i]) w.push(i); }); return w; },
   solved: (_p, st, sol) => st.v.every((x, i) => x === sol[i]),
@@ -211,7 +212,6 @@ export const regions: PuzzleDef<RegionsData, Regions> = {
   Art,
   options: [
     { key: 'tidy', label: 'Tidy notes', sub: 'Writing a digit removes it from the notes in its region and the cells around it.', def: true },
-    { key: 'same', label: 'Highlight same digits', sub: 'Tint every cell holding the digit you have selected.', def: true },
   ],
   theme: { accent: 'var(--regions)', tint: 'var(--regions-tint)', ink: 'var(--regions-ink)', sky: 'var(--regions-sky)', fade: 'var(--regions-fade)' },
   kicker: 'Japan · 2000s',

@@ -183,6 +183,7 @@ export const thermo: PuzzleDef<ThermoData, Thermo> = {
   pack,
   load: (e) => load(e.d),
   sizeLabel: (p) => `${p.size}×${p.size}`,
+  count: (p, st) => `${st.v.filter((x, i) => x === FILL && p.givens[i] !== 1).length + p.givens.filter((g) => g === 1).length} of ${p.rows.reduce((a, x) => a + x, 0)} cells filled`,
   empty: (p) => ({ v: new Uint8Array(p.size * p.size) }),
   wrong: (p, st, sol) => { const w: number[] = []; st.v.forEach((x, i) => { if (x && !p.givens[i] && x !== sol[i]) w.push(i); }); return w; },
   solved: (p, st, sol) => st.v.every((x, i) => p.givens[i] || (x === FILL) === (sol[i] === FILL)),

@@ -60,7 +60,7 @@ function Board({ p, st, commit, marks, width, readOnly, opts }: BoardProps<Cages
     const v = st.v[i];
     const isSel = !readOnly && sel === i;
     const inLine = !readOnly && sel !== null && (Math.floor(sel / N) === r || sel % N === c);
-    const sameD = !readOnly && opts.same && selV && v === selV;
+    const sameD = !readOnly && selV && v === selV;
     const wrong = marks.wrong.has(i);
     let fill = 'var(--card)';
     if (p.cageOf[i] === selCage) fill = 'color-mix(in srgb, var(--accent) 6%, var(--card))';
@@ -175,6 +175,7 @@ export const cages: PuzzleDef<CagesData, Cages> = {
   pack,
   load: (e) => load(e.d),
   sizeLabel: (p) => `${p.size}×${p.size}`,
+  count: (p, st) => `${st.v.filter((x) => x > 0).length} of ${p.size * p.size} cells filled`,
   empty: (p) => ({ v: new Uint8Array(p.size * p.size), notes: new Uint16Array(p.size * p.size) }),
   wrong: (_p, st, sol) => { const w: number[] = []; st.v.forEach((x, i) => { if (x && x !== sol[i]) w.push(i); }); return w; },
   solved: (_p, st, sol) => st.v.every((x, i) => x === sol[i]),
@@ -195,7 +196,6 @@ export const cages: PuzzleDef<CagesData, Cages> = {
   Art,
   options: [
     { key: 'tidy', label: 'Tidy notes', sub: 'Writing a digit removes it from the notes in its row and column.', def: true },
-    { key: 'same', label: 'Highlight same digits', sub: 'Tint every cell holding the digit you have selected.', def: true },
   ],
   theme: { accent: 'var(--cages)', tint: 'var(--cages-tint)', ink: 'var(--cages-ink)', sky: 'var(--cages-sky)', fade: 'var(--cages-fade)' },
   kicker: 'Japan · 2004',

@@ -74,6 +74,8 @@ export interface PuzzleDef<D, P> {
   pack: LazyPack<D>;
   load: (e: PackEntry<D>) => P;
   sizeLabel: (p: P) => string;
+  /** Progress shown above the board, such as "3 of 8 tents", where the total is known from the clues. */
+  count?: (p: P, st: St) => string;
   empty: (p: P) => St;
   /** Slots that disagree with the solution (only filled slots count). */
   wrong: (p: P, st: St, sol: Uint8Array) => number[];

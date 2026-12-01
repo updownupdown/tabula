@@ -175,6 +175,7 @@ export const crossSums: PuzzleDef<CrossSumsData, CrossSums> = {
   pack,
   load: (e) => load(e.d),
   sizeLabel: (p) => `${p.cols}×${p.rows}`,
+  count: (p, st) => `${p.white.filter((w, i) => w && st.v[i] > 0).length} of ${p.white.filter(Boolean).length} cells filled`,
   empty: (p) => ({ v: new Uint8Array(p.white.length), notes: new Uint16Array(p.white.length) }),
   wrong: (_p, st, sol) => { const w: number[] = []; st.v.forEach((x, i) => { if (x && x !== sol[i]) w.push(i); }); return w; },
   solved: (p, st, sol) => p.white.every((w, i) => !w || st.v[i] === sol[i]),

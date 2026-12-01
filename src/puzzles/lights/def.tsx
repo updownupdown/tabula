@@ -151,6 +151,7 @@ export const lights: PuzzleDef<LightsData, Lights> = {
   pack,
   load: (e) => load(e.d),
   sizeLabel: (p) => `${p.cols}×${p.rows}`,
+  count: (p, st) => (() => { const lit = litMap(p, st.v); return `${p.whites.filter((i) => lit[i] || st.v[i] === LAMP).length} of ${p.whites.length} cells lit`; })(),
   empty: (p) => ({ v: new Uint8Array(p.rows * p.cols) }),
   wrong: (_p, st, sol) => { const w: number[] = []; st.v.forEach((x, i) => { if ((x === LAMP && sol[i] !== LAMP) || (x === DOT && sol[i] === LAMP)) w.push(i); }); return w; },
   solved: (_p, st, sol) => st.v.every((x, i) => (x === LAMP) === (sol[i] === LAMP)),

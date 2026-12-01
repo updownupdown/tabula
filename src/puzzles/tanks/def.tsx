@@ -165,6 +165,7 @@ export const tanks: PuzzleDef<TanksData, Tanks> = {
   pack,
   load: (e) => load(e.d),
   sizeLabel: (p) => `${p.cols}×${p.rows}`,
+  count: (p, st) => { const line = p.rowClues.every((k) => k >= 0) ? p.rowClues : p.colClues.every((k) => k >= 0) ? p.colClues : null; return line ? `${st.v.filter((x) => x === WATER).length} of ${line.reduce((a, x) => a + x, 0)} water cells` : ''; },
   empty: (p) => ({ v: new Uint8Array(p.rows * p.cols) }),
   wrong: (_p, st, sol) => { const w: number[] = []; st.v.forEach((x, i) => { if ((x === WATER && sol[i] !== WATER) || (x === DRY && sol[i] === WATER)) w.push(i); }); return w; },
   solved: (_p, st, sol) => st.v.every((x, i) => (x === WATER) === (sol[i] === WATER)),

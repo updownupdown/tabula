@@ -172,6 +172,7 @@ export const stars: PuzzleDef<StarsData, Stars> = {
   pack,
   load: (e) => load(e.d),
   sizeLabel: (p) => `${p.size}×${p.size} · ${p.k === 1 ? 'one' : 'two'} per line`,
+  count: (p, st) => `${st.v.filter((x) => x === STAR).length} of ${p.size * p.k} stars · ${p.k === 1 ? 'one' : 'two'} per line`,
   empty: (p) => ({ v: new Uint8Array(p.size * p.size) }),
   wrong: (_p, st, sol) => { const w: number[] = []; st.v.forEach((x, i) => { if (x && x !== sol[i]) w.push(i); }); return w; },
   solved: (_p, st, sol) => st.v.every((x, i) => (x === STAR) === (sol[i] === STAR)),

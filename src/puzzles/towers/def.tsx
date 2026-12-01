@@ -77,7 +77,7 @@ function Board({ p, st, commit, marks, width, readOnly, opts }: BoardProps<Tower
     const v = st.v[i];
     const isSel = !readOnly && sel === i;
     const inLine = !readOnly && sel !== null && (Math.floor(sel / N) === Math.floor(i / N) || sel % N === i % N);
-    const same = !readOnly && opts.same && selV && v === selV;
+    const same = !readOnly && selV && v === selV;
     const wrong = marks.wrong.has(i);
     let fill = given(i) ? 'var(--sunk)' : 'var(--card)';
     if (inLine) fill = 'color-mix(in srgb, var(--accent) 7%, var(--card))';
@@ -177,6 +177,7 @@ export const towers: PuzzleDef<TowersData, Towers> = {
   pack,
   load: (e) => e.d,
   sizeLabel: (p) => `${p.size}×${p.size}`,
+  count: (p, st) => `${st.v.filter((x) => x > 0).length} of ${p.size * p.size} cells filled`,
   empty: (p) => ({ v: Uint8Array.from(p.givens), notes: new Uint16Array(p.size * p.size) }),
   wrong: (p, st, sol) => { const w: number[] = []; st.v.forEach((x, i) => { if (x && !p.givens[i] && x !== sol[i]) w.push(i); }); return w; },
   solved: (_p, st, sol) => st.v.every((x, i) => x === sol[i]),
@@ -197,7 +198,6 @@ export const towers: PuzzleDef<TowersData, Towers> = {
   Art,
   options: [
     { key: 'tidy', label: 'Tidy notes', sub: 'Writing a height removes it from the notes in its row and column.', def: true },
-    { key: 'same', label: 'Highlight same heights', sub: 'Tint every cell holding the height you have selected.', def: true },
     { key: 'bars', label: 'Height bars', sub: 'A small bar under each number shows how tall the tower is.', def: true },
   ],
   theme: { accent: 'var(--towers)', tint: 'var(--towers-tint)', ink: 'var(--towers-ink)', sky: 'var(--towers-sky)', fade: 'var(--towers-fade)' },

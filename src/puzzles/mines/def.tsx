@@ -207,6 +207,7 @@ export const mines: PuzzleDef<MinesData, Mines> = {
   pack,
   load: (e) => load(e.d, e.sol),
   sizeLabel: (p) => `${p.cols}×${p.rows} · ${p.mine.reduce((a, x) => a + x, 0)} mines`,
+  count: (p, st) => `${st.v.filter((x) => x === FLAG).length} of ${p.mine.filter((x) => x === MINE).length} mines flagged`,
   empty: (p) => ({ v: startState(p) }),
   wrong: (_p, st, sol) => { const w: number[] = []; st.v.forEach((x, i) => { if (x === FLAG && sol[i] !== MINE) w.push(i); }); return w; },
   solved: (p, st) => allOpen(p, st.v),

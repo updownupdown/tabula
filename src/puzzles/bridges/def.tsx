@@ -179,6 +179,7 @@ export const bridges: PuzzleDef<BridgesData, Bridges> = {
   pack,
   load: (e) => load(e.d),
   sizeLabel: (p) => `${p.cols}×${p.rows}`,
+  count: (p, st) => `${st.v.reduce((a, x) => a + x, 0)} of ${p.isl.reduce((a, x) => a + x.n, 0) / 2} bridges`,
   empty: (p) => ({ v: new Uint8Array(p.edges.length) }),
   wrong: (_p, st, sol) => { const w: number[] = []; st.v.forEach((x, j) => { if (x > sol[j]) w.push(j); }); return w; },
   solved: (_p, st, sol) => st.v.every((x, j) => x === sol[j]),

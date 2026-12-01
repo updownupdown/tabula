@@ -860,3 +860,13 @@ section:last-of-type > .set-card { border-bottom: 0; }
 .help-card .x { flex-shrink: 0; width: 28px; height: 28px; margin: -4px 0 -4px 0; border: 0; background: transparent; color: var(--muted); display: flex; align-items: center; justify-content: center; border-radius: 14px; }
 .help-card .x svg { width: 16px; height: 16px; }
 .help-card > svg { width: 18px; height: 18px; }
+
+/* UI pass 2 (James, 2026-12-01) */
+.seg { border-radius: 10px; }
+.seg button { border-radius: 7px; }
+.tabbar button[aria-selected='true'] { font-weight: 500; }
+.home-settings { position: fixed; z-index: 15; top: calc(env(safe-area-inset-top) + 20px); right: max(20px, calc(50% - 220px)); background: color-mix(in srgb, var(--card) 88%, transparent); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); box-shadow: 0 6px 20px -10px rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(0, 0, 0, 0.05); }
+.gh-settings { background: var(--card); border-radius: 16px; padding: 0 16px; border: 0; box-shadow: inset 0 0 0 1px var(--line); }
+.gh-settings > button[role='switch'] { padding-block: 14px !important; }
+.gp-result { position: fixed; z-index: 12; left: max(12px, calc(50% - 228px)); right: max(12px, calc(50% - 228px)); bottom: calc(env(safe-area-inset-bottom) + 12px); }
+.pz-count { font-size: 14px; color: var(--muted); margin-bottom: 10px; text-align: center; }

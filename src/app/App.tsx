@@ -21,7 +21,7 @@ export function App() {
   let screen;
   if (route.name === 'play' && route.type === 'tents') screen = <TentsGame n={route.n} />;
   else if (route.name === 'type' && route.type === 'tents') screen = <TentsList />;
-  else if (route.name === 'play' && KIT[route.type]) screen = <PuzzlePlayer def={KIT[route.type]} n={route.n} />;
+  else if (route.name === 'play' && KIT[route.type]) screen = <PuzzlePlayer key={route.type} def={KIT[route.type]} n={route.n} />;
   else if (route.name === 'type' && KIT[route.type]) screen = <PuzzleHome def={KIT[route.type]} />;
   else if (route.name === 'play' && GAMES[route.type]) screen = <GamePlayer def={GAMES[route.type]} level={route.n - 1} />;
   else if (route.name === 'type' && GAMES[route.type]) screen = <GameHomePage def={GAMES[route.type]} />;

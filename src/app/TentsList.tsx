@@ -2,7 +2,7 @@ import { Techniques } from './Techniques';
 import { TentsDemo } from './Demo';
 import { useState } from 'react';
 import { GameHome, Level } from './GameHome';
-import { Modal, SettingsModal } from './Settings';
+import { Modal } from './Settings';
 import { useData } from './store';
 import { PACK } from './tents/pack';
 import { GRADE_NAMES } from '../packs/types';
@@ -41,7 +41,7 @@ export const TentsArt = () => (
 
 export function TentsList() {
   const d = useData();
-  const [modal, setModal] = useState<null | 'how' | 'settings'>(null);
+  const [modal, setModal] = useState<null | 'how'>(null);
   const recs = d.puzzles.tents ?? {};
   const used = d.techniques.tents ?? {};
   const next = PACK.puzzles.find((p) => !recs[p.n]?.solved)?.n ?? 1;
@@ -94,7 +94,6 @@ export function TentsList() {
         next={{ label: `No. ${next}`, href: `#/tents/${next}` }}
         onHowTo={() => setModal('how')}
         about={<TentsAbout />}
-        onSettings={() => setModal('settings')}
       />
       {modal === 'how' && (
         <Modal onClose={() => setModal(null)} title="How to play Tents">
@@ -103,7 +102,6 @@ export function TentsList() {
           <Techniques techniques={TECHNIQUES} used={used} accent={'var(--tents)'} />
         </Modal>
       )}
-      {modal === 'settings' && <SettingsModal game="tents" onClose={() => setModal(null)} />}
     </>
   );
 }

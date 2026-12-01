@@ -249,6 +249,7 @@ export const nonograms: PuzzleDef<NonogramData, Nonogram> = {
   pack,
   load: (e) => ({ ...e.d, ink: (e.n * 7) % INKS }),
   sizeLabel: (p) => `${p.cols}×${p.rows}`,
+  count: (p, st) => `${st.v.filter((x) => x === 1).length} of ${p.rowClues.flat().reduce((a: number, x: number) => a + x, 0)} cells filled`,
   empty: (p) => ({ v: new Uint8Array(p.rows * p.cols) }),
   wrong: (_p, st, sol) => { const w: number[] = []; st.v.forEach((x, i) => { if ((x === 1 && sol[i] !== 1) || (x === 2 && sol[i] === 1)) w.push(i); }); return w; },
   solved: (_p, st, sol) => st.v.every((x, i) => (x === 1) === (sol[i] === 1)),
