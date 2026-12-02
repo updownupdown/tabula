@@ -757,6 +757,24 @@ export const CATALOG: CatalogEntry[] = [
       </svg>
     ),
   },
+  {
+    id: 'doubles', origin: { place: 'Japan', region: 'Asia', year: 2004 }, family: 'Shading', name: "Doubles", kind: 'puzzle', tagline: "Shade two cells in every region, as dominoes that never touch.",
+    color: 'var(--doubles)', tint: 'var(--doubles-tint)', inkColor: 'var(--doubles-ink)', ready: true,
+    icon: (
+      <svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true">
+        <rect x="3" y="3" width="34" height="34" rx="9" fill="#f1ecf6" /><rect x="7" y="7" width="26" height="26" rx="4" fill="#fbf9fd" stroke="#4b3a63" strokeWidth="2" /><path d="M20 7V20H33" fill="none" stroke="#4b3a63" strokeWidth="2" /><rect x="9" y="9" width="9" height="17" rx="2.5" fill="#6a4c93" /><rect x="22" y="22" width="9" height="9" rx="2.5" fill="#6a4c93" />
+      </svg>
+    ),
+  },
+  {
+    id: 'statues', origin: { place: 'Puzzle contests', region: 'Asia', year: 2005 }, family: 'Shading', name: "Statues", kind: 'puzzle', tagline: "Place a set of stone pieces in the park, apart from each other.",
+    color: 'var(--statues)', tint: 'var(--statues-tint)', inkColor: 'var(--statues-ink)', ready: true,
+    icon: (
+      <svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true">
+        <rect x="3" y="3" width="34" height="34" rx="9" fill="#eef1e6" /><rect x="8" y="8" width="8" height="16" rx="2.5" fill="#7a7d70" /><rect x="8" y="16" width="14" height="8" rx="2.5" fill="#7a7d70" /><rect x="26" y="20" width="7" height="13" rx="2.5" fill="#7a7d70" /><circle cx="12" cy="12" r="2.2" fill="#f4f2ea" /><circle cx="18" cy="30" r="2.6" fill="#fbfaf5" stroke="#3f4a2c" strokeWidth="1.4" />
+      </svg>
+    ),
+  },
 ];
 
 export const PUZZLE_FAMILIES = ['Placement', 'Shading', 'Deduction', 'Loops and lines', 'Numbers', 'Regions'];
