@@ -66,7 +66,7 @@ function Board({ p, st, commit, marks, width, readOnly }: BoardProps<Slant>) {
   return (
     <div className="pz-board" style={{ width: W, padding: 0 }}>
       <svg ref={svg} className="pz-svg" width={W} height={H} viewBox={`0 0 ${W} ${H}`} onPointerDown={onDown} onPointerUp={onUp}
-        onPointerCancel={() => { down.current = -1; }} role="img" aria-label={`${R} by ${C} slant puzzle`} style={{ touchAction: 'none', overflow: 'visible' }}>
+        onPointerCancel={() => { down.current = -1; }} role="group" aria-label={`${R} by ${C} slant puzzle`} style={{ touchAction: 'none', overflow: 'visible' }}>
         <rect x={pad} y={pad} width={C * cell} height={R * cell} rx={cell * 0.12} fill="var(--card)" stroke="var(--sl-grid)" strokeWidth={1.4} />
         {grid}{els}{lines}{clues}
       </svg>

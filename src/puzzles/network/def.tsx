@@ -66,7 +66,7 @@ function Board({ p, st, commit, marks, width, readOnly }: BoardProps<Network>) {
 
   return (
     <div className="pz-board" style={{ width: W, padding: 0 }}>
-      <svg className="pz-svg" width={W} height={W} viewBox={`0 0 ${W} ${W}`} role="img" aria-label={`${N} by ${N} network puzzle`}>{els}</svg>
+      <svg className="pz-svg" width={W} height={W} viewBox={`0 0 ${W} ${W}`} role="group" aria-label={`${N} by ${N} network puzzle`}>{els}</svg>
     </div>
   );
 }

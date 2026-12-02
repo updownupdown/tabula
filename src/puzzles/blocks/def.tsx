@@ -123,7 +123,7 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<Bl
     <>
       <div className="pz-board" style={{ width: W, padding: 0 }}>
         <svg ref={svg} className="pz-svg" width={W} height={H} viewBox={`0 0 ${W} ${H}`} onPointerDown={down} onPointerMove={move} onPointerUp={up}
-          onPointerCancel={() => { drag.current = null; preview(null); }} role="grid" aria-label={`${R} by ${C} number blocks`} style={{ touchAction: 'none' }}>{els}</svg>
+          onPointerCancel={() => { drag.current = null; preview(null); }} role="group" aria-label={`${R} by ${C} number blocks`} style={{ touchAction: 'none' }}>{els}</svg>
       </div>
       {!readOnly && (
         <NumPad digits={DIGITS} onDigit={write} onErase={erase} notes={notes} onNotes={() => setNotes((x) => !x)} disabled={sel === null || given(sel)} />

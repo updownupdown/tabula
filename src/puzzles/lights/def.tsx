@@ -90,7 +90,7 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<Li
   return (
     <div className="pz-board" style={{ width: W, padding: 0 }}>
       <svg ref={svg} className="pz-svg" width={W} height={H} viewBox={`0 0 ${W} ${H}`} onPointerDown={down} onPointerMove={move} onPointerUp={up}
-        onPointerCancel={() => { gesture.current = null; preview(null); }} role="img" aria-label={`${C} by ${R} lights puzzle`} style={{ touchAction: 'none' }}>
+        onPointerCancel={() => { gesture.current = null; preview(null); }} role="group" aria-label={`${C} by ${R} lights puzzle`} style={{ touchAction: 'none' }}>
         {els}
       </svg>
     </div>

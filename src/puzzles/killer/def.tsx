@@ -112,7 +112,7 @@ function Board({ p, st, commit, marks, width, readOnly, opts }: BoardProps<KS>) 
       <g key={`l${k}`} pointerEvents="none">
         <rect x={x + cell * 0.05} y={y + cell * 0.05} width={t.length * fs * 0.62 + 3} height={fs + 1} rx={2} fill={fills[i]} />
         <text x={x + cell * 0.05 + 1.5} y={y + cell * 0.05 + fs * 0.52 + 0.5} dominantBaseline="central" fontSize={fs} fontWeight={650}
-          fill={state === 'off' ? 'var(--error)' : state === 'done' ? 'var(--faint)' : 'var(--ks-label)'} className="num">{t}</text>
+          fill={state === 'off' ? 'var(--error)' : state === 'done' ? 'var(--done)' : 'var(--ks-label)'} className="num">{t}</text>
       </g>,
     );
   });
@@ -120,7 +120,7 @@ function Board({ p, st, commit, marks, width, readOnly, opts }: BoardProps<KS>) 
   return (
     <>
       <div className="pz-board" style={{ width: W, padding: 0 }}>
-        <svg className="pz-svg" width={W} height={W} viewBox={`0 0 ${W} ${W}`} role="grid" aria-label={`${N} by ${N} killer sums`}>
+        <svg className="pz-svg" width={W} height={W} viewBox={`0 0 ${W} ${W}`} role="group" aria-label={`${N} by ${N} killer sums`}>
           <rect x={pad - 1} y={pad - 1} width={N * cell + 2} height={N * cell + 2} rx={cell * 0.14} fill="var(--card)" />
           <g style={{ clipPath: `inset(${pad}px round ${cell * 0.12}px)` }}>{cells}</g>
           {grid}

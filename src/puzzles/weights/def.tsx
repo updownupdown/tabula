@@ -72,13 +72,13 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<We
     const over = have > ln.total, done = !over && have === ln.total && open === 0;
     const row = k < N, j = row ? k : k - N;
     const x = row ? ox + N * cell + tot / 2 : ox + j * cell + cell / 2, y = row ? oy + j * cell + cell / 2 : oy + N * cell + tot / 2;
-    labels.push(<text key={`t${k}`} x={x} y={y} textAnchor="middle" dominantBaseline="central" fontSize={fs * 1.15} fontWeight={650} opacity={done ? 0.4 : 1} fill={over ? 'var(--error)' : 'var(--weights-ink)'} className="num">{ln.total}</text>);
+    labels.push(<text key={`t${k}`} x={x} y={y} textAnchor="middle" dominantBaseline="central" fontSize={fs * 1.15} fontWeight={650} opacity={done ? 0.5 : 1} fill={over ? 'var(--error)' : 'var(--weights-ink)'} className="num">{ln.total}</text>);
   });
 
   return (
     <div className="pz-board" style={{ width: W, padding: 0 }}>
       <svg ref={svg} className="pz-svg" width={W} height={H} viewBox={`0 0 ${W} ${H}`} onPointerDown={down} onPointerMove={move} onPointerUp={up}
-        onPointerCancel={() => { g.current = null; preview(null); }} role="img" aria-label={`${N} by ${N} weights puzzle`} style={{ touchAction: 'none' }}>
+        onPointerCancel={() => { g.current = null; preview(null); }} role="group" aria-label={`${N} by ${N} weights puzzle`} style={{ touchAction: 'none' }}>
         {els}{labels}
       </svg>
     </div>

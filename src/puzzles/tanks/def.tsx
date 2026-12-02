@@ -92,7 +92,7 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<Ta
   return (
     <div className="pz-board" style={{ width: W, padding: 0 }}>
       <svg ref={svg} className="pz-svg" width={W} height={H} viewBox={`0 0 ${W} ${H}`} onPointerDown={down} onPointerMove={move} onPointerUp={up}
-        onPointerCancel={() => { g.current = null; preview(null); }} role="img" aria-label={`${R} by ${C} water tanks puzzle`} style={{ touchAction: 'none' }}>
+        onPointerCancel={() => { g.current = null; preview(null); }} role="group" aria-label={`${R} by ${C} water tanks puzzle`} style={{ touchAction: 'none' }}>
         <defs><clipPath id="tk-clip"><rect x={ox} y={oy} width={C * cell} height={R * cell} rx={cell * 0.16} /></clipPath></defs>
         {clues}
         <g clipPath="url(#tk-clip)">{els}{lines}</g>

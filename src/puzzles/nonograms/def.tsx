@@ -116,7 +116,7 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<No
     const clue = p.rowClues[r];
     clue.forEach((n, j) => els.push(
       <text key={`r${r}-${j}`} x={left - (clue.length - j - 0.5) * cell * NUM - 3} y={top + (r + 0.5) * cell} fontSize={fs} textAnchor="middle" dominantBaseline="central"
-        fill={s.over ? 'var(--error)' : s.done ? 'var(--faint)' : 'var(--ink)'} fontWeight={500} className="num">{n}</text>,
+        fill={s.over ? 'var(--error)' : s.done ? 'var(--done)' : 'var(--ink)'} fontWeight={500} className="num">{n}</text>,
     ));
   }
   for (let c = 0; c < cols; c++) {
@@ -124,7 +124,7 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<No
     const clue = p.colClues[c];
     clue.forEach((n, j) => els.push(
       <text key={`c${c}-${j}`} x={left + (c + 0.5) * cell} y={top - (clue.length - j - 0.5) * cell * NUM - 3} fontSize={fs} textAnchor="middle" dominantBaseline="central"
-        fill={s.over ? 'var(--error)' : s.done ? 'var(--faint)' : 'var(--ink)'} fontWeight={500} className="num">{n}</text>,
+        fill={s.over ? 'var(--error)' : s.done ? 'var(--done)' : 'var(--ink)'} fontWeight={500} className="num">{n}</text>,
     ));
   }
   // Shaded cells are soft squares inset from the grid lines. The grid's outer
@@ -158,7 +158,7 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<No
     <>
       <div className="pz-board" style={{ width: W, ['--ink-c' as string]: `var(--nink-${inkIx})` }}>
         <svg ref={svg} className="pz-svg" width={W} height={H} viewBox={`0 0 ${W} ${H}`} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}
-          role="grid" aria-label={`${rows} by ${cols} nonogram`}>
+          role="group" aria-label={`${rows} by ${cols} nonogram`}>
           <clipPath id={`nc-${fid}`}><rect x={left} y={top} width={cols * cell} height={rows * cell} rx={R} /></clipPath>
           <rect x={left} y={top} width={cols * cell} height={rows * cell} rx={R} fill="var(--nonograms-paper)" />
           <g clipPath={`url(#nc-${fid})`}>

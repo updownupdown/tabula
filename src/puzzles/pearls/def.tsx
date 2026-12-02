@@ -113,7 +113,7 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<Pe
   return (
     <div className="pz-board" style={{ width: W }}>
       <svg ref={svg} className="pz-svg" width={W} height={Hh} viewBox={`0 0 ${W} ${Hh}`} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={() => { gesture.current = null; preview(null); }}
-        role="img" aria-label={`${C + 1} by ${R + 1} pearls puzzle`}>
+        role="group" aria-label={`${C + 1} by ${R + 1} pearls puzzle`}>
         {els}
       </svg>
     </div>

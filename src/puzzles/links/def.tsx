@@ -28,7 +28,7 @@ function step(p: Links, v: Uint8Array, a: number, b: number, keep: number) {
   }
 }
 
-function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<Links>) {
+function Board({ p, st, commit, preview, marks, width, readOnly, opts }: BoardProps<Links>) {
   const N = p.size, E = p.edge.length;
   const pad = 5;
   const cell = Math.min(54 * useBig(), (width - pad * 2) / N);
@@ -105,6 +105,13 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<Li
         <circle cx={cx} cy={cy} r={cell * 0.33} fill={hue(k)} />
         <text x={cx} y={cy + 1} textAnchor="middle" dominantBaseline="central" fontSize={cell * 0.36} fontWeight={700} fill="var(--lk-on)" className="num">{k}</text>
       </g>);
+    } else if (opts?.labels && col[i]) {
+      // Colour-blind help: each joined tile also carries its line's number.
+      const { x: cx, y: cy } = centre(i);
+      dots.push(<g key={`n${i}`}>
+        <circle cx={cx} cy={cy} r={cell * 0.17} fill={hue(col[i])} />
+        <text x={cx} y={cy + 0.5} textAnchor="middle" dominantBaseline="central" fontSize={cell * 0.2} fontWeight={700} fill="var(--lk-on)" className="num">{col[i]}</text>
+      </g>);
     }
   }
   p.edge.forEach(([a, b], k) => {
@@ -119,7 +126,7 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<Li
   return (
     <div className="pz-board" style={{ width: W, padding: 0 }}>
       <svg ref={svg} className="pz-svg" width={W} height={W} viewBox={`0 0 ${W} ${W}`} onPointerDown={down} onPointerMove={move} onPointerUp={up}
-        onPointerCancel={() => { g.current = null; preview(null); }} role="img" aria-label={`${N} by ${N} links puzzle`} style={{ touchAction: 'none' }}>
+        onPointerCancel={() => { g.current = null; preview(null); }} role="group" aria-label={`${N} by ${N} links puzzle`} style={{ touchAction: 'none' }}>
         {tiles}{lines}<g pointerEvents="none">{dots}{over}</g>
       </svg>
     </div>
@@ -188,6 +195,7 @@ function Art() {
 export const links: PuzzleDef<LinksData, Links> = {
   id: 'links',
   name: 'Links',
+  options: [{ key: 'labels', label: 'Number the lines', sub: 'Every joined square shows its line\u2019s number, so lines never rely on colour alone.', def: false }],
   pack,
   load: (e) => load(e.d),
   sizeLabel: (p) => `${p.size}×${p.size}`,

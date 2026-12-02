@@ -133,7 +133,7 @@ function Board({ p, st, commit, marks, width, readOnly }: BoardProps<Signpost>) 
   return (
     <div className="pz-board" style={{ width: W, padding: 0 }}>
       <svg ref={svg} className="pz-svg" width={W} height={W} viewBox={`0 0 ${W} ${W}`} onPointerDown={onDown} onPointerUp={onUp}
-        onPointerCancel={() => { down.current = null; }} role="img" aria-label={`${N} by ${N} signpost puzzle`} style={{ touchAction: 'none' }}>{els}</svg>
+        onPointerCancel={() => { down.current = null; }} role="group" aria-label={`${N} by ${N} signpost puzzle`} style={{ touchAction: 'none' }}>{els}</svg>
     </div>
   );
 }

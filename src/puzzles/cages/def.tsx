@@ -95,13 +95,13 @@ function Board({ p, st, commit, marks, width, readOnly, opts }: BoardProps<Cages
     const full = ds.every(Boolean);
     const state = full ? (meets(cg, ds) ? 'done' : 'off') : 'open';
     els.push(<text key={`l${k}`} x={x + cell * 0.12} y={y + cell * 0.22} fontSize={Math.max(10, cell * 0.22)} fontWeight={650} pointerEvents="none"
-      fill={state === 'off' ? 'var(--error)' : state === 'done' ? 'var(--faint)' : 'var(--cg-label)'} className="num">{label(cg)}</text>);
+      fill={state === 'off' ? 'var(--error)' : state === 'done' ? 'var(--done)' : 'var(--cg-label)'} className="num">{label(cg)}</text>);
   });
 
   return (
     <>
       <div className="pz-board" style={{ width: W, padding: 0 }}>
-        <svg className="pz-svg" width={W} height={W} viewBox={`0 0 ${W} ${W}`} role="grid" aria-label={`${N} by ${N} cages`}>{els}</svg>
+        <svg className="pz-svg" width={W} height={W} viewBox={`0 0 ${W} ${W}`} role="group" aria-label={`${N} by ${N} cages`}>{els}</svg>
       </div>
       {!readOnly && (
         <NumPad digits={Array.from({ length: N }, (_, k) => k + 1)} onDigit={write} onErase={erase} notes={notes}

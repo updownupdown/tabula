@@ -107,7 +107,7 @@ function Board({ p, st, commit, marks, width, readOnly }: BoardProps<Bridges>) {
   return (
     <div className="pz-board" style={{ width: W, background: 'var(--bridges-water)' }}>
       <svg ref={svg} className="pz-svg" width={W} height={H} viewBox={`0 0 ${W} ${H}`} onPointerDown={onDown} onPointerUp={onUp}
-        role="img" aria-label={`${rows} by ${cols} bridges puzzle with ${p.isl.length} islands`}>
+        role="group" aria-label={`${rows} by ${cols} bridges puzzle with ${p.isl.length} islands`}>
         {dots}
         {lines}
         {islands}

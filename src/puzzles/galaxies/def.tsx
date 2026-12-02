@@ -134,7 +134,7 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<Ga
   return (
     <div className="pz-board" style={{ width: W, padding: 0 }}>
       <svg ref={svg} className="pz-svg" width={W} height={W} viewBox={`0 0 ${W} ${W}`} onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp}
-        onPointerCancel={() => { drag.current = null; preview(null); }} role="img" aria-label={`${N} by ${N} galaxies puzzle`} style={{ touchAction: 'none' }}>
+        onPointerCancel={() => { drag.current = null; preview(null); }} role="group" aria-label={`${N} by ${N} galaxies puzzle`} style={{ touchAction: 'none' }}>
         {els}
         {lines}{walls}
         <rect x={pad} y={pad} width={N * cell} height={N * cell} rx={3} fill="none" stroke="var(--gx-wall)" strokeWidth={Math.max(2.5, cell * 0.07)} />

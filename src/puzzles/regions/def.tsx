@@ -111,7 +111,7 @@ function Board({ p, st, commit, marks, width, readOnly, opts }: BoardProps<Regio
   return (
     <>
       <div className="pz-board" style={{ width: W, padding: 0 }}>
-        <svg className="pz-svg" width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="grid" aria-label={`${R} by ${C} regions`}>{els}</svg>
+        <svg className="pz-svg" width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="group" aria-label={`${R} by ${C} regions`}>{els}</svg>
       </div>
       {!readOnly && (
         <NumPad digits={Array.from({ length: maxSize }, (_, k) => k + 1)} onDigit={write} onErase={erase} notes={notes}

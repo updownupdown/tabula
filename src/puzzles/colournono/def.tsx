@@ -103,7 +103,7 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<Co
   }
   const cw = cell * NUM - 2.5, ch = Math.min(cell - 4, cell * 0.8);
   const chip = (key: string, cx: number, cy: number, [n, col]: Run, done: boolean) => (
-    <g key={key} opacity={done ? 0.32 : 1}>
+    <g key={key} opacity={done ? 0.5 : 1}>
       <rect x={cx - cw / 2} y={cy - ch / 2} width={cw} height={ch} rx={Math.min(6, cw * 0.28)} fill={ink(pal, col)} />
       <text x={cx} y={cy + 0.5} fontSize={fs} textAnchor="middle" dominantBaseline="central" fill="var(--cnn-on)" fontWeight={650} className="num">{n}</text>
     </g>
@@ -121,7 +121,7 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<Co
       const cx = left + (c + 0.5) * cell, cy = top - (clue.length - j - 0.5) * cell * NUM - 2;
       const w = cell - 4, h = cell * NUM - 2.5;
       els.push(
-        <g key={`c${c}-${j}`} opacity={done ? 0.32 : 1}>
+        <g key={`c${c}-${j}`} opacity={done ? 0.5 : 1}>
           <rect x={cx - w / 2} y={cy - h / 2} width={w} height={h} rx={Math.min(6, h * 0.3)} fill={ink(pal, col)} />
           <text x={cx} y={cy + 0.5} fontSize={fs} textAnchor="middle" dominantBaseline="central" fill="var(--cnn-on)" fontWeight={650} className="num">{n}</text>
         </g>,
@@ -157,7 +157,7 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<Co
     <>
       <div className="pz-board" style={{ width: W }}>
         <svg ref={svg} className="pz-svg" width={W} height={H} viewBox={`0 0 ${W} ${H}`} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}
-          role="grid" aria-label={`${rows} by ${cols} colour nonogram`}>
+          role="group" aria-label={`${rows} by ${cols} colour nonogram`}>
           <clipPath id={`cn-${fid}`}><rect x={left} y={top} width={cols * cell} height={rows * cell} rx={R} /></clipPath>
           <rect x={left} y={top} width={cols * cell} height={rows * cell} rx={R} fill="var(--cnn-paper)" />
           <g clipPath={`url(#cn-${fid})`}>{focusRects}{grid}</g>

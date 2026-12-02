@@ -86,7 +86,7 @@ function Board({ p, st, commit, marks, width, readOnly }: BoardProps<NumPath>) {
   return (
     <>
       <div className="pz-board" style={{ width: W, padding: 0 }}>
-        <svg className="pz-svg" width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="grid" aria-label={`${R} by ${C} number path`} style={{ touchAction: 'manipulation' }}>{els}{hits}</svg>
+        <svg className="pz-svg" width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="group" aria-label={`${R} by ${C} number path`} style={{ touchAction: 'manipulation' }}>{els}{hits}</svg>
       </div>
       {!readOnly && (
         <div style={{ width: W, display: 'flex', gap: 8, alignItems: 'center', justifyContent: 'center', marginTop: 12, flexWrap: 'wrap' }}>

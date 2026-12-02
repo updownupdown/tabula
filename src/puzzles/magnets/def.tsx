@@ -97,7 +97,7 @@ function Board({ p, st, commit, marks, width, readOnly }: BoardProps<Magnets>) {
     const x = cl.side === 'left' ? pad + edge / 2 : cl.side === 'right' ? ox + C * cell + edge / 2 : ox + cl.k * cell + cell / 2;
     const y = cl.side === 'top' ? pad + edge / 2 : cl.side === 'bottom' ? oy + R * cell + edge / 2 : oy + cl.k * cell + cell / 2;
     clues.push(<text key={`${cl.side}${cl.k}`} x={x} y={y} textAnchor="middle" dominantBaseline="central" fontSize={fs} fontWeight={650} className="num"
-      fill={over ? 'var(--error)' : cl.pole === PLUS ? 'var(--mg-plus-ink)' : 'var(--mg-minus-ink)'} opacity={done ? 0.35 : 1} style={{ transition: 'opacity .25s' }}>{cl.want}</text>);
+      fill={over ? 'var(--error)' : cl.pole === PLUS ? 'var(--mg-plus-ink)' : 'var(--mg-minus-ink)'} opacity={done ? 0.5 : 1} style={{ transition: 'opacity .25s' }}>{cl.want}</text>);
   }
   // Corner keys: + counts top and left, − counts bottom and right.
   clues.push(<PoleMark key="kp" x={pad + edge / 2} y={pad + edge / 2} s={edge * 0.7} pole={PLUS} color="var(--mg-plus-ink)" />);
@@ -105,7 +105,7 @@ function Board({ p, st, commit, marks, width, readOnly }: BoardProps<Magnets>) {
 
   return (
     <div className="pz-board" style={{ width: W, padding: 0 }}>
-      <svg className="pz-svg" width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`${R} by ${C} magnets puzzle`}>
+      <svg className="pz-svg" width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="group" aria-label={`${R} by ${C} magnets puzzle`}>
         {tiles}<g pointerEvents="none">{clues}</g>{marksEl}
       </svg>
     </div>

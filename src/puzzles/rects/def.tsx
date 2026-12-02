@@ -127,7 +127,7 @@ function Board({ p, st, commit, marks, width, readOnly }: BoardProps<Rects>) {
   return (
     <div className="pz-board" style={{ width: W, padding: 0 }}>
       <svg ref={svg} className="pz-svg" width={W} height={H} viewBox={`0 0 ${W} ${H}`} onPointerDown={down} onPointerMove={move} onPointerUp={up}
-        onPointerCancel={() => setDrag(null)} role="img" aria-label={`${R} by ${C} rectangles puzzle`} style={{ touchAction: 'none' }}>{els}</svg>
+        onPointerCancel={() => setDrag(null)} role="group" aria-label={`${R} by ${C} rectangles puzzle`} style={{ touchAction: 'none' }}>{els}</svg>
     </div>
   );
 }

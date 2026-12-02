@@ -59,7 +59,7 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<Mo
       for (const j of p.area[i]) { if (st.v[j] === SHADED) shaded++; else if (!st.v[j]) open++; }
       const overCount = shaded > k, done = !open && shaded === k;
       nums.push(<text key={`n${i}`} x={x + cell / 2} y={y + cell / 2 + 1} textAnchor="middle" dominantBaseline="central" fontSize={cell * 0.5} fontWeight={600} className="num"
-        fill={overCount ? 'var(--error)' : v === SHADED ? 'var(--mz-on-ink)' : 'var(--mosaic-ink)'} opacity={done ? 0.35 : 1} style={{ transition: 'opacity .25s' }}>{k}</text>);
+        fill={overCount ? 'var(--error)' : v === SHADED ? 'var(--mz-on-ink)' : 'var(--mosaic-ink)'} opacity={done ? 0.5 : 1} style={{ transition: 'opacity .25s' }}>{k}</text>);
     }
     if (marks.hl.has(i)) over.push(<rect key={`h${i}`} className="hl" x={x + 2} y={y + 2} width={cell - 4} height={cell - 4} rx={cell * 0.16} fill="none" stroke="var(--accent)" strokeWidth={3} />);
     else if (marks.focus.has(i)) over.push(<rect key={`f${i}`} x={x + 1} y={y + 1} width={cell - 2} height={cell - 2} fill="var(--accent)" fillOpacity={0.14} />);
@@ -68,7 +68,7 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<Mo
   return (
     <div className="pz-board" style={{ width: W, padding: 0 }}>
       <svg ref={svg} className="pz-svg" width={W} height={W} viewBox={`0 0 ${W} ${W}`} onPointerDown={down} onPointerMove={move} onPointerUp={up}
-        onPointerCancel={() => { g.current = null; preview(null); }} role="img" aria-label={`${N} by ${N} mosaic puzzle`} style={{ touchAction: 'none' }}>
+        onPointerCancel={() => { g.current = null; preview(null); }} role="group" aria-label={`${N} by ${N} mosaic puzzle`} style={{ touchAction: 'none' }}>
         {tiles}{over}<g pointerEvents="none">{nums}</g>
       </svg>
     </div>

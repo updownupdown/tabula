@@ -94,7 +94,7 @@ function Board({ p, st, commit, marks, width, readOnly, opts }: BoardProps<Cross
   return (
     <>
       <div className="pz-board" style={{ width: W }}>
-        <svg className="pz-svg" width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="grid" aria-label={`${cols} by ${rows} cross sums`}>{els}</svg>
+        <svg className="pz-svg" width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="group" aria-label={`${cols} by ${rows} cross sums`}>{els}</svg>
       </div>
       {!readOnly && <NumPad digits={DIGITS} onDigit={write} onErase={erase} notes={notes} onNotes={() => setNotes((x) => !x)} disabled={sel === null || !p.white[sel]} />}
     </>
