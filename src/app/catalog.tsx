@@ -784,6 +784,24 @@ export const CATALOG: CatalogEntry[] = [
       </svg>
     ),
   },
+  {
+    id: 'int-draughts', origin: { place: 'France and the Netherlands', region: 'Europe', year: 1720 }, family: 'Draughts', name: "International draughts", kind: 'game', tagline: "Flying kings on a 10\u00d710 board.",
+    color: 'var(--intdr)', tint: 'var(--intdr-tint)', inkColor: 'var(--intdr-ink)', ready: true,
+    icon: (
+      <svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true">
+        <rect x="2" y="2" width="36" height="36" rx="8" fill="#f1e3c8" /><g fill="#9a6a45"><rect x="9" y="2" width="7" height="7" /><rect x="23" y="2" width="7" height="7" /><rect x="2" y="9" width="7" height="7" /><rect x="16" y="9" width="7" height="7" /><rect x="30" y="9" width="8" height="7" /><rect x="9" y="16" width="7" height="7" /><rect x="23" y="16" width="7" height="7" /><rect x="2" y="23" width="7" height="7" /><rect x="16" y="23" width="7" height="7" /><rect x="30" y="23" width="8" height="7" /><rect x="9" y="30" width="7" height="8" /><rect x="23" y="30" width="7" height="8" /></g><circle cx="12.5" cy="19.5" r="3" fill="#2a2522" /><circle cx="19.5" cy="26.5" r="3" fill="#f6f1e6" stroke="#b5aa95" strokeWidth="0.8" />
+      </svg>
+    ),
+  },
+  {
+    id: 'turkish', origin: { place: 'Turkey', region: 'Middle East', year: 1700 }, family: 'Draughts', name: "Turkish draughts", kind: 'game', tagline: "Straight moves on a crowded board.",
+    color: 'var(--turk)', tint: 'var(--turk-tint)', inkColor: 'var(--turk-ink)', ready: true,
+    icon: (
+      <svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true">
+        <rect x="2" y="2" width="36" height="36" rx="8" fill="#f4ead6" /><g stroke="#8a6a40" strokeWidth="0.8" opacity="0.6"><path d="M11 2v36M20 2v36M29 2v36M2 11h36M2 20h36M2 29h36" /></g><g fill="#2a2522"><circle cx="6.5" cy="6.5" r="3.2" /><circle cx="15.5" cy="6.5" r="3.2" /><circle cx="24.5" cy="15.5" r="3.2" /></g><g fill="#f6f1e6" stroke="#b5aa95" strokeWidth="0.8"><circle cx="15.5" cy="24.5" r="3.2" /><circle cx="24.5" cy="33.5" r="3.2" /><circle cx="33.5" cy="24.5" r="3.2" /></g>
+      </svg>
+    ),
+  },
 ];
 
 export const PUZZLE_FAMILIES = ['Placement', 'Shading', 'Deduction', 'Loops and lines', 'Numbers', 'Regions'];
