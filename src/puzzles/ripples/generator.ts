@@ -1,0 +1,87 @@
+import { makeRng, shuffle } from '../../engine/rng';
+import { countSolutions, grade, load, RipplesData } from './engine';
+
+function partition(R: number, C: number, rnd: () => number): number[] | null {
+  const n = R * C;
+  const region = new Array(n).fill(-1);
+  const nb = (i: number) => {
+    const r = Math.floor(i / C), c = i % C, o: number[] = [];
+    if (r > 0) o.push(i - C); if (r < R - 1) o.push(i + C); if (c > 0) o.push(i - 1); if (c < C - 1) o.push(i + 1);
+    return o;
+  };
+  let g = 0;
+  for (const start of shuffle(Array.from({ length: n }, (_, k) => k), rnd)) {
+    if (region[start] >= 0) continue;
+    const roll = rnd();
+    const want = roll < 0.06 ? 2 : roll < 0.2 ? 3 : roll < 0.5 ? 4 : 5;
+    const cells = [start];
+    region[start] = g;
+    while (cells.length < want) {
+      const opts = shuffle(cells.flatMap(nb).filter((j) => region[j] < 0), rnd);
+      if (!opts.length) break;
+      region[opts[0]] = g;
+      cells.push(opts[0]);
+    }
+    g++;
+  }
+  // Merge single cells into a small neighbour where possible.
+  const size = (k: number) => region.filter((x) => x === k).length;
+  for (let i = 0; i < n; i++) {
+    if (size(region[i]) !== 1) continue;
+    const opts = nb(i).filter((j) => size(region[j]) < 5);
+    if (opts.length && rnd() < 0.8) region[i] = region[opts[0]];
+  }
+  // Renumber.
+  const map = new Map<number, number>();
+  return region.map((x) => { if (!map.has(x)) map.set(x, map.size); return map.get(x)!; });
+}
+
+function fill(R: number, C: number, region: number[], rnd: () => number): number[] | null {
+  const n = R * C;
+  const v = new Array(n).fill(0);
+  const sizes = new Map<number, number>();
+  for (const g of region) sizes.set(g, (sizes.get(g) ?? 0) + 1);
+  const near = (i: number, d: number) => {
+    const r = Math.floor(i / C), c = i % C, out: number[] = [];
+    for (let k = 1; k <= d; k++) for (const [rr, cc] of [[r - k, c], [r + k, c], [r, c - k], [r, c + k]]) if (rr >= 0 && cc >= 0 && rr < R && cc < C) out.push(rr * C + cc);
+    return out;
+  };
+  let nodes = 0;
+  const rec = (i: number): boolean => {
+    if (i === n) return true;
+    if (++nodes > 200000) return false;
+    for (const d of shuffle(Array.from({ length: sizes.get(region[i])! }, (_, k) => k + 1), rnd)) {
+      if (near(i, d).some((j) => v[j] === d)) continue;
+      if (region.some((g, j) => g === region[i] && v[j] === d)) continue;
+      v[i] = d;
+      if (rec(i + 1)) return true;
+      v[i] = 0;
+    }
+    return false;
+  };
+  return rec(0) ? v : null;
+}
+
+export function generate(R: number, C: number, seed: number, maxTier: number) {
+  const rnd = makeRng(seed);
+  for (let attempt = 0; attempt < 20; attempt++) {
+    const region = partition(R, C, rnd);
+    if (!region) continue;
+    const sol = fill(R, C, region, rnd);
+    if (!sol) continue;
+    const d: RipplesData = { rows: R, cols: C, region, givens: sol.slice() };
+    // Take away givens while the answer stays unique and easy enough.
+    for (const i of shuffle(Array.from({ length: R * C }, (_, k) => k), rnd)) {
+      const keep = d.givens[i];
+      d.givens[i] = 0;
+      const p = load(d);
+      if (countSolutions(p) !== 1) { d.givens[i] = keep; continue; }
+      if (maxTier < 5) { const t = grade(p).tier; if (!t || t > maxTier) { d.givens[i] = keep; continue; } }
+    }
+    const p = load(d);
+    const g = grade(p);
+    if (!g.tier) continue;
+    return { d, sol, tier: g.tier, steps: g.steps, givens: d.givens.filter(Boolean).length };
+  }
+  return null;
+}

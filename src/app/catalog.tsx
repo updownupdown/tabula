@@ -649,6 +649,24 @@ export const CATALOG: CatalogEntry[] = [
       </svg>
     ),
   },
+  {
+    id: 'between', origin: { place: 'Europe', region: 'Europe', year: 2015 }, family: 'Numbers', name: "Between", kind: 'puzzle', tagline: "Sum the digits between the 1 and the biggest.",
+    color: 'var(--between)', tint: 'var(--between-tint)', inkColor: 'var(--between-ink)', ready: true,
+    icon: (
+      <svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true">
+        <rect x="3" y="3" width="34" height="34" rx="9" fill="#f3ece0" /><rect x="13" y="14" width="14" height="12" rx="3" fill="#f1dcb9" /><rect x="6" y="15" width="7" height="10" rx="2" fill="#ffffff" /><rect x="27" y="15" width="7" height="10" rx="2" fill="#ffffff" /><text x="9.5" y="20.5" textAnchor="middle" dominantBaseline="central" fontSize="6.5" fontWeight="700" fill="#a35d12">1</text><text x="30.5" y="20.5" textAnchor="middle" dominantBaseline="central" fontSize="6.5" fontWeight="700" fill="#a35d12">5</text><text x="16.5" y="20.5" textAnchor="middle" dominantBaseline="central" fontSize="6.5" fontWeight="600" fill="#3a2a1a">3</text><text x="23.5" y="20.5" textAnchor="middle" dominantBaseline="central" fontSize="6.5" fontWeight="600" fill="#3a2a1a">2</text><text x="20" y="9.5" textAnchor="middle" dominantBaseline="central" fontSize="7" fontWeight="700" fill="#7a4510">5</text>
+      </svg>
+    ),
+  },
+  {
+    id: 'ripples', origin: { place: 'Japan', region: 'Asia', year: 1998 }, family: 'Numbers', name: "Ripples", kind: 'puzzle', tagline: "Equal digits keep that many cells apart.",
+    color: 'var(--ripples)', tint: 'var(--ripples-tint)', inkColor: 'var(--ripples-ink)', ready: true,
+    icon: (
+      <svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true">
+        <rect x="3" y="3" width="34" height="34" rx="9" fill="#e6eef6" /><circle cx="12" cy="20" r="13" fill="none" stroke="#2f78b0" strokeOpacity=".18" strokeWidth="2" /><circle cx="12" cy="20" r="8.5" fill="none" stroke="#2f78b0" strokeOpacity=".3" strokeWidth="2" /><rect x="6" y="14" width="12" height="12" rx="3" fill="#ffffff" /><text x="12" y="20.5" textAnchor="middle" dominantBaseline="central" fontSize="8" fontWeight="700" fill="#2f78b0">2</text><rect x="25" y="14" width="10" height="12" rx="3" fill="#ffffff" /><text x="30" y="20.5" textAnchor="middle" dominantBaseline="central" fontSize="8" fontWeight="700" fill="#2f78b0">2</text>
+      </svg>
+    ),
+  },
 ];
 
 export const PUZZLE_FAMILIES = ['Placement', 'Shading', 'Deduction', 'Loops and lines', 'Numbers', 'Regions'];
