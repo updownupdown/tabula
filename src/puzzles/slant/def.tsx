@@ -1,5 +1,5 @@
 import { useMemo, useRef } from 'react';
-import { BoardProps, cloneSt, PuzzleDef } from '../kit';
+import { BoardProps, cloneSt, PuzzleDef, cyc3 } from '../kit';
 import { lazyPack } from '../lazyPack';
 import { BACK, deductions, FWD, load, loopCells, Slant, SlantData, TECHNIQUES, touching } from './engine';
 import { fill } from './generator';
@@ -29,7 +29,7 @@ function Board({ p, st, commit, marks, width, readOnly }: BoardProps<Slant>) {
     down.current = -1;
     if (i < 0 || cellAt(e) !== i) return;
     const next = cloneSt(st);
-    next.v[i] = st.v[i] === 0 ? BACK : st.v[i] === BACK ? FWD : 0;
+    next.v[i] = cyc3(st.v[i], BACK, FWD);
     commit(next, next.v[i] ? 'place' : 'soft');
   };
 

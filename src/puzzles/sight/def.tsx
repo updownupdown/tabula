@@ -1,6 +1,6 @@
 import { useRef } from 'react';
 import { haptic } from '../../app/sound';
-import { BoardProps, cloneSt, PuzzleDef } from '../kit';
+import { BoardProps, cloneSt, PuzzleDef, holdMs } from '../kit';
 import { lazyPack } from '../lazyPack';
 import { deductions, load, SHADED, Sight, SightData, TECHNIQUES, WHITE } from './engine';
 
@@ -40,7 +40,7 @@ function Board({ p, st, commit, marks, width, readOnly }: BoardProps<Sight>) {
       next.v[i] = st.v[i] === WHITE ? 0 : WHITE;
       haptic(15);
       commit(next, 'soft');
-    }, 420);
+    }, holdMs(420));
     g.current = cur;
   };
   const up = (e: React.PointerEvent) => {

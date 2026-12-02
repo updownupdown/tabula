@@ -1,5 +1,5 @@
 import { useRef, type ReactElement } from 'react';
-import { BoardProps, cloneSt, PuzzleDef, St } from '../kit';
+import { BoardProps, cloneSt, PuzzleDef, St, cyc3 } from '../kit';
 import { lazyPack } from '../lazyPack';
 import { deductions, EMPTY, load, SHADED, SHAPES, shapeKey, Statues, StatuesData, TECHNIQUES } from './engine';
 
@@ -43,7 +43,7 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<St
     const c = Math.floor(x / cell), rr = Math.floor(y / cell);
     return c < 0 || rr < 0 || c >= N || rr >= N ? -1 : rr * N + c;
   };
-  const cycle = (v: number) => (v === 0 ? SHADED : v === SHADED ? EMPTY : 0);
+  const cycle = (v: number) => cyc3(v, SHADED, EMPTY);
   const down = (e: React.PointerEvent) => {
     if (readOnly) return;
     const i = cellAt(e);

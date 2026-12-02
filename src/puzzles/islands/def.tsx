@@ -1,5 +1,5 @@
 import { useRef } from 'react';
-import { BoardProps, cloneSt, PuzzleDef, St } from '../kit';
+import { BoardProps, cloneSt, PuzzleDef, St, cyc3 } from '../kit';
 import { lazyPack } from '../lazyPack';
 import { deductions, Islands, IslandsData, LAND, load, SEA, TECHNIQUES } from './engine';
 
@@ -25,7 +25,7 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<Is
     if (i < 0 || p.clues[i]) return;
     (e.target as Element).setPointerCapture?.(e.pointerId);
     const next = cloneSt(st);
-    const val = st.v[i] === 0 ? SEA : st.v[i] === SEA ? LAND : 0;
+    const val = cyc3(st.v[i], SEA, LAND);
     next.v[i] = val;
     g.current = { start: i, val, painting: false, next };
     preview(cloneSt(next));

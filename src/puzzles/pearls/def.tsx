@@ -1,5 +1,5 @@
 import { useRef } from 'react';
-import { BoardProps, cloneSt, PuzzleDef, St } from '../kit';
+import { BoardProps, cloneSt, PuzzleDef, St, cyc3 } from '../kit';
 import { lazyPack } from '../lazyPack';
 import { BLACK, deductions, isSolved, load, Pearls, PearlsData, TECHNIQUES } from './engine';
 
@@ -68,7 +68,7 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<Pe
     const edge = nearestEdge(x, y);
     if (edge < 0) return;
     const next = cloneSt(st);
-    next.v[edge] = (st.v[edge] + 1) % 3;
+    next.v[edge] = cyc3(st.v[edge], 1, 2);
     commit(next, next.v[edge] === 1 ? 'place' : 'soft');
   };
 

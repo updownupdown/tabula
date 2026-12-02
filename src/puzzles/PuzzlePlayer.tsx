@@ -7,7 +7,9 @@ import { ResultCard, useWinFlip } from '../app/win';
 import { getData, knows, noteUse, record, setRecord, update, useData } from '../app/store';
 import { Confirm, Modal } from '../app/Settings';
 import { haptic, sound } from '../app/sound';
-import { cloneSt, dec, Deduction, enc, Marks, optsFor, PuzzleDef, sameSt, St } from './kit';
+import { cloneSt, dec, Deduction, deferAltUp, enc, Marks, optsFor, press, PuzzleDef, sameSt, St } from './kit';
+import { useShortcuts } from '../app/keys';
+import { ComputerTips } from '../app/ComputerTips';
 
 export const MASTERY = 3;
 
@@ -213,6 +215,15 @@ function Game({ def, n }: { def: PuzzleDef<any, any>; n: number }) {
     commit(next, 'soft', true);
   };
 
+  useShortcuts({
+    undo: () => { if (!hint && !solved) undo(); },
+    redo: () => { if (!hint && !solved) redo(); },
+    hint: () => { if (!hint && !solved && !modal) openHint(); },
+    check: () => { if (!hint && !solved && !modal) check(); },
+    escape: () => { if (modal) setModal(null); else if (hint) setHint(null); },
+    help: () => setModal('rules'),
+  });
+
   const width = useWidth();
   const marks: Marks = { hl: new Set(), focus: new Set(), wrong };
   if (hint?.kind === 'mistake') hint.cells.forEach((i) => marks.hl.add(i));
@@ -240,7 +251,13 @@ function Game({ def, n }: { def: PuzzleDef<any, any>; n: number }) {
 
       <div className="board-wrap" style={{ flexDirection: 'column' }}>
         {!solved && count && <div className="pz-count num">{count}</div>}
-        <div ref={boardRef} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+        <div ref={boardRef} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}
+          // A right-click or Shift-click is the board's other mark (see press in kit).
+          onPointerDownCapture={(ev) => { press.alt = ev.button === 2 || ev.shiftKey; }}
+          onPointerUpCapture={(ev) => deferAltUp(ev)}
+          onPointerUp={(ev) => { if ((ev.nativeEvent as PointerEvent & { again?: boolean }).again || !press.alt) setTimeout(() => { press.alt = false; }); }}
+          onPointerCancel={() => { press.alt = false; }}
+          onContextMenu={(ev) => ev.preventDefault()}>
           <Board p={p} st={shown} commit={commit} preview={setPreview} marks={marks} width={avail} readOnly={!!hint || solved} opts={opts} />
         </div>
       </div>
@@ -267,7 +284,7 @@ function Game({ def, n }: { def: PuzzleDef<any, any>; n: number }) {
       )}
 
       {hint && <HintPanel def={def} hint={hint} setStage={(s) => setHint({ ...hint, stage: s })} onApply={applyHint} onClose={() => setHint(null)} />}
-      {modal === 'rules' && <Modal onClose={() => setModal(null)} title={`How to play ${def.name}`}><PuzzleDemo def={def} /><def.Rules /></Modal>}
+      {modal === 'rules' && <Modal onClose={() => setModal(null)} title={`How to play ${def.name}`}><PuzzleDemo def={def} /><def.Rules /><ComputerTips kind="puzzle" /></Modal>}
       {modal === 'reset' && <Confirm title="Start over?" body="This clears everything on the board and restarts the timer. You can still undo it." yes="Start over" onYes={reset} onClose={() => setModal(null)} />}
     </main>
   );

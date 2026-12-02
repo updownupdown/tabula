@@ -1,5 +1,5 @@
 import { useId, useRef, useState } from 'react';
-import { BoardProps, cloneSt, PuzzleDef, St } from '../kit';
+import { BoardProps, cloneSt, PuzzleDef, St, holdMs } from '../kit';
 import { lazyPack } from '../lazyPack';
 import { haptic } from '../../app/sound';
 import { clueOf, cluesOf, ColourNono, ColourNonoData, deductions, lineIdx, Run, TECHNIQUES, X } from './engine';
@@ -70,7 +70,7 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<Co
       next.v[i] = st.v[i] === other ? 0 : other;
       haptic(15);
       commit(next, other !== X && next.v[i] ? 'place' : 'soft');
-    }, 420);
+    }, holdMs(420));
     drag.current = d;
     setFocus(i);
     preview(apply(st, [i], mode, paint));

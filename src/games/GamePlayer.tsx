@@ -8,6 +8,8 @@ import { gameRecord, getData, setGame } from '../app/store';
 import { LEVEL_COLOURS } from '../app/GameHome';
 import { chooseMove, GameDef, LEVELS, rollDice, Side } from './kit';
 import { ENGINES } from './engines';
+import { useShortcuts } from '../app/keys';
+import { ComputerTips } from '../app/ComputerTips';
 
 let worker: Worker | null | undefined;
 let seq = 0;
@@ -167,6 +169,12 @@ function Match({ def, level }: { def: GameDef<any, any>; level: number }) {
     setHist(hist.slice(0, k + 1));
     setMoves(moves.slice(0, k));
   };
+  useShortcuts({
+    undo: () => { if (canUndo && !modal) undo(); },
+    escape: () => setModal(null),
+    help: () => setModal('rules'),
+    roll: () => { if (!modal) roll(); },
+  });
   const canUndo = !thinking && hist.slice(0, -1).some((h) => def.turn(h) === you && !def.chance?.(h)) && !over;
   const newGame = () => {
     recorded.current = false;
@@ -234,7 +242,7 @@ function Match({ def, level }: { def: GameDef<any, any>; level: number }) {
           <button className="tool" onClick={() => setModal('rules')}><Help />Rules</button>
         </div>
       )}
-      {modal === 'rules' && <Modal onClose={() => setModal(null)} title={`How to play ${def.name}`}><GameDemo def={def} /><def.Rules /></Modal>}
+      {modal === 'rules' && <Modal onClose={() => setModal(null)} title={`How to play ${def.name}`}><GameDemo def={def} /><def.Rules /><ComputerTips kind="game" /></Modal>}
     </main>
   );
 }

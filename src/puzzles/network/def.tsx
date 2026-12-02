@@ -1,5 +1,5 @@
 import { useRef, type ReactElement } from 'react';
-import { BoardProps, cloneSt, PuzzleDef } from '../kit';
+import { BoardProps, cloneSt, PuzzleDef, press } from '../kit';
 import { lazyPack } from '../lazyPack';
 import { deductions, lit, load, Network, NetworkData, TECHNIQUES, turn } from './engine';
 
@@ -36,7 +36,7 @@ function Board({ p, st, commit, marks, width, readOnly }: BoardProps<Network>) {
   const tap = (i: number) => {
     if (readOnly || p.locked[i]) return;
     const next = cloneSt(st);
-    next.v[i] = (st.v[i] + 1) & 3;
+    next.v[i] = (st.v[i] + (press.alt ? 3 : 1)) & 3;
     commit(next, 'place');
   };
 
