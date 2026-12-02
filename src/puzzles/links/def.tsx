@@ -1,0 +1,209 @@
+import { useRef, type ReactElement } from 'react';
+import { BoardProps, cloneSt, PuzzleDef, St } from '../kit';
+import { lazyPack } from '../lazyPack';
+import { colours, deductions, Links, LinksData, linked, load, need, TECHNIQUES } from './engine';
+
+const pack = lazyPack<LinksData>('links', () => import('../../packs/links.json'));
+const HUES = 12;
+const hue = (k: number) => `var(--lk-${((k - 1) % HUES) + 1})`;
+
+/** The edge between two neighbouring cells, or -1. */
+function edgeOf(p: Links, a: number, b: number) {
+  return p.around[a].find((k) => p.edge[k][0] === b || p.edge[k][1] === b) ?? -1;
+}
+
+/** Draw a step from a to b, freeing room in either cell if it is already full. */
+function step(p: Links, v: Uint8Array, a: number, b: number, keep: number) {
+  const k = edgeOf(p, a, b);
+  if (k < 0 || v[k]) return;
+  v[k] = 1;
+  for (const [cell, spare] of [[b, k], [a, keep]] as const) {
+    let on = p.around[cell].filter((x) => v[x]).length;
+    // Drawing through a full cell reroutes it: older lines there give way.
+    for (const x of p.around[cell]) {
+      if (on <= need(p, cell)) break;
+      if (v[x] && x !== k && x !== spare) { v[x] = 0; on--; }
+    }
+  }
+}
+
+function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<Links>) {
+  const N = p.size, E = p.edge.length;
+  const pad = 5;
+  const cell = Math.min(54, (width - pad * 2) / N);
+  const W = N * cell + pad * 2;
+  const svg = useRef<SVGSVGElement>(null);
+  const g = useRef<{ trail: number[]; next: St; moved: boolean } | null>(null);
+
+  const cellAt = (e: React.PointerEvent) => {
+    const r = svg.current!.getBoundingClientRect();
+    const x = ((e.clientX - r.left) * W) / r.width - pad, y = ((e.clientY - r.top) * W) / r.height - pad;
+    const c = Math.floor(x / cell), rr = Math.floor(y / cell);
+    return c < 0 || rr < 0 || c >= N || rr >= N ? -1 : rr * N + c;
+  };
+  const down = (e: React.PointerEvent) => {
+    if (readOnly) return;
+    const i = cellAt(e);
+    if (i < 0) return;
+    (e.target as Element).setPointerCapture?.(e.pointerId);
+    g.current = { trail: [i], next: cloneSt(st), moved: false };
+  };
+  const move = (e: React.PointerEvent) => {
+    const cur = g.current;
+    if (!cur) return;
+    let i = cellAt(e);
+    if (i < 0) return;
+    let last = cur.trail[cur.trail.length - 1];
+    // A fast finger can skip cells: walk there one side-step at a time.
+    for (let guard = 0; i !== last && guard < 2 * N; guard++) {
+      const lr = Math.floor(last / N), lc = last % N, r = Math.floor(i / N), c = i % N;
+      const b = r !== lr && Math.abs(r - lr) >= Math.abs(c - lc) ? last + Math.sign(r - lr) * N : last + Math.sign(c - lc);
+      const prev = cur.trail[cur.trail.length - 2];
+      const k = edgeOf(p, last, b);
+      if (b === prev && k >= 0 && cur.next.v[k]) {
+        // Going back the way we came rubs the line out.
+        cur.next.v[k] = 0;
+        cur.trail.pop();
+      } else {
+        const keep = prev !== undefined ? edgeOf(p, prev, last) : -1;
+        step(p, cur.next.v, last, b, keep);
+        cur.trail.push(b);
+      }
+      cur.moved = true;
+      last = cur.trail[cur.trail.length - 1];
+      i = cellAt(e);
+    }
+    preview(cloneSt(cur.next));
+  };
+  const up = () => {
+    const cur = g.current;
+    g.current = null;
+    if (!cur) return;
+    if (!cur.moved) {
+      // A tap clears the lines through that cell.
+      const i = cur.trail[0];
+      if (!p.around[i].some((k) => st.v[k])) return preview(null);
+      for (const k of p.around[i]) cur.next.v[k] = 0;
+      return commit(cur.next, 'soft');
+    }
+    commit(cur.next, 'place');
+  };
+
+  const col = colours(p, st.v);
+  const centre = (i: number) => ({ x: pad + (i % N) * cell + cell / 2, y: pad + Math.floor(i / N) * cell + cell / 2 });
+  const tiles: ReactElement[] = [], lines: ReactElement[] = [], over: ReactElement[] = [], dots: ReactElement[] = [];
+  for (let i = 0; i < N * N; i++) {
+    const x = pad + (i % N) * cell, y = pad + Math.floor(i / N) * cell;
+    const tint = col[i] ? `color-mix(in srgb, ${hue(col[i])} 16%, var(--lk-tile))` : 'var(--lk-tile)';
+    tiles.push(<rect key={`b${i}`} x={x + 1.5} y={y + 1.5} width={cell - 3} height={cell - 3} rx={cell * 0.18} fill={tint} style={{ transition: 'fill .2s' }} />);
+    if (marks.focus.has(E + i)) over.push(<rect key={`f${i}`} x={x + 2.5} y={y + 2.5} width={cell - 5} height={cell - 5} rx={cell * 0.16} fill="none" stroke="var(--accent)" strokeOpacity={0.55} strokeWidth={2} strokeDasharray="4 4" />);
+    const k = p.ends[i];
+    if (k) {
+      const { x: cx, y: cy } = centre(i);
+      dots.push(<g key={`e${i}`}>
+        <circle cx={cx} cy={cy} r={cell * 0.33} fill={hue(k)} />
+        <text x={cx} y={cy + 1} textAnchor="middle" dominantBaseline="central" fontSize={cell * 0.36} fontWeight={700} fill="var(--lk-on)" className="num">{k}</text>
+      </g>);
+    }
+  }
+  p.edge.forEach(([a, b], k) => {
+    const A = centre(a), B = centre(b);
+    if (st.v[k]) {
+      const c = col[a] || col[b];
+      lines.push(<line key={`l${k}`} x1={A.x} y1={A.y} x2={B.x} y2={B.y} stroke={marks.wrong.has(k) ? 'var(--error)' : c ? hue(c) : 'var(--lk-loose)'} strokeWidth={cell * 0.26} strokeLinecap="round" />);
+    }
+    if (marks.hl.has(k)) over.push(<line key={`h${k}`} className="hl" x1={A.x} y1={A.y} x2={B.x} y2={B.y} stroke="var(--accent)" strokeWidth={cell * 0.12} strokeLinecap="round" strokeDasharray={`${cell * 0.12} ${cell * 0.18}`} />);
+  });
+
+  return (
+    <div className="pz-board" style={{ width: W, padding: 0 }}>
+      <svg ref={svg} className="pz-svg" width={W} height={W} viewBox={`0 0 ${W} ${W}`} onPointerDown={down} onPointerMove={move} onPointerUp={up}
+        onPointerCancel={() => { g.current = null; preview(null); }} role="img" aria-label={`${N} by ${N} links puzzle`} style={{ touchAction: 'none' }}>
+        {tiles}{lines}<g pointerEvents="none">{dots}{over}</g>
+      </svg>
+    </div>
+  );
+}
+
+function Mini({ rows, paths }: { rows: string[]; paths: [number, number][][] }) {
+  const s = 9, R = rows.length, C = rows[0].length;
+  return (
+    <svg width={C * s} height={R * s} viewBox={`0 0 ${C * s} ${R * s}`} aria-hidden="true">
+      {rows.flatMap((row, r) => [...row].map((_, c) => <rect key={`${r}${c}`} x={c * s + 0.5} y={r * s + 0.5} width={s - 1} height={s - 1} rx="2" fill="var(--lk-tile)" />))}
+      {paths.map((pa, k) => <polyline key={k} points={pa.map(([r, c]) => `${c * s + s / 2},${r * s + s / 2}`).join(' ')} fill="none" stroke={hue(k + 1)} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />)}
+      {rows.flatMap((row, r) => [...row].map((ch, c) => (ch !== '.' ? <circle key={`d${r}${c}`} cx={c * s + s / 2} cy={r * s + s / 2} r="3" fill={hue(+ch)} /> : null)))}
+    </svg>
+  );
+}
+
+function Rules() {
+  return (
+    <div className="rules">
+      <ul>
+        <li><span className="ic"><Mini rows={['1..', '..1', '...']} paths={[[[0, 0], [0, 1], [0, 2], [1, 2]]]} /></span>Join each pair of matching numbers with one line, moving from cell to cell side to side.</li>
+        <li><span className="ic"><Mini rows={['1.1', '2.2']} paths={[[[0, 0], [0, 1], [0, 2]], [[1, 0], [1, 1], [1, 2]]]} /></span>Lines never cross, branch or share a cell.</li>
+        <li><span className="ic"><Mini rows={['12.', '.2.', '..1']} paths={[[[0, 0], [1, 0], [2, 0], [2, 1], [2, 2]], [[0, 1], [0, 2], [1, 2], [1, 1]]]} /></span>Together the lines fill every cell of the grid.</li>
+      </ul>
+      <h3>Good to know</h3>
+      <p>Cells take on a pair's colour once a line joins them to its number. Every puzzle has one answer, reached by logic alone.</p>
+      <h3>Controls</h3>
+      <p>Drag from cell to cell to draw a line. Go back the way you came to rub it out. Drawing through a cell that already has its lines reroutes it. Tap a cell to clear the lines through it.</p>
+    </div>
+  );
+}
+
+function About() {
+  return (
+    <>
+      <p>Joining pairs of numbers with lines is an old pencil puzzle, printed in newspapers in the early 1900s and later a favourite of Japanese puzzle magazines. Phone games that ask you to fill every cell made it famous again.</p>
+      <p>Corners and edges are the best place to start: a cell with only two open sides has to use both. Long, winding lines are often forced to hug the walls.</p>
+    </>
+  );
+}
+
+function Art() {
+  const s = 40, N = 5, ox = (366 - N * s) / 2, oy = 14;
+  const paths: [number, number][][] = [
+    [[0, 0], [0, 1], [0, 2], [0, 3], [0, 4], [1, 4], [2, 4]],
+    [[1, 0], [2, 0], [3, 0], [4, 0], [4, 1], [4, 2]],
+    [[1, 1], [1, 2], [1, 3], [2, 3], [3, 3], [3, 4], [4, 4], [4, 3]],
+    [[2, 1], [2, 2], [3, 2], [3, 1]],
+  ];
+  return (
+    <svg viewBox="0 0 366 300" preserveAspectRatio="xMidYMin slice" aria-hidden="true">
+      <rect width="366" height="300" fill="var(--links-sky)" />
+      {Array.from({ length: N * N }, (_, i) => <rect key={i} x={ox + (i % N) * s + 2} y={oy + Math.floor(i / N) * s + 2} width={s - 4} height={s - 4} rx="9" fill="var(--lk-tile)" />)}
+      {paths.map((pa, k) => <polyline key={k} points={pa.map(([r, c]) => `${ox + c * s + s / 2},${oy + r * s + s / 2}`).join(' ')} fill="none" stroke={hue(k + 1)} strokeWidth="11" strokeLinecap="round" strokeLinejoin="round" />)}
+      {paths.flatMap((pa, k) => [pa[0], pa[pa.length - 1]].map(([r, c], j) => (
+        <g key={`${k}-${j}`}>
+          <circle cx={ox + c * s + s / 2} cy={oy + r * s + s / 2} r="13" fill={hue(k + 1)} />
+          <text x={ox + c * s + s / 2} y={oy + r * s + s / 2 + 5} textAnchor="middle" fontSize="14" fontWeight="700" fill="var(--lk-on)" style={{ fontFamily: 'var(--font)' }}>{k + 1}</text>
+        </g>
+      )))}
+    </svg>
+  );
+}
+
+export const links: PuzzleDef<LinksData, Links> = {
+  id: 'links',
+  name: 'Links',
+  pack,
+  load: (e) => load(e.d),
+  sizeLabel: (p) => `${p.size}×${p.size}`,
+  count: (p, st) => `${linked(p, st.v)} of ${p.pairs} pairs linked`,
+  empty: (p) => ({ v: new Uint8Array(p.edge.length) }),
+  wrong: (_p, st, sol) => { const w: number[] = []; st.v.forEach((x, k) => { if (x && !sol[k]) w.push(k); }); return w; },
+  solved: (_p, st, sol) => st.v.every((x, k) => !!x === !!sol[k]),
+  finish: (_p, _st, sol) => ({ v: Uint8Array.from(sol) }),
+  deductions: (p, st) => deductions(p, st.v),
+  creditMax: 8,
+  techniques: TECHNIQUES,
+  Board,
+  Rules,
+  About,
+  Art,
+  theme: { accent: 'var(--links)', tint: 'var(--links-tint)', ink: 'var(--links-ink)', sky: 'var(--links-sky)', fade: 'var(--links-fade)' },
+  kicker: 'Newspapers · 1900s',
+  intro: 'Join each pair of matching numbers with a line. Lines never cross, and together they fill every cell.',
+  howTo: 'Drag from cell to cell to draw. Go back to rub out.',
+};
