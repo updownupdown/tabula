@@ -105,15 +105,18 @@ export interface PuzzleDef<D, P> {
 }
 
 export const enc = (st: St) => {
-  const v = Array.from(st.v, (x) => x.toString(36)).join('');
+  // One base-36 digit per cell; boards with values of 36 or more (paths, links) use a separated form.
+  const big = st.v.some((x) => x >= 36);
+  const v = big ? '~' + Array.from(st.v, (x) => x.toString(36)).join('.') : Array.from(st.v, (x) => x.toString(36)).join('');
   if (!st.notes || !st.notes.some((x) => x)) return v;
   return v + '|' + Array.from(st.notes, (x) => x.toString(36)).join(',');
 };
 
 export function dec(s: string, len: number, withNotes: boolean): St | null {
   const [a, b] = s.split('|');
-  if (a.length !== len) return null;
-  const v = Uint8Array.from(a, (c) => parseInt(c, 36));
+  const cells = a.startsWith('~') ? a.slice(1).split('.') : [...a];
+  if (cells.length !== len) return null;
+  const v = Uint8Array.from(cells, (c) => parseInt(c, 36));
   let notes: Uint16Array<ArrayBuffer> | undefined;
   if (withNotes) {
     notes = new Uint16Array(len);

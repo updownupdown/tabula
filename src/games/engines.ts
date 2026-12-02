@@ -37,7 +37,7 @@ import * as mancala from './mancala/rules';
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = Engine<any, any>;
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-const e = (r: any): Any => ({ initial: r.initial, moves: r.moves, play: r.play, outcome: r.outcome, evaluate: r.evaluate, order: r.order, candidates: r.candidates, turn: r.turn ?? ((s: { turn: 0 | 1 }) => s.turn) });
+const e = (r: any): Any => ({ initial: r.initial, moves: r.moves, play: r.play, outcome: r.outcome, evaluate: r.evaluate, order: r.order, candidates: r.candidates, chance: r.chance, turn: r.turn ?? ((s: { turn: 0 | 1 }) => s.turn) });
 
 export const ENGINES: Record<string, Any> = {
   oware: e(oware),
