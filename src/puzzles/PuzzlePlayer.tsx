@@ -1,5 +1,5 @@
 import { PuzzleDemo } from '../app/Demo';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Back, Bulb, Check, Help, Redo, Reset, Undo } from '../app/icons';
 import { HelpLine } from '../app/HelpLine';
 import { PlayHeader, PuzzleTitle } from '../app/PlayHeader';
@@ -8,9 +8,13 @@ import { getData, knows, noteUse, record, setRecord, update, useData } from '../
 import { Confirm, Modal } from '../app/Settings';
 import { haptic, sound } from '../app/sound';
 import { cloneSt, dec, Deduction, deferAltUp, enc, Marks, optsFor, press, PuzzleDef, sameSt, St } from './kit';
+import { cellPx, makeHover } from '../app/hover';
 import { BigCtx, playLayout, useViewport } from '../app/layout';
 import { useShortcuts } from '../app/keys';
 import { ComputerTips } from '../app/ComputerTips';
+
+/** Boards drawn on lines and edges, where a cell outline would mislead. */
+const LINE_BOARDS = new Set(['loop', 'pearls', 'tracks', 'links', 'bridges', 'detour', 'signpost', 'numpath', 'rects', 'dominoes']);
 
 export const MASTERY = 3;
 
@@ -223,8 +227,29 @@ function Game({ def, n }: { def: PuzzleDef<any, any>; n: number }) {
     if (hint.stage >= 1) hint.d.focus.forEach((i) => marks.focus.add(i));
   }
   const Board = def.Board;
-  const avail = lay.width;
+  // Zoom for boards whose cells are too small to hit reliably (under 30 px on a phone).
+  const [zoom, setZoom] = useState(false);
+  const [small, setSmall] = useState(false);
+  const port = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    if (zoom || !boardRef.current) return;
+    const px = cellPx(boardRef.current);
+    setSmall(px !== null && px < 30);
+  });
+  const ZOOM = 2;
+  const avail = zoom ? lay.width * ZOOM : lay.width;
+  const pan = (dx: number, dy: number) => {
+    const el = port.current;
+    if (el) el.scrollBy({ left: dx * el.clientWidth * 0.5, top: dy * el.clientHeight * 0.5, behavior: 'smooth' });
+  };
   const boardRef = useRef<HTMLDivElement>(null);
+  const hover = useRef<ReturnType<typeof makeHover> | null>(null);
+  useEffect(() => {
+    if (!boardRef.current) return;
+    const h = makeHover(boardRef.current, LINE_BOARDS.has(def.id));
+    hover.current = h;
+    return () => { boardRef.current?.querySelector('.hover-ring')?.remove(); hover.current = null; };
+  }, [def.id]);
   const count = def.count?.(p, shown);
   const cardRef = useRef<HTMLElement>(null);
   useWinFlip(solved, boardRef, cardRef);
@@ -242,16 +267,26 @@ function Game({ def, n }: { def: PuzzleDef<any, any>; n: number }) {
 
       <div className="board-wrap" style={{ flexDirection: 'column' }}>
         {!solved && count && <div className="pz-count num">{count}</div>}
-        <div ref={boardRef} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }} role="group" aria-label={`${def.name} board`}
+        <div ref={boardRef} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', position: 'relative' }}
+          onPointerMove={(ev) => { if (ev.pointerType === 'mouse') { if (hint || solved) hover.current?.hide(); else hover.current?.move(ev); } }}
+          onPointerLeave={() => hover.current?.hide()} role="group" aria-label={`${def.name} board`}
           // A right-click or Shift-click is the board's other mark (see press in kit).
           onPointerDownCapture={(ev) => { press.alt = ev.button === 2 || ev.shiftKey; }}
           onPointerUpCapture={(ev) => deferAltUp(ev)}
           onPointerUp={(ev) => { if ((ev.nativeEvent as PointerEvent & { again?: boolean }).again || !press.alt) setTimeout(() => { press.alt = false; }); }}
           onPointerCancel={() => { press.alt = false; }}
           onContextMenu={(ev) => ev.preventDefault()}>
-          <BigCtx.Provider value={lay.big}>
-            <Board p={p} st={shown} commit={commit} preview={setPreview} marks={marks} width={avail} readOnly={!!hint || solved} opts={opts} />
-          </BigCtx.Provider>
+          {zoom ? (
+            <div ref={port} className="zoom-port" style={{ width: lay.width, height: Math.min(lay.width * 1.1, window.innerHeight - 330) }}>
+              <BigCtx.Provider value={lay.big * ZOOM}>
+                <Board p={p} st={shown} commit={commit} preview={setPreview} marks={marks} width={avail} readOnly={!!hint || solved} opts={opts} />
+              </BigCtx.Provider>
+            </div>
+          ) : (
+            <BigCtx.Provider value={lay.big}>
+              <Board p={p} st={shown} commit={commit} preview={setPreview} marks={marks} width={avail} readOnly={!!hint || solved} opts={opts} />
+            </BigCtx.Provider>
+          )}
         </div>
       </div>
 
@@ -267,11 +302,20 @@ function Game({ def, n }: { def: PuzzleDef<any, any>; n: number }) {
       {!hint && !solved && (
         <>
           <HelpLine text={def.howTo} known={knows(data, def.id, { move: 12 })} />
+          {zoom && (
+            <div className="zoom-pad" role="group" aria-label="Move around the board">
+              <button className="round-btn" aria-label="Left" onClick={() => pan(-1, 0)}><Back /></button>
+              <button className="round-btn" aria-label="Up" onClick={() => pan(0, -1)}><span style={{ display: 'flex', transform: 'rotate(90deg)' }}><Back /></span></button>
+              <button className="round-btn" aria-label="Down" onClick={() => pan(0, 1)}><span style={{ display: 'flex', transform: 'rotate(-90deg)' }}><Back /></span></button>
+              <button className="round-btn" aria-label="Right" onClick={() => pan(1, 0)}><span style={{ display: 'flex', transform: 'scaleX(-1)' }}><Back /></span></button>
+            </div>
+          )}
           <div className="toolbar">
             <button className="tool" onClick={undo} disabled={!past.length}><Undo />Undo</button>
             <button className="tool" onClick={redo} disabled={!future.length}><Redo />Redo</button>
             <button className="tool" onClick={openHint}><Bulb />Hint</button>
             <button className="tool" onClick={check}><Check />Check</button>
+            {(small || zoom) && <button className="tool" aria-pressed={zoom} onClick={() => setZoom(!zoom)}><ZoomIcon out={zoom} />{zoom ? 'Zoom out' : 'Zoom'}</button>}
             <button className="tool" onClick={() => setModal('reset')} disabled={sameSt(st, fresh)}><Reset />Reset</button>
           </div>
         </>
@@ -323,3 +367,9 @@ function HintPanel({ def, hint, setStage, onApply, onClose }: { def: PuzzleDef<a
   );
 }
 
+
+const ZoomIcon = ({ out }: { out: boolean }) => (
+  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
+    <circle cx="10.5" cy="10.5" r="6.5" /><path d="M15.5 15.5L20 20M7.5 10.5h6" />{!out && <path d="M10.5 7.5v6" />}
+  </svg>
+);

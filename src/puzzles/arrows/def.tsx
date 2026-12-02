@@ -1,5 +1,5 @@
 import type { ReactElement } from 'react';
-import { BoardProps, cloneSt, PuzzleDef, St } from '../kit';
+import { BoardProps, cloneSt, PuzzleDef, St, press } from '../kit';
 import { lazyPack } from '../lazyPack';
 import { Arrows, ArrowsData, deductions, delta, edges, hitCounts, load, TECHNIQUES } from './engine';
 import { useBig } from '../../app/layout';
@@ -32,7 +32,8 @@ function Board({ p, st, commit, marks, width, readOnly }: BoardProps<Arrows>) {
     const ok = [1, 2, 3].filter((d) => p.rays[a][d].length > 0);
     const cur = st.v[a], k = ok.indexOf(cur);
     const next: St = cloneSt(st);
-    next.v[a] = cur === 0 ? ok[0] : k + 1 < ok.length ? ok[k + 1] : 0;
+    // A right-click (or Shift) turns the other way.
+    next.v[a] = press.alt ? (cur === 0 ? ok[ok.length - 1] : k > 0 ? ok[k - 1] : 0) : cur === 0 ? ok[0] : k + 1 < ok.length ? ok[k + 1] : 0;
     commit(next, next.v[a] ? 'place' : 'soft');
   };
 

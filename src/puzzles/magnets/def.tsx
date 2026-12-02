@@ -1,5 +1,5 @@
 import type { ReactElement } from 'react';
-import { BoardProps, cloneSt, PuzzleDef, St } from '../kit';
+import { BoardProps, cloneSt, PuzzleDef, St, press } from '../kit';
 import { lazyPack } from '../lazyPack';
 import { BLANK, deductions, load, Magnets, MagnetsData, MINUS, PLUS, TECHNIQUES } from './engine';
 import { useBig } from '../../app/layout';
@@ -40,7 +40,9 @@ function Board({ p, st, commit, marks, width, readOnly }: BoardProps<Magnets>) {
 
   const tap = (i: number) => {
     if (readOnly) return;
-    const cur = st.v[i], nextV = cur === 0 ? PLUS : cur === PLUS ? MINUS : cur === MINUS ? BLANK : 0;
+    const cur = st.v[i], nextV = press.alt
+      ? (cur === 0 ? BLANK : cur === BLANK ? MINUS : cur === MINUS ? PLUS : 0) // right-click cycles backwards
+      : cur === 0 ? PLUS : cur === PLUS ? MINUS : cur === MINUS ? BLANK : 0;
     const next: St = cloneSt(st);
     next.v[i] = nextV;
     next.v[p.pair[i]] = flip(nextV);

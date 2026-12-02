@@ -131,7 +131,7 @@ function Board({ p, st, commit, marks, width, readOnly, opts }: BoardProps<Mines
 
   return (
     <div className="pz-board" style={{ width: W, padding: 0 }}>
-      <svg ref={svg} className="pz-svg" width={W} height={H} viewBox={`0 0 ${W} ${H}`} onPointerDown={down} onPointerUp={up}
+      <svg ref={svg} className="pz-svg" data-grid={`${pad},${pad},${cell},${cols},${rows}`} width={W} height={H} viewBox={`0 0 ${W} ${H}`} onPointerDown={down} onPointerUp={up}
         onPointerCancel={() => { if (g.current) clearTimeout(g.current.timer); g.current = null; }} onContextMenu={(e) => e.preventDefault()}
         role="img" aria-label={`${cols} by ${rows} minefield`} style={{ touchAction: 'none', WebkitUserSelect: 'none' }}>
         <rect x={pad} y={pad} width={cols * cell} height={rows * cell} rx={cell * 0.18} fill="var(--mines-bed)" />

@@ -14,6 +14,7 @@ import { MASTERY } from '../TentsList';
 import { getPuzzle, PACK, solutionBoard, toPuzzle } from './pack';
 import { TentsRules } from './Rules';
 import { deferAltUp, holdMs, press } from '../../puzzles/kit';
+import { makeHover } from '../hover';
 import { playLayout, useViewport } from '../layout';
 import { useShortcuts } from '../keys';
 import { ComputerTips } from '../ComputerTips';
@@ -208,7 +209,12 @@ function Game({ n }: { n: number }) {
     if (i >= 0 && board[i] === TREE) return;
     (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
     const dr: Drag = { start: i, mode: i >= 0 ? modeFor(board[i]) : null, moved: false, base: board, cur: board.slice(), long: false };
-    if (i >= 0) {
+    if (i >= 0 && press.alt && dr.mode) {
+      // Right-click: grass (or clear it) at once, and a right-drag paints it on.
+      dr.moved = true;
+      paintCell(dr, i);
+      setPreview(dr.cur.slice());
+    } else if (i >= 0) {
       dr.timer = setTimeout(() => {
         if (drag.current !== dr || dr.moved) return;
         // Long press: grass (or clear it if it's already grass).
@@ -329,6 +335,12 @@ function Game({ n }: { n: number }) {
   const cell = Math.max(22, Math.min(60 * lay.big, Math.floor(avail / p.cols), tall));
   const clueSize = cell >= 34 ? 15 : 13;
   const boardRef = useRef<HTMLDivElement>(null);
+  const hover = useRef<ReturnType<typeof makeHover> | null>(null);
+  useEffect(() => {
+    if (!boardRef.current) return;
+    hover.current = makeHover(boardRef.current, false);
+    return () => { boardRef.current?.querySelector('.hover-ring')?.remove(); hover.current = null; };
+  }, []);
   const cardRef = useRef<HTMLElement>(null);
   useWinFlip(solved, boardRef, cardRef);
   const rec = record(getData(), 'tents', n);
@@ -373,7 +385,9 @@ function Game({ n }: { n: number }) {
 
       <div className="board-wrap" style={{ flexDirection: 'column' }} onPointerDown={onDown} onPointerMove={onMove} onPointerUpCapture={(e) => deferAltUp(e)} onPointerUp={() => { onUp(); press.alt = false; }} onPointerCancel={() => { onUp(); press.alt = false; }} onContextMenu={(e) => e.preventDefault()}>
         {!solved && <div className="pz-count num">{shown.filter((x) => x === TENT).length} of {shown.filter((x) => x === TREE).length} tents</div>}
-        <div ref={boardRef} className="board" style={{ padding: '2px 8px 8px 2px' }}>
+        <div ref={boardRef} className="board" style={{ padding: '2px 8px 8px 2px', position: 'relative' }}
+          onPointerMove={(ev) => { if (ev.pointerType === 'mouse') { if (hint || solved) hover.current?.hide(); else hover.current?.move(ev); } }}
+          onPointerLeave={() => hover.current?.hide()}>
           <div
             role="grid"
             aria-label={`Tents puzzle ${n}, ${p.rows} by ${p.cols}`}

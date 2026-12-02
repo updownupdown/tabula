@@ -1,6 +1,6 @@
 import { useRef } from 'react';
 import { haptic } from '../../app/sound';
-import { BoardProps, cloneSt, PuzzleDef } from '../kit';
+import { BoardProps, cloneSt, PuzzleDef, press } from '../kit';
 import { lazyPack } from '../lazyPack';
 import { Bridges, BridgesData, deductions, load, TECHNIQUES } from './engine';
 import { useBig } from '../../app/layout';
@@ -29,7 +29,8 @@ function Board({ p, st, commit, marks, width, readOnly }: BoardProps<Bridges>) {
   const cycle = (j: number) => {
     const e = p.edges[j];
     const max = Math.min(2, p.isl[e.a].n, p.isl[e.b].n);
-    const nv = st.v[j] >= max ? 0 : st.v[j] + 1;
+    // A right-click (or Shift) cycles the other way.
+    const nv = press.alt ? (st.v[j] === 0 ? max : st.v[j] - 1) : st.v[j] >= max ? 0 : st.v[j] + 1;
     if (nv > 0 && p.crosses[j].some((x) => st.v[x] > 0)) { haptic(30); return; }
     const next = cloneSt(st);
     next.v[j] = nv;
