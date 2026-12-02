@@ -667,6 +667,24 @@ export const CATALOG: CatalogEntry[] = [
       </svg>
     ),
   },
+  {
+    id: 'arrows', origin: { place: 'Europe', region: 'Europe', year: 2005 }, family: 'Placement', name: "Arrows", kind: 'puzzle', tagline: "Aim the edge arrows so every number counts its hits.",
+    color: 'var(--arrows)', tint: 'var(--arrows-tint)', inkColor: 'var(--arrows-ink)', ready: true,
+    icon: (
+      <svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true">
+        <rect x="3" y="3" width="34" height="34" rx="9" fill="#ecebf2" /><rect x="14" y="14" width="8" height="8" rx="2" fill="#ffffff" /><rect x="24" y="14" width="8" height="8" rx="2" fill="#ffffff" /><rect x="14" y="24" width="8" height="8" rx="2" fill="#ffffff" /><rect x="24" y="24" width="8" height="8" rx="2" fill="#ffffff" /><text x="18" y="18.5" textAnchor="middle" dominantBaseline="central" fontSize="6" fontWeight="700" fill="#3b3a78">2</text><text x="28" y="28.5" textAnchor="middle" dominantBaseline="central" fontSize="6" fontWeight="700" fill="#3b3a78">1</text><path d="M7 7l5 5M12 8.5V12H8.5" stroke="#5552b8" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" fill="none" /><path d="M18 6v5M15.8 9l2.2 2.2L20.2 9" stroke="#5552b8" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+      </svg>
+    ),
+  },
+  {
+    id: 'signpost', origin: { place: 'Europe', region: 'Europe', year: 2005 }, family: 'Loops and lines', name: "Signpost", kind: 'puzzle', tagline: "Follow the arrows to link every cell in order.",
+    color: 'var(--signpost)', tint: 'var(--signpost-tint)', inkColor: 'var(--signpost-ink)', ready: true,
+    icon: (
+      <svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true">
+        <rect x="3" y="3" width="34" height="34" rx="9" fill="#e7f0ea" /><rect x="7" y="7" width="12" height="12" rx="3" fill="#ffffff" /><rect x="21" y="7" width="12" height="12" rx="3" fill="#ffffff" /><rect x="7" y="21" width="12" height="12" rx="3" fill="#ffffff" /><rect x="21" y="21" width="12" height="12" rx="3" fill="#ffffff" /><path d="M13 13H27V27H13" stroke="#2f8a5a" strokeOpacity=".45" strokeWidth="2.5" fill="none" strokeLinecap="round" /><text x="13" y="14" textAnchor="middle" dominantBaseline="central" fontSize="7" fontWeight="700" fill="#1f2a24">1</text><text x="27" y="14" textAnchor="middle" dominantBaseline="central" fontSize="7" fontWeight="600" fill="#22603f">2</text><text x="27" y="28" textAnchor="middle" dominantBaseline="central" fontSize="7" fontWeight="600" fill="#22603f">3</text><text x="13" y="28" textAnchor="middle" dominantBaseline="central" fontSize="7" fontWeight="700" fill="#1f2a24">4</text>
+      </svg>
+    ),
+  },
 ];
 
 export const PUZZLE_FAMILIES = ['Placement', 'Shading', 'Deduction', 'Loops and lines', 'Numbers', 'Regions'];
