@@ -37,6 +37,51 @@ export interface GameHomeProps {
   settings?: ReactNode;
 }
 
+/**
+ * Living header: the art draws itself in once when the page opens. Tiles and
+ * pieces appear in the order they are drawn, lines trace themselves, and the
+ * big background shapes stay put. Off when the phone asks for reduced motion.
+ */
+function useLiveArt(host: React.RefObject<HTMLElement | null>) {
+  useLayoutEffect(() => {
+    const svg = host.current?.querySelector(':scope > svg') as SVGSVGElement | null;
+    if (!svg || typeof svg.animate !== 'function') return;
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+    const vb = svg.viewBox.baseVal;
+    const area = (vb && vb.width ? vb.width * vb.height : 366 * 300);
+    const shapes = Array.from(svg.querySelectorAll('rect, circle, ellipse, path, polygon, polyline, line, text')) as SVGGraphicsElement[];
+    const live: { el: SVGGraphicsElement; draw: boolean; scale: boolean }[] = [];
+    for (const el of shapes) {
+      if (el.closest('defs, clipPath, mask, pattern, linearGradient, radialGradient')) continue;
+      let b: DOMRect;
+      try { b = el.getBBox(); } catch { continue; }
+      if (b.width * b.height > area * 0.2) continue;
+      const cs = getComputedStyle(el);
+      const fill = el.getAttribute('fill') ?? cs.fill;
+      const stroked = (el.getAttribute('stroke') ?? cs.stroke) !== 'none' && !el.getAttribute('stroke-dasharray');
+      const draw = stroked && (fill === 'none' || fill === 'transparent') && el instanceof SVGGeometryElement;
+      live.push({ el, draw, scale: !draw && !el.hasAttribute('transform') && el.tagName !== 'text' });
+    }
+    if (live.length < 3) return;
+    const n = live.length;
+    const anims: Animation[] = [];
+    live.forEach(({ el, draw, scale }, i) => {
+      const delay = 120 + (i / n) * 900;
+      if (draw) {
+        el.setAttribute('pathLength', '1');
+        anims.push(el.animate([{ strokeDasharray: '1 1', strokeDashoffset: 1 }, { strokeDasharray: '1 1', strokeDashoffset: 0 }], { duration: 520, delay, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'backwards' }));
+        anims[anims.length - 1].onfinish = () => el.removeAttribute('pathLength');
+      } else {
+        const st = el.style;
+        if (scale) { st.transformBox = 'fill-box'; st.transformOrigin = 'center'; }
+        anims.push(el.animate(scale ? [{ opacity: 0, transform: 'scale(.55)' }, { opacity: 1, transform: 'none' }] : [{ opacity: 0 }, { opacity: 1 }],
+          { duration: 360, delay, easing: 'cubic-bezier(.3,1.25,.5,1)', fill: 'backwards' }));
+      }
+    });
+    return () => anims.forEach((a) => a.cancel());
+  }, [host]);
+}
+
 export const LEVEL_COLOURS = ['var(--lv-0)', 'var(--lv-1)', 'var(--lv-2)', 'var(--lv-3)'];
 
 export function GameHome(p: GameHomeProps) {
@@ -50,6 +95,7 @@ export function GameHome(p: GameHomeProps) {
   });
   const h = p.hero;
   const heroRef = useRef<HTMLElement>(null);
+  useLiveArt(heroRef);
   const [about, setAbout] = useState(false);
   const [spin, setSpin] = useState(0);
   // The Next label is big when it fits, and steps down until it does.
