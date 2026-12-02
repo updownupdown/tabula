@@ -685,6 +685,24 @@ export const CATALOG: CatalogEntry[] = [
       </svg>
     ),
   },
+  {
+    id: 'towersums', origin: { place: 'Europe', region: 'Europe', year: 2005 }, family: 'Numbers', name: "Tower Sums", kind: 'puzzle', tagline: "Add up the towers you can see from each side.",
+    color: 'var(--towersums)', tint: 'var(--towersums-tint)', inkColor: 'var(--towersums-ink)', ready: true,
+    icon: (
+      <svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true">
+        <rect x="3" y="3" width="34" height="34" rx="9" fill="#f6e9e4" /><rect x="8" y="22" width="5" height="10" rx="1.5" fill="#b5523b" /><rect x="14.5" y="27" width="5" height="5" rx="1.5" fill="#ecc9bd" /><rect x="21" y="16" width="5" height="16" rx="1.5" fill="#b5523b" /><rect x="27.5" y="11" width="5" height="21" rx="1.5" fill="#b5523b" /><text x="12" y="11" textAnchor="middle" dominantBaseline="central" fontSize="8" fontWeight="700" fill="#7c3324">10</text>
+      </svg>
+    ),
+  },
+  {
+    id: 'galaxies', origin: { place: 'Japan', region: 'Asia', year: 2000 }, family: 'Regions', name: "Galaxies", kind: 'puzzle', tagline: "Split the grid into shapes that turn around their dots.",
+    color: 'var(--galaxies)', tint: 'var(--galaxies-tint)', inkColor: 'var(--galaxies-ink)', ready: true,
+    icon: (
+      <svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true">
+        <rect x="3" y="3" width="34" height="34" rx="9" fill="#efe8f6" /><path d="M8 8H20V14H14V20H8Z" fill="#e2d4f3" /><path d="M20 8H32V20H26V14H20Z" fill="#d9ecdf" /><path d="M8 20H14V26H20V32H8Z" fill="#fbe0cf" /><path d="M14 14H26V26H14Z" fill="#d6e4f6" /><path d="M26 20H32V32H20V26H26Z" fill="#e2d4f3" /><rect x="8" y="8" width="24" height="24" rx="2" fill="none" stroke="#3b3446" strokeWidth="1.6" /><path d="M14 14H26V26H14Z" fill="none" stroke="#3b3446" strokeWidth="1.4" /><circle cx="20" cy="20" r="2.6" fill="#fff" stroke="#3b3446" strokeWidth="1.2" /><circle cx="11" cy="11" r="2" fill="#fff" stroke="#3b3446" strokeWidth="1.1" /><circle cx="29" cy="29" r="2" fill="#fff" stroke="#3b3446" strokeWidth="1.1" />
+      </svg>
+    ),
+  },
 ];
 
 export const PUZZLE_FAMILIES = ['Placement', 'Shading', 'Deduction', 'Loops and lines', 'Numbers', 'Regions'];
