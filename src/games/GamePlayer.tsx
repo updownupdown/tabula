@@ -139,7 +139,8 @@ function Match({ def, level }: { def: GameDef<any, any>; level: number }) {
         sound.place();
       }, Math.max(0, 450 - (Date.now() - started)));
     });
-    return () => { live = false; clearTimeout(t); };
+    // If the position changes under it (a new game), stop showing the computer as thinking.
+    return () => { live = false; clearTimeout(t); setThinking(false); };
   }, [s, over, toMove, you, def, level, dice]);
 
   const roll = () => {
