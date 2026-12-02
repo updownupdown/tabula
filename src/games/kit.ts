@@ -164,3 +164,52 @@ export function rollDice<M>(ch: { m: M; p: number }[], rnd = Math.random): M {
   return ch[ch.length - 1].m;
 }
 const pickAmong = <M>(xs: { m: M }[], rnd: () => number) => xs[Math.floor(rnd() * xs.length)].m;
+
+/**
+ * Game review: how good a position is for side 0, by a short search (about
+ * `ms` milliseconds). A finished game scores ±1e6. Used after a game to find
+ * where it turned; the scale differs per game, so compare within one game.
+ */
+export function assess<S, M>(def: Engine<S, M>, s: S, ms = 120): number {
+  const o = def.outcome(s);
+  if (o) return o.winner === 0 ? WIN : o.winner === 1 ? -WIN : 0;
+  const deadline = Date.now() + ms;
+  const nodes = { n: 0 };
+  let v = def.evaluate(s);
+  for (let d = 1; d <= 6; d++) {
+    try { v = search(def, s, d, -Infinity, Infinity, 0, deadline, nodes); } catch (e) { if (e instanceof Timeout) break; throw e; }
+    if (Date.now() > deadline) break;
+  }
+  return v;
+}
+
+/** One move of a finished game, as the review shows it. */
+export interface Swing { i: number; mover: Side; loss: number }
+
+/**
+ * From per-position values (side 0's view), each move's swing: how much the
+ * mover's position got worse by playing it, on a scale squashed to -1..1 so
+ * one huge number can't drown the rest. Rolls of the dice are left out.
+ */
+export function swings<S, M>(def: Pick<Engine<S, M>, 'turn' | 'chance'>, hist: S[], vals: number[]) {
+  const finite = vals.filter((v) => Math.abs(v) < WIN / 2).map(Math.abs).sort((a, b) => a - b);
+  const k = Math.max(1e-6, finite.length ? finite[finite.length >> 1] : 1);
+  const raw = vals.map((v) => (Math.abs(v) >= WIN / 2 ? Math.sign(v) : v / (Math.abs(v) + k)));
+  const N = hist.length - 1;
+  const dice = hist.some((h) => def.chance?.(h));
+  // A short search flatters whoever moves next, so values zigzag move by move.
+  // Without dice, a 1-2-1 average removes that; with dice, the chart only uses
+  // the positions before each roll, which already average over the luck.
+  const sq = dice ? raw : raw.map((v, i) => (i === 0 || i === N ? v : (raw[i - 1] + 2 * v + raw[i + 1]) / 4));
+  let pts = sq.map((v, i) => [i, v] as [number, number]).filter(([i]) => !dice || i === 0 || i === N || def.chance?.(hist[i]));
+  // Before a roll it is alternately each side's turn to roll, so smooth those too.
+  if (dice) pts = pts.map(([i, v], j) => [i, j === 0 || j === pts.length - 1 ? v : (pts[j - 1][1] + 2 * v + pts[j + 1][1]) / 4]);
+  const out: Swing[] = [];
+  for (let i = 0; i < N; i++) {
+    if (def.chance?.(hist[i])) continue;
+    const mover = def.turn(hist[i]);
+    const sign = mover === 0 ? 1 : -1;
+    out.push({ i, mover, loss: sign * (sq[i] - sq[i + 1]) });
+  }
+  return { pts, out };
+}

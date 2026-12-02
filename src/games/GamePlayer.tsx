@@ -6,7 +6,7 @@ import { Modal } from '../app/Settings';
 import { haptic, sound } from '../app/sound';
 import { gameRecord, getData, setGame } from '../app/store';
 import { LEVEL_COLOURS } from '../app/GameHome';
-import { chooseMove, GameDef, LEVELS, rollDice, Side } from './kit';
+import { assess, chooseMove, GameDef, LEVELS, rollDice, Side, swings } from './kit';
 import { ENGINES } from './engines';
 import { BigCtx, playLayout, useViewport } from '../app/layout';
 import { useShortcuts } from '../app/keys';
@@ -16,7 +16,7 @@ let worker: Worker | null | undefined;
 let seq = 0;
 const waiting = new Map<number, (m: unknown) => void>();
 /** The computer's move, worked out off the main thread when the browser allows it. */
-function think<S, M>(def: GameDef<S, M>, s: S, level: number): Promise<M> {
+function ensureWorker() {
   if (worker === undefined) {
     try {
       worker = new Worker(new URL('./ai.worker.ts', import.meta.url), { type: 'module' });
@@ -24,11 +24,38 @@ function think<S, M>(def: GameDef<S, M>, s: S, level: number): Promise<M> {
       worker.onerror = () => { worker = null; };
     } catch { worker = null; }
   }
+}
+function think<S, M>(def: GameDef<S, M>, s: S, level: number): Promise<M> {
+  ensureWorker();
   if (!worker || !ENGINES[def.id]) return new Promise((res) => setTimeout(() => res(chooseMove(def, s, level)), 60));
   const id = ++seq;
   return new Promise((res) => {
     waiting.set(id, res as (m: unknown) => void);
     worker!.postMessage({ seq: id, id: def.id, s, level });
+  });
+}
+
+/** Values of every position of a finished game, for the review (side 0's view). */
+function assessAll<S>(def: GameDef<S, unknown>, hist: S[]): Promise<number[]> {
+  // About six seconds in all, however long the game was.
+  const ms = Math.max(25, Math.min(120, Math.round(6000 / hist.length)));
+  ensureWorker();
+  if (worker && ENGINES[def.id]) {
+    const id = ++seq;
+    return new Promise((res) => {
+      waiting.set(id, res as (m: unknown) => void);
+      worker!.postMessage({ seq: id, id: def.id, review: hist, ms });
+    });
+  }
+  // No worker: a few positions at a time, so the page stays responsive.
+  return new Promise((res) => {
+    const out: number[] = [];
+    const step = () => {
+      const end = Math.min(hist.length, out.length + 4);
+      while (out.length < end) out.push(assess(def, hist[out.length], ms));
+      if (out.length < hist.length) setTimeout(step); else res(out);
+    };
+    setTimeout(step);
   });
 }
 
@@ -174,10 +201,35 @@ function Match({ def, level }: { def: GameDef<any, any>; level: number }) {
     setYou(nextYou);
     setHist([def.initial()]);
     setMoves([]);
+    setReview(null);
   };
 
-  const last = moves.length ? moves[moves.length - 1] : null;
-  const st = def.status?.(s, you);
+  // Review after the game: step through every position, with where it turned.
+  const [review, setReview] = useState<{ k: number } | null>(null);
+  const [vals, setVals] = useState<number[] | null>(null);
+  const reviewToken = useRef(0);
+  const startReview = () => {
+    const t = ++reviewToken.current;
+    setReview({ k: hist.length - 1 });
+    setVals(null);
+    assessAll(def, hist).then((v) => { if (reviewToken.current === t) setVals(v); });
+  };
+  const N = hist.length - 1;
+  const go = (k: number) => setReview({ k: Math.max(0, Math.min(N, k)) });
+  useEffect(() => {
+    if (!review) return;
+    const on = (e: KeyboardEvent) => {
+      if (e.key === 'ArrowLeft') { e.preventDefault(); go(review.k - 1); }
+      else if (e.key === 'ArrowRight') { e.preventDefault(); go(review.k + 1); }
+      else if (e.key === 'Home') go(0);
+      else if (e.key === 'End') go(N);
+    };
+    window.addEventListener('keydown', on);
+    return () => window.removeEventListener('keydown', on);
+  });
+  const shown = review ? hist[review.k] : s;
+  const last = review ? (review.k ? moves[review.k - 1] : null) : moves.length ? moves[moves.length - 1] : null;
+  const st = def.status?.(shown, you);
   const Board = def.Board;
   const Sw = def.Swatch;
   const avail = lay.width;
@@ -208,12 +260,14 @@ function Match({ def, level }: { def: GameDef<any, any>; level: number }) {
       </div>
       <div className={`board-wrap gp-board${over ? " over" : ""}`} style={{ flexDirection: 'column', marginInline: -4 }}>
         <BigCtx.Provider value={lay.big}>
-          <Board s={s} moves={legal} onMove={onMove} last={last} you={you} width={avail} roll={yourTurn && dice ? roll : undefined} />
+          <Board s={shown} moves={review ? [] : legal} onMove={review ? () => {} : onMove} last={last} you={you} width={avail} roll={!review && yourTurn && dice ? roll : undefined} />
         </BigCtx.Provider>
       </div>
       <div className="play-side">
 
-      {over ? (
+      {over && review ? (
+        <ReviewPanel def={def} hist={hist} vals={vals} k={review.k} go={go} you={you} winner={over.winner} onDone={() => setReview(null)} />
+      ) : over ? (
         <section className="gp-result result-card" role="status" style={{ ['--rc-accent' as string]: def.theme.accent, ['--rc-tint' as string]: def.theme.tint }}>
           <div className="rc-top">
             <div>
@@ -226,6 +280,7 @@ function Match({ def, level }: { def: GameDef<any, any>; level: number }) {
             <div><b className="num">{yourMoves}</b><span>{yourMoves === 1 ? 'Move' : 'Moves'}</span></div>
             <div><b className="num">{rec.w}–{rec.l}{rec.d ? `–${rec.d}` : ''}</b><span>vs {LEVELS[level].name}</span></div>
           </div>
+          <button className="rc-review" onClick={startReview}>Review the game</button>
           <div style={{ display: 'flex', gap: 10 }}>
             <a className="big-btn" href={`#/${def.id}`} style={{ background: 'var(--sunk)', fontWeight: 500 }}><span style={{ display: 'inline-flex', transform: 'scaleX(-1)' }}><Arrow /></span>Games</a>
             <button className="big-btn" style={{ background: def.theme.accent, color: '#fff', flex: 1.3 }} onClick={newGame}><NewIcon />Play again</button>
@@ -243,3 +298,70 @@ function Match({ def, level }: { def: GameDef<any, any>; level: number }) {
     </main>
   );
 }
+
+/**
+ * After a game: step through it and see where it turned. The chart is the
+ * computer's view of who was ahead after each move, from your side (above
+ * the line is good for you); the turning point is the move that swung it most
+ * against the side that lost.
+ */
+function ReviewPanel<S>({ def, hist, vals, k, go, you, winner, onDone }: {
+  def: GameDef<S, unknown>; hist: S[]; vals: number[] | null; k: number; go: (k: number) => void; you: Side; winner: number; onDone: () => void;
+}) {
+  const N = hist.length - 1;
+  // Move numbers leave out rolls of the dice.
+  const ply: number[] = [0];
+  for (let i = 0; i < N; i++) ply.push(ply[i] + (def.chance?.(hist[i]) ? 0 : 1));
+  const sw = vals ? swings(def, hist, vals) : null;
+  let turn: { i: number; mover: Side; loss: number } | null = null;
+  if (sw) {
+    const pool = sw.out.filter((x) => (winner === -1 ? true : x.mover !== winner));
+    for (const x of pool) if (x.loss > 0.08 && (!turn || x.loss > turn.loss)) turn = x;
+  }
+  const W = 300, H = 64, mid = H / 2;
+  const X = (i: number) => (N ? (i / N) * W : 0);
+  const Y = (v: number) => mid - v * (mid - 4) * (you === 0 ? 1 : -1);
+  const line = sw ? sw.pts.map(([i, v]) => `${X(i).toFixed(1)},${Y(v).toFixed(1)}`).join(' ') : '';
+  const pick = (e: React.PointerEvent<SVGSVGElement>) => {
+    const r = e.currentTarget.getBoundingClientRect();
+    go(Math.round(((e.clientX - r.left) / r.width) * N));
+  };
+  const who = (m: Side) => (m === you ? 'your' : 'its');
+  const moverAt = k > 0 ? (def.chance?.(hist[k - 1]) ? null : def.turn(hist[k - 1])) : undefined;
+  const caption = k === 0 ? 'Start' : moverAt === null ? 'Roll of the dice' : moverAt === you ? 'Your move' : 'Its move';
+  return (
+    <section className="gp-result result-card gp-review" aria-label="Game review">
+      <div className="rv-top">
+        <b className="num">Move {ply[k]} of {ply[N]}</b>
+        <span className="muted">{caption}{turn && k === turn.i + 1 ? ' · the turning point' : ''}</span>
+      </div>
+      <svg className="rv-chart" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" onPointerDown={pick} role="img"
+        aria-label={sw ? 'Who was ahead after each move' : 'Working out who was ahead'}>
+        <rect x="0" y="0" width={W} height={mid} fill="color-mix(in srgb, var(--accent) 9%, transparent)" />
+        <line x1="0" x2={W} y1={mid} y2={mid} stroke="var(--line)" strokeWidth="1" vectorEffect="non-scaling-stroke" />
+        {sw && <polyline points={line} fill="none" stroke="var(--accent)" strokeWidth="2" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />}
+        {turn && <line x1={X(turn.i + 1)} x2={X(turn.i + 1)} y1="0" y2={H} stroke="var(--error)" strokeWidth="1.5" strokeDasharray="3 3" vectorEffect="non-scaling-stroke" />}
+        <line x1={X(k)} x2={X(k)} y1="0" y2={H} stroke="var(--ink)" strokeWidth="2" vectorEffect="non-scaling-stroke" />
+      </svg>
+      <p className="rv-note muted">
+        {!sw ? 'Working out who was ahead after each move…'
+          : turn ? <>The game turned on <button className="rv-link" onClick={() => go(turn!.i + 1)}>{who(turn.mover)} move {ply[turn.i + 1]}</button>. Above the line, you were ahead.</>
+            : 'No single move decided it. Above the line, you were ahead.'}
+      </p>
+      <div className="rv-nav">
+        <button className="round-btn" aria-label="First position" onClick={() => go(0)} disabled={k === 0}><Skip back /></button>
+        <button className="round-btn" aria-label="Previous move" onClick={() => go(k - 1)} disabled={k === 0}><Step back /></button>
+        <button className="round-btn" aria-label="Next move" onClick={() => go(k + 1)} disabled={k === N}><Step /></button>
+        <button className="round-btn" aria-label="Last position" onClick={() => go(N)} disabled={k === N}><Skip /></button>
+        <button className="big-btn" style={{ background: 'var(--sunk)', fontWeight: 500, flex: 1 }} onClick={onDone}>Done</button>
+      </div>
+    </section>
+  );
+}
+
+const Step = ({ back }: { back?: boolean }) => (
+  <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={back ? { transform: 'scaleX(-1)' } : undefined}><path d="M7 4l6 6-6 6" /></svg>
+);
+const Skip = ({ back }: { back?: boolean }) => (
+  <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={back ? { transform: 'scaleX(-1)' } : undefined}><path d="M5 4l6 6-6 6M15 4v12" /></svg>
+);

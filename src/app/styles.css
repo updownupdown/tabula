@@ -1072,3 +1072,16 @@ a.item-card:active { transform: scale(0.985); }
 .gh-stats tbody tr + tr > * { border-top: 1px solid var(--line); }
 .gh-stats tr.none td { color: var(--muted); }
 .gh-stats p { font-size: 12px; margin-top: 6px; }
+
+/* Game review: replaces the result card after a game. */
+.rc-review { border: 0; background: none; color: var(--accent-ink, var(--ink)); font-size: 15px; font-weight: 600; padding: 2px 0; align-self: flex-start; text-decoration: underline; text-underline-offset: 3px; }
+.gp-review { gap: 10px; }
+.gp-review .rv-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.gp-review .rv-top b { font-size: 18px; font-weight: 600; }
+.gp-review .rv-top span { font-size: 14px; }
+.gp-review .rv-chart { width: 100%; height: 64px; border-radius: 12px; background: var(--sunk); touch-action: none; cursor: pointer; }
+.gp-review .rv-note { font-size: 13px; line-height: 1.4; }
+.gp-review .rv-link { border: 0; background: none; padding: 0; font: inherit; font-weight: 600; color: var(--error); text-decoration: underline; text-underline-offset: 2px; }
+.gp-review .rv-nav { display: flex; gap: 8px; align-items: center; }
+.gp-review .rv-nav .round-btn:disabled { opacity: 0.35; }
+.screen.play.wide .gp-result { position: static; }
