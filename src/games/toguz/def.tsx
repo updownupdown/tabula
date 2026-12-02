@@ -1,5 +1,6 @@
 import type { GameBoardProps, GameDef, Side } from '../kit';
 import { evaluate, H, initial, moves, outcome, play, same, TKState, turn } from './rules';
+import { useBig } from '../../app/layout';
 
 /** Up to 15 stones in a hole, arranged in a stable little heap. */
 function stoneSpots(n: number, k: number): [number, number][] {
@@ -12,7 +13,7 @@ function stoneSpots(n: number, k: number): [number, number][] {
 }
 
 function Board({ s, moves: legal, onMove, last, you, width }: GameBoardProps<TKState, number>) {
-  const W = Math.min(width, 420);
+  const W = Math.min(width, 420 * useBig());
   const pad = 10, gap = 4;
   const d = (W - pad * 2 - gap * (H - 1)) / H, hh = d * 1.55;
   const mid = 58;

@@ -1,11 +1,12 @@
 import type { GameBoardProps, GameDef, Side } from '../kit';
 import { C, candidates, DotsState, E, evaluate, HE, initial, moves, outcome, play, R } from './rules';
+import { useBig } from '../../app/layout';
 
 const INK = ['var(--dots-a)', 'var(--dots-b)'];
 const TINT = ['var(--dots-a-tint)', 'var(--dots-b-tint)'];
 
-function geometry(width: number) {
-  const W = Math.min(width, 440);
+function geometry(width: number, big = 1) {
+  const W = Math.min(width, 440 * big);
   const g = (W - 40) / C;
   const o = 20;
   const H = o * 2 + g * R;
@@ -18,7 +19,7 @@ function geometry(width: number) {
 }
 
 function Board({ s, moves: legal, onMove, last, width }: GameBoardProps<DotsState, number>) {
-  const { W, H, g, o, ends } = geometry(width);
+  const { W, H, g, o, ends } = geometry(width, useBig());
   const tap = (e: React.PointerEvent<SVGSVGElement>) => {
     if (!legal.length) return;
     const rect = e.currentTarget.getBoundingClientRect();

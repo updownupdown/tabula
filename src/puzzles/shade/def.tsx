@@ -3,13 +3,14 @@ import { haptic } from '../../app/sound';
 import { BoardProps, cloneSt, PuzzleDef, holdMs } from '../kit';
 import { lazyPack } from '../lazyPack';
 import { deductions, KEPT, load, Shade, ShadeData, SHADED, TECHNIQUES } from './engine';
+import { useBig } from '../../app/layout';
 
 const pack = lazyPack<ShadeData>('shade', () => import('../../packs/shade.json'));
 
 function Board({ p, st, commit, marks, width, readOnly }: BoardProps<Shade>) {
   const N = p.size;
   const pad = 8;
-  const cell = Math.min(58, (width - pad * 2) / N);
+  const cell = Math.min(58 * useBig(), (width - pad * 2) / N);
   const W = N * cell + pad * 2;
   const svg = useRef<SVGSVGElement>(null);
   const g = useRef<{ i: number; long: boolean; timer?: ReturnType<typeof setTimeout> } | null>(null);

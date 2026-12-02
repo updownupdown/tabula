@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { GameBoardProps, GameDef, Side } from '../kit';
 import { after, BAR, BGMove, BGState, candidates, chance, evaluate, HOME, initial, moves, order, outcome, pips, play, resultKey, same, sequences, Step, turn } from './rules';
+import { useBig } from '../../app/layout';
 
 const Checker = ({ x, y, r, side }: { x: number; y: number; r: number; side: Side }) => (
   <g>
@@ -25,7 +26,7 @@ export const Die = ({ n, used, size = 34, k = 0 }: { n: number; used?: boolean; 
 const sameStep = (a: Step, b: Step) => a.f === b.f && a.t === b.t && a.d === b.d;
 
 function Board({ s, moves: legal, onMove, last, you, width, roll }: GameBoardProps<BGState, BGMove>) {
-  const W = Math.min(width, 460);
+  const W = Math.min(width, 460 * useBig());
   const w = W / 14, H = w * 11.5, r = w * 0.43;
   const [seq, setSeq] = useState<Step[]>([]);
   const [sel, setSel] = useState<number | null>(null);

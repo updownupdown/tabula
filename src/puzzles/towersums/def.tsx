@@ -3,6 +3,7 @@ import { NoteMarks, NumPad, eraseCell, useDigitKeys, writeDigit } from '../digit
 import { BoardProps, cloneSt, PuzzleDef, St } from '../kit';
 import { lazyPack } from '../lazyPack';
 import { deductions, towersumsSum, TowerSums, TowerSumsData, load, TECHNIQUES } from './engine';
+import { useBig } from '../../app/layout';
 
 const pack = lazyPack<TowerSumsData>('towersums', () => import('../../packs/towersums.json'));
 
@@ -18,7 +19,7 @@ function Board({ p, st, commit, marks, width, readOnly, opts }: BoardProps<Tower
   const [sel, setSel] = useState<number | null>(null);
   const [notes, setNotes] = useState(false);
   const pad = 4;
-  const cell = Math.min(54, (width - pad * 2) / (N + 1.4));
+  const cell = Math.min(54 * useBig(), (width - pad * 2) / (N + 1.4));
   const edge = cell * 0.7;
   const W = N * cell + edge * 2 + pad * 2;
   const ox = pad + edge, oy = pad + edge;

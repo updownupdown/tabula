@@ -3,6 +3,7 @@ import { NoteMarks, NumPad, eraseCell, useDigitKeys, writeDigit } from '../digit
 import { BoardProps, cloneSt, PuzzleDef, St } from '../kit';
 import { lazyPack } from '../lazyPack';
 import { deductions, load, reach, Ripples, RipplesData, TECHNIQUES } from './engine';
+import { useBig } from '../../app/layout';
 
 const pack = lazyPack<RipplesData>('ripples', () => import('../../packs/ripples.json'));
 
@@ -35,7 +36,7 @@ function Board({ p, st, commit, marks, width, readOnly, opts }: BoardProps<Rippl
   const [notes, setNotes] = useState(false);
   const tint = useMemo(() => paint(p), [p]);
   const pad = 5;
-  const cell = Math.min(58, (width - pad * 2) / C);
+  const cell = Math.min(58 * useBig(), (width - pad * 2) / C);
   const W = C * cell + pad * 2, H = R * cell + pad * 2;
   const at = (i: number) => ({ x: pad + (i % C) * cell, y: pad + Math.floor(i / C) * cell });
   const given = (i: number) => p.givens[i] > 0;

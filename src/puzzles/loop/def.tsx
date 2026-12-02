@@ -2,13 +2,14 @@ import { useRef } from 'react';
 import { BoardProps, cloneSt, PuzzleDef, St, cyc3 } from '../kit';
 import { lazyPack } from '../lazyPack';
 import { deductions, isSolved, load, Loop, LoopData, TECHNIQUES } from './engine';
+import { useBig } from '../../app/layout';
 
 const pack = lazyPack<LoopData>('loop', () => import('../../packs/loop.json'));
 
 function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<Loop>) {
   const { rows: R, cols: C } = p;
   const pad = 14;
-  const cell = Math.min(54, (width - pad * 2) / C);
+  const cell = Math.min(54 * useBig(), (width - pad * 2) / C);
   const W = C * cell + pad * 2, Hh = R * cell + pad * 2;
   const svg = useRef<SVGSVGElement>(null);
   const H = (R + 1) * C;

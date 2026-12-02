@@ -2,6 +2,7 @@ import { useRef } from 'react';
 import { BoardProps, cloneSt, PuzzleDef, cyc3 } from '../kit';
 import { lazyPack } from '../lazyPack';
 import { Binary, BinaryData, deductions, load, TECHNIQUES } from './engine';
+import { useBig } from '../../app/layout';
 
 const pack = lazyPack<BinaryData>('binary', () => import('../../packs/binary.json'));
 
@@ -20,7 +21,7 @@ function Glyph({ x, y, s, v, faint }: { x: number; y: number; s: number; v: numb
 function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<Binary>) {
   const N = p.size;
   const pad = 6;
-  const cell = Math.min(54, (width - pad * 2) / N);
+  const cell = Math.min(54 * useBig(), (width - pad * 2) / N);
   const W = N * cell + pad * 2;
   const svg = useRef<SVGSVGElement>(null);
   const g = useRef<{ start: number; val: number; painting: boolean; next: typeof st } | null>(null);

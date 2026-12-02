@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { GameBoardProps, GameDef, Side } from '../kit';
 import { evaluate, FGMove, FGState, FOX_TAKES, GEESE, initial, LINKS, moves, N, order, outcome, play, POINTS } from './rules';
+import { useBig } from '../../app/layout';
 
 const Goose = ({ x, y, r }: { x: number; y: number; r: number }) => (
   <g>
@@ -23,7 +24,7 @@ const Fox = ({ x, y, r }: { x: number; y: number; r: number }) => (
 );
 
 function Board({ s, moves: legal, onMove, last, width }: GameBoardProps<FGState, FGMove>) {
-  const W = Math.min(width, 420);
+  const W = Math.min(width, 420 * useBig());
   const pad = W * 0.08, sp = (W - pad * 2) / (N - 1);
   const px = (i: number) => pad + (i % N) * sp, py = (i: number) => pad + Math.floor(i / N) * sp;
   const [sel, setSel] = useState<number | null>(null);

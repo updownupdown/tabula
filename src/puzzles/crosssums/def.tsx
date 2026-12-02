@@ -3,6 +3,7 @@ import { NoteMarks, NumPad, eraseCell, useDigitKeys, writeDigit } from '../digit
 import { BoardProps, cloneSt, PuzzleDef, St } from '../kit';
 import { lazyPack } from '../lazyPack';
 import { CrossSums, CrossSumsData, deductions, load, TECHNIQUES } from './engine';
+import { useBig } from '../../app/layout';
 
 const pack = lazyPack<CrossSumsData>('cross-sums', () => import('../../packs/crosssums.json'));
 const DIGITS = [1, 2, 3, 4, 5, 6, 7, 8, 9];
@@ -16,7 +17,7 @@ function Board({ p, st, commit, marks, width, readOnly, opts }: BoardProps<Cross
   const [sel, setSel] = useState<number | null>(() => p.white.findIndex((w) => w));
   const [notes, setNotes] = useState(false);
   const pad = 6;
-  const cell = Math.min(52, (width - pad * 2) / cols);
+  const cell = Math.min(52 * useBig(), (width - pad * 2) / cols);
   const W = cols * cell + pad * 2, H = rows * cell + pad * 2;
   const X = (i: number) => pad + (i % cols) * cell, Y = (i: number) => pad + Math.floor(i / cols) * cell;
 

@@ -3,6 +3,7 @@ import { NoteMarks, NumPad, eraseCell, useDigitKeys, writeDigit } from '../digit
 import { BoardProps, cloneSt, PuzzleDef, St } from '../kit';
 import { lazyPack } from '../lazyPack';
 import { deductions, LETTER, Letters, LettersData, load, TECHNIQUES } from './engine';
+import { useBig } from '../../app/layout';
 
 const pack = lazyPack<LettersData>('letters', () => import('../../packs/letters.json'));
 
@@ -19,7 +20,7 @@ function Board({ p, st, commit, marks, width, readOnly, opts }: BoardProps<Lette
   const [sel, setSel] = useState<number | null>(null);
   const [notes, setNotes] = useState(false);
   const pad = 4;
-  const cell = Math.min(54, (width - pad * 2) / (N + 1.5));
+  const cell = Math.min(54 * useBig(), (width - pad * 2) / (N + 1.5));
   const edge = cell * 0.75;
   const W = N * cell + edge * 2 + pad * 2;
   const ox = pad + edge, oy = pad + edge;

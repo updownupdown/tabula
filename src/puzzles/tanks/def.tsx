@@ -2,13 +2,14 @@ import { useRef } from 'react';
 import { BoardProps, cloneSt, PuzzleDef, St, cyc3 } from '../kit';
 import { lazyPack } from '../lazyPack';
 import { deductions, DRY, load, Tanks, TanksData, TECHNIQUES, WATER } from './engine';
+import { useBig } from '../../app/layout';
 
 const pack = lazyPack<TanksData>('tanks', () => import('../../packs/tanks.json'));
 
 function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<Tanks>) {
   const R = p.rows, C = p.cols;
   const pad = 6;
-  const cell = Math.min(48, (width - pad * 2) / (C + 0.8));
+  const cell = Math.min(48 * useBig(), (width - pad * 2) / (C + 0.8));
   const lw = cell * 0.8, th = cell * 0.8;
   const ox = pad + lw, oy = pad + th;
   const W = ox + C * cell + pad, H = oy + R * cell + pad;

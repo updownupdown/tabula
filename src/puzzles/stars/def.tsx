@@ -2,6 +2,7 @@ import { useMemo, useRef } from 'react';
 import { BoardProps, cloneSt, PuzzleDef, St } from '../kit';
 import { lazyPack } from '../lazyPack';
 import { deductions, DOT, load, STAR, Stars, StarsData, TECHNIQUES } from './engine';
+import { useBig } from '../../app/layout';
 
 const pack = lazyPack<StarsData>('stars', () => import('../../packs/stars.json'));
 
@@ -39,7 +40,7 @@ function tints(p: Stars): number[] {
 function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<Stars>) {
   const N = p.size;
   const pad = 8;
-  const cell = Math.min(54, (width - pad * 2) / N);
+  const cell = Math.min(54 * useBig(), (width - pad * 2) / N);
   const W = N * cell + pad * 2;
   const svg = useRef<SVGSVGElement>(null);
   const g = useRef<{ start: number; painting: boolean; next: St } | null>(null);

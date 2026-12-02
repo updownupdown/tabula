@@ -3,6 +3,7 @@ import { BoardProps, cloneSt, PuzzleDef, St, holdMs } from '../kit';
 import { lazyPack } from '../lazyPack';
 import { haptic } from '../../app/sound';
 import { clueOf, cluesOf, ColourNono, ColourNonoData, deductions, lineIdx, Run, TECHNIQUES, X } from './engine';
+import { useBig } from '../../app/layout';
 
 const pack = lazyPack<ColourNonoData>('colournono', () => import('../../packs/colournono.json'));
 
@@ -25,7 +26,7 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<Co
   const ck = Math.max(1, ...p.colClues.map((c) => c.length));
   const pad = 8;
   const NUM = 0.66;
-  const cell = Math.min(cols <= 5 ? 50 : cols <= 8 ? 40 : 34, (width - pad * 2) / (cols + rk * NUM));
+  const cell = Math.min((cols <= 5 ? 50 : cols <= 8 ? 40 : 34) * useBig(), (width - pad * 2) / (cols + rk * NUM));
   const left = pad + rk * cell * NUM;
   const top = pad + ck * cell * NUM;
   const W = left + cols * cell + pad;

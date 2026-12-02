@@ -3,6 +3,7 @@ import { haptic } from '../../app/sound';
 import { BoardProps, cloneSt, PuzzleDef, holdMs } from '../kit';
 import { lazyPack } from '../lazyPack';
 import { allOpen, applyStep, BOOM, deductions, dig, FLAG, load, MINE, Mines, MinesData, OPEN, startState, TECHNIQUES } from './engine';
+import { useBig } from '../../app/layout';
 
 const pack = lazyPack<MinesData>('mines', () => import('../../packs/mines.json'));
 
@@ -29,7 +30,7 @@ const Mine = ({ x, y, s, burst }: { x: number; y: number; s: number; burst?: boo
 function Board({ p, st, commit, marks, width, readOnly, opts }: BoardProps<Mines>) {
   const { rows, cols } = p;
   const pad = 8;
-  const cell = Math.min(46, (width - pad * 2) / cols);
+  const cell = Math.min(46 * useBig(), (width - pad * 2) / cols);
   const W = cols * cell + pad * 2, H = rows * cell + pad * 2;
   const svg = useRef<SVGSVGElement>(null);
   const g = useRef<{ i: number; long: boolean; timer?: ReturnType<typeof setTimeout> } | null>(null);

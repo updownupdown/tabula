@@ -3,6 +3,7 @@ import { NoteMarks, NumPad, eraseCell, useDigitKeys, writeDigit } from '../digit
 import { BoardProps, cloneSt, PuzzleDef, St } from '../kit';
 import { lazyPack } from '../lazyPack';
 import { betweenSum, deductions, Between, BetweenData, load, TECHNIQUES } from './engine';
+import { useBig } from '../../app/layout';
 
 const pack = lazyPack<BetweenData>('between', () => import('../../packs/between.json'));
 
@@ -18,7 +19,7 @@ function Board({ p, st, commit, marks, width, readOnly, opts }: BoardProps<Betwe
   const [sel, setSel] = useState<number | null>(null);
   const [notes, setNotes] = useState(false);
   const pad = 4;
-  const cell = Math.min(56, (width - pad * 2) / (N + 0.8));
+  const cell = Math.min(56 * useBig(), (width - pad * 2) / (N + 0.8));
   const edge = cell * 0.8;
   const W = N * cell + edge + pad * 2;
   const ox = pad + edge, oy = pad + edge;

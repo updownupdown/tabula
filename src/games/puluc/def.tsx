@@ -1,5 +1,6 @@
 import type { GameBoardProps, GameDef, Side } from '../kit';
 import { captures, chance, evaluate, initial, moves, order, outcome, PIECES, play, PulucMove, PulucState, same, SPACES, target, turn } from './rules';
+import { useBig } from '../../app/layout';
 
 export const Warrior = ({ x, y, r, side }: { x: number; y: number; r: number; side: Side }) => (
   <g>
@@ -27,7 +28,7 @@ function Kernels({ n, seed, size = 22 }: { n: number | null; seed: number; size?
 }
 
 function Board({ s, moves: legal, onMove, width, you, roll }: GameBoardProps<PulucState, PulucMove>) {
-  const W = Math.min(width, 440);
+  const W = Math.min(width, 440 * useBig());
   const pad = 6, cols = SPACES + 2, cw = (W - pad * 2) / cols, H = cw * 3.2 + pad * 2;
   // You always march left to right.
   const flip = you === 1;

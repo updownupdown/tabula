@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { GameBoardProps, GameDef, Side } from '../kit';
 import { captures, CENTRE, evaluate, initial, moves, N, onBoard, order, outcome, play, S, same, SMove, SState, turn } from './rules';
+import { useBig } from '../../app/layout';
 
 /** Pale limestone pebbles against dark basalt ones, on a board scratched into sand. */
 const Piece = ({ x, y, r, side }: { x: number; y: number; r: number; side: Side }) => (
@@ -12,7 +13,7 @@ const Piece = ({ x, y, r, side }: { x: number; y: number; r: number; side: Side 
 );
 
 function Board({ s, moves: legal, onMove, last, width }: GameBoardProps<SState, SMove>) {
-  const W = Math.min(width, 380), pad = W * 0.05, cell = (W - pad * 2) / S;
+  const W = Math.min(width, 380 * useBig()), pad = W * 0.05, cell = (W - pad * 2) / S;
   const px = (i: number) => pad + (i % S) * cell + cell / 2, py = (i: number) => pad + Math.floor(i / S) * cell + cell / 2;
   const [sel, setSel] = useState<number | null>(null);
   useEffect(() => { setSel(s.chain >= 0 ? s.chain : null); }, [s]);

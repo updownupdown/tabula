@@ -1,5 +1,6 @@
 import type { GameBoardProps, GameDef, Side } from '../kit';
 import { count, evaluate, initial, moves, order, outcome, play, ReversiMove, ReversiState } from './rules';
+import { useBig } from '../../app/layout';
 
 const Disc = ({ x, y, r, side }: { x: number; y: number; r: number; side: number }) => (
   <g>
@@ -10,7 +11,7 @@ const Disc = ({ x, y, r, side }: { x: number; y: number; r: number; side: number
 );
 
 function Board({ s, moves: legal, onMove, last, you, width }: GameBoardProps<ReversiState, ReversiMove>) {
-  const W = Math.min(width, 440);
+  const W = Math.min(width, 440 * useBig());
   const pad = 8, sq = (W - pad * 2) / 8;
   const can = new Set(legal);
   const passOnly = legal.length === 1 && legal[0] === -1;

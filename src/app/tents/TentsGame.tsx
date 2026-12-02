@@ -14,6 +14,7 @@ import { MASTERY } from '../TentsList';
 import { getPuzzle, PACK, solutionBoard, toPuzzle } from './pack';
 import { TentsRules } from './Rules';
 import { deferAltUp, holdMs, press } from '../../puzzles/kit';
+import { playLayout, useViewport } from '../layout';
 import { useShortcuts } from '../keys';
 import { ComputerTips } from '../ComputerTips';
 
@@ -30,26 +31,6 @@ type Hint =
 function fmt(ms: number) {
   const s = Math.floor(ms / 1000);
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
-}
-
-function useHeight() {
-  const [h, setH] = useState(() => window.innerHeight);
-  useEffect(() => {
-    const on = () => setH(window.innerHeight);
-    window.addEventListener("resize", on);
-    return () => window.removeEventListener("resize", on);
-  }, []);
-  return h;
-}
-
-function useWidth() {
-  const [w, setW] = useState(() => window.innerWidth);
-  useEffect(() => {
-    const on = () => setW(window.innerWidth);
-    window.addEventListener('resize', on);
-    return () => window.removeEventListener('resize', on);
-  }, []);
-  return w;
 }
 
 export function TentsGame({ n }: { n: number }) {
@@ -339,13 +320,13 @@ function Game({ n }: { n: number }) {
   };
 
   // ---- Layout ----
-  const width = useWidth();
-  const height = useHeight();
+  const vp = useViewport();
+  const lay = playLayout(vp, 32);
   // Screen gutters (2 × 16, same as the header), board padding (6 + 8), clue column (24).
-  const avail = Math.min(width, 480) - 32 - 14 - 24;
-  // Leave room above and below for the header, toolbar and hint panel.
-  const tall = Math.floor((height - 330) / (p.rows + 0.7));
-  const cell = Math.max(22, Math.min(60, Math.floor(avail / p.cols), tall));
+  const avail = lay.width - 14 - 24;
+  // Leave room above and below for the header, toolbar and hint panel (beside the board when wide).
+  const tall = Math.floor((vp.h - (lay.wide ? 250 : 330)) / (p.rows + 0.7));
+  const cell = Math.max(22, Math.min(60 * lay.big, Math.floor(avail / p.cols), tall));
   const clueSize = cell >= 34 ? 15 : 13;
   const boardRef = useRef<HTMLDivElement>(null);
   const cardRef = useRef<HTMLElement>(null);
@@ -383,7 +364,7 @@ function Game({ n }: { n: number }) {
   });
 
   return (
-    <main className="screen" style={{ gap: 14, minHeight: '100dvh' }}>
+    <main className={`screen play${lay.wide ? ' wide' : ''}`} style={{ gap: 14, minHeight: '100dvh' }}>
       <PlayHeader back="#/tents" backLabel="Back to Tents" name="Tents" title={<PuzzleTitle n={n} grade={pp.grade} />}
         right={<>
           {timer && <span className="timer">{fmt(elapsed)}</span>}
@@ -438,6 +419,7 @@ function Game({ n }: { n: number }) {
         <div role="status" style={{ position: 'fixed', left: '50%', bottom: 'calc(110px + env(safe-area-inset-bottom))', transform: 'translateX(-50%)', background: 'var(--hero)', color: 'var(--hero-ink)', padding: '10px 16px', borderRadius: 14, fontSize: 14, fontWeight: 500, zIndex: 30, animation: 'rise 200ms ease' }}>{toast}</div>
       )}
 
+      <div className="play-side">
       {solved && (
         <ResultCard cardRef={cardRef} name="Tents" n={n} time={timer ? fmt(elapsed) : null} hints={rec.hints} mistakes={rec.mistakes}
           newMastered={newTechs.length}
@@ -458,6 +440,7 @@ function Game({ n }: { n: number }) {
       )}
 
       {hint && <HintPanel hint={hint} setStage={(s) => setHint({ ...hint, stage: s })} onApply={applyHint} onClose={() => setHint(null)} />}
+      </div>
       {rules && <Modal onClose={() => setRules(false)} title="How to play Tents"><TentsDemo /><TentsRules /><ComputerTips kind="puzzle" /></Modal>}
       {confirmReset && <Confirm title="Start over?" body="This clears everything on the board and restarts the timer. You can still undo it." yes="Start over" onYes={reset} onClose={() => setConfirmReset(false)} />}
     </main>

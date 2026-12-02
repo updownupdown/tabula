@@ -2,6 +2,7 @@ import { useRef, type ReactElement } from 'react';
 import { BoardProps, cloneSt, PuzzleDef, press } from '../kit';
 import { lazyPack } from '../lazyPack';
 import { deductions, lit, load, Network, NetworkData, TECHNIQUES, turn } from './engine';
+import { useBig } from '../../app/layout';
 
 const pack = lazyPack<NetworkData>('network', () => import('../../packs/network.json'));
 
@@ -26,7 +27,7 @@ function Pipes({ mask, s, on, source }: { mask: number; s: number; on: boolean; 
 function Board({ p, st, commit, marks, width, readOnly }: BoardProps<Network>) {
   const N = p.size;
   const pad = 5;
-  const cell = Math.min(54, (width - pad * 2) / N);
+  const cell = Math.min(54 * useBig(), (width - pad * 2) / N);
   const W = N * cell + pad * 2;
   const src = Math.floor(N / 2) * N + Math.floor(N / 2);
   // Running angles so a tile always turns forwards, even from three turns back to none.

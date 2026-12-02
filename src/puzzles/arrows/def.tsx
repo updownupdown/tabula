@@ -2,6 +2,7 @@ import type { ReactElement } from 'react';
 import { BoardProps, cloneSt, PuzzleDef, St } from '../kit';
 import { lazyPack } from '../lazyPack';
 import { Arrows, ArrowsData, deductions, delta, edges, hitCounts, load, TECHNIQUES } from './engine';
+import { useBig } from '../../app/layout';
 
 const pack = lazyPack<ArrowsData>('arrows', () => import('../../packs/arrows.json'));
 
@@ -20,7 +21,7 @@ function Arrow({ cx, cy, s, dr, dc, color }: { cx: number; cy: number; s: number
 function Board({ p, st, commit, marks, width, readOnly }: BoardProps<Arrows>) {
   const N = p.size, A = 4 * N;
   const pad = 4;
-  const cell = Math.min(50, (width - pad * 2) / (N + 2));
+  const cell = Math.min(50 * useBig(), (width - pad * 2) / (N + 2));
   const W = (N + 2) * cell + pad * 2;
   const es = edges(N);
   const pos = (r: number, c: number) => ({ x: pad + (c + 1) * cell, y: pad + (r + 1) * cell });

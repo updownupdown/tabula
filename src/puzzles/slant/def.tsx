@@ -4,13 +4,14 @@ import { lazyPack } from '../lazyPack';
 import { BACK, deductions, FWD, load, loopCells, Slant, SlantData, TECHNIQUES, touching } from './engine';
 import { fill } from './generator';
 import { makeRng } from '../../engine/rng';
+import { useBig } from '../../app/layout';
 
 const pack = lazyPack<SlantData>('slant', () => import('../../packs/slant.json'));
 
 function Board({ p, st, commit, marks, width, readOnly }: BoardProps<Slant>) {
   const R = p.rows, C = p.cols;
   const pad = 14;
-  const cell = Math.min(52, (width - pad * 2) / C);
+  const cell = Math.min(52 * useBig(), (width - pad * 2) / C);
   const W = C * cell + pad * 2, H = R * cell + pad * 2;
   const svg = useRef<SVGSVGElement>(null);
   const down = useRef<number>(-1);

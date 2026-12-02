@@ -8,6 +8,7 @@ import { gameRecord, getData, setGame } from '../app/store';
 import { LEVEL_COLOURS } from '../app/GameHome';
 import { chooseMove, GameDef, LEVELS, rollDice, Side } from './kit';
 import { ENGINES } from './engines';
+import { BigCtx, playLayout, useViewport } from '../app/layout';
 import { useShortcuts } from '../app/keys';
 import { ComputerTips } from '../app/ComputerTips';
 
@@ -29,16 +30,6 @@ function think<S, M>(def: GameDef<S, M>, s: S, level: number): Promise<M> {
     waiting.set(id, res as (m: unknown) => void);
     worker!.postMessage({ seq: id, id: def.id, s, level });
   });
-}
-
-function useWidth() {
-  const [w, setW] = useState(() => window.innerWidth);
-  useEffect(() => {
-    const on = () => setW(window.innerWidth);
-    window.addEventListener('resize', on);
-    return () => window.removeEventListener('resize', on);
-  }, []);
-  return w;
 }
 
 /** A small cup for a win, and a plain flag for a loss or draw. */
@@ -80,7 +71,7 @@ function Match({ def, level }: { def: GameDef<any, any>; level: number }) {
   const [moves, setMoves] = useState<M[]>(start.moves);
   const [thinking, setThinking] = useState(false);
   const [modal, setModal] = useState<null | 'rules'>(null);
-  const width = useWidth();
+  const lay = playLayout(useViewport(), 24);
   const s = hist[hist.length - 1];
   const over = def.outcome(s);
   const toMove = def.turn(s);
@@ -189,7 +180,7 @@ function Match({ def, level }: { def: GameDef<any, any>; level: number }) {
   const st = def.status?.(s, you);
   const Board = def.Board;
   const Sw = def.Swatch;
-  const avail = Math.min(width, 480) - 24;
+  const avail = lay.width;
   const rec = tally ?? gameRecord(getData(), def.id).results[level] ?? { w: 0, l: 0, d: 0 };
   const yourMoves = hist.slice(0, -1).filter((h) => def.turn(h) === you && !def.chance?.(h)).length;
 
@@ -204,18 +195,23 @@ function Match({ def, level }: { def: GameDef<any, any>; level: number }) {
   );
 
   return (
-    <main className="screen" style={{ gap: 12, minHeight: '100dvh', ['--accent' as string]: def.theme.accent, ['--accent-tint' as string]: def.theme.tint, ['--accent-ink' as string]: def.theme.ink }}>
+    <main className={`screen play${lay.wide ? ' wide' : ''}`} style={{ gap: 12, minHeight: '100dvh', ['--accent' as string]: def.theme.accent, ['--accent-tint' as string]: def.theme.tint, ['--accent-ink' as string]: def.theme.ink }}>
       <PlayHeader back={`#/${def.id}`} backLabel={`Back to ${def.name}`} name={def.name}
         title={<span style={{ color: LEVEL_COLOURS[level] }}>{LEVELS[level].name}</span>}
         right={<button className="round-btn" aria-label="Rules" onClick={() => setModal('rules')}><Help /></button>} />
 
+      <div className="play-side top">
       <div className="gp-players">
         {player(you, `You · ${def.sides[you]}`, !over && toMove === you, st?.you)}
         {player((1 - you) as Side, `Opponent · ${def.sides[1 - you]}`, !over && toMove !== you, st?.them)}
       </div>
-      <div className={`board-wrap gp-board${over ? " over" : ""}`} style={{ flexDirection: 'column', marginInline: -4 }}>
-        <Board s={s} moves={legal} onMove={onMove} last={last} you={you} width={avail} roll={yourTurn && dice ? roll : undefined} />
       </div>
+      <div className={`board-wrap gp-board${over ? " over" : ""}`} style={{ flexDirection: 'column', marginInline: -4 }}>
+        <BigCtx.Provider value={lay.big}>
+          <Board s={s} moves={legal} onMove={onMove} last={last} you={you} width={avail} roll={yourTurn && dice ? roll : undefined} />
+        </BigCtx.Provider>
+      </div>
+      <div className="play-side">
 
       {over ? (
         <section className="gp-result result-card" role="status" style={{ ['--rc-accent' as string]: def.theme.accent, ['--rc-tint' as string]: def.theme.tint }}>
@@ -242,6 +238,7 @@ function Match({ def, level }: { def: GameDef<any, any>; level: number }) {
           <button className="tool" onClick={() => setModal('rules')}><Help />Rules</button>
         </div>
       )}
+      </div>
       {modal === 'rules' && <Modal onClose={() => setModal(null)} title={`How to play ${def.name}`}><GameDemo def={def} /><def.Rules /><ComputerTips kind="game" /></Modal>}
     </main>
   );

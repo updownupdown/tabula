@@ -3,6 +3,7 @@ import { NoteMarks, NumPad, eraseCell, useDigitKeys, writeDigit } from '../digit
 import { BoardProps, cloneSt, PuzzleDef, St } from '../kit';
 import { lazyPack } from '../lazyPack';
 import { Cages, CagesData, deductions, label, load, meets, TECHNIQUES } from './engine';
+import { useBig } from '../../app/layout';
 
 const pack = lazyPack<CagesData>('cages', () => import('../../packs/cages.json'));
 
@@ -17,7 +18,7 @@ function Board({ p, st, commit, marks, width, readOnly, opts }: BoardProps<Cages
   const [sel, setSel] = useState<number | null>(null);
   const [notes, setNotes] = useState(false);
   const pad = 5;
-  const cell = Math.min(58, (width - pad * 2) / N);
+  const cell = Math.min(58 * useBig(), (width - pad * 2) / N);
   const W = N * cell + pad * 2;
   const at = (i: number) => ({ x: pad + (i % N) * cell, y: pad + Math.floor(i / N) * cell });
 

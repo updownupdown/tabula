@@ -2,6 +2,7 @@ import { useRef, type ReactElement } from 'react';
 import { BoardProps, cloneSt, PuzzleDef, St } from '../kit';
 import { lazyPack } from '../lazyPack';
 import { deductions, Detour, DetourData, DOT, load, seen, SHADE, TECHNIQUES } from './engine';
+import { useBig } from '../../app/layout';
 
 const pack = lazyPack<DetourData>('detour', () => import('../../packs/detour.json'));
 
@@ -50,7 +51,7 @@ function Clue({ cx, cy, s, dir, n, faded, over }: { cx: number; cy: number; s: n
 function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<Detour>) {
   const N = p.size, E = p.edge.length;
   const pad = 5;
-  const cell = Math.min(50, (width - pad * 2) / N);
+  const cell = Math.min(50 * useBig(), (width - pad * 2) / N);
   const W = N * cell + pad * 2;
   const svg = useRef<SVGSVGElement>(null);
   const g = useRef<{ trail: number[]; next: St; moved: boolean } | null>(null);

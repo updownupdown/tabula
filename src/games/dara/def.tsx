@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { GameBoardProps, GameDef, Side } from '../kit';
 import { C, candidates, DMove, DState, evaluate, initial, makesThree, moves, N, onBoard, outcome, play, R, same, three, total, turn } from './rules';
+import { useBig } from '../../app/layout';
 
 /** Cowrie shells (light) against dark river stones. */
 const Piece = ({ x, y, r, side }: { x: number; y: number; r: number; side: Side }) => side === 0 ? (
@@ -20,7 +21,7 @@ const Piece = ({ x, y, r, side }: { x: number; y: number; r: number; side: Side 
 );
 
 function Board({ s, moves: legal, onMove, last, width }: GameBoardProps<DState, DMove>) {
-  const W = Math.min(width, 390), pad = W * 0.05, cell = (W - pad * 2) / C, H = pad * 2 + cell * R;
+  const W = Math.min(width, 390 * useBig()), pad = W * 0.05, cell = (W - pad * 2) / C, H = pad * 2 + cell * R;
   const px = (i: number) => pad + (i % C) * cell + cell / 2, py = (i: number) => pad + Math.floor(i / C) * cell + cell / 2;
   const [sel, setSel] = useState<number | null>(null);
   const [pend, setPend] = useState<DMove | null>(null);

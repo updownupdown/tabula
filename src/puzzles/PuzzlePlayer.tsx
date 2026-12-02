@@ -8,6 +8,7 @@ import { getData, knows, noteUse, record, setRecord, update, useData } from '../
 import { Confirm, Modal } from '../app/Settings';
 import { haptic, sound } from '../app/sound';
 import { cloneSt, dec, Deduction, deferAltUp, enc, Marks, optsFor, press, PuzzleDef, sameSt, St } from './kit';
+import { BigCtx, playLayout, useViewport } from '../app/layout';
 import { useShortcuts } from '../app/keys';
 import { ComputerTips } from '../app/ComputerTips';
 
@@ -34,16 +35,6 @@ type Hint =
 export function fmt(ms: number) {
   const s = Math.floor(ms / 1000);
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
-}
-
-function useWidth() {
-  const [w, setW] = useState(() => window.innerWidth);
-  useEffect(() => {
-    const on = () => setW(window.innerWidth);
-    window.addEventListener('resize', on);
-    return () => window.removeEventListener('resize', on);
-  }, []);
-  return w;
 }
 
 
@@ -224,7 +215,7 @@ function Game({ def, n }: { def: PuzzleDef<any, any>; n: number }) {
     help: () => setModal('rules'),
   });
 
-  const width = useWidth();
+  const lay = playLayout(useViewport(), 32);
   const marks: Marks = { hl: new Set(), focus: new Set(), wrong };
   if (hint?.kind === 'mistake') hint.cells.forEach((i) => marks.hl.add(i));
   if (hint?.kind === 'step') {
@@ -232,7 +223,7 @@ function Game({ def, n }: { def: PuzzleDef<any, any>; n: number }) {
     if (hint.stage >= 1) hint.d.focus.forEach((i) => marks.focus.add(i));
   }
   const Board = def.Board;
-  const avail = Math.min(width, 480) - 32;
+  const avail = lay.width;
   const boardRef = useRef<HTMLDivElement>(null);
   const count = def.count?.(p, shown);
   const cardRef = useRef<HTMLElement>(null);
@@ -242,7 +233,7 @@ function Game({ def, n }: { def: PuzzleDef<any, any>; n: number }) {
 
 
   return (
-    <main className="screen" style={{ gap: 14, minHeight: '100dvh', ['--accent' as string]: def.theme.accent, ['--accent-tint' as string]: def.theme.tint, ['--accent-ink' as string]: def.theme.ink }}>
+    <main className={`screen play${lay.wide ? ' wide' : ''}`} style={{ gap: 14, minHeight: '100dvh', ['--accent' as string]: def.theme.accent, ['--accent-tint' as string]: def.theme.tint, ['--accent-ink' as string]: def.theme.ink }}>
       <PlayHeader back={`#/${def.id}`} backLabel={`Back to ${def.name}`} name={def.name} title={<PuzzleTitle n={n} grade={e.grade} />}
         right={<>
           {timer && <span className="timer">{fmt(elapsed)}</span>}
@@ -258,12 +249,15 @@ function Game({ def, n }: { def: PuzzleDef<any, any>; n: number }) {
           onPointerUp={(ev) => { if ((ev.nativeEvent as PointerEvent & { again?: boolean }).again || !press.alt) setTimeout(() => { press.alt = false; }); }}
           onPointerCancel={() => { press.alt = false; }}
           onContextMenu={(ev) => ev.preventDefault()}>
-          <Board p={p} st={shown} commit={commit} preview={setPreview} marks={marks} width={avail} readOnly={!!hint || solved} opts={opts} />
+          <BigCtx.Provider value={lay.big}>
+            <Board p={p} st={shown} commit={commit} preview={setPreview} marks={marks} width={avail} readOnly={!!hint || solved} opts={opts} />
+          </BigCtx.Provider>
         </div>
       </div>
 
       {toast && <div role="status" className="toast">{toast}</div>}
 
+      <div className="play-side">
       {solved && (
         <ResultCard cardRef={cardRef} name={def.name} n={n} time={timer ? fmt(elapsed) : null} hints={rec.hints} mistakes={rec.mistakes}
           newMastered={newTechs.length}
@@ -284,6 +278,7 @@ function Game({ def, n }: { def: PuzzleDef<any, any>; n: number }) {
       )}
 
       {hint && <HintPanel def={def} hint={hint} setStage={(s) => setHint({ ...hint, stage: s })} onApply={applyHint} onClose={() => setHint(null)} />}
+      </div>
       {modal === 'rules' && <Modal onClose={() => setModal(null)} title={`How to play ${def.name}`}><PuzzleDemo def={def} /><def.Rules /><ComputerTips kind="puzzle" /></Modal>}
       {modal === 'reset' && <Confirm title="Start over?" body="This clears everything on the board and restarts the timer. You can still undo it." yes="Start over" onYes={reset} onClose={() => setModal(null)} />}
     </main>

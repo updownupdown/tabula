@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { GameBoardProps } from '../kit';
 import { A, K, Tafl, TaflMove, TaflState } from './core';
+import { useBig } from '../../app/layout';
 
 export const Piece = ({ x, y, r, kind }: { x: number; y: number; r: number; kind: number }) => {
   const dark = kind === A;
@@ -28,7 +29,7 @@ export function makeBoard(T: Tafl, name: string) {
   const rim = (i: number) => !CORNERS.length && isGoal(i);
   const special = (i: number) => i === THRONE || CORNERS.includes(i);
   return function Board({ s, moves: legal, onMove, last, width }: GameBoardProps<TaflState, TaflMove>) {
-  const W = Math.min(width, 440);
+  const W = Math.min(width, 440 * useBig());
   const pad = 10, sq = (W - pad * 2) / N;
   const [sel, setSel] = useState<number | null>(null);
   useEffect(() => setSel(null), [s]);

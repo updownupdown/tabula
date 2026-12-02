@@ -2,13 +2,14 @@ import { useRef } from 'react';
 import { BoardProps, cloneSt, PuzzleDef, St, cyc3 } from '../kit';
 import { lazyPack } from '../lazyPack';
 import { deductions, Islands, IslandsData, LAND, load, SEA, TECHNIQUES } from './engine';
+import { useBig } from '../../app/layout';
 
 const pack = lazyPack<IslandsData>('islands', () => import('../../packs/islands.json'));
 
 function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<Islands>) {
   const { rows, cols } = p;
   const pad = 6;
-  const cell = Math.min(54, (width - pad * 2) / cols);
+  const cell = Math.min(54 * useBig(), (width - pad * 2) / cols);
   const W = cols * cell + pad * 2, H = rows * cell + pad * 2;
   const svg = useRef<SVGSVGElement>(null);
   const g = useRef<{ start: number; val: number; painting: boolean; next: St } | null>(null);

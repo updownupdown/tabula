@@ -1,5 +1,6 @@
 import type { GameBoardProps, GameDef, Side } from '../kit';
 import { choose, evaluate, GoState, initial, moves, N, NB, NN, outcome, PASS, play } from './rules';
+import { useBig } from '../../app/layout';
 
 const Stone = ({ cx, cy, r, side, ghost }: { cx: number; cy: number; r: number; side: number; ghost?: boolean }) => (
   <g opacity={ghost ? 0.5 : 1} pointerEvents="none">
@@ -33,7 +34,7 @@ function owners(b: number[]): number[] {
 }
 
 function Board({ s, moves: legal, onMove, last, width }: GameBoardProps<GoState, number>) {
-  const W = Math.min(width, 460);
+  const W = Math.min(width, 460 * useBig());
   const m = W / (N + 0.4);
   const off = m * 0.7;
   const myTurn = legal.length > 0;

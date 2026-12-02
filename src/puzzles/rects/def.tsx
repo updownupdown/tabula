@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import { BoardProps, cloneSt, PuzzleDef, St } from '../kit';
 import { lazyPack } from '../lazyPack';
 import { deductions, load, Rects, RectsData, TECHNIQUES } from './engine';
+import { useBig } from '../../app/layout';
 
 const pack = lazyPack<RectsData>('rects', () => import('../../packs/rects.json'));
 const TINTS = 6;
@@ -31,7 +32,7 @@ function assign(p: Rects, st: St, k: number, r0: number, c0: number, r1: number,
 function Board({ p, st, commit, marks, width, readOnly }: BoardProps<Rects>) {
   const R = p.rows, C = p.cols;
   const pad = 6;
-  const cell = Math.min(50, (width - pad * 2) / C);
+  const cell = Math.min(50 * useBig(), (width - pad * 2) / C);
   const W = C * cell + pad * 2, H = R * cell + pad * 2;
   const svg = useRef<SVGSVGElement>(null);
   const [drag, setDrag] = useState<{ a: number; b: number } | null>(null);

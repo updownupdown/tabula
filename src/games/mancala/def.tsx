@@ -1,5 +1,6 @@
 import type { GameBoardProps, GameDef, Side } from '../kit';
 import { evaluate, initial, MancalaState, moves, order, outcome, pitsOf, play, STORE } from './rules';
+import { useBig } from '../../app/layout';
 
 /** Scatter n seeds inside an oval in a stable, natural-looking way. */
 function seedSpots(n: number, k: number, max = 18): [number, number][] {
@@ -23,7 +24,7 @@ const Seed = ({ x, y, r, j }: { x: number; y: number; r: number; j: number }) =>
  * store at the top. Sowing goes round anticlockwise.
  */
 function Board({ s, moves: legal, onMove, last, you, width }: GameBoardProps<MancalaState, number>) {
-  const W = Math.min(width, 380);
+  const W = Math.min(width, 380 * useBig());
   const d = Math.min(56, (W - 96) / 2.2, (window.innerHeight - 330) / 7.84);
   const gap = 8, pad = 12;
   const storeH = d * 0.92;
