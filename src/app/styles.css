@@ -1060,3 +1060,15 @@ a.item-card:active { transform: scale(0.985); }
 :focus-visible { outline: 2.5px solid var(--accent, var(--ink)); outline-offset: 2px; }
 .search:focus-within { box-shadow: 0 0 0 2px var(--ink-2); }
 .tool:focus-visible, .round-btn:focus-visible, .pill-btn:focus-visible { outline-offset: 1px; }
+
+/* Personal stats on a puzzle's home page. */
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.gh-stats { background: var(--card); border-radius: 22px; box-shadow: var(--shadow); padding: 14px 16px 12px; margin-top: 6px; }
+.gh-stats h2 { font-size: 15px; font-weight: 600; margin-bottom: 6px; }
+.gh-stats table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.gh-stats th, .gh-stats td { padding: 7px 0; text-align: right; font-weight: 500; }
+.gh-stats thead th { font-size: 12px; font-weight: 600; color: var(--muted); letter-spacing: .04em; }
+.gh-stats tbody th { text-align: left; font-weight: 600; }
+.gh-stats tbody tr + tr > * { border-top: 1px solid var(--line); }
+.gh-stats tr.none td { color: var(--muted); }
+.gh-stats p { font-size: 12px; margin-top: 6px; }

@@ -35,6 +35,8 @@ export interface GameHomeProps {
   about: ReactNode;
   /** The game's own settings, shown above the progress. */
   settings?: ReactNode;
+  /** Personal stats, shown under the levels. */
+  stats?: ReactNode;
 }
 
 /**
@@ -161,6 +163,7 @@ export function GameHome(p: GameHomeProps) {
             </section>
           );
         })}
+        {p.stats}
       </main>
 
       <div className="gh-float">
