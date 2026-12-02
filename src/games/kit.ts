@@ -48,6 +48,8 @@ export interface GameDef<S, M> {
    * player shell rolls; the search averages over them.
    */
   chance?: (s: S) => { m: M; p: number }[] | null;
+  /** Games that don't suit minimax (Go) pick their own move at a level. */
+  choose?: (s: S, level: number, rnd?: () => number) => M;
   /** Two equal moves compare equal; used to restore saved games. */
   same: (a: M, b: M) => boolean;
   Board: ComponentType<GameBoardProps<S, M>>;
@@ -75,7 +77,7 @@ export const LEVELS = [
 ];
 
 /** The rules-only part of a game: what the computer needs to think. */
-export type Engine<S, M> = Pick<GameDef<S, M>, 'initial' | 'turn' | 'moves' | 'play' | 'outcome' | 'evaluate' | 'order' | 'candidates' | 'chance'>;
+export type Engine<S, M> = Pick<GameDef<S, M>, 'initial' | 'turn' | 'moves' | 'play' | 'outcome' | 'evaluate' | 'order' | 'candidates' | 'chance' | 'choose'>;
 
 const WIN = 1e6;
 
@@ -131,6 +133,7 @@ function rootValues<S, M>(def: Engine<S, M>, s: S, depth: number, deadline: numb
 export function chooseMove<S, M>(def: Engine<S, M>, s: S, level: number, rnd = Math.random): M {
   const ch = def.chance?.(s);
   if (ch) return rollDice(ch, rnd);
+  if (def.choose) return def.choose(s, level, rnd);
   const ms = def.moves(s);
   if (ms.length === 1) return ms[0];
   const me = def.turn(s);
