@@ -17,5 +17,5 @@ describe('statues pack', () => {
       expect(isSolved(p, e.sol)).toBe(true);
       expect(grade(p).tier, `No. ${e.n}`).toBeGreaterThan(0);
     }
-  }, 60000);
+  }, 180000); // grading every puzzle takes ~40 s locally and can pass 60 s on CI
 });
