@@ -631,6 +631,24 @@ export const CATALOG: CatalogEntry[] = [
       </svg>
     ),
   },
+  {
+    id: 'magnets', origin: { place: 'Europe', region: 'Europe', year: 1995 }, family: 'Placement', name: "Magnets", kind: 'puzzle', tagline: "Place magnets to match the counts; like poles never touch.",
+    color: 'var(--magnets)', tint: 'var(--magnets-tint)', inkColor: 'var(--magnets-ink)', ready: true,
+    icon: (
+      <svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true">
+        <rect x="3" y="3" width="34" height="34" rx="9" fill="#f1ece6" /><rect x="7" y="7" width="26" height="12" rx="3.5" fill="#e4ddd3" stroke="#5a5048" strokeWidth="1.2" /><rect x="9" y="9" width="10" height="8" rx="2" fill="#d4553f" /><rect x="21" y="9" width="10" height="8" rx="2" fill="#3f6aa8" /><path d="M11.5 13h5M14 10.5v5M23.5 13h5" stroke="#ffffff" strokeWidth="1.4" strokeLinecap="round" /><rect x="7" y="21" width="26" height="12" rx="3.5" fill="#e4ddd3" stroke="#5a5048" strokeWidth="1.2" /><rect x="9" y="23" width="10" height="8" rx="2" fill="#3f6aa8" /><rect x="21" y="23" width="10" height="8" rx="2" fill="#d4553f" /><path d="M11.5 27h5M23.5 27h5M26 24.5v5" stroke="#ffffff" strokeWidth="1.4" strokeLinecap="round" />
+      </svg>
+    ),
+  },
+  {
+    id: 'yinyang', origin: { place: 'Japan', region: 'Asia', year: 2005 }, family: 'Shading', name: "Yin and Yang", kind: 'puzzle', tagline: "Black and white, each in one piece. No 2\u00d72 of one colour.",
+    color: 'var(--yinyang)', tint: 'var(--yinyang-tint)', inkColor: 'var(--yinyang-ink)', ready: true,
+    icon: (
+      <svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true">
+        <rect x="3" y="3" width="34" height="34" rx="9" fill="#ebe7df" /><circle cx="13" cy="13" r="5" fill="#2b2a28" /><circle cx="27" cy="13" r="4.4" fill="#ffffff" stroke="#8a8378" strokeWidth="1.2" /><circle cx="13" cy="27" r="5" fill="#2b2a28" /><circle cx="27" cy="27" r="5" fill="#2b2a28" />
+      </svg>
+    ),
+  },
 ];
 
 export const PUZZLE_FAMILIES = ['Placement', 'Shading', 'Deduction', 'Loops and lines', 'Numbers', 'Regions'];
