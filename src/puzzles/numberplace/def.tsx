@@ -3,6 +3,7 @@ import { NoteMarks, NumPad, eraseCell, useDigitKeys, writeDigit } from '../digit
 import { BoardProps, cloneSt, PuzzleDef, St } from '../kit';
 import { lazyPack } from '../lazyPack';
 import { deductions, load, NP, NPData, TECHNIQUES } from './engine';
+import { useBig } from '../../app/layout';
 
 const pack = lazyPack<NPData>('numberplace', () => import('../../packs/numberplace.json'));
 
@@ -12,7 +13,7 @@ function Board({ p, st, commit, marks, width, readOnly, opts }: BoardProps<NP>) 
   const [notes, setNotes] = useState(false);
   const pad = 4, gap = 1.5, boxGap = 5;
   const boxesAcross = N / p.bw, boxesDown = N / p.bh;
-  const cell = Math.min(48, (width - pad * 2 - gap * (N - boxesAcross) - boxGap * (boxesAcross - 1)) / N);
+  const cell = Math.min(48 * useBig(), (width - pad * 2 - gap * (N - boxesAcross) - boxGap * (boxesAcross - 1)) / N);
   const xOf = (c: number) => pad + c * (cell + gap) + Math.floor(c / p.bw) * (boxGap - gap);
   const yOf = (r: number) => pad + r * (cell + gap) + Math.floor(r / p.bh) * (boxGap - gap);
   const W = xOf(N - 1) + cell + pad, H = yOf(N - 1) + cell + pad;

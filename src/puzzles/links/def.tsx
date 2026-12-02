@@ -2,6 +2,7 @@ import { useRef, type ReactElement } from 'react';
 import { BoardProps, cloneSt, PuzzleDef, St } from '../kit';
 import { lazyPack } from '../lazyPack';
 import { colours, deductions, Links, LinksData, linked, load, need, TECHNIQUES } from './engine';
+import { useBig } from '../../app/layout';
 
 const pack = lazyPack<LinksData>('links', () => import('../../packs/links.json'));
 const HUES = 12;
@@ -30,7 +31,7 @@ function step(p: Links, v: Uint8Array, a: number, b: number, keep: number) {
 function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<Links>) {
   const N = p.size, E = p.edge.length;
   const pad = 5;
-  const cell = Math.min(54, (width - pad * 2) / N);
+  const cell = Math.min(54 * useBig(), (width - pad * 2) / N);
   const W = N * cell + pad * 2;
   const svg = useRef<SVGSVGElement>(null);
   const g = useRef<{ trail: number[]; next: St; moved: boolean } | null>(null);

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { GameBoardProps, GameDef, Side } from '../kit';
 import { candidates, evaluate, HexState, initial, moves, N, outcome, play } from './rules';
+import { useBig } from '../../app/layout';
 
 const hexPath = (cx: number, cy: number, R: number) => {
   let d = '';
@@ -13,8 +14,8 @@ const hexPath = (cx: number, cy: number, R: number) => {
 
 const COL = ['var(--hex-red)', 'var(--hex-blue)'];
 
-function geometry(width: number) {
-  const W = Math.min(width, 460);
+function geometry(width: number, big = 1) {
+  const W = Math.min(width, 460 * big);
   const w = (W - 28) / (N + (N - 1) / 2);
   const R = w / Math.sqrt(3);
   const x0 = 14 + w / 2, y0 = 14 + R;
@@ -28,7 +29,7 @@ function geometry(width: number) {
 
 /** Same two-tap play as five in a row: the cells are small on a phone. */
 function Board({ s, moves: legal, onMove, last, width }: GameBoardProps<HexState, number>) {
-  const { W, H, w, R, at } = geometry(width);
+  const { W, H, w, R, at } = geometry(width, useBig());
   const [ghost, setGhost] = useState<number | null>(null);
   useEffect(() => setGhost(null), [s]);
   const tap = (e: React.PointerEvent<SVGSVGElement>) => {

@@ -2,6 +2,7 @@ import { useRef, type ReactElement } from 'react';
 import { BoardProps, cloneSt, PuzzleDef, St, cyc3 } from '../kit';
 import { lazyPack } from '../lazyPack';
 import { BLACK, deductions, load, TECHNIQUES, WHITE, YinYang, YinYangData } from './engine';
+import { useBig } from '../../app/layout';
 
 const pack = lazyPack<YinYangData>('yinyang', () => import('../../packs/yinyang.json'));
 
@@ -14,7 +15,7 @@ function Stone({ cx, cy, r, colour, wrong, cls }: { cx: number; cy: number; r: n
 function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<YinYang>) {
   const N = p.size;
   const pad = 6;
-  const cell = Math.min(52, (width - pad * 2) / N);
+  const cell = Math.min(52 * useBig(), (width - pad * 2) / N);
   const W = N * cell + pad * 2;
   const svg = useRef<SVGSVGElement>(null);
   const g = useRef<{ start: number; val: number; painting: boolean; next: St } | null>(null);

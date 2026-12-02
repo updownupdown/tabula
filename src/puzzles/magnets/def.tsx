@@ -2,6 +2,7 @@ import type { ReactElement } from 'react';
 import { BoardProps, cloneSt, PuzzleDef, St } from '../kit';
 import { lazyPack } from '../lazyPack';
 import { BLANK, deductions, load, Magnets, MagnetsData, MINUS, PLUS, TECHNIQUES } from './engine';
+import { useBig } from '../../app/layout';
 
 const pack = lazyPack<MagnetsData>('magnets', () => import('../../packs/magnets.json'));
 
@@ -31,7 +32,7 @@ function PoleMark({ x, y, s, pole, color }: { x: number; y: number; s: number; p
 function Board({ p, st, commit, marks, width, readOnly }: BoardProps<Magnets>) {
   const R = p.rows, C = p.cols;
   const pad = 4;
-  const cell = Math.min(50, (width - pad * 2) / (C + 1.5));
+  const cell = Math.min(50 * useBig(), (width - pad * 2) / (C + 1.5));
   const edge = cell * 0.75;
   const W = C * cell + edge * 2 + pad * 2, H = R * cell + edge * 2 + pad * 2;
   const ox = pad + edge, oy = pad + edge;

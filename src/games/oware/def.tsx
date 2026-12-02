@@ -1,5 +1,6 @@
 import type { GameBoardProps, GameDef, Side } from '../kit';
 import { evaluate, initial, moves, outcome, OwareState, play } from './rules';
+import { useBig } from '../../app/layout';
 
 /** Scatter n seeds inside a pit in a stable, natural-looking way. */
 function seedSpots(n: number, k: number): [number, number][] {
@@ -14,7 +15,7 @@ function seedSpots(n: number, k: number): [number, number][] {
 }
 
 function Board({ s, moves: legal, onMove, last, you, width }: GameBoardProps<OwareState, number>) {
-  const W = Math.min(width, 440);
+  const W = Math.min(width, 440 * useBig());
   const pad = 14, gap = 6;
   const d = (W - pad * 2 - gap * 5) / 6;
   const H = pad * 2 + d * 2 + 34;

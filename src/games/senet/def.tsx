@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { GameBoardProps, GameDef, Side } from '../kit';
 import { BEAUTY, chance, evaluate, initial, moves, OFF, order, outcome, PIECES, play, REBIRTH, same, SenetMove, SenetState, swaps, turn, WATER } from './rules';
+import { useBig } from '../../app/layout';
 
 /** Square k (1-30) runs in an S: left to right, back, then left to right. */
 const cellOf = (k: number): [number, number] => {
@@ -44,7 +45,7 @@ function Sticks({ n, seed, size = 1 }: { n: number | null; seed: number; size?: 
 }
 
 function Board({ s, moves: legal, onMove, last, width, roll }: GameBoardProps<SenetState, SenetMove>) {
-  const W = Math.min(width, 440);
+  const W = Math.min(width, 440 * useBig());
   const pad = 6, sq = (W - pad * 2) / 10, H = sq * 3 + pad * 2;
   const [sel, setSel] = useState<number | null>(null);
   useEffect(() => setSel(null), [s]);

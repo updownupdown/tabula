@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { GameBoardProps, GameDef, Side } from '../kit';
 import { C, candidates, evaluate, initial, moves, N, order, outcome, play, R, same, total, turn, YMove, YState } from './rules';
+import { useBig } from '../../app/layout';
 
 /** Pebbles (light) and short sticks (dark), as the game is played in the sand. */
 const Piece = ({ x, y, r, side }: { x: number; y: number; r: number; side: Side }) => side === 0 ? (
@@ -18,7 +19,7 @@ const Piece = ({ x, y, r, side }: { x: number; y: number; r: number; side: Side 
 );
 
 function Board({ s, moves: legal, onMove, last, width }: GameBoardProps<YState, YMove>) {
-  const W = Math.min(width, 390), pad = W * 0.05, cell = (W - pad * 2) / C, H = pad * 2 + cell * R;
+  const W = Math.min(width, 390 * useBig()), pad = W * 0.05, cell = (W - pad * 2) / C, H = pad * 2 + cell * R;
   const px = (i: number) => pad + (i % C) * cell + cell / 2, py = (i: number) => pad + Math.floor(i / C) * cell + cell / 2;
   const [sel, setSel] = useState<number | null>(null);
   const [pend, setPend] = useState<YMove | null>(null);

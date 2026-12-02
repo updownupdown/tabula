@@ -3,6 +3,7 @@ import { NoteMarks, NumPad, eraseCell, useDigitKeys, writeDigit } from '../digit
 import { BoardProps, cloneSt, PuzzleDef, St } from '../kit';
 import { lazyPack } from '../lazyPack';
 import { BLACK, deductions, Dots, DotsData, load, TECHNIQUES, WHITE } from './engine';
+import { useBig } from '../../app/layout';
 
 const pack = lazyPack<DotsData>('dotpairs', () => import('../../packs/dotpairs.json'));
 
@@ -25,7 +26,7 @@ function Board({ p, st, commit, marks, width, readOnly, opts }: BoardProps<Dots>
   const [sel, setSel] = useState<number | null>(null);
   const [notes, setNotes] = useState(false);
   const pad = 12;
-  const cell = Math.min(62, (width - pad * 2) / (N + (N - 1) * GAP));
+  const cell = Math.min(62 * useBig(), (width - pad * 2) / (N + (N - 1) * GAP));
   const gap = cell * GAP;
   const W = N * cell + (N - 1) * gap + pad * 2;
   const at = (i: number) => ({ x: pad + (i % N) * (cell + gap), y: pad + Math.floor(i / N) * (cell + gap) });

@@ -1025,3 +1025,30 @@ a.item-card:active { transform: scale(0.985); }
 .go-under .pill-btn { background: var(--card); box-shadow: var(--shadow); color: var(--ink); }
 .go-own { animation: go-own-in 400ms ease both; }
 @keyframes go-own-in { from { opacity: 0; } }
+
+/* Play screens on a wide screen: the board on the left, grown, with the tools in a column beside it.
+   On a phone the side column is invisible and its parts stack under the board as before. */
+.play-side { display: contents; }
+.screen.play.wide {
+  max-width: 1120px; display: grid; grid-template-columns: minmax(0, 1fr) 340px; grid-template-rows: auto 1fr 1fr;
+  column-gap: 56px; row-gap: 14px; padding-inline: 32px;
+}
+.screen.play.wide > .play-nav { grid-column: 1 / -1; }
+.screen.play.wide > .board-wrap { grid-column: 1; grid-row: 2 / 4; align-self: center; }
+.screen.play.wide > .play-side { grid-column: 2; grid-row: 2 / 4; align-self: center; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.screen.play.wide > .play-side.top { grid-row: 2; align-self: end; }
+.screen.play.wide > .play-side.top ~ .play-side { grid-row: 3; align-self: start; }
+.screen.play.wide .gp-players { grid-template-columns: 1fr; }
+.screen.play.wide .toolbar { background: var(--card); border-radius: 20px; box-shadow: var(--shadow); padding: 6px 8px; }
+
+/* Home and the lists on wider screens: cards in a grid instead of one long column. */
+@media (min-width: 720px) {
+  .page > .screen { max-width: 760px; padding-inline: 24px; }
+  .page .group { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .page .group > .group-title { grid-column: 1 / -1; }
+  .page .screen > .seg { max-width: 480px; width: 100%; }
+}
+@media (min-width: 1040px) {
+  .page > .screen { max-width: 1080px; padding-inline: 32px; }
+  .page .group { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}

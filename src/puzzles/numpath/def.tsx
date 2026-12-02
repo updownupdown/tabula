@@ -2,13 +2,14 @@ import { useEffect, useState } from 'react';
 import { BoardProps, cloneSt, PuzzleDef, St } from '../kit';
 import { lazyPack } from '../lazyPack';
 import { deductions, dist, load, NumPath, NumPathData, TECHNIQUES } from './engine';
+import { useBig } from '../../app/layout';
 
 const pack = lazyPack<NumPathData>('numpath', () => import('../../packs/numpath.json'));
 
 function Board({ p, st, commit, marks, width, readOnly }: BoardProps<NumPath>) {
   const R = p.rows, C = p.cols;
   const pad = 6;
-  const cell = Math.min(56, (width - pad * 2) / C);
+  const cell = Math.min(56 * useBig(), (width - pad * 2) / C);
   const W = C * cell + pad * 2, H = R * cell + pad * 2;
   const [cur, setCur] = useState<number | null>(null);
   const [dir, setDir] = useState<1 | -1>(1);

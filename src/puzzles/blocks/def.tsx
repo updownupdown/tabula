@@ -3,6 +3,7 @@ import { NoteMarks, NumPad, eraseCell, useDigitKeys, writeDigit } from '../digit
 import { BoardProps, cloneSt, PuzzleDef, St } from '../kit';
 import { lazyPack } from '../lazyPack';
 import { Blocks, BlocksData, blocksOf, deductions, load, MAXV, TECHNIQUES } from './engine';
+import { useBig } from '../../app/layout';
 
 const pack = lazyPack<BlocksData>('blocks', () => import('../../packs/blocks.json'));
 
@@ -15,7 +16,7 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<Bl
   const svg = useRef<SVGSVGElement>(null);
   const drag = useRef<{ from: number; val: number; moved: boolean; next: St } | null>(null);
   const pad = 5;
-  const cell = Math.min(54, (width - pad * 2) / C);
+  const cell = Math.min(54 * useBig(), (width - pad * 2) / C);
   const W = C * cell + pad * 2, H = R * cell + pad * 2;
   const given = (i: number) => p.givens[i] > 0;
 

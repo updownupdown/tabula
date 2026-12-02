@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { GameBoardProps, GameDef, Side } from '../kit';
 import { candidates, evaluate, GomokuState, initial, moves, N, outcome, play } from './rules';
+import { useBig } from '../../app/layout';
 
 const Stone = ({ cx, cy, r, side, ghost }: { cx: number; cy: number; r: number; side: number; ghost?: boolean }) => (
   <g opacity={ghost ? 0.5 : 1} pointerEvents="none">
@@ -15,7 +16,7 @@ const Stone = ({ cx, cy, r, side, ghost }: { cx: number; cy: number; r: number; 
  * so the first tap shows where the stone would go and a second tap plays it.
  */
 function Board({ s, moves: legal, onMove, last, width }: GameBoardProps<GomokuState, number>) {
-  const W = Math.min(width, 460);
+  const W = Math.min(width, 460 * useBig());
   const m = W / (N + 0.6);
   const off = m * 0.8;
   const [ghost, setGhost] = useState<number | null>(null);

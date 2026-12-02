@@ -2,6 +2,7 @@ import { ReactElement, useRef } from 'react';
 import { BoardProps, cloneSt, PuzzleDef, St } from '../kit';
 import { lazyPack } from '../lazyPack';
 import { deductions, DOMINO, Dominoes, DominoesData, load, NONE, TECHNIQUES } from './engine';
+import { useBig } from '../../app/layout';
 
 const pack = lazyPack<DominoesData>('dominoes', () => import('../../packs/dominoes.json'));
 
@@ -20,7 +21,7 @@ const placedCount = (st: St) => st.v.reduce((a, x) => a + (x === DOMINO ? 1 : 0)
 function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<Dominoes>) {
   const R = p.rows, C = p.cols;
   const pad = 6;
-  const cell = Math.min(50, (width - pad * 2) / C);
+  const cell = Math.min(50 * useBig(), (width - pad * 2) / C);
   const gw = C * cell, gh = R * cell;
   // The set of dominoes below the grid, found ones faded.
   const nPairs = p.byPair.length;

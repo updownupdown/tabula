@@ -2,6 +2,7 @@ import { useRef, type ReactElement } from 'react';
 import { BoardProps, cloneSt, PuzzleDef, St, cyc3 } from '../kit';
 import { lazyPack } from '../lazyPack';
 import { deductions, EMPTY, load, SHADED, SHAPES, shapeKey, Statues, StatuesData, TECHNIQUES } from './engine';
+import { useBig } from '../../app/layout';
 
 const pack = lazyPack<StatuesData>('statues', () => import('../../packs/statues.json'));
 
@@ -32,7 +33,7 @@ function PieceIcon({ id, done, s }: { id: string; done: boolean; s: number }) {
 function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<Statues>) {
   const N = p.size;
   const pad = 5;
-  const cell = Math.min(50, (width - pad * 2) / N);
+  const cell = Math.min(50 * useBig(), (width - pad * 2) / N);
   const W = N * cell + pad * 2;
   const svg = useRef<SVGSVGElement>(null);
   const g = useRef<{ start: number; val: number; painting: boolean; next: St } | null>(null);

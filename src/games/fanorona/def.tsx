@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { GameBoardProps, GameDef, Side } from '../kit';
 import { C, candidates, count, evaluate, FMove, FState, FStep, initial, LINKS, moves, N, order, outcome, play, R, same, turn } from './rules';
+import { useBig } from '../../app/layout';
 
 const Piece = ({ x, y, r, side }: { x: number; y: number; r: number; side: number }) => (
   <g>
@@ -11,7 +12,7 @@ const Piece = ({ x, y, r, side }: { x: number; y: number; r: number; side: numbe
 );
 
 function Board({ s, moves: legal, onMove, last, width }: GameBoardProps<FState, FMove>) {
-  const W = Math.min(width, 410);
+  const W = Math.min(width, 410 * useBig());
   const pad = W * 0.065, sp = (W - pad * 2) / (C - 1), H = pad * 2 + sp * (R - 1);
   const px = (i: number) => pad + (i % C) * sp, py = (i: number) => pad + Math.floor(i / C) * sp;
   const [sel, setSel] = useState<number | null>(null);

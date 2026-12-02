@@ -1,5 +1,6 @@
 import type { GameBoardProps, GameDef, Side } from '../kit';
 import { CASTLES, cell, chance, destination, evaluate, G, grace, HOME, initial, moves, order, outcome, PachisiMove, PachisiState, PIECES, play, ROUTE, same, turn, victims } from './rules';
+import { useBig } from '../../app/layout';
 
 export const Pawn = ({ x, y, r, side }: { x: number; y: number; r: number; side: Side }) => (
   <g>
@@ -30,7 +31,7 @@ const inCross = (r: number, c: number) => (r >= 8 && r <= 10) || (c >= 8 && c <=
 const inCentre = (r: number, c: number) => r >= 8 && r <= 10 && c >= 8 && c <= 10;
 
 function Board({ s, moves: legal, onMove, width, you, roll }: GameBoardProps<PachisiState, PachisiMove>) {
-  const W = Math.min(width, 460);
+  const W = Math.min(width, 460 * useBig());
   const pad = 6, q = (W - pad * 2) / G;
   // You always sit at the bottom.
   const flip = you === 1;

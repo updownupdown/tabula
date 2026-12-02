@@ -3,6 +3,7 @@ import { haptic } from '../../app/sound';
 import { BoardProps, cloneSt, PuzzleDef, holdMs } from '../kit';
 import { lazyPack } from '../lazyPack';
 import { deductions, load, SHADED, Sight, SightData, TECHNIQUES, WHITE } from './engine';
+import { useBig } from '../../app/layout';
 
 const pack = lazyPack<SightData>('sight', () => import('../../packs/sight.json'));
 
@@ -16,7 +17,7 @@ function seen(p: Sight, v: ArrayLike<number>, i: number) {
 function Board({ p, st, commit, marks, width, readOnly }: BoardProps<Sight>) {
   const R = p.rows, C = p.cols;
   const pad = 8;
-  const cell = Math.min(56, (width - pad * 2) / C);
+  const cell = Math.min(56 * useBig(), (width - pad * 2) / C);
   const W = C * cell + pad * 2, H = R * cell + pad * 2;
   const svg = useRef<SVGSVGElement>(null);
   const g = useRef<{ i: number; long: boolean; timer?: ReturnType<typeof setTimeout> } | null>(null);

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { GameBoardProps, GameDef, Side } from '../kit';
 import { ADJ, evaluate, HHMove, HHState, initial, LINES, moves, outcome, play, POS, same, turn } from './rules';
+import { useBig } from '../../app/layout';
 
 /** Hound: a russet disc with a pair of floppy ears. Hare: a pale disc with tall ears. */
 const Piece = ({ x, y, r, side }: { x: number; y: number; r: number; side: Side }) => (
@@ -25,7 +26,7 @@ const Piece = ({ x, y, r, side }: { x: number; y: number; r: number; side: Side 
 );
 
 function Board({ s, moves: legal, onMove, last, width }: GameBoardProps<HHState, HHMove>) {
-  const W = Math.min(width, 400), sp = (W * 0.84) / 4, ox = W * 0.08, H = sp * 2 + ox * 2 + 8, oy = ox + 4;
+  const W = Math.min(width, 400 * useBig()), sp = (W * 0.84) / 4, ox = W * 0.08, H = sp * 2 + ox * 2 + 8, oy = ox + 4;
   const px = (i: number) => ox + POS[i].x * sp, py = (i: number) => oy + POS[i].y * sp;
   const [sel, setSel] = useState<number | null>(null);
   useEffect(() => setSel(null), [s]);

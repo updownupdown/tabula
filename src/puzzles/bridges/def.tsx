@@ -3,13 +3,14 @@ import { haptic } from '../../app/sound';
 import { BoardProps, cloneSt, PuzzleDef } from '../kit';
 import { lazyPack } from '../lazyPack';
 import { Bridges, BridgesData, deductions, load, TECHNIQUES } from './engine';
+import { useBig } from '../../app/layout';
 
 const pack = lazyPack<BridgesData>('bridges', () => import('../../packs/bridges.json'));
 
 function Board({ p, st, commit, marks, width, readOnly }: BoardProps<Bridges>) {
   const { rows, cols } = p;
   const pad = 6;
-  const cell = Math.min(46, (width - pad * 2) / cols);
+  const cell = Math.min(46 * useBig(), (width - pad * 2) / cols);
   const W = cols * cell + pad * 2, H = rows * cell + pad * 2;
   const cx = (c: number) => pad + (c + 0.5) * cell, cy = (r: number) => pad + (r + 0.5) * cell;
   const svg = useRef<SVGSVGElement>(null);

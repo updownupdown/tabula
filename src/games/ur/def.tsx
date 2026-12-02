@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { GameBoardProps, GameDef, Side } from '../kit';
 import { captures, chance, evaluate, initial, moves, OFF, order, outcome, PIECES, play, ROSETTES, same, turn, UrMove, UrState } from './rules';
+import { useBig } from '../../app/layout';
 
 /** Where route square x of a side sits: [row, col] on the 3 × 8 board. */
 const spot = (x: number, top: boolean): [number, number] => {
@@ -50,7 +51,7 @@ function Dice({ n, seed, size = 26 }: { n: number | null; seed: number; size?: n
 }
 
 function Board({ s, moves: legal, onMove, last, you, width, roll }: GameBoardProps<UrState, UrMove>) {
-  const W = Math.min(width, 440);
+  const W = Math.min(width, 440 * useBig());
   const pad = 8, sq = (W - pad * 2) / 8, H = sq * 3 + pad * 2;
   const top = (side: Side) => side !== you;
   const [sel, setSel] = useState<number | null>(null);

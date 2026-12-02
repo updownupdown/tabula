@@ -2,12 +2,13 @@ import { useRef } from 'react';
 import { BoardProps, cloneSt, PuzzleDef, St, cyc3 } from '../kit';
 import { lazyPack } from '../lazyPack';
 import { BLACK, deductions, isSolved, load, Pearls, PearlsData, TECHNIQUES } from './engine';
+import { useBig } from '../../app/layout';
 
 const pack = lazyPack<PearlsData>('pearls', () => import('../../packs/pearls.json'));
 
 function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<Pearls>) {
   const { rows: R, cols: C } = p;
-  const cell = Math.min(50, (width - 8) / (C + 1));
+  const cell = Math.min(50 * useBig(), (width - 8) / (C + 1));
   const pad = cell / 2 + 4;
   const W = C * cell + pad * 2, Hh = R * cell + pad * 2;
   const svg = useRef<SVGSVGElement>(null);

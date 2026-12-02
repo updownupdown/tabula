@@ -2,6 +2,7 @@ import { useRef, useState, type ReactElement } from 'react';
 import { BoardProps, cloneSt, PuzzleDef, St } from '../kit';
 import { lazyPack } from '../lazyPack';
 import { deductions, DIRS, load, Signpost, SignpostData, TECHNIQUES } from './engine';
+import { useBig } from '../../app/layout';
 
 const pack = lazyPack<SignpostData>('signpost', () => import('../../packs/signpost.json'));
 
@@ -50,7 +51,7 @@ function Star({ cx, cy, r, color }: { cx: number; cy: number; r: number; color: 
 function Board({ p, st, commit, marks, width, readOnly }: BoardProps<Signpost>) {
   const N = p.size;
   const pad = 5;
-  const cell = Math.min(56, (width - pad * 2) / N);
+  const cell = Math.min(56 * useBig(), (width - pad * 2) / N);
   const W = N * cell + pad * 2;
   const [sel, setSel] = useState<number | null>(null);
   const svg = useRef<SVGSVGElement>(null);

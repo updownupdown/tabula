@@ -1,5 +1,6 @@
 import type { GameBoardProps, GameDef, Side } from '../kit';
 import { COLS, dropRow, evaluate, FourMove, FourState, initial, moves, order, outcome, play, ROWS, winLine } from './rules';
+import { useBig } from '../../app/layout';
 
 const Disc = ({ x, y, r, side }: { x: number; y: number; r: number; side: number }) => (
   <g>
@@ -10,7 +11,7 @@ const Disc = ({ x, y, r, side }: { x: number; y: number; r: number; side: number
 );
 
 function Board({ s, moves: legal, onMove, last, width }: GameBoardProps<FourState, FourMove>) {
-  const W = Math.min(width, 440);
+  const W = Math.min(width, 440 * useBig());
   const pad = W * 0.035, cell = (W - pad * 2) / COLS;
   const H = cell * ROWS + pad * 2;
   const r = cell * 0.4;

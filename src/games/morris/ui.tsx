@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { GameBoardProps } from '../kit';
 import type { Morris, MorrisMove, MorrisState } from './core';
+import { useBig } from '../../app/layout';
 
 export const Stone = ({ x, y, r, side, dim }: { x: number; y: number; r: number; side: number; dim?: boolean }) => (
   <g opacity={dim ? 0.45 : 1}>
@@ -13,7 +14,7 @@ export const Stone = ({ x, y, r, side, dim }: { x: number; y: number; r: number;
 export function makeBoard(M: Morris, diagonals: boolean) {
   const { POINTS, count } = M;
   return function Board({ s, moves: legal, onMove, last, you, width }: GameBoardProps<MorrisState, MorrisMove>) {
-  const W = Math.min(width, 420);
+  const W = Math.min(width, 420 * useBig());
   const pad = W * 0.07, unit = (W - pad * 2) / 6;
   const X = (p: number) => pad + POINTS[p][0] * unit, Y = (p: number) => pad + POINTS[p][1] * unit;
   const [sel, setSel] = useState<number | null>(null);

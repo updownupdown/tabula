@@ -3,6 +3,7 @@ import { haptic } from '../../app/sound';
 import { BoardProps, cloneSt, PuzzleDef, St, cyc3, holdMs } from '../kit';
 import { lazyPack } from '../lazyPack';
 import { deductions, load, pieceIn, SHADED, Tetro, TetroData, TECHNIQUES, WHITE } from './engine';
+import { useBig } from '../../app/layout';
 
 const pack = lazyPack<TetroData>('tetro', () => import('../../packs/tetro.json'));
 
@@ -11,7 +12,7 @@ const SHAPE_FILL = ['var(--tt-l)', 'var(--tt-i)', 'var(--tt-t)', 'var(--tt-s)'];
 function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<Tetro>) {
   const R = p.rows, C = p.cols;
   const pad = 8;
-  const cell = Math.min(54, (width - pad * 2) / C);
+  const cell = Math.min(54 * useBig(), (width - pad * 2) / C);
   const W = C * cell + pad * 2, H = R * cell + pad * 2;
   const svg = useRef<SVGSVGElement>(null);
   const g = useRef<{ start: number; val: number; painting: boolean; long: boolean; timer?: ReturnType<typeof setTimeout>; next: St } | null>(null);

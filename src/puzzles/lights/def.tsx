@@ -2,6 +2,7 @@ import { useRef } from 'react';
 import { BoardProps, cloneSt, PuzzleDef, cyc3 } from '../kit';
 import { lazyPack } from '../lazyPack';
 import { deductions, DOT, LAMP, Lights, LightsData, litMap, load, TECHNIQUES, WHITE } from './engine';
+import { useBig } from '../../app/layout';
 
 const pack = lazyPack<LightsData>('lights', () => import('../../packs/lights.json'));
 
@@ -17,7 +18,7 @@ const Lamp = ({ x, y, s, wrong }: { x: number; y: number; s: number; wrong?: boo
 function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<Lights>) {
   const { rows: R, cols: C } = p;
   const pad = 8;
-  const cell = Math.min(52, (width - pad * 2) / C);
+  const cell = Math.min(52 * useBig(), (width - pad * 2) / C);
   const W = C * cell + pad * 2, H = R * cell + pad * 2;
   const svg = useRef<SVGSVGElement>(null);
   const gesture = useRef<{ start: number; drag: boolean; mode: 0 | 2; cur: typeof st } | null>(null);

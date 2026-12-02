@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { BoardProps, cloneSt, PuzzleDef } from '../kit';
 import { lazyPack } from '../lazyPack';
 import { deductions, EMPTY, FILL, load, TECHNIQUES, Thermo, ThermoData } from './engine';
+import { useBig } from '../../app/layout';
 
 const pack = lazyPack<ThermoData>('thermo', () => import('../../packs/thermo.json'));
 
@@ -11,7 +12,7 @@ function Board({ p, st, commit, marks, width, readOnly }: BoardProps<Thermo>) {
   const N = p.size;
   const [mode, setMode] = useState<1 | 2>(1);
   const pad = 6;
-  const cell = Math.min(52, (width - pad * 2) / (N + BAND));
+  const cell = Math.min(52 * useBig(), (width - pad * 2) / (N + BAND));
   const band = cell * BAND;
   const W = N * cell + band + pad * 2;
   const ox = pad + band, oy = pad + band;

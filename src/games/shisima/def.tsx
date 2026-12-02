@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { GameBoardProps, GameDef, Side } from '../kit';
 import { ADJ, CENTRE, evaluate, initial, LINES, moves, outcome, play, same, ShMove, ShState, turn } from './rules';
+import { useBig } from '../../app/layout';
 
 /** Point k of the octagon, or the centre, on a board of radius R around (c, c). */
 const pt = (i: number, c: number, R: number): [number, number] => {
@@ -26,7 +27,7 @@ const Octagon = ({ c, R, w }: { c: number; R: number; w: number }) => (
 );
 
 function Board({ s, moves: legal, onMove, last, width }: GameBoardProps<ShState, ShMove>) {
-  const W = Math.min(width, 340), c = W / 2, R = W * 0.37;
+  const W = Math.min(width, 340 * useBig()), c = W / 2, R = W * 0.37;
   const [sel, setSel] = useState<number | null>(null);
   useEffect(() => setSel(null), [s]);
   const from = new Set(legal.map((m) => m.f));

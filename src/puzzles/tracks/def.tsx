@@ -2,6 +2,7 @@ import { useRef, type ReactElement } from 'react';
 import { BoardProps, cloneSt, PuzzleDef, St } from '../kit';
 import { lazyPack } from '../lazyPack';
 import { deductions, givenEdge, load, NOTRACK, stubs, Tracks, TracksData, trackCells, TECHNIQUES } from './engine';
+import { useBig } from '../../app/layout';
 
 const pack = lazyPack<TracksData>('tracks', () => import('../../packs/tracks.json'));
 
@@ -75,7 +76,7 @@ function Piece({ cx, cy, s, ends, given, wrong }: { cx: number; cy: number; s: n
 function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<Tracks>) {
   const N = p.size, E = p.edge.length;
   const pad = 4;
-  const cell = Math.min(50, (width - pad * 2) / (N + 0.8));
+  const cell = Math.min(50 * useBig(), (width - pad * 2) / (N + 0.8));
   const edge = cell * 0.8;
   const ox = pad + edge, oy = pad + edge;
   const W = N * cell + edge + pad * 2, H = N * cell + edge * 1.5 + pad * 2;

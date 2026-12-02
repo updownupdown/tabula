@@ -2,6 +2,7 @@ import { ReactElement, useMemo, useRef, useState } from 'react';
 import { BoardProps, cloneSt, PuzzleDef, St } from '../kit';
 import { lazyPack } from '../lazyPack';
 import { deductions, Galaxies, GalaxiesData, load, startState, TECHNIQUES } from './engine';
+import { useBig } from '../../app/layout';
 
 const pack = lazyPack<GalaxiesData>('galaxies', () => import('../../packs/galaxies.json'));
 const TINTS = 6;
@@ -48,7 +49,7 @@ function erase(p: Galaxies, v: Uint8Array, i: number) {
 function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<Galaxies>) {
   const N = p.size;
   const pad = 6;
-  const cell = Math.min(52, (width - pad * 2) / N);
+  const cell = Math.min(52 * useBig(), (width - pad * 2) / N);
   const W = N * cell + pad * 2;
   const [sel, setSel] = useState<number | null>(null);
   const svg = useRef<SVGSVGElement>(null);

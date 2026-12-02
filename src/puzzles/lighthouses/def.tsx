@@ -2,6 +2,7 @@ import { useRef } from 'react';
 import { BoardProps, cloneSt, PuzzleDef, cyc3 } from '../kit';
 import { lazyPack } from '../lazyPack';
 import { BOAT, deductions, LH, LHData, load, TECHNIQUES, WATER } from './engine';
+import { useBig } from '../../app/layout';
 
 const pack = lazyPack<LHData>('lighthouses', () => import('../../packs/lighthouses.json'));
 
@@ -26,7 +27,7 @@ export const Tower = ({ x, y, s, n, state }: { x: number; y: number; s: number; 
 function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<LH>) {
   const { rows: R, cols: C } = p;
   const pad = 8;
-  const cell = Math.min(50, (width - pad * 2) / C);
+  const cell = Math.min(50 * useBig(), (width - pad * 2) / C);
   const W = C * cell + pad * 2, H = R * cell + pad * 2;
   const svg = useRef<SVGSVGElement>(null);
   const gesture = useRef<{ start: number; drag: boolean; mode: 0 | 2; cur: typeof st } | null>(null);

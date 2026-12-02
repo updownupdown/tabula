@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { GameBoardProps, GameDef, Side } from '../kit';
 import { CENTRE, evaluate, initial, moves, MTMove, MTState, outcome, play, same, turn } from './rules';
+import { useBig } from '../../app/layout';
 
 const Piece = ({ x, y, r, side }: { x: number; y: number; r: number; side: Side }) => (
   <g>
@@ -31,7 +32,7 @@ function Star({ cx, cy, R, w }: { cx: number; cy: number; R: number; w: number }
 }
 
 function Board({ s, moves: legal, onMove, last, width }: GameBoardProps<MTState, MTMove>) {
-  const W = Math.min(width, 380), cx = W / 2, cy = W / 2, R = W * 0.38;
+  const W = Math.min(width, 380 * useBig()), cx = W / 2, cy = W / 2, R = W * 0.38;
   const P = starPoints(cx, cy, R);
   const [sel, setSel] = useState<number | null>(null);
   useEffect(() => setSel(null), [s]);

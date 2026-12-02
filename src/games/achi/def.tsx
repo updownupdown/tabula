@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { GameBoardProps, GameDef, Side } from '../kit';
 import { AchiMove, AchiState, evaluate, initial, LINES, moves, outcome, PIECES, play, same, turn } from './rules';
+import { useBig } from '../../app/layout';
 
 /** Pale pebbles against dark seeds, as the game is played in the yard. */
 const Piece = ({ x, y, r, side }: { x: number; y: number; r: number; side: Side }) => side === 0 ? (
@@ -25,7 +26,7 @@ const Lines = ({ px, py, w }: { px: (i: number) => number; py: (i: number) => nu
 );
 
 function Board({ s, moves: legal, onMove, last, width }: GameBoardProps<AchiState, AchiMove>) {
-  const W = Math.min(width, 340), pad = W * 0.15, sp = (W - pad * 2) / 2;
+  const W = Math.min(width, 340 * useBig()), pad = W * 0.15, sp = (W - pad * 2) / 2;
   const px = (i: number) => pad + (i % 3) * sp, py = (i: number) => pad + Math.floor(i / 3) * sp;
   const [sel, setSel] = useState<number | null>(null);
   useEffect(() => setSel(null), [s]);

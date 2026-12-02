@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { GameBoardProps, GameDef, Side } from '../kit';
 import { evaluate, initial, KonaneMove, KonaneState, moves, N, order, outcome, play, taken } from './rules';
+import { useBig } from '../../app/layout';
 
 /** A basalt or coral stone, lit from the top left. */
 const Stone = ({ x, y, r, side, className }: { x: number; y: number; r: number; side: number; className?: string }) => (
@@ -12,7 +13,7 @@ const Stone = ({ x, y, r, side, className }: { x: number; y: number; r: number; 
 );
 
 function Board({ s, moves: legal, onMove, last, width }: GameBoardProps<KonaneState, KonaneMove>) {
-  const W = Math.min(width, 440);
+  const W = Math.min(width, 440 * useBig());
   const pad = 12, sq = (W - pad * 2) / N;
   const [sel, setSel] = useState<number | null>(null);
   useEffect(() => setSel(null), [s]);

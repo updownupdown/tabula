@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { GameBoardProps, GameDef, Side } from '../kit';
 import { IntMove as DraughtsMove, IntState as DraughtsState, evaluate, initial, isKing, moves, N, order, outcome, play, sideOf } from './rules';
+import { useBig } from '../../app/layout';
 
 const Piece = ({ x, y, r, side, king }: { x: number; y: number; r: number; side: number; king: boolean }) => {
   const fill = side === 0 ? 'var(--intdr-p0)' : 'var(--intdr-p1)';
@@ -16,7 +17,7 @@ const Piece = ({ x, y, r, side, king }: { x: number; y: number; r: number; side:
 };
 
 function Board({ s, moves: legal, onMove, last, you, width }: GameBoardProps<DraughtsState, DraughtsMove>) {
-  const W = Math.min(width, 460);
+  const W = Math.min(width, 460 * useBig());
   const pad = 8, sq = (W - pad * 2) / N;
   const flip = you === 1;
   const pos = (i: number) => {

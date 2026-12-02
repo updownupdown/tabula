@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { GameBoardProps, GameDef, Side } from '../kit';
 import { BaoMove, BaoState, capturing, evaluate, initial, INNER, moves, order, outcome, play, RING, same, total } from './rules';
+import { useBig } from '../../app/layout';
 
 function seedSpots(n: number, k: number, max = 14): [number, number][] {
   const out: [number, number][] = [];
@@ -26,7 +27,7 @@ function place(side: Side, k: number, you: Side): [number, number] {
 }
 
 function Board({ s, moves: legal, onMove, last, you, width }: GameBoardProps<BaoState, BaoMove>) {
-  const W = Math.min(width, 440);
+  const W = Math.min(width, 440 * useBig());
   const pad = 10, mid = 12;
   const d = (W - pad * 2) / 8;
   const H = pad * 2 + d * 4 + mid;

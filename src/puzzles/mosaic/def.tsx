@@ -2,13 +2,14 @@ import { useRef, type ReactElement } from 'react';
 import { BoardProps, cloneSt, PuzzleDef, St, cyc3 } from '../kit';
 import { lazyPack } from '../lazyPack';
 import { deductions, EMPTY, load, Mosaic, MosaicData, SHADED, TECHNIQUES } from './engine';
+import { useBig } from '../../app/layout';
 
 const pack = lazyPack<MosaicData>('mosaic', () => import('../../packs/mosaic.json'));
 
 function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<Mosaic>) {
   const N = p.size;
   const pad = 5;
-  const cell = Math.min(48, (width - pad * 2) / N);
+  const cell = Math.min(48 * useBig(), (width - pad * 2) / N);
   const W = N * cell + pad * 2;
   const svg = useRef<SVGSVGElement>(null);
   const g = useRef<{ start: number; val: number; painting: boolean; next: St } | null>(null);
