@@ -703,6 +703,24 @@ export const CATALOG: CatalogEntry[] = [
       </svg>
     ),
   },
+  {
+    id: 'mosaic', origin: { place: 'Europe', region: 'Europe', year: 2000 }, family: 'Shading', name: "Mosaic", kind: 'puzzle', tagline: "Count the shaded cells around each clue to reveal a picture.",
+    color: 'var(--mosaic)', tint: 'var(--mosaic-tint)', inkColor: 'var(--mosaic-ink)', ready: true,
+    icon: (
+      <svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true">
+        <rect x="3" y="3" width="34" height="34" rx="9" fill="#e6efee" /><rect x="7.00" y="7.00" width="5.75" height="5.75" rx="1.5" fill="#ffffff" /><rect x="13.75" y="7.00" width="5.75" height="5.75" rx="1.5" fill="#2f3e46" /><rect x="20.50" y="7.00" width="5.75" height="5.75" rx="1.5" fill="#ffffff" /><rect x="27.25" y="7.00" width="5.75" height="5.75" rx="1.5" fill="#ffffff" /><rect x="7.00" y="13.75" width="5.75" height="5.75" rx="1.5" fill="#2f3e46" /><rect x="13.75" y="13.75" width="5.75" height="5.75" rx="1.5" fill="#2f3e46" /><rect x="20.50" y="13.75" width="5.75" height="5.75" rx="1.5" fill="#2f3e46" /><rect x="27.25" y="13.75" width="5.75" height="5.75" rx="1.5" fill="#ffffff" /><rect x="7.00" y="20.50" width="5.75" height="5.75" rx="1.5" fill="#ffffff" /><rect x="13.75" y="20.50" width="5.75" height="5.75" rx="1.5" fill="#ffffff" /><rect x="20.50" y="20.50" width="5.75" height="5.75" rx="1.5" fill="#2f3e46" /><rect x="27.25" y="20.50" width="5.75" height="5.75" rx="1.5" fill="#ffffff" /><rect x="7.00" y="27.25" width="5.75" height="5.75" rx="1.5" fill="#2f3e46" /><rect x="13.75" y="27.25" width="5.75" height="5.75" rx="1.5" fill="#2f3e46" /><rect x="20.50" y="27.25" width="5.75" height="5.75" rx="1.5" fill="#ffffff" /><rect x="27.25" y="27.25" width="5.75" height="5.75" rx="1.5" fill="#2f3e46" /><text x="20" y="20.5" textAnchor="middle" dominantBaseline="central" fontSize="7" fontWeight="700" fill="#ffffff">6</text>
+      </svg>
+    ),
+  },
+  {
+    id: 'links', origin: { place: 'Europe', region: 'Europe', year: 1900 }, family: 'Loops and lines', name: "Links", kind: 'puzzle', tagline: "Join matching numbers with lines that fill the grid.",
+    color: 'var(--links)', tint: 'var(--links-tint)', inkColor: 'var(--links-ink)', ready: true,
+    icon: (
+      <svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true">
+        <rect x="3" y="3" width="34" height="34" rx="9" fill="#f6e6ee" /><polyline points="11,11 29,11 29,20" fill="none" stroke="#e0533d" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" /><polyline points="11,20 11,29 29,29" fill="none" stroke="#2f7fd1" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" /><circle cx="11" cy="11" r="4.2" fill="#e0533d" /><circle cx="29" cy="20" r="4.2" fill="#e0533d" /><circle cx="11" cy="20" r="4.2" fill="#2f7fd1" /><circle cx="29" cy="29" r="4.2" fill="#2f7fd1" />
+      </svg>
+    ),
+  },
 ];
 
 export const PUZZLE_FAMILIES = ['Placement', 'Shading', 'Deduction', 'Loops and lines', 'Numbers', 'Regions'];
