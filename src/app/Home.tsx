@@ -38,68 +38,73 @@ function fmtTime(ms: number) {
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 }
 
-/** The puzzle of the day, drawn in its puzzle's scenery. Name and number sit on separate lines so long names fit. */
+/** An item's face: its header art, its colours and its kicker, the same everywhere it appears. */
+export function faceOf(id: string) {
+  const c = byId(id)!;
+  const def = c.kind === 'puzzle' ? KIT[id] : GAMES[id];
+  const Art = c.kind === 'puzzle' ? PLAYABLE[id]?.Art : GAMES[id]?.Art;
+  return {
+    c, Art,
+    sky: def?.theme.sky ?? c.tint,
+    accent: def?.theme.accent ?? c.color,
+    ink: def?.theme.ink ?? c.inkColor,
+    kicker: def?.kicker ?? (id === 'tents' ? 'Netherlands · 1989' : c.origin.place),
+  };
+}
+
+/** The art, cropped square from the top middle, as a thumbnail. */
+export function Thumb({ id, size = 64 }: { id: string; size?: number }) {
+  const f = faceOf(id);
+  return (
+    <span className="thumb" style={{ width: size, height: size, background: f.sky }} aria-hidden="true">
+      {f.Art ? <f.Art /> : f.c.icon}
+    </span>
+  );
+}
+
+/** The one card used across Home and the lists: thumbnail, small caps label, name, details. */
+export function ItemCard({ id, label, title, meta, href, right, fav, disabled }: {
+  id: string; label?: string; title?: string; meta?: ReactNode; href?: string; right?: ReactNode; fav?: boolean; disabled?: boolean;
+}) {
+  const f = faceOf(id);
+  const Tag = href && !disabled ? 'a' : 'div';
+  return (
+    <Tag className="item-card" href={href && !disabled ? href : undefined} aria-disabled={disabled || undefined} style={{ ['--a' as string]: f.accent, ['--a-ink' as string]: f.ink }}>
+      <Thumb id={id} />
+      <span className="body">
+        <span className="kicker">{label ?? f.kicker}</span>
+        <span className="name">{title ?? f.c.name}{fav && <span className="star-on" aria-label="Favourite"><Star filled size={14} /></span>}</span>
+        {meta && <span className="meta num">{meta}</span>}
+      </span>
+      {right}
+    </Tag>
+  );
+}
+
+const GoButton = () => <span className="go" aria-hidden="true"><Play /></span>;
+
+/** The puzzle of the day, as the shared card with a play button. */
 function DailyCard() {
   const d = useData();
   const { type, n } = dailyPuzzle();
   const P = PLAYABLE[type];
   const r = record(d, type, n);
   const status = r.solved ? 'Solved' : r.elapsed > 0 ? `${fmtTime(r.elapsed)} so far` : P.size(n);
-  const c = byId(type)!;
-  const th = KIT[type]?.theme;
-  const vars = th ? { ['--d-sky' as string]: th.sky, ['--d-fade' as string]: th.fade, ['--d-ink' as string]: th.ink, ['--d-accent' as string]: th.accent } : { ['--d-ink' as string]: c.inkColor };
-  return (
-    <a href={`#/${type}/${n}`} className="daily" style={vars}>
-      <P.Art />
-      <div className="fade" />
-      <div className="text">
-        <div>
-          <div className="kicker">Puzzle of the day</div>
-          <div className="title">{byId(type)!.name}</div>
-          <div className="meta num">No. {n} · {gradeOf(type, n)} · {status}</div>
-        </div>
-        <span className="go" aria-hidden="true"><Play /></span>
-      </div>
-    </a>
-  );
-}
-
-function MiniCard({ label, c, title, sub, href }: { label: string; c: CatalogEntry; title: string; sub: string; href: string }) {
-  return (
-    <a href={href} className="mini-card" style={{ background: c.tint }}>
-      <div className="kicker" style={{ color: c.inkColor }}>{label}</div>
-      <div className="title">{title}</div>
-      <div className="sub num">{sub}</div>
-    </a>
-  );
+  return <ItemCard id={type} label="Puzzle of the day" meta={`No. ${n} · ${gradeOf(type, n)} · ${status}`} href={`#/${type}/${n}`} right={<GoButton />} />;
 }
 
 function EntryRow({ c, d, detail }: { c: CatalogEntry; d: Data; detail?: string }) {
   const fav = d.favourites.includes(c.id);
   const ok = c.ready && !!PLAYABLE[c.id];
   const solved = ok ? Object.values(d.puzzles[c.id] ?? {}).filter((r) => r.solved).length : 0;
-  const total = ok ? PLAYABLE[c.id].list.length : 0;
   const next = ok ? nextUnsolved(d, c.id) : 0;
-  const Row = c.ready ? 'a' : 'div';
-  const sub = ok ? `Next: No. ${next} · ${gradeOf(c.id, next)}` : c.ready ? 'Play' : detail ? `${detail} · Coming soon` : 'Coming soon';
-  return (
-    <Row className="row" href={c.ready ? `#/${c.id}` : undefined} aria-disabled={!c.ready}>
-      <div className="tile" style={{ background: c.tint }}>{c.icon}</div>
-      <div style={{ flex: 1, minWidth: 0 }}>
-        <div className="name" style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-          {c.name}
-          {fav && <span className="star-on" aria-label="Favourite"><Star filled size={15} /></span>}
-        </div>
-        <div className="sub">{c.ready && detail ? `${detail} · ${sub}` : sub}</div>
-      </div>
-      {total > 0 && (
-        <div className="num muted" style={{ fontSize: 13, textAlign: 'right' }}>
-          {solved} / {total}
-          <div className="bar"><div style={{ width: `${(solved / total) * 100}%`, background: c.color }} /></div>
-        </div>
-      )}
-    </Row>
-  );
+  let meta: string;
+  if (ok) meta = `Next: No. ${next} · ${gradeOf(c.id, next)}${solved ? ` · ${solved} solved` : ''}`;
+  else if (c.kind === 'game') {
+    const beaten = Object.values(d.games?.[c.id]?.results ?? {}).filter((r) => r.w > 0).length;
+    meta = d.games?.[c.id]?.current ? 'Game in progress' : beaten ? `${beaten} of 4 opponents beaten` : c.tagline;
+  } else meta = 'Coming soon';
+  return <ItemCard id={c.id} label={detail} meta={meta} href={`#/${c.id}`} fav={fav} disabled={!c.ready} />;
 }
 
 type Grouping = { id: string; label: string; group: (c: CatalogEntry) => string; order: string[]; detail?: (c: CatalogEntry) => string; sort?: (a: CatalogEntry, b: CatalogEntry) => number };
@@ -182,7 +187,7 @@ function WeekStrip() {
 function JumpBackIn() {
   const d = useData();
   const daily = dailyPuzzle();
-  const items: { key: string; label: string; c: CatalogEntry; title: string; sub: string; href: string }[] = [];
+  const items: { key: string; label: string; id: string; sub: string; href: string }[] = [];
   const last = d.lastPlayed;
   const open: { type: string; n: number }[] = [];
   for (const [type, recs] of Object.entries(d.puzzles)) {
@@ -191,27 +196,22 @@ function JumpBackIn() {
   }
   open.sort((a, b) => (a.type === last?.type && a.n === last?.n ? -1 : b.type === last?.type && b.n === last?.n ? 1 : 0));
   for (const o of open.slice(0, 6)) {
-    const c = byId(o.type)!;
-    items.push({ key: `p${o.type}${o.n}`, label: 'Continue', c, title: c.name, sub: `No. ${o.n} · ${fmtTime(record(d, o.type, o.n).elapsed)}`, href: `#/${o.type}/${o.n}` });
+    items.push({ key: `p${o.type}${o.n}`, label: 'Continue', id: o.type, sub: `No. ${o.n} · ${fmtTime(record(d, o.type, o.n).elapsed)}`, href: `#/${o.type}/${o.n}` });
   }
   for (const [id, g] of Object.entries(d.games ?? {})) {
     if (!g.current || !GAMES[id]) continue;
-    const c = byId(id)!;
-    items.push({ key: `g${id}`, label: 'Your move', c, title: c.name, sub: `vs ${LEVELS[g.current.level].name}`, href: `#/${id}/${g.current.level + 1}` });
+    items.push({ key: `g${id}`, label: 'Your move', id, sub: `vs ${LEVELS[g.current.level].name}`, href: `#/${id}/${g.current.level + 1}` });
   }
   const upType = last && PLAYABLE[last.type] ? last.type : 'tents';
   const nextN = nextUnsolved(d, upType);
   if (!open.some((o) => o.type === upType && o.n === nextN) && !(upType === daily.type && nextN === daily.n)) {
-    const c = byId(upType)!;
-    items.push({ key: 'next', label: 'Up next', c, title: c.name, sub: `No. ${nextN} · ${gradeOf(upType, nextN)}`, href: `#/${upType}/${nextN}` });
+    items.push({ key: 'next', label: 'Up next', id: upType, sub: `No. ${nextN} · ${gradeOf(upType, nextN)}`, href: `#/${upType}/${nextN}` });
   }
   if (!items.length) return null;
   return (
     <section className="group">
       <h2 className="group-title">Keep going</h2>
-      <div className="rail">
-        {items.map((x) => <MiniCard key={x.key} label={x.label} c={x.c} title={x.title} sub={x.sub} href={x.href} />)}
-      </div>
+      {items.slice(0, 4).map((x) => <ItemCard key={x.key} id={x.id} label={x.label} meta={x.sub} href={x.href} />)}
     </section>
   );
 }
@@ -232,34 +232,60 @@ function TrySomethingNew() {
   return (
     <section className="group">
       <h2 className="group-title">Try something new</h2>
-      <div className="rail">
-        {order.map((c) => {
-          const Art = c.kind === 'puzzle' ? PLAYABLE[c.id].Art : GAMES[c.id].Art;
-          const th = c.kind === 'puzzle' ? KIT[c.id]?.theme : GAMES[c.id].theme;
-          return (
-            <a key={c.id} href={`#/${c.id}`} className="try-card" style={{ background: th?.sky ?? c.tint }}>
-              <div className="try-art"><Art /></div>
-              <div className="try-text">
-                <div className="kicker" style={{ color: c.inkColor }}>{c.kind === 'puzzle' ? 'Puzzle' : 'Game'} · {c.family}</div>
-                <div className="title">{c.name}</div>
-                <div className="sub">{c.tagline}</div>
-              </div>
-            </a>
-          );
-        })}
-      </div>
+      {order.slice(0, 3).map((c) => (
+        <ItemCard key={c.id} id={c.id} label={`${c.kind === 'puzzle' ? 'Puzzle' : 'Game'} · ${c.family}`} meta={c.tagline} href={`#/${c.id}`} />
+      ))}
     </section>
   );
 }
 
+/** Other names people know these by, used only to match a search. */
+const ALSO: Record<string, string> = {
+  numberplace: 'sudoku', cages: 'kenken calcudoku mathdoku', 'cross-sums': 'kakuro', towers: 'skyscrapers', binary: 'takuzu binairo unruly',
+  regions: 'suguru tectonic', ripples: 'ripple effect hakyuu', numpath: 'hidato', shade: 'hitori singles', islands: 'nurikabe', mosaic: 'fill-a-pix',
+  wall: 'tapa', sight: 'kuromasu range', rooms: 'heyawake', doubles: 'norinori', tetro: 'lits', statues: 'statue park', weights: 'kakurasu',
+  stars: 'star battle', lights: 'akari light up', fleet: 'battleships', tanks: 'aquarium', mines: 'minesweeper', loop: 'slitherlink loopy',
+  pearls: 'masyu', detour: 'yajilin', links: 'numberlink flow', bridges: 'hashi hashiwokakero', blocks: 'fillomino', rects: 'shikaku',
+  dominoes: 'dominosa', galaxies: 'tentai show spiral galaxies', dotpairs: 'kropki', between: 'sandwich', letters: 'easy as abc',
+  draughts: 'checkers', 'four-in-a-row': 'connect four', gomoku: 'five in a row', reversi: 'othello', morris: 'mill nine mens morris',
+  mancala: 'kalah', oware: 'awale ayo', ur: 'royal game of ur', hnefatafl: 'tafl', tablut: 'tafl', brandubh: 'tafl', 'nine-holes': 'tic tac toe',
+};
+
+function Search({ q, setQ }: { q: string; setQ: (q: string) => void }) {
+  const d = useData();
+  const t = q.trim().toLowerCase();
+  const hits = t ? CATALOG.filter((c) => `${c.name} ${ALSO[c.id] ?? ''} ${c.family} ${c.origin.place}`.toLowerCase().includes(t)) : [];
+  return (
+    <>
+      <label className="search">
+        <SearchIcon />
+        <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={`Search ${CATALOG.length} puzzles and games`} aria-label="Search puzzles and games" />
+      </label>
+      {t && (
+        <section className="group" aria-live="polite">
+          <h2 className="group-title">{hits.length ? `${hits.length} found` : 'Nothing found'}</h2>
+          {hits.map((c) => <EntryRow key={c.id} c={c} d={d} />)}
+        </section>
+      )}
+    </>
+  );
+}
+
+const SearchIcon = () => (
+  <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><circle cx="8" cy="8" r="5.5" fill="none" stroke="currentColor" strokeWidth="1.8" /><path d="M12.2 12.2l3.8 3.8" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /></svg>
+);
+
 function Today() {
   const d = useData();
   const favs = CATALOG.filter((c) => d.favourites.includes(c.id));
+  const [q, setQ] = useState('');
   return (
     <main className="screen">
       <Header title="Tabula" />
       <DailyCard />
       <WeekStrip />
+      <Search q={q} setQ={setQ} />
+      {!q.trim() && <>
       <JumpBackIn />
       {favs.length > 0 && (
         <section className="group">
@@ -269,6 +295,7 @@ function Today() {
       )}
       <TrySomethingNew />
       {!favs.length && <p className="muted" style={{ fontSize: 13, padding: '0 4px', lineHeight: 1.45 }}>Tip: tap the star on any puzzle or game to keep it here.</p>}
+      </>}
     </main>
   );
 }
