@@ -8,6 +8,7 @@ import * as morris from './morris/rules';
 import * as draughts from './draughts/rules';
 import * as fourRow from './fourrow/rules';
 import * as reversi from './reversi/rules';
+import * as go from './go/rules';
 import * as seega from './seega/rules';
 import * as dara from './dara/rules';
 import * as shisima from './shisima/rules';
@@ -37,7 +38,7 @@ import * as mancala from './mancala/rules';
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = Engine<any, any>;
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-const e = (r: any): Any => ({ initial: r.initial, moves: r.moves, play: r.play, outcome: r.outcome, evaluate: r.evaluate, order: r.order, candidates: r.candidates, chance: r.chance, turn: r.turn ?? ((s: { turn: 0 | 1 }) => s.turn) });
+const e = (r: any): Any => ({ initial: r.initial, moves: r.moves, play: r.play, outcome: r.outcome, evaluate: r.evaluate, order: r.order, candidates: r.candidates, chance: r.chance, choose: r.choose, turn: r.turn ?? ((s: { turn: 0 | 1 }) => s.turn) });
 
 export const ENGINES: Record<string, Any> = {
   oware: e(oware),
@@ -45,6 +46,7 @@ export const ENGINES: Record<string, Any> = {
   draughts: e(draughts),
   'four-in-a-row': e(fourRow),
   reversi: e(reversi),
+  'go': e(go),
   'seega': e(seega),
   'dara': e(dara),
   'shisima': e(shisima),

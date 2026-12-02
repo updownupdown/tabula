@@ -775,6 +775,15 @@ export const CATALOG: CatalogEntry[] = [
       </svg>
     ),
   },
+  {
+    id: 'go', origin: { place: 'China', region: 'Asia', year: -400 }, family: 'Territory', name: "Go", kind: 'game', tagline: "Surround more of the board than your rival.",
+    color: 'var(--go)', tint: 'var(--go-tint)', inkColor: 'var(--go-ink)', ready: true,
+    icon: (
+      <svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true">
+        <rect x="2" y="2" width="36" height="36" rx="8" fill="#deb878" /><g stroke="#6e4f22" strokeWidth="1" opacity="0.6"><path d="M8 2v36M16 2v36M24 2v36M32 2v36M2 8h36M2 16h36M2 24h36M2 32h36" /></g><g fill="#22201d"><circle cx="16" cy="16" r="3.6" /><circle cx="16" cy="24" r="3.6" /><circle cx="24" cy="32" r="3.6" /></g><g fill="#faf6ee" stroke="#bfae94" strokeWidth="0.6"><circle cx="24" cy="16" r="3.6" /><circle cx="24" cy="24" r="3.6" /></g>
+      </svg>
+    ),
+  },
 ];
 
 export const PUZZLE_FAMILIES = ['Placement', 'Shading', 'Deduction', 'Loops and lines', 'Numbers', 'Regions'];
