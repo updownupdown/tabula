@@ -739,6 +739,24 @@ export const CATALOG: CatalogEntry[] = [
       </svg>
     ),
   },
+  {
+    id: 'wall', origin: { place: 'Puzzle contests', region: 'Asia', year: 2006 }, family: 'Shading', name: "Wall", kind: 'puzzle', tagline: "Shade one joined wall. Each clue lists the runs of shading around it.",
+    color: 'var(--wall)', tint: 'var(--wall-tint)', inkColor: 'var(--wall-ink)', ready: true,
+    icon: (
+      <svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true">
+        <rect x="3" y="3" width="34" height="34" rx="9" fill="#f4e9e2" /><rect x="7" y="7" width="8" height="8" rx="2" fill="#a4492e" /><rect x="16" y="7" width="8" height="8" rx="2" fill="#a4492e" /><rect x="25" y="7" width="8" height="8" rx="2" fill="#a4492e" /><rect x="16" y="16" width="8" height="8" rx="2" fill="#e6d8cc" /><text x="20" y="20.6" textAnchor="middle" dominantBaseline="central" fontSize="7" fontWeight="700" fill="#6e2a17">3 1</text><rect x="7" y="25" width="8" height="8" rx="2" fill="#a4492e" /><rect x="7" y="16" width="8" height="8" rx="2" fill="#fbf7f2" /><rect x="25" y="16" width="8" height="8" rx="2" fill="#fbf7f2" /><rect x="16" y="25" width="8" height="8" rx="2" fill="#fbf7f2" /><rect x="25" y="25" width="8" height="8" rx="2" fill="#fbf7f2" />
+      </svg>
+    ),
+  },
+  {
+    id: 'detour', origin: { place: 'Japan', region: 'Asia', year: 1999 }, family: 'Loops and lines', name: "Detour", kind: 'puzzle', tagline: "Shade a few cells and run one loop through all the rest.",
+    color: 'var(--detour)', tint: 'var(--detour-tint)', inkColor: 'var(--detour-ink)', ready: true,
+    icon: (
+      <svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true">
+        <rect x="3" y="3" width="34" height="34" rx="9" fill="#e6f0ec" /><rect x="23" y="7" width="10" height="10" rx="2.5" fill="#33413c" /><rect x="7" y="23" width="10" height="10" rx="2.5" fill="#cfe0d9" /><path d="M12 17V12H28V28H12" fill="none" stroke="#2a8a6a" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" /><path d="M9.5 27.5h4.2M12 25.5l2.2 2-2.2 2" stroke="#1d5f49" strokeWidth="1.4" fill="none" strokeLinecap="round" />
+      </svg>
+    ),
+  },
 ];
 
 export const PUZZLE_FAMILIES = ['Placement', 'Shading', 'Deduction', 'Loops and lines', 'Numbers', 'Regions'];
