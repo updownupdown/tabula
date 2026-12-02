@@ -87,7 +87,7 @@ function Board({ p, st, commit, marks, width, readOnly, opts }: BoardProps<Tower
   const clue = (key: string, x: number, y: number, sum: number, cells: number[]) => {
     if (sum < 0) return;
     clues.push(<text key={key} x={x} y={y} textAnchor="middle" dominantBaseline="central" fontSize={cell * (sum > 9 ? 0.34 : 0.38)} fontWeight={650}
-      fill="var(--towersums-ink)" opacity={met(cells, sum) ? 0.35 : 1} className="num" style={{ transition: 'opacity .25s' }}>{sum}</text>);
+      fill="var(--towersums-ink)" opacity={met(cells, sum) ? 0.5 : 1} className="num" style={{ transition: 'opacity .25s' }}>{sum}</text>);
   };
   for (let k = 0; k < N; k++) {
     const col = Array.from({ length: N }, (_, r) => r * N + k), row = Array.from({ length: N }, (_, c) => k * N + c);
@@ -101,7 +101,7 @@ function Board({ p, st, commit, marks, width, readOnly, opts }: BoardProps<Tower
   return (
     <>
       <div className="pz-board" style={{ width: W, padding: 0 }}>
-        <svg className="pz-svg" width={W} height={W} viewBox={`0 0 ${W} ${W}`} role="grid" aria-label={`${N} by ${N} tower sums puzzle`}>
+        <svg className="pz-svg" width={W} height={W} viewBox={`0 0 ${W} ${W}`} role="group" aria-label={`${N} by ${N} tower sums puzzle`}>
           {cells}
           <g pointerEvents="none">{clues}</g>
         </svg>

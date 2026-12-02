@@ -65,7 +65,7 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<Yi
   return (
     <div className="pz-board" style={{ width: W, padding: 0 }}>
       <svg ref={svg} className="pz-svg" width={W} height={W} viewBox={`0 0 ${W} ${W}`} onPointerDown={down} onPointerMove={move} onPointerUp={up}
-        onPointerCancel={() => { g.current = null; preview(null); }} role="img" aria-label={`${N} by ${N} yin and yang puzzle`} style={{ touchAction: 'none' }}>
+        onPointerCancel={() => { g.current = null; preview(null); }} role="group" aria-label={`${N} by ${N} yin and yang puzzle`} style={{ touchAction: 'none' }}>
         {els}
       </svg>
     </div>

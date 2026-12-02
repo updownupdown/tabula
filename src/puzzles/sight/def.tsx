@@ -75,7 +75,7 @@ function Board({ p, st, commit, marks, width, readOnly }: BoardProps<Sight>) {
   return (
     <div className="pz-board" style={{ width: W, padding: 0 }}>
       <svg ref={svg} className="pz-svg" width={W} height={H} viewBox={`0 0 ${W} ${H}`} onPointerDown={down} onPointerUp={up}
-        onPointerCancel={() => { if (g.current) clearTimeout(g.current.timer); g.current = null; }} role="img" aria-label={`${R} by ${C} sightlines puzzle`} style={{ touchAction: 'none' }}>
+        onPointerCancel={() => { if (g.current) clearTimeout(g.current.timer); g.current = null; }} role="group" aria-label={`${R} by ${C} sightlines puzzle`} style={{ touchAction: 'none' }}>
         <rect x={pad} y={pad} width={C * cell} height={R * cell} rx={cell * 0.2} fill="var(--line)" opacity={0.45} />
         {els}
       </svg>

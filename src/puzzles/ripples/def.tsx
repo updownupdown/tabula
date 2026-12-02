@@ -111,7 +111,7 @@ function Board({ p, st, commit, marks, width, readOnly, opts }: BoardProps<Rippl
   return (
     <>
       <div className="pz-board" style={{ width: W, padding: 0 }}>
-        <svg className="pz-svg" width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="grid" aria-label={`${R} by ${C} ripples puzzle`}>{els}</svg>
+        <svg className="pz-svg" width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="group" aria-label={`${R} by ${C} ripples puzzle`}>{els}</svg>
       </div>
       {!readOnly && (
         <NumPad digits={Array.from({ length: maxSize }, (_, k) => k + 1)} onDigit={write} onErase={erase} notes={notes}

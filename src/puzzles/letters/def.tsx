@@ -104,14 +104,14 @@ function Board({ p, st, commit, marks, width, readOnly, opts }: BoardProps<Lette
       if (!clue) return;
       const met = firstSeen(cells2) === clue;
       clues.push(<text key={`c${k}-${s}`} x={x} y={y} textAnchor="middle" dominantBaseline="central" fontSize={cell * 0.42} fontWeight={650}
-        fill="var(--letters-ink)" opacity={met ? 0.35 : 1} style={{ transition: 'opacity .25s' }}>{LETTER(clue)}</text>);
+        fill="var(--letters-ink)" opacity={met ? 0.5 : 1} style={{ transition: 'opacity .25s' }}>{LETTER(clue)}</text>);
     });
   }
 
   return (
     <>
       <div className="pz-board" style={{ width: W, padding: 0 }}>
-        <svg className="pz-svg" width={W} height={W} viewBox={`0 0 ${W} ${W}`} role="grid" aria-label={`${N} by ${N} letters puzzle`}>
+        <svg className="pz-svg" width={W} height={W} viewBox={`0 0 ${W} ${W}`} role="group" aria-label={`${N} by ${N} letters puzzle`}>
           {cells}
           <g pointerEvents="none">{clues}</g>
         </svg>

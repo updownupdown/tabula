@@ -86,15 +86,15 @@ function Board({ p, st, commit, marks, width, readOnly, opts }: BoardProps<Betwe
   for (let k = 0; k < N; k++) {
     const col = Array.from({ length: N }, (_, r) => r * N + k), row = Array.from({ length: N }, (_, c) => k * N + c);
     if (p.top[k] >= 0) clues.push(<text key={`t${k}`} x={ox + k * cell + cell / 2} y={pad + edge / 2} textAnchor="middle" dominantBaseline="central" fontSize={cell * 0.4} fontWeight={650}
-      fill="var(--between-ink)" opacity={met(col, p.top[k]) ? 0.35 : 1} className="num" style={{ transition: 'opacity .25s' }}>{p.top[k]}</text>);
+      fill="var(--between-ink)" opacity={met(col, p.top[k]) ? 0.5 : 1} className="num" style={{ transition: 'opacity .25s' }}>{p.top[k]}</text>);
     if (p.left[k] >= 0) clues.push(<text key={`l${k}`} x={pad + edge / 2} y={oy + k * cell + cell / 2} textAnchor="middle" dominantBaseline="central" fontSize={cell * 0.4} fontWeight={650}
-      fill="var(--between-ink)" opacity={met(row, p.left[k]) ? 0.35 : 1} className="num" style={{ transition: 'opacity .25s' }}>{p.left[k]}</text>);
+      fill="var(--between-ink)" opacity={met(row, p.left[k]) ? 0.5 : 1} className="num" style={{ transition: 'opacity .25s' }}>{p.left[k]}</text>);
   }
 
   return (
     <>
       <div className="pz-board" style={{ width: W, padding: 0 }}>
-        <svg className="pz-svg" width={W} height={W} viewBox={`0 0 ${W} ${W}`} role="grid" aria-label={`${N} by ${N} between puzzle`}>
+        <svg className="pz-svg" width={W} height={W} viewBox={`0 0 ${W} ${W}`} role="group" aria-label={`${N} by ${N} between puzzle`}>
           {cells}
           <g pointerEvents="none">{clues}</g>
         </svg>

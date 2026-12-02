@@ -110,14 +110,14 @@ function Board({ p, st, commit, marks, width, readOnly, opts }: BoardProps<Tower
     const cy = side >= 2 ? oy + (j + 0.5) * cell : side === 0 ? pad + band / 2 : oy + N * cell + band / 2;
     const s = clueState(N, st.v, k, clue);
     const hot = sel !== null && !readOnly && (side < 2 ? sel % N === j : Math.floor(sel / N) === j);
-    const col = s === 'over' ? 'var(--error)' : s === 'done' ? 'var(--faint)' : hot ? 'var(--accent)' : 'var(--ink)';
+    const col = s === 'over' ? 'var(--error)' : s === 'done' ? 'var(--done)' : hot ? 'var(--accent)' : 'var(--ink)';
     els.push(<text key={`c${k}`} x={cx} y={cy + 1} textAnchor="middle" dominantBaseline="central" fontSize={cell * 0.4} fontWeight={600} fill={col} className="num">{clue}</text>);
   }
 
   return (
     <>
       <div className="pz-board" style={{ width: W, padding: 0 }}>
-        <svg className="pz-svg" width={W} height={W} viewBox={`0 0 ${W} ${W}`} role="grid" aria-label={`${N} by ${N} Towers`}>{els}</svg>
+        <svg className="pz-svg" width={W} height={W} viewBox={`0 0 ${W} ${W}`} role="group" aria-label={`${N} by ${N} Towers`}>{els}</svg>
       </div>
       {!readOnly && (
         <NumPad digits={Array.from({ length: N }, (_, k) => k + 1)} onDigit={write} onErase={erase} notes={notes}

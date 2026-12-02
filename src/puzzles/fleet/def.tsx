@@ -90,7 +90,7 @@ function Board({ p, st, commit, marks, width, readOnly }: BoardProps<Fleet>) {
   }
   const clue = (n: number, cells: number[], x: number, y: number, key: string) => {
     const f = cells.filter(isShip).length;
-    const col = f > n ? 'var(--error)' : f === n ? 'var(--faint)' : 'var(--ink)';
+    const col = f > n ? 'var(--error)' : f === n ? 'var(--done)' : 'var(--ink)';
     els.push(<text key={key} x={x} y={y + 1} textAnchor="middle" dominantBaseline="central" fontSize={cell * 0.4} fontWeight={600} fill={col} className="num">{n}</text>);
   };
   for (let r = 0; r < N; r++) clue(p.rows[r], Array.from({ length: N }, (_, c) => r * N + c), pad + band / 2, oy + (r + 0.5) * cell, `r${r}`);
@@ -104,7 +104,7 @@ function Board({ p, st, commit, marks, width, readOnly }: BoardProps<Fleet>) {
   return (
     <>
       <div className="pz-board" style={{ width: W, padding: 0 }}>
-        <svg className="pz-svg" width={W} height={W} viewBox={`0 0 ${W} ${W}`} role="grid" aria-label={`${N} by ${N} sea`}>{els}</svg>
+        <svg className="pz-svg" width={W} height={W} viewBox={`0 0 ${W} ${W}`} role="group" aria-label={`${N} by ${N} sea`}>{els}</svg>
       </div>
       <div className="fl-tray" aria-label="Ships to find" style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: '8px 10px', marginTop: 14, maxWidth: W }}>
         {tray.map((L, k) => {

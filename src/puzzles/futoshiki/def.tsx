@@ -101,7 +101,7 @@ function Board({ p, st, commit, marks, width, readOnly, opts }: BoardProps<Futos
   return (
     <>
       <div className="pz-board" style={{ width: W, padding: 0 }}>
-        <svg className="pz-svg" width={W} height={W} viewBox={`0 0 ${W} ${W}`} role="grid" aria-label={`${N} by ${N} Futoshiki`}>
+        <svg className="pz-svg" width={W} height={W} viewBox={`0 0 ${W} ${W}`} role="group" aria-label={`${N} by ${N} Futoshiki`}>
           {cells}
           <g pointerEvents="none">{signs}</g>
         </svg>

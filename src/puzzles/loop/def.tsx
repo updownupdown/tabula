@@ -84,7 +84,7 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<Lo
     if (clue < 0) continue;
     const on = p.cellEdges[k].filter((e) => st.v[e] === 1).length;
     const done = on === clue && (clue > 0 || p.cellEdges[k].every((e) => st.v[e] === 2));
-    const col = on > clue ? 'var(--error)' : done ? 'var(--faint)' : 'var(--ink)';
+    const col = on > clue ? 'var(--error)' : done ? 'var(--done)' : 'var(--ink)';
     els.push(<text key={`c${k}`} x={pad + ((k % C) + 0.5) * cell} y={pad + (Math.floor(k / C) + 0.5) * cell + 1} textAnchor="middle" dominantBaseline="central" fontSize={cell * 0.46} fontWeight={600} fill={col} className="num">{clue}</text>);
   }
   // Inside the finished loop, cells fill with a soft wash: the shape you drew.
@@ -126,7 +126,7 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<Lo
   return (
     <div className="pz-board" style={{ width: W }}>
       <svg ref={svg} className="pz-svg" width={W} height={Hh} viewBox={`0 0 ${W} ${Hh}`} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={() => { gesture.current = null; preview(null); }}
-        role="img" aria-label={`${C} by ${R} loop puzzle, ${H} across edges`}>
+        role="group" aria-label={`${C} by ${R} loop puzzle, ${H} across edges`}>
         {els}
       </svg>
     </div>

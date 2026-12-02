@@ -81,7 +81,7 @@ function Board({ p, st, commit, marks, width, readOnly }: BoardProps<Rooms>) {
   return (
     <div className="pz-board" style={{ width: W, padding: 0 }}>
       <svg ref={svg} className="pz-svg" width={W} height={H} viewBox={`0 0 ${W} ${H}`} onPointerDown={down} onPointerUp={up}
-        onPointerCancel={() => { if (g.current) clearTimeout(g.current.timer); g.current = null; }} role="img" aria-label={`${R} by ${C} rooms puzzle`} style={{ touchAction: 'none' }}>
+        onPointerCancel={() => { if (g.current) clearTimeout(g.current.timer); g.current = null; }} role="group" aria-label={`${R} by ${C} rooms puzzle`} style={{ touchAction: 'none' }}>
         <defs><clipPath id="rm-clip"><rect x={pad} y={pad} width={C * cell} height={R * cell} rx={cell * 0.16} /></clipPath></defs>
         <g clipPath="url(#rm-clip)">{els}{lines}{nums}</g>
         <rect x={pad} y={pad} width={C * cell} height={R * cell} rx={cell * 0.16} fill="none" stroke="var(--rm-wall)" strokeWidth={2.6} />

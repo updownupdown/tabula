@@ -103,7 +103,7 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<St
         {p.pieces.map((id, k) => <PieceIcon key={k} id={id} done={done[k]} s={Math.min(12, cell * 0.3)} />)}
       </div>
       <svg ref={svg} className="pz-svg" width={W} height={W} viewBox={`0 0 ${W} ${W}`} onPointerDown={down} onPointerMove={move} onPointerUp={up}
-        onPointerCancel={() => { g.current = null; preview(null); }} role="img" aria-label={`${N} by ${N} statues puzzle`} style={{ touchAction: 'none' }}>
+        onPointerCancel={() => { g.current = null; preview(null); }} role="group" aria-label={`${N} by ${N} statues puzzle`} style={{ touchAction: 'none' }}>
         {tiles}{stones(shaded, N, pad, pad, cell, (i) => (marks.wrong.has(i) ? 'var(--error)' : 'var(--su-stone)'))}
         <g pointerEvents="none">{marksEls}{top}</g>
       </svg>

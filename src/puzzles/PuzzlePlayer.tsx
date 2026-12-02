@@ -242,7 +242,7 @@ function Game({ def, n }: { def: PuzzleDef<any, any>; n: number }) {
 
       <div className="board-wrap" style={{ flexDirection: 'column' }}>
         {!solved && count && <div className="pz-count num">{count}</div>}
-        <div ref={boardRef} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}
+        <div ref={boardRef} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }} role="group" aria-label={`${def.name} board`}
           // A right-click or Shift-click is the board's other mark (see press in kit).
           onPointerDownCapture={(ev) => { press.alt = ev.button === 2 || ev.shiftKey; }}
           onPointerUpCapture={(ev) => deferAltUp(ev)}

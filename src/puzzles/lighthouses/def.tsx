@@ -95,7 +95,7 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<LH
   return (
     <div className="pz-board" style={{ width: W, padding: 0 }}>
       <svg ref={svg} className="pz-svg" width={W} height={H} viewBox={`0 0 ${W} ${H}`} onPointerDown={down} onPointerMove={move} onPointerUp={up}
-        onPointerCancel={() => { gesture.current = null; preview(null); }} role="img" aria-label={`${C} by ${R} lighthouses puzzle`} style={{ touchAction: 'none' }}>
+        onPointerCancel={() => { gesture.current = null; preview(null); }} role="group" aria-label={`${C} by ${R} lighthouses puzzle`} style={{ touchAction: 'none' }}>
         <rect x={pad - 3} y={pad - 3} width={C * cell + 6} height={R * cell + 6} rx={cell * 0.22} fill="var(--lh-bed)" />
         {els}
       </svg>

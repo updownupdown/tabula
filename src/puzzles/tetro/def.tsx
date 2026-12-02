@@ -103,7 +103,7 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<Te
   return (
     <div className="pz-board" style={{ width: W, padding: 0 }}>
       <svg ref={svg} className="pz-svg" width={W} height={H} viewBox={`0 0 ${W} ${H}`} onPointerDown={down} onPointerMove={move} onPointerUp={up}
-        onPointerCancel={() => { if (g.current) clearTimeout(g.current.timer); g.current = null; preview(null); }} role="img" aria-label={`${R} by ${C} tetromino puzzle`} style={{ touchAction: 'none' }}>
+        onPointerCancel={() => { if (g.current) clearTimeout(g.current.timer); g.current = null; preview(null); }} role="group" aria-label={`${R} by ${C} tetromino puzzle`} style={{ touchAction: 'none' }}>
         <defs><clipPath id="tt-clip"><rect x={pad} y={pad} width={C * cell} height={R * cell} rx={cell * 0.16} /></clipPath></defs>
         <g clipPath="url(#tt-clip)">{els}{lines}</g>
         <rect x={pad} y={pad} width={C * cell} height={R * cell} rx={cell * 0.16} fill="none" stroke="var(--tt-wall)" strokeWidth={2.6} />

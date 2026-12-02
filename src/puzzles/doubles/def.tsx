@@ -87,7 +87,7 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<Do
   return (
     <div className="pz-board" style={{ width: W, padding: 0 }}>
       <svg ref={svg} className="pz-svg" width={W} height={W} viewBox={`0 0 ${W} ${W}`} onPointerDown={down} onPointerMove={move} onPointerUp={up}
-        onPointerCancel={() => { g.current = null; preview(null); }} role="img" aria-label={`${N} by ${N} doubles puzzle`} style={{ touchAction: 'none' }}>
+        onPointerCancel={() => { g.current = null; preview(null); }} role="group" aria-label={`${N} by ${N} doubles puzzle`} style={{ touchAction: 'none' }}>
         {tiles}<g pointerEvents="none">{walls(N, p.region, pad, pad, cell, Math.max(2.4, cell * 0.06))}{top}</g>
       </svg>
     </div>

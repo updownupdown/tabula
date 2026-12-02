@@ -43,7 +43,7 @@ function Board({ p, st, commit, marks, width, readOnly }: BoardProps<Arrows>) {
     const focus = marks.focus.has(A + i);
     els.push(<rect key={`c${i}`} x={x + 2} y={y + 2} width={cell - 4} height={cell - 4} rx={cell * 0.18} fill={focus ? 'color-mix(in srgb, var(--accent) 16%, var(--ar-tile))' : 'var(--ar-tile)'} />);
     els.push(<text key={`n${i}`} x={x + cell / 2} y={y + cell / 2 + 1} textAnchor="middle" dominantBaseline="central" fontSize={cell * 0.44} fontWeight={600} className="num"
-      fill={over ? 'var(--error)' : 'var(--arrows-ink)'} opacity={done && !over ? 0.4 : 1} style={{ transition: 'opacity .25s' }}>{p.n[i]}</text>);
+      fill={over ? 'var(--error)' : 'var(--arrows-ink)'} opacity={done && !over ? 0.5 : 1} style={{ transition: 'opacity .25s' }}>{p.n[i]}</text>);
   }
   es.forEach((e, a) => {
     const { x, y } = pos(e.r, e.c);
@@ -61,7 +61,7 @@ function Board({ p, st, commit, marks, width, readOnly }: BoardProps<Arrows>) {
 
   return (
     <div className="pz-board" style={{ width: W, padding: 0 }}>
-      <svg className="pz-svg" width={W} height={W} viewBox={`0 0 ${W} ${W}`} role="img" aria-label={`${N} by ${N} arrows puzzle`}>{els}</svg>
+      <svg className="pz-svg" width={W} height={W} viewBox={`0 0 ${W} ${W}`} role="group" aria-label={`${N} by ${N} arrows puzzle`}>{els}</svg>
     </div>
   );
 }
