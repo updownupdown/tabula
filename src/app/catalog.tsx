@@ -829,6 +829,33 @@ export const CATALOG: CatalogEntry[] = [
       </svg>
     ),
   },
+  {
+    id: 'killer', origin: { place: 'United Kingdom', region: 'Europe', year: 2005 }, family: 'Numbers', name: "Killer Sums", kind: 'puzzle', tagline: "Number Place with sums instead of printed digits.",
+    color: 'var(--killer)', tint: 'var(--killer-tint)', inkColor: 'var(--killer-ink)', ready: true,
+    icon: (
+      <svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true">
+        <rect x="3" y="3" width="34" height="34" rx="9" fill="#f5ebe8" /><rect x="7" y="7" width="26" height="26" rx="4" fill="#fbf7f4" stroke="#6b5a55" strokeWidth="1.6" /><path d="M10 10H30V19H19V30H10Z" fill="none" stroke="#b2453a" strokeWidth="1.4" strokeDasharray="2.4 1.8" /><text x="11.5" y="16.5" fontSize="7" fontWeight="700" fill="#7e2a22">17</text><text x="25" y="29" fontSize="9" fontWeight="600" fill="#b2453a" textAnchor="middle">9</text>
+      </svg>
+    ),
+  },
+  {
+    id: 'colournono', origin: { place: 'Netherlands', region: 'Europe', year: 1995 }, family: 'Shading', name: "Colour Nonograms", kind: 'puzzle', tagline: "Paint a picture in colour from the clues.",
+    color: 'var(--colournono)', tint: 'var(--colournono-tint)', inkColor: 'var(--colournono-ink)', ready: true,
+    icon: (
+      <svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true">
+        <rect x="3" y="3" width="34" height="34" rx="9" fill="#e9f0f5" /><rect x="9" y="9" width="7" height="7" rx="2" fill="#d0503c" /><rect x="16.5" y="9" width="7" height="7" rx="2" fill="#d0503c" /><rect x="24" y="9" width="7" height="7" rx="2" fill="#c98a12" /><rect x="9" y="16.5" width="7" height="7" rx="2" fill="#2f74b5" /><rect x="24" y="16.5" width="7" height="7" rx="2" fill="#c98a12" /><rect x="9" y="24" width="7" height="7" rx="2" fill="#2f74b5" /><rect x="16.5" y="24" width="7" height="7" rx="2" fill="#2f74b5" /><rect x="24" y="24" width="7" height="7" rx="2" fill="#d0503c" />
+      </svg>
+    ),
+  },
+  {
+    id: 'lighthouses', origin: { place: 'Puzzle contests', region: 'Europe', year: 2005 }, family: 'Placement', name: "Lighthouses", kind: 'puzzle', tagline: "Moor the boats where the lighthouses can count them.",
+    color: 'var(--lighthouses)', tint: 'var(--lighthouses-tint)', inkColor: 'var(--lighthouses-ink)', ready: true,
+    icon: (
+      <svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true">
+        <rect x="3" y="3" width="34" height="34" rx="9" fill="#e4f0f4" /><path d="M15 33L17 16H23L25 33Z" fill="#f8f5ee" stroke="#8f8a80" strokeWidth="1" /><path d="M15.6 28H24.4L24 25H16Z" fill="#c8473b" /><circle cx="20" cy="12" r="5" fill="#f3c34a" stroke="#8f8a80" strokeWidth="1" /><path d="M26 11L35 8M26 13L35 16M14 11L5 8M14 13L5 16" stroke="#f3c34a" strokeWidth="1.6" strokeLinecap="round" />
+      </svg>
+    ),
+  },
 ];
 
 export const PUZZLE_FAMILIES = ['Placement', 'Shading', 'Deduction', 'Loops and lines', 'Numbers', 'Regions'];
