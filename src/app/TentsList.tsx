@@ -1,3 +1,4 @@
+import { PuzzleStats } from './Stats';
 import { Techniques } from './Techniques';
 import { TentsDemo } from './Demo';
 import { useState } from 'react';
@@ -93,6 +94,7 @@ export function TentsList() {
         accent="var(--tents)"
         next={{ label: `No. ${next}`, href: `#/tents/${next}` }}
         onHowTo={() => setModal('how')}
+        stats={<PuzzleStats puzzles={PACK.puzzles} recs={recs} />}
         about={<TentsAbout />}
       />
       {modal === 'how' && (
