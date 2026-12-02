@@ -721,6 +721,24 @@ export const CATALOG: CatalogEntry[] = [
       </svg>
     ),
   },
+  {
+    id: 'tracks', origin: { place: 'Europe', region: 'Europe', year: 2005 }, family: 'Loops and lines', name: "Tracks", kind: 'puzzle', tagline: "Lay a railway line that matches the counts on every row and column.",
+    color: 'var(--tracks)', tint: 'var(--tracks-tint)', inkColor: 'var(--tracks-ink)', ready: true,
+    icon: (
+      <svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true">
+        <rect x="3" y="3" width="34" height="34" rx="9" fill="#ecefe0" /><path d="M3 15H24V37" fill="none" stroke="#c9a77c" strokeWidth="9" strokeDasharray="1.6 2.4" /><path d="M3 12.6H26.4V37" fill="none" stroke="#3b4048" strokeWidth="1.6" /><path d="M3 17.4H21.6V37" fill="none" stroke="#3b4048" strokeWidth="1.6" /><text x="12" y="28" textAnchor="middle" dominantBaseline="central" fontSize="8" fontWeight="700" fill="#4f5e27">3</text>
+      </svg>
+    ),
+  },
+  {
+    id: 'network', origin: { place: 'Europe', region: 'Europe', year: 1995 }, family: 'Loops and lines', name: "Network", kind: 'puzzle', tagline: "Turn the pipe tiles until everything joins into one network.",
+    color: 'var(--network)', tint: 'var(--network-tint)', inkColor: 'var(--network-ink)', ready: true,
+    icon: (
+      <svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true">
+        <rect x="3" y="3" width="34" height="34" rx="9" fill="#e5edf6" /><path d="M20 20V9M20 20H31M20 20V31M9 20H20" stroke="#2c6fb7" strokeWidth="3.4" /><circle cx="20" cy="20" r="4.4" fill="#2c6fb7" stroke="#ffffff" strokeWidth="1.5" /><rect x="6" y="17" width="6" height="6" rx="1.5" fill="#2c6fb7" /><rect x="28" y="6" width="6" height="6" rx="1.5" fill="#ffffff" stroke="#8b97a6" strokeWidth="1.4" /><path d="M31 12V17" stroke="#8b97a6" strokeWidth="3" />
+      </svg>
+    ),
+  },
 ];
 
 export const PUZZLE_FAMILIES = ['Placement', 'Shading', 'Deduction', 'Loops and lines', 'Numbers', 'Regions'];
