@@ -1085,3 +1085,23 @@ a.item-card:active { transform: scale(0.985); }
 .gp-review .rv-nav { display: flex; gap: 8px; align-items: center; }
 .gp-review .rv-nav .round-btn:disabled { opacity: 0.35; }
 .screen.play.wide .gp-result { position: static; }
+
+/* Hover outline on boards (mouse only): which cell a click will change. */
+.hover-ring { position: absolute; left: 0; top: 0; pointer-events: none; border-radius: 6px; box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--accent, var(--ink)) 55%, transparent); opacity: 0; transition: opacity 120ms, transform 60ms; z-index: 2; }
+@media (prefers-reduced-motion: reduce) { .hover-ring { transition: none; } }
+
+/* Desktop: rules, settings and About open as a centred dialog sized to their content, not a full-height sheet. */
+@media (min-width: 900px) and (min-height: 560px) {
+  .modal-layer { align-items: center; padding: 40px; }
+  .modal { height: auto; max-height: min(82vh, 780px); max-width: 600px; margin: 0; }
+  .about-layer { align-items: center; justify-content: center; padding: 40px; }
+  .about-card { flex: 0 1 auto; width: 100%; max-width: 560px; max-height: min(84vh, 820px); }
+}
+
+/* Zoomed board on a phone: the board at twice the size, in a window you move around. */
+.zoom-port { overflow: auto; border-radius: 22px; overscroll-behavior: contain; scrollbar-width: thin; }
+.zoom-port > * { margin: 0 !important; }
+.zoom-pad { display: flex; justify-content: center; gap: 10px; }
+
+/* Phones: the board sits near the top instead of floating mid-screen, so the space is below it, by the tools. */
+.screen.play:not(.wide) > .board-wrap { justify-content: flex-start; padding-top: min(5vh, 40px); }

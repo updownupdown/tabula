@@ -1,5 +1,5 @@
 import { useId, useRef, useState } from 'react';
-import { BoardProps, cloneSt, PuzzleDef, St, holdMs } from '../kit';
+import { BoardProps, cloneSt, PuzzleDef, St, holdMs, press } from '../kit';
 import { lazyPack } from '../lazyPack';
 import { haptic } from '../../app/sound';
 import { clueOf, cluesOf, deductions, lineIdx, Nonogram, NonogramData, TECHNIQUES } from './engine';
@@ -68,10 +68,12 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<No
     const i = cellAt(e);
     if (i === null) return;
     (e.target as Element).setPointerCapture?.(e.pointerId);
-    const paint = st.v[i] !== mode;
-    const d = { start: i, target: mode, paint, base: st, last: i, long: false, timer: undefined as ReturnType<typeof setTimeout> | undefined };
+    // A right-click (or Shift) paints the other mark, and a right-drag paints it along the line.
+    const target = press.alt ? (mode === 1 ? 2 : 1) : mode;
+    const paint = st.v[i] !== target;
+    const d = { start: i, target, paint, base: st, last: i, long: false, timer: undefined as ReturnType<typeof setTimeout> | undefined };
     // Holding still marks the other way: a cross in Shade mode, a shade in Cross mode.
-    d.timer = setTimeout(() => {
+    if (!press.alt) d.timer = setTimeout(() => {
       if (drag.current !== d || d.last !== d.start) return;
       d.long = true;
       const other = mode === 1 ? 2 : 1;
@@ -82,7 +84,7 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<No
     }, holdMs(420));
     drag.current = d;
     setFocus(i);
-    preview(apply(st, [i], mode, paint));
+    preview(apply(st, [i], target, paint));
   };
   const move = (e: React.PointerEvent) => {
     const d = drag.current;
@@ -157,7 +159,7 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<No
   return (
     <>
       <div className="pz-board" style={{ width: W, ['--ink-c' as string]: `var(--nink-${inkIx})` }}>
-        <svg ref={svg} className="pz-svg" width={W} height={H} viewBox={`0 0 ${W} ${H}`} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}
+        <svg ref={svg} className="pz-svg" data-grid={`${left},${top},${cell},${cols},${rows}`} width={W} height={H} viewBox={`0 0 ${W} ${H}`} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}
           role="group" aria-label={`${rows} by ${cols} nonogram`}>
           <clipPath id={`nc-${fid}`}><rect x={left} y={top} width={cols * cell} height={rows * cell} rx={R} /></clipPath>
           <rect x={left} y={top} width={cols * cell} height={rows * cell} rx={R} fill="var(--nonograms-paper)" />

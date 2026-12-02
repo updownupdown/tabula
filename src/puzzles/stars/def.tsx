@@ -1,5 +1,5 @@
 import { useMemo, useRef } from 'react';
-import { BoardProps, cloneSt, PuzzleDef, St } from '../kit';
+import { BoardProps, cloneSt, PuzzleDef, St, cyc3 } from '../kit';
 import { lazyPack } from '../lazyPack';
 import { deductions, DOT, load, STAR, Stars, StarsData, TECHNIQUES } from './engine';
 import { useBig } from '../../app/layout';
@@ -75,7 +75,7 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<St
     if (cur.painting) return commit(cur.next, 'soft');
     const next = cloneSt(st);
     const v = st.v[cur.start];
-    next.v[cur.start] = v === 0 ? STAR : v === STAR ? DOT : 0;
+    next.v[cur.start] = cyc3(v, STAR, DOT); // a right-click dots straight away
     commit(next, next.v[cur.start] === STAR ? 'place' : 'soft');
   };
 

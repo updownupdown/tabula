@@ -1,5 +1,5 @@
 import { useId, useRef, useState } from 'react';
-import { BoardProps, cloneSt, PuzzleDef, St, holdMs } from '../kit';
+import { BoardProps, cloneSt, PuzzleDef, St, holdMs, press } from '../kit';
 import { lazyPack } from '../lazyPack';
 import { haptic } from '../../app/sound';
 import { clueOf, cluesOf, ColourNono, ColourNonoData, deductions, lineIdx, Run, TECHNIQUES, X } from './engine';
@@ -60,10 +60,12 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<Co
     const i = cellAt(e);
     if (i === null) return;
     (e.target as Element).setPointerCapture?.(e.pointerId);
-    const paint = st.v[i] !== mode;
-    const d = { start: i, target: mode, paint, base: st, last: i, long: false, timer: undefined as ReturnType<typeof setTimeout> | undefined };
+    // A right-click (or Shift) paints the other mark, and a right-drag paints it along the line.
+    const target = press.alt ? (mode === X ? 1 : X) : mode;
+    const paint = st.v[i] !== target;
+    const d = { start: i, target, paint, base: st, last: i, long: false, timer: undefined as ReturnType<typeof setTimeout> | undefined };
     // Holding still crosses a cell (or, in Cross mode, paints the last colour used).
-    d.timer = setTimeout(() => {
+    if (!press.alt) d.timer = setTimeout(() => {
       if (drag.current !== d || d.last !== d.start) return;
       d.long = true;
       const other = mode === X ? 1 : X;
@@ -74,7 +76,7 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<Co
     }, holdMs(420));
     drag.current = d;
     setFocus(i);
-    preview(apply(st, [i], mode, paint));
+    preview(apply(st, [i], target, paint));
   };
   const move = (e: React.PointerEvent) => {
     const d = drag.current;
@@ -156,7 +158,7 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<Co
   return (
     <>
       <div className="pz-board" style={{ width: W }}>
-        <svg ref={svg} className="pz-svg" width={W} height={H} viewBox={`0 0 ${W} ${H}`} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}
+        <svg ref={svg} className="pz-svg" data-grid={`${left},${top},${cell},${cols},${rows}`} width={W} height={H} viewBox={`0 0 ${W} ${H}`} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}
           role="group" aria-label={`${rows} by ${cols} colour nonogram`}>
           <clipPath id={`cn-${fid}`}><rect x={left} y={top} width={cols * cell} height={rows * cell} rx={R} /></clipPath>
           <rect x={left} y={top} width={cols * cell} height={rows * cell} rx={R} fill="var(--cnn-paper)" />

@@ -101,7 +101,7 @@ function Board({ p, st, commit, marks, width, readOnly, opts }: BoardProps<Cages
   return (
     <>
       <div className="pz-board" style={{ width: W, padding: 0 }}>
-        <svg className="pz-svg" width={W} height={W} viewBox={`0 0 ${W} ${W}`} role="group" aria-label={`${N} by ${N} cages`}>{els}</svg>
+        <svg className="pz-svg" data-grid={`${pad},${pad},${cell},${N},${N}`} width={W} height={W} viewBox={`0 0 ${W} ${W}`} role="group" aria-label={`${N} by ${N} cages`}>{els}</svg>
       </div>
       {!readOnly && (
         <NumPad digits={Array.from({ length: N }, (_, k) => k + 1)} onDigit={write} onErase={erase} notes={notes}

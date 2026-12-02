@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { BoardProps, cloneSt, PuzzleDef } from '../kit';
+import { BoardProps, cloneSt, PuzzleDef, press } from '../kit';
 import { lazyPack } from '../lazyPack';
 import { deductions, EMPTY, FILL, load, TECHNIQUES, Thermo, ThermoData } from './engine';
 import { useBig } from '../../app/layout';
@@ -24,7 +24,8 @@ function Board({ p, st, commit, marks, width, readOnly }: BoardProps<Thermo>) {
     const t = p.therms[p.tOf[i]], k = p.kOf[i];
     const next = cloneSt(st);
     const set = (j: number, v: number) => { if (!p.givens[j]) next.v[j] = v; };
-    if (mode === 1) {
+    // A right-click (or Shift) works in the other mode.
+    if ((mode === 1) !== press.alt) {
       const topFilled = val(i) === FILL && (k === t.length - 1 || val(t[k + 1]) !== FILL);
       // Tapping the top of the mercury lowers it by one; tapping anywhere else fills up to there.
       for (let q = 0; q < t.length; q++) {

@@ -97,6 +97,8 @@ function Match({ def, level }: { def: GameDef<any, any>; level: number }) {
   const [hist, setHist] = useState<S[]>(start.hist);
   const [moves, setMoves] = useState<M[]>(start.moves);
   const [thinking, setThinking] = useState(false);
+  // Bumped to drop a picked-up piece (right-click or Esc): the board starts afresh.
+  const [drop, setDrop] = useState(0);
   const [modal, setModal] = useState<null | 'rules'>(null);
   const lay = playLayout(useViewport(), 24);
   const s = hist[hist.length - 1];
@@ -189,7 +191,7 @@ function Match({ def, level }: { def: GameDef<any, any>; level: number }) {
   };
   useShortcuts({
     undo: () => { if (canUndo && !modal) undo(); },
-    escape: () => setModal(null),
+    escape: () => { if (modal) setModal(null); else setDrop((x) => x + 1); },
     help: () => setModal('rules'),
     roll: () => { if (!modal) roll(); },
   });
@@ -258,9 +260,14 @@ function Match({ def, level }: { def: GameDef<any, any>; level: number }) {
         {player((1 - you) as Side, `Opponent · ${def.sides[1 - you]}`, !over && toMove !== you, st?.them)}
       </div>
       </div>
-      <div className={`board-wrap gp-board${over ? " over" : ""}`} style={{ flexDirection: 'column', marginInline: -4 }}>
+      <div className={`board-wrap gp-board${over ? " over" : ""}`} style={{ flexDirection: 'column', marginInline: -4 }}
+        // Right-click puts down a picked-up piece instead of acting on the board.
+        onPointerDownCapture={(ev) => { if (ev.button === 2) { ev.stopPropagation(); ev.preventDefault(); setDrop((x) => x + 1); } }}
+        onMouseDownCapture={(ev) => { if (ev.button === 2) ev.stopPropagation(); }}
+        onClickCapture={(ev) => { if (ev.button === 2) ev.stopPropagation(); }}
+        onContextMenu={(ev) => ev.preventDefault()}>
         <BigCtx.Provider value={lay.big}>
-          <Board s={shown} moves={review ? [] : legal} onMove={review ? () => {} : onMove} last={last} you={you} width={avail} roll={!review && yourTurn && dice ? roll : undefined} />
+          <Board key={drop} s={shown} moves={review ? [] : legal} onMove={review ? () => {} : onMove} last={last} you={you} width={avail} roll={!review && yourTurn && dice ? roll : undefined} />
         </BigCtx.Provider>
       </div>
       <div className="play-side">

@@ -1,6 +1,6 @@
 import { useMemo, useRef } from 'react';
 import { haptic } from '../../app/sound';
-import { BoardProps, cloneSt, PuzzleDef, St, cyc3, holdMs } from '../kit';
+import { BoardProps, cloneSt, PuzzleDef, St, cyc3, holdMs, press } from '../kit';
 import { lazyPack } from '../lazyPack';
 import { deductions, load, pieceIn, SHADED, Tetro, TetroData, TECHNIQUES, WHITE } from './engine';
 import { useBig } from '../../app/layout';
@@ -43,8 +43,8 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<Te
     if (i < 0) return;
     (e.target as Element).setPointerCapture?.(e.pointerId);
     const cur = { start: i, val: cycle(st.v[i]), painting: false, long: false, timer: undefined as ReturnType<typeof setTimeout> | undefined, next: cloneSt(st) };
-    // Holding dots a cell as white (or clears that dot).
-    cur.timer = setTimeout(() => {
+    // Holding dots a cell as white (or clears that dot). A right-click already does (see cyc3), and can then drag.
+    if (!press.alt) cur.timer = setTimeout(() => {
       if (g.current !== cur || cur.painting) return;
       cur.long = true;
       const next = cloneSt(st);

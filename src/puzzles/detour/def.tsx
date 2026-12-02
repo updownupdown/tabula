@@ -1,5 +1,5 @@
 import { useRef, type ReactElement } from 'react';
-import { BoardProps, cloneSt, PuzzleDef, St } from '../kit';
+import { BoardProps, cloneSt, PuzzleDef, St, cyc3 } from '../kit';
 import { lazyPack } from '../lazyPack';
 import { deductions, Detour, DetourData, DOT, load, seen, SHADE, TECHNIQUES } from './engine';
 import { useBig } from '../../app/layout';
@@ -98,7 +98,7 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<De
     const mine = p.around[i].filter((k) => st.v[k]);
     if (mine.length) { for (const k of mine) cur.next.v[k] = 0; return commit(cur.next, 'soft'); }
     const x = st.v[E + i];
-    cur.next.v[E + i] = x === 0 ? SHADE : x === SHADE ? DOT : 0;
+    cur.next.v[E + i] = cyc3(x, SHADE, DOT); // a right-click dots straight away
     commit(cur.next, x === 0 ? 'place' : 'soft');
   };
 

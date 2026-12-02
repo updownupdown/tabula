@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { BoardProps, cloneSt, PuzzleDef } from '../kit';
+import { BoardProps, cloneSt, PuzzleDef, press } from '../kit';
 import { lazyPack } from '../lazyPack';
 import { deductions, DIRS, Fleet, FleetData, G_MID, G_SINGLE, G_WATER, load, SHIP, TECHNIQUES, WATER } from './engine';
 import { useBig } from '../../app/layout';
@@ -56,7 +56,8 @@ function Board({ p, st, commit, marks, width, readOnly }: BoardProps<Fleet>) {
   const tap = (i: number) => {
     if (readOnly || p.givens[i]) return;
     const next = cloneSt(st);
-    const want = mode === 1 ? SHIP : WATER;
+    // A right-click (or Shift) places the other mark.
+    const want = (mode === 1) !== press.alt ? SHIP : WATER;
     next.v[i] = st.v[i] === want ? 0 : want;
     commit(next, want === SHIP && next.v[i] ? 'place' : 'soft');
   };
