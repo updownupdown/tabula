@@ -970,3 +970,10 @@ section:last-of-type > .set-card { border-bottom: 0; }
 .sa-dot { animation: sa-dot 1200ms ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
 @keyframes sa-dot { 50% { transform: scale(1.25); opacity: .65; } }
 @media (prefers-reduced-motion: reduce) { .sa-drop, .sa-gone, .sa-dot { animation: none; } }
+
+/* Header buttons (review, 2026-12-02): solid card circles so they read on every art and over the page while scrolling. */
+.gh-icons .round-btn, .round-btn.about-close { background: var(--card); color: var(--ink); backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: 0 2px 8px -2px rgba(0, 0, 0, 0.3), 0 0 0 1px rgba(29, 27, 23, 0.06); }
+.gh-icons .round-btn.star-on { color: #d99a1e; }
+.gh-hero .text { right: 104px; }
+.gh-info { width: auto; height: 32px; padding: 0 12px 0 8px; gap: 5px; border-radius: 16px; background: var(--card); color: var(--ink); font: inherit; font-size: 13.5px; font-weight: 600; box-shadow: 0 2px 8px -3px rgba(0, 0, 0, 0.25), 0 0 0 1px rgba(29, 27, 23, 0.06); }
+.gh-info svg { width: 16px; height: 16px; }

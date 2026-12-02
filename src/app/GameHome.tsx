@@ -74,7 +74,7 @@ export function GameHome(p: GameHomeProps) {
           <h1>{h.title}</h1>
           <p style={{ color: h.sub }}>{h.intro}</p>
         </button>
-        <button className="gh-info" onClick={() => setAbout(true)} aria-label={`About ${h.title}`}><Info /></button>
+        <button className="gh-info" onClick={() => setAbout(true)} aria-label={`About ${h.title}`}><Info /><span>About</span></button>
       </section>
       {/* The back and favourite buttons stay on top while the page scrolls. */}
       <div className="gh-icons">
