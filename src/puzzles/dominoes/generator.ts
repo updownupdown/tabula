@@ -2,7 +2,7 @@ import { makeRng, shuffle } from '../../engine/rng';
 import { DOMINO, DominoesData, grade, load, NONE, shape, solutions } from './engine';
 
 /** A random tiling of the rectangle by dominoes, as pairs of cells. */
-function tiling(R: number, C: number, rnd: () => number): [number, number][] | null {
+export function tiling(R: number, C: number, rnd: () => number): [number, number][] | null {
   const used = new Array(R * C).fill(false), out: [number, number][] = [];
   const rec = (): boolean => {
     const i = used.indexOf(false);
