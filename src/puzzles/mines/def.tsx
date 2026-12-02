@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { haptic } from '../../app/sound';
-import { BoardProps, cloneSt, PuzzleDef } from '../kit';
+import { BoardProps, cloneSt, PuzzleDef, holdMs } from '../kit';
 import { lazyPack } from '../lazyPack';
 import { allOpen, applyStep, BOOM, deductions, dig, FLAG, load, MINE, Mines, MinesData, OPEN, startState, TECHNIQUES } from './engine';
 
@@ -77,7 +77,7 @@ function Board({ p, st, commit, marks, width, readOnly, opts }: BoardProps<Mines
         cur.long = true;
         haptic(15);
         if (flagFirst && st.v[i] === 0) open(i); else flag(i);
-      }, 380);
+      }, holdMs(380));
     }
     g.current = cur;
   };

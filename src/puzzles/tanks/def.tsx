@@ -1,5 +1,5 @@
 import { useRef } from 'react';
-import { BoardProps, cloneSt, PuzzleDef, St } from '../kit';
+import { BoardProps, cloneSt, PuzzleDef, St, cyc3 } from '../kit';
 import { lazyPack } from '../lazyPack';
 import { deductions, DRY, load, Tanks, TanksData, TECHNIQUES, WATER } from './engine';
 
@@ -21,7 +21,7 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<Ta
     const c = Math.floor(x / cell), rr = Math.floor(y / cell);
     return c < 0 || rr < 0 || c >= C || rr >= R ? -1 : rr * C + c;
   };
-  const cycle = (v: number) => (v === 0 ? WATER : v === WATER ? DRY : 0);
+  const cycle = (v: number) => cyc3(v, WATER, DRY);
   const down = (e: React.PointerEvent) => {
     if (readOnly) return;
     const i = cellAt(e);

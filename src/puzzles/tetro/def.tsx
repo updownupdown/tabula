@@ -1,6 +1,6 @@
 import { useMemo, useRef } from 'react';
 import { haptic } from '../../app/sound';
-import { BoardProps, cloneSt, PuzzleDef, St } from '../kit';
+import { BoardProps, cloneSt, PuzzleDef, St, cyc3, holdMs } from '../kit';
 import { lazyPack } from '../lazyPack';
 import { deductions, load, pieceIn, SHADED, Tetro, TetroData, TECHNIQUES, WHITE } from './engine';
 
@@ -35,7 +35,7 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<Te
     const c = Math.floor(x / cell), rr = Math.floor(y / cell);
     return c < 0 || rr < 0 || c >= C || rr >= R ? -1 : rr * C + c;
   };
-  const cycle = (v: number) => (v === 0 ? SHADED : v === SHADED ? WHITE : 0);
+  const cycle = (v: number) => cyc3(v, SHADED, WHITE);
   const down = (e: React.PointerEvent) => {
     if (readOnly) return;
     const i = cellAt(e);
@@ -50,7 +50,7 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<Te
       next.v[i] = st.v[i] === WHITE ? 0 : WHITE;
       haptic(15);
       commit(next, 'soft');
-    }, 420);
+    }, holdMs(420));
     g.current = cur;
   };
   const move = (e: React.PointerEvent) => {

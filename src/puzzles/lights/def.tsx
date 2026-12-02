@@ -1,5 +1,5 @@
 import { useRef } from 'react';
-import { BoardProps, cloneSt, PuzzleDef } from '../kit';
+import { BoardProps, cloneSt, PuzzleDef, cyc3 } from '../kit';
 import { lazyPack } from '../lazyPack';
 import { deductions, DOT, LAMP, Lights, LightsData, litMap, load, TECHNIQUES, WHITE } from './engine';
 
@@ -58,7 +58,7 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<Li
     if (g.drag) { commit(g.cur, 'soft'); return; }
     preview(null);
     const next = cloneSt(st);
-    next.v[g.start] = (st.v[g.start] + 1) % 3;
+    next.v[g.start] = cyc3(st.v[g.start], 1, 2);
     commit(next, next.v[g.start] === LAMP ? 'place' : 'soft');
   };
 

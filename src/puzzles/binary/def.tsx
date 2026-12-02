@@ -1,5 +1,5 @@
 import { useRef } from 'react';
-import { BoardProps, cloneSt, PuzzleDef } from '../kit';
+import { BoardProps, cloneSt, PuzzleDef, cyc3 } from '../kit';
 import { lazyPack } from '../lazyPack';
 import { Binary, BinaryData, deductions, load, TECHNIQUES } from './engine';
 
@@ -38,7 +38,7 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<Bi
     if (i < 0 || given(i)) return;
     (e.target as Element).setPointerCapture?.(e.pointerId);
     const next = cloneSt(st);
-    const val = st.v[i] === 0 ? 1 : st.v[i] === 1 ? 2 : 0;
+    const val = cyc3(st.v[i], 1, 2);
     next.v[i] = val;
     g.current = { start: i, val, painting: false, next };
     preview(cloneSt(next));

@@ -13,6 +13,9 @@ import { sound, haptic } from '../sound';
 import { MASTERY } from '../TentsList';
 import { getPuzzle, PACK, solutionBoard, toPuzzle } from './pack';
 import { TentsRules } from './Rules';
+import { deferAltUp, holdMs, press } from '../../puzzles/kit';
+import { useShortcuts } from '../keys';
+import { ComputerTips } from '../ComputerTips';
 
 const encode = (b: Board) => Array.from(b).join('');
 const decode = (s: string) => Uint8Array.from(s, (c) => Number(c));
@@ -218,6 +221,8 @@ function Game({ n }: { n: number }) {
   const modeFor = (v: number) => (v === EMPTY ? 'paint' : v === GRASS ? 'erase' : null);
   const onDown = (e: React.PointerEvent) => {
     if (solved || hint) return;
+    // Right-click or Shift-click marks grass at once, like a long press.
+    press.alt = e.button === 2 || e.shiftKey;
     const i = cellAt(e.clientX, e.clientY);
     if (i >= 0 && board[i] === TREE) return;
     (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
@@ -233,7 +238,7 @@ function Game({ n }: { n: number }) {
         haptic(15);
         noteUse('tents', 'grass');
         commit(board, next, { credit: true });
-      }, 420);
+      }, holdMs(420));
     }
     drag.current = dr;
   };
@@ -368,6 +373,15 @@ function Game({ n }: { n: number }) {
   };
 
 
+  useShortcuts({
+    undo: () => { if (!hint && !solved) undo(); },
+    redo: () => { if (!hint && !solved) redo(); },
+    hint: () => { if (!hint && !solved && !rules) openHint(); },
+    check: () => { if (!hint && !solved && !rules) check(); },
+    escape: () => { if (rules) setRules(false); else if (hint) setHint(null); },
+    help: () => setRules(true),
+  });
+
   return (
     <main className="screen" style={{ gap: 14, minHeight: '100dvh' }}>
       <PlayHeader back="#/tents" backLabel="Back to Tents" name="Tents" title={<PuzzleTitle n={n} grade={pp.grade} />}
@@ -376,7 +390,7 @@ function Game({ n }: { n: number }) {
           <button className="round-btn" aria-label="How to play" onClick={() => setRules(true)}><Help /></button>
         </>} />
 
-      <div className="board-wrap" style={{ flexDirection: 'column' }} onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}>
+      <div className="board-wrap" style={{ flexDirection: 'column' }} onPointerDown={onDown} onPointerMove={onMove} onPointerUpCapture={(e) => deferAltUp(e)} onPointerUp={() => { onUp(); press.alt = false; }} onPointerCancel={() => { onUp(); press.alt = false; }} onContextMenu={(e) => e.preventDefault()}>
         {!solved && <div className="pz-count num">{shown.filter((x) => x === TENT).length} of {shown.filter((x) => x === TREE).length} tents</div>}
         <div ref={boardRef} className="board" style={{ padding: '2px 8px 8px 2px' }}>
           <div
@@ -444,7 +458,7 @@ function Game({ n }: { n: number }) {
       )}
 
       {hint && <HintPanel hint={hint} setStage={(s) => setHint({ ...hint, stage: s })} onApply={applyHint} onClose={() => setHint(null)} />}
-      {rules && <Modal onClose={() => setRules(false)} title="How to play Tents"><TentsDemo /><TentsRules /></Modal>}
+      {rules && <Modal onClose={() => setRules(false)} title="How to play Tents"><TentsDemo /><TentsRules /><ComputerTips kind="puzzle" /></Modal>}
       {confirmReset && <Confirm title="Start over?" body="This clears everything on the board and restarts the timer. You can still undo it." yes="Start over" onYes={reset} onClose={() => setConfirmReset(false)} />}
     </main>
   );

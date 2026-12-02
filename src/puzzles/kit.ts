@@ -139,3 +139,33 @@ export function optsFor(def: PuzzleDef<any, any>, saved: Record<string, boolean>
   for (const x of def.options ?? []) o[x.key] = saved?.[x.key] ?? x.def;
   return o;
 }
+
+/**
+ * Mouse and keyboard: a right-click (or Shift-click) on a board is an
+ * "alternate" press. The player sets this before the board sees the press.
+ * Boards with a hold-to-mark gesture do it at once; boards that cycle marks
+ * on a tap cycle the other way, so the second mark is one right-click away.
+ */
+export const press = { alt: false };
+/** How long a hold takes: instant for an alternate press. */
+export const holdMs = (ms = 420) => (press.alt ? 0 : ms);
+/** Tap cycle empty → a → b → empty; an alternate press goes the other way. */
+export const cyc3 = (v: number, a: number, b: number) => (press.alt ? (v === 0 ? b : v === b ? a : 0) : v === 0 ? a : v === a ? b : 0);
+
+/**
+ * A right-click's press and release can arrive in the same instant, before
+ * a board's (zero-length) hold timer has run. Hold the release back a moment
+ * and send it again, so the board sees the hold first.
+ */
+export function deferAltUp(ev: { nativeEvent: PointerEvent; stopPropagation: () => void }) {
+  const ne = ev.nativeEvent as PointerEvent & { again?: boolean };
+  if (!press.alt || ne.again) return false;
+  ev.stopPropagation();
+  const target = ne.target;
+  setTimeout(() => {
+    const e = new PointerEvent('pointerup', { bubbles: true, cancelable: true, clientX: ne.clientX, clientY: ne.clientY, pointerId: ne.pointerId, pointerType: ne.pointerType, button: ne.button, buttons: 0, shiftKey: ne.shiftKey }) as PointerEvent & { again?: boolean };
+    e.again = true;
+    target?.dispatchEvent(e);
+  }, 30);
+  return true;
+}
