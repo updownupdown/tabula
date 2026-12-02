@@ -802,6 +802,24 @@ export const CATALOG: CatalogEntry[] = [
       </svg>
     ),
   },
+  {
+    id: 'puluc', origin: { place: 'Guatemala', region: 'Americas', year: 1900 }, family: 'Race games', name: "Puluc", kind: 'game', tagline: "March, take prisoners, free your own.",
+    color: 'var(--puluc)', tint: 'var(--puluc-tint)', inkColor: 'var(--puluc-ink)', ready: true,
+    icon: (
+      <svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true">
+        <rect x="2" y="12" width="36" height="16" rx="5" fill="#c9a46e" /><g fill="#e4cc9c"><rect x="9" y="14" width="5" height="12" rx="2" /><rect x="16" y="14" width="5" height="12" rx="2" /><rect x="23" y="14" width="5" height="12" rx="2" /></g><ellipse cx="18.5" cy="22" rx="5" ry="4" fill="#9e3324" /><ellipse cx="18.5" cy="18" rx="5" ry="4" fill="#f0c94a" stroke="#a07f1c" strokeWidth="0.8" />
+      </svg>
+    ),
+  },
+  {
+    id: 'pachisi', origin: { place: 'India', region: 'Asia', year: 1550 }, family: 'Race games', name: "Pachisi", kind: 'game', tagline: "Race round the cross with cowrie shells.",
+    color: 'var(--pachisi)', tint: 'var(--pachisi-tint)', inkColor: 'var(--pachisi-ink)', ready: true,
+    icon: (
+      <svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true">
+        <rect x="14" y="2" width="12" height="36" rx="3" fill="#b23a48" /><rect x="2" y="14" width="36" height="12" rx="3" fill="#b23a48" /><rect x="15.5" y="15.5" width="9" height="9" rx="2" fill="#e9c46a" /><g fill="#f6e7c8"><rect x="16" y="4" width="8" height="9" rx="1.5" /><rect x="16" y="27" width="8" height="9" rx="1.5" /><rect x="4" y="16" width="9" height="8" rx="1.5" /><rect x="27" y="16" width="9" height="8" rx="1.5" /></g><circle cx="20" cy="31" r="2.6" fill="#f2c230" /><circle cx="31" cy="20" r="2.6" fill="#2f8a4c" />
+      </svg>
+    ),
+  },
 ];
 
 export const PUZZLE_FAMILIES = ['Placement', 'Shading', 'Deduction', 'Loops and lines', 'Numbers', 'Regions'];
