@@ -820,6 +820,15 @@ export const CATALOG: CatalogEntry[] = [
       </svg>
     ),
   },
+  {
+    id: 'bao', origin: { place: 'Tanzania', region: 'Africa', year: 1700 }, family: 'Mancala', name: "Bao", kind: 'game', tagline: "Four rows, relay sowing, captures from the ends.",
+    color: 'var(--bao)', tint: 'var(--bao-tint)', inkColor: 'var(--bao-ink)', ready: true,
+    icon: (
+      <svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true">
+        <rect x="3" y="6" width="34" height="28" rx="6" fill="#9b6a3a" /><g fill="#5e3b1c"><circle cx="10" cy="12" r="3" /><circle cx="17" cy="12" r="3" /><circle cx="24" cy="12" r="3" /><circle cx="31" cy="12" r="3" /><circle cx="10" cy="18" r="3" /><circle cx="17" cy="18" r="3" /><circle cx="24" cy="18" r="3" /><circle cx="31" cy="18" r="3" /><circle cx="10" cy="23" r="3" /><circle cx="17" cy="23" r="3" /><circle cx="24" cy="23" r="3" /><circle cx="31" cy="23" r="3" /><circle cx="10" cy="29" r="3" /><circle cx="17" cy="29" r="3" /><circle cx="24" cy="29" r="3" /><circle cx="31" cy="29" r="3" /></g><circle cx="17" cy="18" r="1.4" fill="#ece0c6" /><circle cx="24" cy="23" r="1.4" fill="#ece0c6" />
+      </svg>
+    ),
+  },
 ];
 
 export const PUZZLE_FAMILIES = ['Placement', 'Shading', 'Deduction', 'Loops and lines', 'Numbers', 'Regions'];
