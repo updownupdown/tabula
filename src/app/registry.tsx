@@ -32,6 +32,8 @@ import { magnets } from '../puzzles/magnets/def';
 import { yinyang } from '../puzzles/yinyang/def';
 import { between } from '../puzzles/between/def';
 import { ripples } from '../puzzles/ripples/def';
+import { arrows } from '../puzzles/arrows/def';
+import { signpost } from '../puzzles/signpost/def';
 import { rooms } from '../puzzles/rooms/def';
 import { fleet } from '../puzzles/fleet/def';
 import { pearls } from '../puzzles/pearls/def';
@@ -80,7 +82,7 @@ export interface Playable {
 }
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-export const KIT: Record<string, PuzzleDef<any, any>> = { futoshiki, nonograms, bridges, 'cross-sums': crossSums, loop, towers, lights, shade, mines, stars, numberplace: numberPlace, binary, islands, cages, thermo, regions, fleet, pearls, blocks, rects, numpath: numPath, sight, tetro, rooms, tanks, slant, weights, dominoes, dotpairs: dotPairs, letters, magnets, yinyang, between, ripples };
+export const KIT: Record<string, PuzzleDef<any, any>> = { futoshiki, nonograms, bridges, 'cross-sums': crossSums, loop, towers, lights, shade, mines, stars, numberplace: numberPlace, binary, islands, cages, thermo, regions, fleet, pearls, blocks, rects, numpath: numPath, sight, tetro, rooms, tanks, slant, weights, dominoes, dotpairs: dotPairs, letters, magnets, yinyang, between, ripples, arrows, signpost };
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const fromDef = (def: PuzzleDef<any, any>): Playable => ({
