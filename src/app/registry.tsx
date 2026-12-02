@@ -58,6 +58,7 @@ import { morris } from '../games/morris/def';
 import { draughts } from '../games/draughts/def';
 import { fourRow } from '../games/fourrow/def';
 import { reversi } from '../games/reversi/def';
+import { bao } from '../games/bao/def';
 import { pachisi } from '../games/pachisi/def';
 import { puluc } from '../games/puluc/def';
 import { turkish } from '../games/turkish/def';
@@ -113,4 +114,4 @@ export const PLAYABLE: Record<string, Playable> = {
 };
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-export const GAMES: Record<string, GameDef<any, any>> = { oware, morris, draughts, 'four-in-a-row': fourRow, reversi, 'mancala': mancala, 'gomoku': gomoku, 'hex': hex, 'dots': dots, 'konane': konane, 'fox-and-geese': foxGeese, 'brandubh': brandubh, 'tablut': tablut, 'twelve-morris': twelve, 'alquerque': alquerque, 'ur': ur, 'backgammon': backgammon, 'mu-torere': muTorere, 'nine-holes': nineHoles, 'senet': senet, 'fanorona': fanorona, 'hare-and-hounds': hareHounds, 'surakarta': surakarta, 'yote': yote, 'hnefatafl': hnefatafl, 'toguz': toguz, 'achi': achi, 'shisima': shisima, 'dara': dara, 'seega': seega, 'go': go, 'int-draughts': intDraughts, 'turkish': turkish, 'puluc': puluc, 'pachisi': pachisi };
+export const GAMES: Record<string, GameDef<any, any>> = { oware, morris, draughts, 'four-in-a-row': fourRow, reversi, 'mancala': mancala, 'gomoku': gomoku, 'hex': hex, 'dots': dots, 'konane': konane, 'fox-and-geese': foxGeese, 'brandubh': brandubh, 'tablut': tablut, 'twelve-morris': twelve, 'alquerque': alquerque, 'ur': ur, 'backgammon': backgammon, 'mu-torere': muTorere, 'nine-holes': nineHoles, 'senet': senet, 'fanorona': fanorona, 'hare-and-hounds': hareHounds, 'surakarta': surakarta, 'yote': yote, 'hnefatafl': hnefatafl, 'toguz': toguz, 'achi': achi, 'shisima': shisima, 'dara': dara, 'seega': seega, 'go': go, 'int-draughts': intDraughts, 'turkish': turkish, 'puluc': puluc, 'pachisi': pachisi, 'bao': bao };
