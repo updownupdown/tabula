@@ -3,10 +3,11 @@ import { BoardProps, cloneSt, PuzzleDef, St, cyc3 } from '../kit';
 import { lazyPack } from '../lazyPack';
 import { deductions, Islands, IslandsData, LAND, load, SEA, TECHNIQUES } from './engine';
 import { useBig } from '../../app/layout';
+import { joinedCell, Palm, tuftPath } from '../theme';
 
 const pack = lazyPack<IslandsData>('islands', () => import('../../packs/islands.json'));
 
-function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<Islands>) {
+function Board({ p, st, commit, preview, marks, width, readOnly, solved }: BoardProps<Islands>) {
   const { rows, cols } = p;
   const pad = 6;
   const cell = Math.min(54 * useBig(), (width - pad * 2) / cols);
@@ -47,26 +48,40 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<Is
   };
 
   const sea = (i: number) => st.v[i] === SEA;
-  const els = [];
+  const land = (i: number) => !!p.clues[i] || st.v[i] === LAND || (!!solved && !st.v[i]);
+  // Which cells just turned to sea or land, so only those animate.
+  const prev = useRef<Uint8Array | null>(null);
+  const fresh = useRef<Set<number>>(new Set());
+  if (prev.current !== st.v) {
+    if (prev.current) { const was = prev.current; fresh.current = new Set(); st.v.forEach((v, i) => { if (v !== was[i] && v) fresh.current.add(i); }); }
+    prev.current = st.v;
+  }
+  const join = (i: number, f: (k: number) => boolean) => {
+    const c = i % cols, r = Math.floor(i / cols);
+    return { l: c > 0 && f(i - 1), r: c < cols - 1 && f(i + 1), t: r > 0 && f(i - cols), b: r < rows - 1 && f(i + cols) };
+  };
+  const water = [], lip = [], sand = [], top = [];
   for (let i = 0; i < rows * cols; i++) {
     const c = i % cols, r = Math.floor(i / cols);
     const x = pad + c * cell, y = pad + r * cell;
-    const v = st.v[i];
     const wrong = marks.wrong.has(i);
-    if (v === SEA) {
-      // Sea cells merge with sea neighbours, so the water reads as one body.
-      const l = c > 0 && sea(i - 1), rt = c < cols - 1 && sea(i + 1), t = r > 0 && sea(i - cols), b = r < rows - 1 && sea(i + cols);
-      const ins = 1.5;
-      els.push(<rect key={`s${i}`} x={x + (l ? 0 : ins)} y={y + (t ? 0 : ins)} width={cell - (l ? 0 : ins) - (rt ? 0 : ins)} height={cell - (t ? 0 : ins) - (b ? 0 : ins)} rx={l || rt || t || b ? cell * 0.08 : cell * 0.2}
-        fill={wrong ? 'var(--error)' : 'var(--isl-sea)'} className="isl-sea" />);
-      els.push(<path key={`w${i}`} d={`M${x + cell * 0.28} ${y + cell * 0.56}q${cell * 0.11} ${-cell * 0.09} ${cell * 0.22} 0t${cell * 0.22} 0`} fill="none" stroke="var(--isl-wave)" strokeWidth={1.6} strokeLinecap="round" pointerEvents="none" />);
+    const anim = fresh.current.has(i) ? ' th-pop' : '';
+    if (sea(i)) {
+      water.push(<path key={`s${i}`} d={joinedCell(x, y, cell, join(i, sea), 1.5, cell * 0.2)} fill={wrong ? 'var(--error)' : 'var(--isl-sea)'} />);
+      const sh = ((r * 5 + c * 3) % 3 - 1) * cell * 0.08;
+      top.push(<path key={`w${i}`} className={`th-piece${anim}`} d={`M${x + cell * 0.28 + sh} ${y + cell * 0.5}q${cell * 0.11} ${-cell * 0.09} ${cell * 0.22} 0t${cell * 0.22} 0`} fill="none" stroke="var(--isl-wave)" strokeWidth={Math.max(1.4, cell * 0.04)} strokeLinecap="round" pointerEvents="none" />);
+    } else if (land(i)) {
+      const j = join(i, land);
+      lip.push(<path key={`p${i}`} d={joinedCell(x, y + cell * 0.07, cell, j, 1.5, cell * 0.2)} fill="var(--isl-sand-2)" />);
+      sand.push(<path key={`l${i}`} d={joinedCell(x, y, cell, j, 1.5, cell * 0.2)} fill="var(--isl-sand)" />);
+      if (p.clues[i]) top.push(<text key={`n${i}`} x={x + cell / 2} y={y + cell / 2 + 1} textAnchor="middle" dominantBaseline="central" fontSize={cell * 0.5} fontWeight={650} fill="var(--isl-ink)" className="num" pointerEvents="none">{p.clues[i]}</text>);
+      else if (solved && (r * 7 + c * 11) % 3 === 0) top.push(<g key={`palm${i}`} className="th-piece th-pop" style={{ animationDelay: `${200 + (r + c) * 60}ms`, transformOrigin: '50% 100%' }}><Palm x={x + cell / 2} y={y + cell * 0.5} s={cell * 0.8} /></g>);
+      else top.push(<path key={`t${i}`} className={`th-piece${anim}`} style={{ transformOrigin: '50% 100%' }} d={tuftPath(x + cell / 2, y + cell * 0.64, cell * 0.014)} fill={wrong ? 'var(--error)' : 'var(--isl-grass)'} pointerEvents="none" />);
     } else {
-      els.push(<rect key={`l${i}`} x={x + 1.5} y={y + 1.5} width={cell - 3} height={cell - 3} rx={cell * 0.2} fill={p.clues[i] || v === LAND ? 'var(--isl-sand)' : 'var(--card)'} />);
-      if (v === LAND && !p.clues[i]) els.push(<circle key={`d${i}`} cx={x + cell / 2} cy={y + cell / 2} r={Math.max(2.6, cell * 0.08)} fill={wrong ? 'var(--error)' : 'var(--isl-dot)'} />);
-      if (p.clues[i]) els.push(<text key={`n${i}`} x={x + cell / 2} y={y + cell / 2 + 1} textAnchor="middle" dominantBaseline="central" fontSize={cell * 0.5} fontWeight={650} fill="var(--isl-ink)" className="num" pointerEvents="none">{p.clues[i]}</text>);
+      water.push(<rect key={`u${i}`} x={x + 1.5} y={y + 1.5} width={cell - 3} height={cell - 3} rx={cell * 0.2} fill="var(--card)" />);
     }
-    if (marks.focus.has(i) && !marks.hl.has(i)) els.push(<rect key={`f${i}`} x={x + 3} y={y + 3} width={cell - 6} height={cell - 6} rx={cell * 0.16} fill="var(--accent)" fillOpacity={0.14} pointerEvents="none" />);
-    if (marks.hl.has(i)) els.push(<rect key={`h${i}`} className="hl" x={x + 2.5} y={y + 2.5} width={cell - 5} height={cell - 5} rx={cell * 0.16} fill="none" stroke="var(--accent)" strokeWidth={3} pointerEvents="none" />);
+    if (marks.focus.has(i) && !marks.hl.has(i)) top.push(<rect key={`f${i}`} x={x + 3} y={y + 3} width={cell - 6} height={cell - 6} rx={cell * 0.16} fill="var(--accent)" fillOpacity={0.14} pointerEvents="none" />);
+    if (marks.hl.has(i)) top.push(<rect key={`h${i}`} className="hl" x={x + 2.5} y={y + 2.5} width={cell - 5} height={cell - 5} rx={cell * 0.16} fill="none" stroke="var(--accent)" strokeWidth={3} pointerEvents="none" />);
   }
 
   return (
@@ -74,7 +89,7 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<Is
       <svg ref={svg} className="pz-svg" width={W} height={H} viewBox={`0 0 ${W} ${H}`} onPointerDown={down} onPointerMove={move} onPointerUp={up}
         onPointerCancel={() => { g.current = null; preview(null); }} role="group" aria-label={`${cols} by ${rows} islands puzzle`} style={{ touchAction: 'none' }}>
         <rect x={pad} y={pad} width={cols * cell} height={rows * cell} rx={cell * 0.22} fill="var(--line)" opacity={0.4} />
-        {els}
+        {water}{lip}{sand}{top}
       </svg>
     </div>
   );
