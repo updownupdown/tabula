@@ -64,3 +64,8 @@
 :root { --mz-ink: #5b3a86; --mz-tile: #fbf9f7; --mz-grout: #e5dfe3; --mz-on-ink: #ffffff; --mz-empty: #e2d9ec; --mz-empty-ink: #4a2e70; --mz-open-ink: #1d1b17; --mz-edge: #d8d2d6; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme='light']) { --mz-ink: #8a68b8; --mz-tile: #24212a; --mz-grout: #1a181e; --mz-on-ink: #ffffff; --mz-empty: #3a3047; --mz-empty-ink: #d6c8ea; --mz-open-ink: #ece8f2; --mz-edge: #3a3640; } }
 :root[data-theme='dark'] { --mz-ink: #8a68b8; --mz-tile: #24212a; --mz-grout: #1a181e; --mz-on-ink: #ffffff; --mz-empty: #3a3047; --mz-empty-ink: #d6c8ea; --mz-open-ink: #ece8f2; --mz-edge: #3a3640; }
+
+/* Shade: lights on (soft yellow) and off (charcoal) on a clean card */
+:root { --sd-card: #fffdf8; --sd-on: #fcefb8; --sd-on-edge: #e8cf72; --sd-on-ink: #1d1b17; --sd-off: #2f2d2a; --sd-off-ink: #6e6a62; --sd-open: #f3efe7; --sd-open-ink: #1d1b17; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme='light']) { --sd-card: #23211d; --sd-on: #5a4b1e; --sd-on-edge: #a88b34; --sd-on-ink: #fff3cc; --sd-off: #0d0c0b; --sd-off-ink: #77726a; --sd-open: #33302a; --sd-open-ink: #ece6da; } }
+:root[data-theme='dark'] { --sd-card: #23211d; --sd-on: #5a4b1e; --sd-on-edge: #a88b34; --sd-on-ink: #fff3cc; --sd-off: #0d0c0b; --sd-off-ink: #77726a; --sd-open: #33302a; --sd-open-ink: #ece6da; }
