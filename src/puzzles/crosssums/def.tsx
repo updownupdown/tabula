@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { NoteMarks, NumPad, eraseCell, useDigitKeys, writeDigit } from '../digits';
 import { BoardProps, cloneSt, PuzzleDef, St } from '../kit';
 import { lazyPack } from '../lazyPack';
+import { HowTo, DIGIT_CONTROLS, Scene, Pair, std } from '../../app/HowTo';
 import { CrossSums, CrossSumsData, deductions, load, TECHNIQUES } from './engine';
 import { useBig } from '../../app/layout';
 
@@ -101,30 +102,29 @@ function Board({ p, st, commit, marks, width, readOnly, opts }: BoardProps<Cross
   );
 }
 
-function ClueIcon() {
-  return (
-    <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true">
-      <rect x="1" y="1" width="32" height="32" rx="6" fill="var(--crosssums-block)" />
-      <line x1="4" y1="4" x2="30" y2="30" stroke="var(--crosssums-diag)" />
-      <text x="23" y="11" textAnchor="middle" dominantBaseline="central" fontSize="10" fontWeight="600" fill="var(--crosssums-clue)">16</text>
-      <text x="11" y="23" textAnchor="middle" dominantBaseline="central" fontSize="10" fontWeight="600" fill="var(--crosssums-clue)">4</text>
-    </svg>
-  );
-}
-
 function Rules() {
+  // K a blank black cell; P/Q sums down (4, 3); R/S sums across (3, 4).
+  const clue = (ch: string, s: number) => {
+    const k = { K: null, P: [4, 'd'], Q: [3, 'd'], R: [3, 'r'], S: [4, 'r'] }[ch] as [number, string] | null | undefined;
+    if (k === undefined) return undefined;
+    return (
+      <g>
+        <rect x={1} y={1} width={s - 2} height={s - 2} rx={s * 0.16} fill="var(--ink)" opacity={0.86} />
+        {k && <path d={`M${s * 0.15} ${s * 0.15}L${s * 0.85} ${s * 0.85}`} stroke="var(--card)" strokeOpacity={0.5} strokeWidth={1.2} />}
+        {k && <text x={k[1] === 'r' ? s * 0.66 : s * 0.33} y={k[1] === 'r' ? s * 0.33 : s * 0.68} textAnchor="middle" dominantBaseline="central" fontSize={s * 0.3} fontWeight={650} fill="var(--card)" className="num">{k[0]}</text>}
+      </g>
+    );
+  };
+  const { draw } = std({ extra: clue });
   return (
-    <div className="rules">
-      <ul>
-        <li><span className="ic"><ClueIcon /></span>A number above the line is the sum of the run to its right. Below the line, the run underneath.</li>
-        <li><span className="ic num" style={{ fontWeight: 600, color: 'var(--crosssums-ink)' }}>1–9</span>Write digits 1 to 9 so every run adds up to its clue.</li>
-        <li><span className="ic num" style={{ fontWeight: 600, color: 'var(--crosssums-ink)', fontSize: 13 }}>3 ≠ 3</span>No digit repeats within a run. Every puzzle has exactly one answer.</li>
-      </ul>
-      <h3>Good to know</h3>
-      <p>Some sums can only be made one way. Two cells adding to 3 must be 1 and 2; to 17, 8 and 9. Three cells adding to 6 are 1, 2 and 3; to 24, 7, 8 and 9. These are the way in.</p>
-      <h3>Controls</h3>
-      <p>Tap a cell, then a digit. Turn on Notes to pencil in candidates. A clue fades when its run adds up, and turns red if the run already goes over.</p>
-    </div>
+    <HowTo
+      rules={[
+        { show: <Scene draw={draw} cell={42} frames={['KPQ/R../S..', 'KPQ/Ra./S..', 'KPQ/Rab/S..', 'KPQ/Rab/Sca']} />, text: 'Write 1 to 9 in the white cells. A clue above the line is the sum of the run to its right; below the line, the run underneath.' },
+        { show: <Pair good={<Scene draw={draw} cell={40} frames={['Sac']} />} bad={<Scene draw={draw} cell={40} frames={[{ g: 'Sbb', m: '.rr' }]} />} />, text: 'No digit repeats within a run.' },
+      ]}
+      controls={DIGIT_CONTROLS}
+      notes={['Some sums can only be made one way: two cells adding to 3 are 1 and 2; to 17, 8 and 9. These are the way in.']}
+    />
   );
 }
 

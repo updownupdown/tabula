@@ -2,6 +2,7 @@ import { ReactElement, useState } from 'react';
 import { NoteMarks, NumPad, eraseCell, useDigitKeys, writeDigit } from '../digits';
 import { BoardProps, cloneSt, PuzzleDef, St } from '../kit';
 import { lazyPack } from '../lazyPack';
+import { HowTo, DIGIT_CONTROLS, Scene, std } from '../../app/HowTo';
 import { deductions, towersumsSum, TowerSums, TowerSumsData, load, TECHNIQUES } from './engine';
 import { useBig } from '../../app/layout';
 
@@ -114,35 +115,20 @@ function Board({ p, st, commit, marks, width, readOnly, opts }: BoardProps<Tower
   );
 }
 
-/** A row of towers seen from the left: the seen ones are dark. */
-const skyline = (vals: number[]) => {
-  let top = 0;
-  return (
-    <svg width={vals.length * 9 + 2} height="22" viewBox={`0 0 ${vals.length * 9 + 2} 22`} aria-hidden="true">
-      {vals.map((v, k) => {
-        const seen = v > top;
-        if (seen) top = v;
-        const h = 3 + v * 3;
-        return <rect key={k} x={1 + k * 9} y={21 - h} width="7" height={h} rx="1.5" fill={seen ? 'var(--towersums)' : 'var(--towersums-tint)'} />;
-      })}
-    </svg>
-  );
-};
-
 function Rules() {
+  const { draw } = std();
   return (
-    <div className="rules">
-      <ul>
-        <li><span className="ic num" style={{ fontWeight: 600, color: 'var(--towersums-ink)' }}>1–6</span>Fill every row and column with each digit once. A 6×6 board uses 1 to 6.</li>
-        <li><span className="ic">{skyline([3, 1, 4, 2, 6, 5])}</span>Each digit is a tower that tall. Looking along a line, a tower is seen if every tower in front of it is shorter.</li>
-        <li><span className="ic num" style={{ fontWeight: 650, color: 'var(--towersums-ink)' }}>13</span>A number outside the grid adds up the towers seen from there. From the left, 3 1 4 2 6 5 shows 3, 4 and 6: 13.</li>
-      </ul>
-      <h3>Good to know</h3>
-      <p>A sum fades once its line is full and adds up. Some lines have no sum. Every puzzle has one answer, reached by logic alone.</p>
-      <h3>Controls</h3>
-      <p>Tap a cell, then a digit. Tap the same digit again to clear it. Turn on Notes to pencil in the digits a cell could still be.</p>
-      <p>On a keyboard, use the arrow keys, the digits, Backspace, and N for notes.</p>
-    </div>
+    <HowTo
+      rules={[
+        { show: <Scene draw={draw} cell={36} frames={['3.4.6.', '3a4.6.', '3a4b6e']} />, text: 'Every row and column holds each digit once: 1 to 6 on a 6×6 board.' },
+        {
+          show: <Scene draw={draw} cell={36} left={[13]} step={900} frames={[{ g: 'cadbfe' }, { g: 'cadbfe', m: 'g.....' }, { g: 'cadbfe', m: 'g.g...' }, { g: 'cadbfe', m: 'g.g.g.' }]} />,
+          text: 'A digit is a tower that tall, seen if everything in front is shorter. A number outside adds up the towers seen: 3 + 4 + 6 = 13.',
+        },
+      ]}
+      controls={DIGIT_CONTROLS}
+      notes={['Some lines have no sum. A sum fades once its line is full and adds up.']}
+    />
   );
 }
 

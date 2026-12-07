@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { NoteMarks, NumPad, eraseCell, useDigitKeys, writeDigit } from '../digits';
 import { BoardProps, cloneSt, PuzzleDef, St } from '../kit';
 import { lazyPack } from '../lazyPack';
+import { HowTo, DIGIT_CONTROLS, Scene, Pair, std, Walls } from '../../app/HowTo';
 import { deductions, load, NP, NPData, TECHNIQUES } from './engine';
 import { useBig } from '../../app/layout';
 
@@ -92,34 +93,20 @@ function Board({ p, st, commit, marks, width, readOnly, opts }: BoardProps<NP>) 
   );
 }
 
-const MiniGrid = () => {
-  const s = 13;
-  const nums = [5, 3, 0, 6, 0, 0, 0, 9, 8];
-  return (
-    <svg width={3 * s + 4} height={3 * s + 4} viewBox={`0 0 ${3 * s + 4} ${3 * s + 4}`} aria-hidden="true">
-      <rect x={1} y={1} width={3 * s + 2} height={3 * s + 2} rx={5} fill="var(--line)" />
-      {nums.map((n, k) => (
-        <g key={k}>
-          <rect x={2 + (k % 3) * s + 0.5} y={2 + Math.floor(k / 3) * s + 0.5} width={s - 1} height={s - 1} rx={2.5} fill="var(--card)" />
-          {n > 0 && <text x={2 + (k % 3) * s + s / 2} y={2 + Math.floor(k / 3) * s + s / 2 + 0.5} textAnchor="middle" dominantBaseline="central" fontSize={8.5} fontWeight={650} fill="var(--ink)">{n}</text>}
-        </g>
-      ))}
-    </svg>
-  );
-};
-
 function Rules() {
+  const { draw } = std();
   return (
-    <div className="rules">
-      <ul>
-        <li><span className="ic num" style={{ fontWeight: 600, color: 'var(--np-ink)' }}>1–9</span>Fill every row and every column with the digits 1 to 9, each once.</li>
-        <li><span className="ic"><MiniGrid /></span>Each outlined 3×3 box also holds 1 to 9 once. (The smaller 6×6 boards use 1 to 6 and boxes of 2×3.)</li>
-        <li><span className="ic"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><text x="12" y="12" textAnchor="middle" dominantBaseline="central" fontSize="16" fontWeight="650" fill="var(--ink)">7</text></svg></span>Printed digits are fixed. Every puzzle has exactly one answer, and none needs guessing.</li>
-      </ul>
-      <h3>Controls</h3>
-      <p>Tap a cell, then a digit. Tap the same digit again to clear it. Turn on Notes to pencil in the digits a cell could still be; writing a digit tidies them away from its row, column and box.</p>
-      <p>On a keyboard, use the arrow keys, the digits, Backspace, and N for notes.</p>
-    </div>
+    <HowTo
+      rules={[
+        { show: <Scene draw={draw} cell={36} frames={['1.3.62', '1e3.62', '1e3d62']} />, text: 'Every row and every column holds each digit once: 1 to 9, or 1 to 6 on the small boards.' },
+        {
+          show: <Pair good={<Scene draw={draw} cell={30} over={(_, s) => <Walls map="aaa/aaa" s={s} />} frames={['1c5/b64']} />} bad={<Scene draw={draw} cell={30} over={(_, s) => <Walls map="aaa/aaa" s={s} />} frames={[{ g: '1d5/b64', m: '.r./..r' }]} />} />,
+          text: 'Each outlined box holds each digit once too.',
+        },
+      ]}
+      controls={DIGIT_CONTROLS}
+      notes={['Printed digits are fixed. Writing a digit tidies its notes away from its row, column and box.']}
+    />
   );
 }
 

@@ -1,27 +1,45 @@
 import { Grass, Tent, Tree } from '../icons';
+import { HowTo, Pair, Scene } from '../HowTo';
+
+/** Tree "T", tent "^", grass "g". */
+const draw = (ch: string, s: number) => {
+  const at = (n: React.ReactNode, k: number) => <g transform={`translate(${(s * (1 - k)) / 2} ${(s * (1 - k)) / 2})`}>{n}</g>;
+  if (ch === 'T') return at(<Tree size={s * 0.84} />, 0.84);
+  if (ch === '^') return at(<Tent size={s * 0.8} />, 0.8);
+  if (ch === 'g') return at(<Grass size={s * 0.66} />, 0.66);
+  return null;
+};
+const fill = (ch: string) => (ch === 'g' ? 'var(--tents-grass)' : undefined);
 
 export function TentsRules() {
-  const item = (icon: React.ReactNode, text: string) => (
-    <li style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
-      <span style={{ width: 60, height: 60, borderRadius: 16, background: 'var(--tents-grass)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>{icon}</span>
-      <span style={{ fontSize: 17, lineHeight: 1.4 }}>{text}</span>
-    </li>
-  );
   return (
-    <div>
-      <ul style={{ listStyle: 'none', padding: 0, margin: '8px 0 0', display: 'flex', flexDirection: 'column', gap: 12 }}>
-        {item(<Tree size={46} />, 'Every tree gets exactly one tent, directly above, below, left or right of it.')}
-        {item(<Tent size={44} />, 'Tents never touch each other, not even at a corner.')}
-        {item(<span className="num" style={{ fontWeight: 600, fontSize: 22 }}>3</span>, 'The numbers say how many tents are in each row and column.')}
-        {item(<Grass size={40} />, 'Mark cells you know are empty as grass. It helps you see what is left.')}
-      </ul>
-      <h3 style={{ fontSize: 18, fontWeight: 600, marginTop: 18 }}>Controls</h3>
-      <p className="muted" style={{ fontSize: 16, lineHeight: 1.5, marginTop: 6 }}>
-        Tap a cell for a tent, tap again for grass, and once more to clear it. Press and hold a cell to mark it as grass. Drag across empty cells to paint grass (you can start the drag beside the board), or start a drag on grass to erase it.
-      </p>
-      <p className="muted" style={{ fontSize: 16, lineHeight: 1.5, marginTop: 8 }}>
-        Every puzzle has exactly one solution and can be solved by reasoning alone. No guessing needed.
-      </p>
-    </div>
+    <HowTo
+      style={{ ['--accent' as string]: 'var(--tents)', ['--accent-tint' as string]: 'var(--tents-tint)', ['--accent-ink' as string]: 'var(--tents-ink)' }}
+      rules={[
+        {
+          show: <Pair good={<Scene cell={34} draw={draw} frames={['.../.T^/...']} />} bad={<Scene cell={34} draw={draw} frames={[{ g: '..^/.T./...', m: '..r/.../...' }]} />} />,
+          text: 'Every tree gets one tent, right above, below, left or right of it. Never diagonally.',
+        },
+        {
+          show: <Pair good={<Scene cell={30} draw={draw} frames={['^.^./T.T./....']} />} bad={<Scene cell={30} draw={draw} frames={[{ g: '^.../T^../.T..', m: 'r.../.r../....' }]} />} />,
+          text: 'Tents never touch each other, not even at a corner.',
+        },
+        {
+          show: <Scene cell={34} draw={draw} top={[1, 0, 1]} left={[1, 0, 1]}
+            clue={(_side, k, f) => (k === 1 || (k === 0 && f >= 1) || (k === 2 && f >= 2) ? 'var(--done)' : undefined)}
+            frames={['.T./.../.T.', '^T./.../.T.', '^T./.../.T^']} />,
+          text: 'A number counts the tents in its row or column.',
+        },
+        {
+          show: <Scene cell={34} draw={draw} fill={fill} left={[1, 0, 1]} step={700} frames={['.T./.../.T.', '.T./g../.T.', '.T./gg./.T.', '.T./ggg/.T.']} />,
+          text: 'Mark cells you know are empty as grass. Here the 0 row is all grass.',
+        },
+      ]}
+      controls={[
+        ['tap', <>Tent, then grass, then empty</>],
+        ['hold', 'Grass (or clear it)'],
+        ['drag', 'Paint grass. Start on grass to rub it out.'],
+      ]}
+    />
   );
 }

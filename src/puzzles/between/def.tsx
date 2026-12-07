@@ -2,6 +2,7 @@ import { ReactElement, useState } from 'react';
 import { NoteMarks, NumPad, eraseCell, useDigitKeys, writeDigit } from '../digits';
 import { BoardProps, cloneSt, PuzzleDef, St } from '../kit';
 import { lazyPack } from '../lazyPack';
+import { HowTo, DIGIT_CONTROLS, Scene, std } from '../../app/HowTo';
 import { betweenSum, deductions, Between, BetweenData, load, TECHNIQUES } from './engine';
 import { useBig } from '../../app/layout';
 
@@ -107,31 +108,24 @@ function Board({ p, st, commit, marks, width, readOnly, opts }: BoardProps<Betwe
   );
 }
 
-const strip = (vals: number[], hl: [number, number]) => (
-  <svg width={vals.length * 12 + 2} height="18" viewBox={`0 0 ${vals.length * 12 + 2} 18`} aria-hidden="true">
-    {vals.map((v, k) => (
-      <g key={k}>
-        <rect x={1 + k * 12} y="2" width="11" height="14" rx="3" fill={k > hl[0] && k < hl[1] ? 'var(--between-tint)' : 'var(--card)'} />
-        <text x={6.5 + k * 12} y="9.5" textAnchor="middle" dominantBaseline="central" fontSize="9" fontWeight={k === hl[0] || k === hl[1] ? 700 : 500} fill="var(--ink)">{v}</text>
-      </g>
-    ))}
-  </svg>
-);
-
 function Rules() {
+  const { draw } = std();
   return (
-    <div className="rules">
-      <ul>
-        <li><span className="ic num" style={{ fontWeight: 600, color: 'var(--between-ink)' }}>1–6</span>Fill every row and column with each digit once. A 6×6 board uses 1 to 6.</li>
-        <li><span className="ic">{strip([3, 1, 4, 2, 6, 5], [1, 4])}</span>A number beside a row or above a column is the sum of the digits between its 1 and its biggest digit. Here 4 + 2 = 6.</li>
-        <li><span className="ic num" style={{ fontWeight: 650, color: 'var(--between-ink)' }}>0</span>A 0 means the 1 and the biggest digit sit side by side.</li>
-      </ul>
-      <h3>Good to know</h3>
-      <p>A sum fades once its line is full and adds up. Some lines have no sum. Every puzzle has one answer, reached by logic alone.</p>
-      <h3>Controls</h3>
-      <p>Tap a cell, then a digit. Tap the same digit again to clear it. Turn on Notes to pencil in the digits a cell could still be.</p>
-      <p>On a keyboard, use the arrow keys, the digits, Backspace, and N for notes.</p>
-    </div>
+    <HowTo
+      rules={[
+        { show: <Scene draw={draw} cell={36} frames={['3.4.6.', '3a4.6.', '3a4b6e']} />, text: 'Every row and column holds each digit once: 1 to 6 on a 6×6 board.' },
+        {
+          show: <Scene draw={draw} cell={40} left={[6]} step={1000} frames={[{ g: 'cadbe' }, { g: 'cadbe', m: '.a..a' }, { g: 'cadbe', m: '.agga' }]} />,
+          text: 'A number outside is the sum of the digits between the 1 and the biggest digit. Here 4 + 2 = 6.',
+        },
+        {
+          show: <Scene draw={draw} cell={40} left={[0]} frames={[{ g: 'cbaed', m: '..aa.' }]} />,
+          text: 'A 0 means the 1 and the biggest digit sit side by side.',
+        },
+      ]}
+      controls={DIGIT_CONTROLS}
+      notes={['Some lines have no sum. A sum fades once its line is full and adds up.']}
+    />
   );
 }
 

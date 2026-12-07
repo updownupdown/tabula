@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { NoteMarks, NumPad, eraseCell, useDigitKeys, writeDigit } from '../digits';
 import { BoardProps, cloneSt, PuzzleDef, St } from '../kit';
 import { lazyPack } from '../lazyPack';
+import { HowTo, DIGIT_CONTROLS, Scene, std } from '../../app/HowTo';
 import { clueCells, deductions, Towers, TowersData, TECHNIQUES } from './engine';
 import { useBig } from '../../app/layout';
 
@@ -128,19 +129,29 @@ function Board({ p, st, commit, marks, width, readOnly, opts }: BoardProps<Tower
 }
 
 function Rules() {
+  const tower = (ch: string, s: number) => {
+    if (ch < 'a' || ch > 'e') return undefined;
+    const h = (ch.charCodeAt(0) - 96) / 4;
+    return (
+      <g>
+        <rect x={s * 0.3} y={s * (0.86 - 0.62 * h)} width={s * 0.4} height={s * 0.62 * h} rx={s * 0.06} fill="var(--accent)" opacity={0.85} />
+        <text x={s / 2} y={s * 0.2} textAnchor="middle" dominantBaseline="central" fontSize={s * 0.28} fontWeight={650} fill="var(--ink)" className="num">{ch.charCodeAt(0) - 96}</text>
+      </g>
+    );
+  };
+  const { draw } = std({ extra: tower });
   return (
-    <div className="rules">
-      <ul>
-        <li><span className="ic num" style={{ fontWeight: 600, color: 'var(--towers-ink)' }}>1–5</span>Each cell holds a tower. Every row and column has each height once: a 5×5 board uses heights 1 to 5.</li>
-        <li><span className="ic"><svg width="30" height="26" viewBox="0 0 30 26" aria-hidden="true"><text x="4" y="14" textAnchor="middle" dominantBaseline="central" fontSize="11" fontWeight="700" fill="var(--towers-ink)">2</text><rect x="10" y="12" width="5" height="12" rx="1" fill="var(--towers-b2)" /><rect x="16" y="4" width="5" height="20" rx="1" fill="var(--towers-b3)" /><rect x="22" y="16" width="5" height="8" rx="1" fill="var(--towers-b1)" opacity="0.45" /></svg></span>A number at the edge says how many towers you see looking in from there. Taller towers hide shorter ones behind them.</li>
-        <li><span className="ic"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><text x="12" y="12" textAnchor="middle" dominantBaseline="central" fontSize="16" fontWeight="650" fill="var(--ink)">3</text></svg></span>Printed heights are fixed. Every puzzle has exactly one answer.</li>
-      </ul>
-      <h3>Good to know</h3>
-      <p>A 1 means the tallest tower is right next to it. A clue as big as the board means the towers climb one step at a time. A clue fades once its line is full and right, and turns red if you can already see too many.</p>
-      <h3>Controls</h3>
-      <p>Tap a cell, then a height. Tap the same height again to clear it. Turn on Notes to pencil in the heights a cell could still be.</p>
-      <p>On a keyboard, use the arrow keys, the digits, Backspace, and N for notes.</p>
-    </div>
+    <HowTo
+      rules={[
+        { show: <Scene draw={draw} cell={40} frames={['a.db', 'acdb']} />, text: 'Each cell holds a tower. Every row and column has each height once.' },
+        {
+          show: <Scene draw={draw} cell={40} left={[3]} step={900} frames={[{ g: 'abdc' }, { g: 'abdc', m: 'g...' }, { g: 'abdc', m: 'gg..' }, { g: 'abdc', m: 'ggg.' }]} />,
+          text: 'A number at the edge counts the towers you see from there. Taller towers hide the shorter ones behind them.',
+        },
+      ]}
+      controls={[['pick', 'Tap a cell, then a height. The same height again clears it.'], DIGIT_CONTROLS[1]]}
+      notes={['Printed heights are fixed. A 1 means the tallest tower is right next to it.']}
+    />
   );
 }
 

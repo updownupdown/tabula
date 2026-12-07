@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { NoteMarks, NumPad, eraseCell, useDigitKeys, writeDigit } from '../digits';
 import { BoardProps, cloneSt, PuzzleDef, St } from '../kit';
 import { lazyPack } from '../lazyPack';
+import { HowTo, DIGIT_CONTROLS, Scene, Pair, std, Walls } from '../../app/HowTo';
 import { deductions, load, Regions, RegionsData, TECHNIQUES } from './engine';
 import { useBig } from '../../app/layout';
 
@@ -122,30 +123,17 @@ function Board({ p, st, commit, marks, width, readOnly, opts }: BoardProps<Regio
   );
 }
 
-const Mini = ({ cells }: { cells: string }) => {
-  const s = 15;
-  return (
-    <svg width={cells.length * s + 4} height={s + 4} viewBox={`0 0 ${cells.length * s + 4} ${s + 4}`} aria-hidden="true">
-      <rect x={1} y={1} width={cells.length * s + 2} height={s + 2} rx={4} fill="var(--rg-wall)" />
-      <rect x={2} y={2} width={cells.length * s} height={s} rx={3} fill="var(--rg-1)" />
-      {[...cells].map((d, k) => <text key={k} x={2 + k * s + s / 2} y={2 + s / 2 + 1} textAnchor="middle" dominantBaseline="central" fontSize={9} fontWeight={600} fill="var(--accent-ink)">{d}</text>)}
-    </svg>
-  );
-};
-
 function Rules() {
+  const { draw } = std();
   return (
-    <div className="rules">
-      <ul>
-        <li><span className="ic"><Mini cells="312" /></span>The grid is split into regions of one to five cells. A region of three cells holds 1, 2 and 3; a region of five holds 1 to 5.</li>
-        <li><span className="ic num" style={{ fontWeight: 650, color: 'var(--regions-ink)' }}>2 2</span>The same digit may never touch itself, not side by side and not at a corner, even across a region’s edge.</li>
-        <li><span className="ic num" style={{ fontWeight: 650, color: 'var(--regions-ink)' }}>!</span>Some digits are given. Every puzzle has one answer, reached by logic alone.</li>
-      </ul>
-      <h3>Good to know</h3>
-      <p>The digit pad greys out digits too big for the region you’ve selected. A region turns a little deeper once all its cells hold different digits.</p>
-      <h3>Controls</h3>
-      <p>Tap a cell, then a digit. Tap the same digit again to clear it. Turn on Notes to pencil in candidates. On a keyboard, use the arrow keys, the digits, Backspace, and N for notes.</p>
-    </div>
+    <HowTo
+      rules={[
+        { show: <Scene draw={draw} cell={38} over={(_, s) => <Walls map="aaabb" s={s} />} frames={['.3..2', 'a3..2', 'a3ba2']} />, text: 'Each region of N cells holds 1 to N: a three-cell region holds 1, 2 and 3.' },
+        { show: <Pair good={<Scene draw={draw} cell={34} frames={['b.b/.a./...']} />} bad={<Scene draw={draw} cell={34} frames={[{ g: 'b../.b./...', m: 'r../.r./...' }]} />} />, text: 'The same digit never touches itself, not even at a corner, and not across a region’s edge.' },
+      ]}
+      controls={DIGIT_CONTROLS}
+      notes={['The digit pad greys out digits too big for the region you’ve picked.']}
+    />
   );
 }
 

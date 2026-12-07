@@ -2,6 +2,7 @@ import { ReactElement, useState } from 'react';
 import { NoteMarks, NumPad, eraseCell, useDigitKeys, writeDigit } from '../digits';
 import { BoardProps, cloneSt, PuzzleDef, St } from '../kit';
 import { lazyPack } from '../lazyPack';
+import { HowTo, DIGIT_CONTROLS, Scene, std } from '../../app/HowTo';
 import { deductions, LETTER, Letters, LettersData, load, TECHNIQUES } from './engine';
 import { useBig } from '../../app/layout';
 
@@ -125,18 +126,16 @@ function Board({ p, st, commit, marks, width, readOnly, opts }: BoardProps<Lette
 }
 
 function Rules() {
+  const letter = (ch: string, s: number) => (ch >= 'A' && ch <= 'D' ? <text x={s / 2} y={s / 2 + 1} textAnchor="middle" dominantBaseline="central" fontSize={s * 0.5} fontWeight={550} fill="var(--pen, var(--accent))">{ch}</text> : undefined);
+  const { draw } = std({ extra: letter });
   return (
-    <div className="rules">
-      <ul>
-        <li><span className="ic" style={{ fontWeight: 650, color: 'var(--letters-ink)' }}>A B C</span>Place each letter once in every row and every column. The other cells stay blank.</li>
-        <li><span className="ic"><svg width="34" height="22" viewBox="0 0 34 22" aria-hidden="true"><text x="5" y="12" textAnchor="middle" dominantBaseline="central" fontSize="11" fontWeight="700" fill="var(--letters-ink)">B</text><rect x="11" y="3" width="10" height="16" rx="3" fill="var(--card)" /><path d="M14 9l4 4m0-4l-4 4" stroke="var(--muted)" strokeWidth="1.4" strokeLinecap="round" /><rect x="22" y="3" width="10" height="16" rx="3" fill="var(--card)" /><text x="27" y="12" textAnchor="middle" dominantBaseline="central" fontSize="10" fontWeight="600" fill="var(--ink)">B</text></svg></span>A letter outside the grid is the first letter you meet looking in from that side. Blanks before it don’t count.</li>
-      </ul>
-      <h3>Good to know</h3>
-      <p>A clue fades once its line shows that letter first. Every puzzle has one answer, reached by logic alone.</p>
-      <h3>Controls</h3>
-      <p>Tap a cell, then a letter, or × to mark it blank. Turn on Notes to pencil in what a cell could still be.</p>
-      <p>On a keyboard, use the arrow keys, 1 for A, 2 for B and so on, the next number for blank, Backspace, and N for notes.</p>
-    </div>
+    <HowTo
+      rules={[
+        { show: <Scene draw={draw} cell={38} frames={['....', 'A...', 'A.x.', 'ACxB']} />, text: 'Each letter goes once in every row and column. The other cells stay blank.' },
+        { show: <Scene draw={draw} cell={38} left={['B']} step={900} frames={[{ g: 'xBCA' }, { g: 'xBCA', m: 'a...' }, { g: 'xBCA', m: 'ag..' }]} />, text: 'A letter outside is the first letter you meet looking in from that side. Blanks don’t count.' },
+      ]}
+      controls={[['pick', 'Tap a cell, then a letter, or × for blank.'], DIGIT_CONTROLS[1]]}
+    />
   );
 }
 
