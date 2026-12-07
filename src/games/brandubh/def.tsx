@@ -1,6 +1,7 @@
 import type { GameDef, Side } from '../kit';
 import { Knot, makeBoard, Piece } from '../tafl/ui';
 import { A, BRANDUBH, CORNERS, D, evaluate, initial, K, moves, N, order, outcome, play, TaflMove, TaflState, THRONE } from './rules';
+import { HowTo, Scene } from '../../app/HowTo';
 
 const Board = makeBoard(BRANDUBH, 'Brandubh board');
 
@@ -9,18 +10,19 @@ const Swatch = ({ side, size = 20 }: { side: Side; size?: number }) => (
 );
 
 function Rules() {
+  // "a" attacker, "d" defender, "k" king.
+  const draw = (ch: string, s: number) => <Piece x={s / 2} y={s / 2} r={s * 0.34} kind={ch === 'a' ? A : ch === 'k' ? K : D} />;
   return (
-    <div className="rules">
-      <ul>
-        <li><span className="ic"><Swatch side={1} size={30} /></span>The king starts on the throne in the middle with four defenders. Eight attackers surround them and move first.</li>
-        <li><span className="ic"><svg width="34" height="20" viewBox="0 0 34 20" aria-hidden="true"><Piece x={7} y={10} r={6} kind={A} /><path d="M15 10h16M27 6l4 4-4 4" fill="none" stroke="var(--brandubh-ink)" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg></span>Every piece moves any distance in a straight line, like a rook, without jumping. Only the king may stop on the throne or a corner.</li>
-        <li><span className="ic"><svg width="44" height="20" viewBox="0 0 44 20" aria-hidden="true"><Piece x={8} y={10} r={6} kind={A} /><Piece x={22} y={10} r={6} kind={D} /><Piece x={36} y={10} r={6} kind={A} /></svg></span>Trap an enemy piece between two of yours, across or down, to take it. A corner, or the empty throne, can stand in for one of yours. The king helps capture.</li>
-      </ul>
-      <h3>Winning</h3>
-      <p>The defenders win if the king reaches any corner. The attackers win by capturing the king: two attackers on opposite sides out in the open, three beside the throne, or all four around it on the throne. A side with no move loses.</p>
-      <h3>Controls</h3>
-      <p>Tap a piece, then where it goes. Larger dots mark moves that capture.</p>
-    </div>
+    <HowTo
+      puzzle={false}
+      rules={[
+        { text: 'The king starts on the throne in the middle with four defenders. Eight attackers surround them and move first.' },
+        { show: <Scene draw={draw} cell={36} step={1200} frames={['a..../...../.....', '....a/...../.....']} />, text: 'Every piece moves any distance in a straight line, like a rook, without jumping. Only the king may stop on the throne or a corner.' },
+        { show: <Scene draw={draw} cell={40} step={1300} frames={['ad./..a', 'ada/...', 'a.a/...']} />, text: 'Trap an enemy piece between two of yours, across or down, to take it. A corner or the empty throne can stand in for one of yours. The king helps capture.' },
+        { text: 'The defenders win if the king reaches any corner. The attackers win by capturing the king: two attackers on opposite sides in the open, three beside the throne, or all four around it on the throne. A side with no move loses.' },
+      ]}
+      controls={[['move', 'Tap a piece, then where it goes. Larger dots capture.']]}
+    />
   );
 }
 

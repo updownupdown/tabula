@@ -1,6 +1,7 @@
 import type { GameDef, Side } from '../kit';
 import { Knot, makeBoard, Piece } from '../tafl/ui';
 import { A, D, evaluate, initial, K, moves, N, order, outcome, play, HNEFATAFL, TaflMove, TaflState, THRONE } from './rules';
+import { HowTo } from '../../app/HowTo';
 
 const Board = makeBoard(HNEFATAFL, 'Hnefatafl board');
 
@@ -10,17 +11,16 @@ const Swatch = ({ side, size = 20 }: { side: Side; size?: number }) => (
 
 function Rules() {
   return (
-    <div className="rules">
-      <ul>
-        <li><span className="ic"><Swatch side={1} size={30} /></span>The king starts on the throne with twelve defenders in a diamond around him. Twenty-four attackers wait in groups at the four edges and move first.</li>
-        <li><span className="ic"><svg width="34" height="20" viewBox="0 0 34 20" aria-hidden="true"><Piece x={7} y={10} r={6} kind={A} /><path d="M15 10h16M27 6l4 4-4 4" fill="none" stroke="var(--hnefatafl-ink)" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg></span>Every piece moves any distance in a straight line, like a rook, without jumping. Only the king may stop on the throne or a corner, and only he may cross the throne.</li>
-        <li><span className="ic"><svg width="44" height="20" viewBox="0 0 44 20" aria-hidden="true"><Piece x={8} y={10} r={6} kind={A} /><Piece x={22} y={10} r={6} kind={D} /><Piece x={36} y={10} r={6} kind={A} /></svg></span>Trap an enemy piece between two of yours, across or down, to take it. A corner, or the empty throne, can stand in for one of yours. The king helps capture.</li>
-      </ul>
-      <h3>Winning</h3>
-      <p>The defenders win if the king reaches any of the four corners. The attackers win by capturing the king: two attackers on opposite sides out in the open, three beside the throne, or all four around it on the throne. A side with no move loses.</p>
-      <h3>Controls</h3>
-      <p>Tap a piece, then where it goes. Larger dots mark moves that capture.</p>
-    </div>
+    <HowTo
+      puzzle={false}
+      rules={[
+        { text: "The king starts on the throne with twelve defenders in a diamond around him. Twenty-four attackers wait in groups at the four edges and move first." },
+        { show: <div className="ht-icon"><svg width="34" height="20" viewBox="0 0 34 20" aria-hidden="true"><Piece x={7} y={10} r={6} kind={A} /><path d="M15 10h16M27 6l4 4-4 4" fill="none" stroke="var(--hnefatafl-ink)" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg></div>, text: "Every piece moves any distance in a straight line, like a rook, without jumping. Only the king may stop on the throne or a corner, and only he may cross the throne." },
+        { show: <div className="ht-icon"><svg width="44" height="20" viewBox="0 0 44 20" aria-hidden="true"><Piece x={8} y={10} r={6} kind={A} /><Piece x={22} y={10} r={6} kind={D} /><Piece x={36} y={10} r={6} kind={A} /></svg></div>, text: "Trap an enemy piece between two of yours, across or down, to take it. A corner, or the empty throne, can stand in for one of yours. The king helps capture." },
+        { text: "The defenders win if the king reaches any of the four corners. The attackers win by capturing the king: two attackers on opposite sides out in the open, three beside the throne, or all four around it on the throne. A side with no move loses." },
+      ]}
+      controls={[["move", "Tap a piece, then where it goes. Larger dots capture."]]}
+    />
   );
 }
 

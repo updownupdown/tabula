@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import type { GameBoardProps, GameDef, Side } from '../kit';
 import { C, candidates, DMove, DState, evaluate, initial, makesThree, moves, N, onBoard, outcome, play, R, same, three, total, turn } from './rules';
 import { useBig } from '../../app/layout';
+import { HowTo } from '../../app/HowTo';
 
 /** Cowrie shells (light) against dark river stones. */
 const Piece = ({ x, y, r, side }: { x: number; y: number; r: number; side: Side }) => side === 0 ? (
@@ -98,18 +99,17 @@ const Swatch = ({ side, size = 20 }: { side: Side; size?: number }) => (
 
 function Rules() {
   return (
-    <div className="rules">
-      <ul>
-        <li><span className="ic"><Swatch side={0} size={24} /></span>Each side has twelve pieces. First, take turns dropping them on empty squares. While dropping, you may not make three in a row.</li>
-        <li><span className="ic"><Swatch side={1} size={24} /></span>Once all are down, a turn moves one piece one square up, down, left or right, onto an empty square.</li>
-        <li><span className="ic num" style={{ fontWeight: 700, color: 'var(--dara-ink)' }}>3</span>Make a line of exactly three of your pieces, across or down, and you remove any one enemy piece. A line of four or more doesn’t count.</li>
-        <li><span className="ic num" style={{ fontWeight: 700, color: 'var(--dara-ink)' }}>2</span>A side down to two pieces can never make three, and loses.</li>
-      </ul>
-      <h3>Fine print</h3>
-      <p>A side that can’t move loses. After sixty moves without a capture, whoever has more pieces wins; equal pieces is a draw. Rules vary from village to village; these are the common ones.</p>
-      <h3>Controls</h3>
-      <p>Tap an empty square to drop. Tap a piece, then a dot to step; a red dot makes a three. Then tap the enemy piece to remove.</p>
-    </div>
+    <HowTo
+      puzzle={false}
+      rules={[
+        { text: "Each side has twelve pieces. First, take turns dropping them on empty squares. While dropping, you may not make three in a row." },
+        { text: "Once all are down, a turn moves one piece one square up, down, left or right, onto an empty square." },
+        { text: "Make a line of exactly three of your pieces, across or down, and you remove any one enemy piece. A line of four or more doesn’t count." },
+        { text: "A side down to two pieces can never make three, and loses." },
+      ]}
+      controls={[["tap", "Tap an empty square to drop a piece"], ["move", "Tap a piece, then a dot to step. A red dot makes three."], ["tap", "Then tap the enemy piece to take"]]}
+      notes={["A side that can’t move loses. After sixty moves without a capture, whoever has more pieces wins; equal pieces is a draw. Rules vary from village to village; these are the common ones."]}
+    />
   );
 }
 

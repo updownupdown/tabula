@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import type { GameBoardProps, GameDef, Side } from '../kit';
 import { BEAUTY, chance, evaluate, initial, moves, OFF, order, outcome, PIECES, play, REBIRTH, same, SenetMove, SenetState, swaps, turn, WATER } from './rules';
 import { useBig } from '../../app/layout';
+import { HowTo } from '../../app/HowTo';
 
 /** Square k (1-30) runs in an S: left to right, back, then left to right. */
 const cellOf = (k: number): [number, number] => {
@@ -103,16 +104,17 @@ const Swatch = ({ side, size = 20 }: { side: Side; size?: number }) => (
 
 function Rules() {
   return (
-    <div className="rules">
-      <ul>
-        <li><span className="ic"><Swatch side={0} size={30} /></span>Five pieces each start on the first ten squares, alternating. They travel along all thirty squares in an S, and leave the board at the end.</li>
-        <li><span className="ic"><Sticks n={3} seed={2} size={0.5} /></span>Throw four sticks and count the light sides, 1 to 4; none light counts 5. Move one piece forward that many. After a 1, 4 or 5, throw again.</li>
-        <li><span className="ic"><Swatch side={1} size={30} /></span>You can land on a lone enemy piece and swap places with it. Two enemy pieces side by side protect each other, and three in a row can’t be passed.</li>
-        <li><span className="ic"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect x="1" y="1" width="28" height="28" rx="5" fill="var(--sn-special)" /><Mark k={26} x={15} y={15} s={28} /></svg></span>Every piece must stop on square 26, the House of Beauty. From there, a 5 takes it off; a 1 drops it in the Water (27), back to square 15. Squares 28, 29 and 30 leave with exactly 3, 2 and 1.</li>
-      </ul>
-      <h3>Winning</h3>
-      <p>The first to bring all five pieces off the board wins.</p>
-    </div>
+    <HowTo
+      puzzle={false}
+      rules={[
+        { text: "Five pieces each start on the first ten squares, alternating. They travel along all thirty squares in an S, and leave the board at the end." },
+        { show: <div className="ht-icon"><Sticks n={3} seed={2} size={0.5} /></div>, text: "Throw four sticks and count the light sides, 1 to 4; none light counts 5. Move one piece forward that many. After a 1, 4 or 5, throw again." },
+        { text: "You can land on a lone enemy piece and swap places with it. Two enemy pieces side by side protect each other, and three in a row can’t be passed." },
+        { show: <div className="ht-icon"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect x="1" y="1" width="28" height="28" rx="5" fill="var(--sn-special)" /><Mark k={26} x={15} y={15} s={28} /></svg></div>, text: "Every piece must stop on square 26, the House of Beauty. From there, a 5 takes it off; a 1 drops it in the Water (27), back to square 15. Squares 28, 29 and 30 leave with exactly 3, 2 and 1." },
+        { text: "The first to bring all five pieces off the board wins." },
+      ]}
+      controls={[["roll", "Tap Throw"], ["move", "Tap a piece, then its marked square"]]}
+    />
   );
 }
 

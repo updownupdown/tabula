@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import type { GameBoardProps, GameDef, Side } from '../kit';
 import { DraughtsMove, DraughtsState, evaluate, initial, isKing, moves, order, outcome, play, sideOf } from './rules';
 import { useBig } from '../../app/layout';
+import { HowTo, Scene } from '../../app/HowTo';
 
 const Piece = ({ x, y, r, side, king }: { x: number; y: number; r: number; side: number; king: boolean }) => {
   const fill = side === 0 ? 'var(--draughts-red)' : 'var(--draughts-white)';
@@ -80,18 +81,20 @@ const Swatch = ({ side, size = 20 }: { side: Side; size?: number }) => (
 );
 
 function Rules() {
+  // "r" red, "w" white; capitals are kings. Dark squares are where (row + col) is odd.
+  const draw = (ch: string, s: number) => <Piece x={s / 2} y={s / 2} r={s * 0.36} side={ch.toLowerCase() === 'r' ? 0 : 1} king={ch !== ch.toLowerCase()} />;
+  const fill = (_ch: string, i: number) => ((Math.floor(i / 4) + (i % 4)) % 2 ? 'var(--draughts-dark)' : 'var(--draughts-light)');
   return (
-    <div className="rules">
-      <ul>
-        <li><span className="ic"><Swatch side={0} size={28} /></span>Pieces move one square diagonally forward, on the dark squares. Red moves first.</li>
-        <li><span className="ic"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><Piece x={8} y={22} r={6} side={0} king={false} /><Piece x={16} y={14} r={6} side={1} king={false} /><path d="M10 20L22 8" stroke="var(--draughts-ink)" strokeWidth="1.6" strokeDasharray="2 2" /></svg></span>Jump over an opposing piece to an empty square beyond to take it. Taking is compulsory, and you keep jumping while you can.</li>
-        <li><span className="ic"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><Piece x={14} y={14} r={11} side={0} king /></svg></span>Reach the far row to become a king, which moves and jumps backwards too.</li>
-      </ul>
-      <h3>Winning</h3>
-      <p>Take all their pieces or leave them with no move. Forty moves each where only kings move and nothing is taken is a draw.</p>
-      <h3>Controls</h3>
-      <p>Tap a piece, then a highlighted square. A multiple jump is played in one go: tap where it ends.</p>
-    </div>
+    <HowTo
+      puzzle={false}
+      rules={[
+        { show: <Scene draw={draw} fill={fill} cell={38} gap={0} step={1200} frames={['..../..../..../r...', '..../..../.r../....', '..../..r./..../....']} />, text: 'Pieces move one square diagonally forward, on the dark squares. Red moves first.' },
+        { show: <Scene draw={draw} fill={fill} cell={38} gap={0} step={1300} frames={['..../..../.w../r...', '..../..r./..../....']} />, text: 'Jump an opposing piece to the empty square beyond to take it. Taking is compulsory, and you keep jumping while you can.' },
+        { show: <Scene draw={draw} fill={fill} cell={38} gap={0} step={1300} frames={['..../r.../..../....', '.R../..../..../....']} />, text: 'Reach the far row to become a king, which moves and jumps backwards too.' },
+        { text: 'Take all their pieces or leave them with no move to win. Forty moves each with only kings moving and nothing taken is a draw.' },
+      ]}
+      controls={[['move', 'Tap a piece, then a highlighted square'], ['tap', 'For a multiple jump, tap where it ends']]}
+    />
   );
 }
 

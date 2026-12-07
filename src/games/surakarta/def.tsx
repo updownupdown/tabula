@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import type { GameBoardProps, GameDef, Side } from '../kit';
 import { count, evaluate, initial, moves, N, order, outcome, play, same, SKMove, SKState, turn } from './rules';
 import { useBig } from '../../app/layout';
+import { HowTo } from '../../app/HowTo';
 
 const Piece = ({ x, y, r, side }: { x: number; y: number; r: number; side: Side }) => side === 0 ? (
   <g>
@@ -100,18 +101,17 @@ const LoopIcon = () => (
 
 function Rules() {
   return (
-    <div className="rules">
-      <ul>
-        <li><span className="ic"><Swatch side={0} size={24} /></span>Twelve pieces each start on the two back rows. Cowries move first.</li>
-        <li><span className="ic"><Swatch side={1} size={24} /></span>A piece steps one point in any direction, straight or diagonal, to an empty point. A step never takes anything.</li>
-        <li><span className="ic"><LoopIcon /></span>To take, a piece rides along one of the two coloured circuits, round at least one corner loop, over empty points only, and lands on the first enemy piece it meets.</li>
-        <li><span className="ic num" style={{ fontWeight: 700, color: 'var(--surakarta-ink)' }}>!</span>Take every enemy piece to win. After thirty moves each without a capture, or a very long game, whoever has more pieces wins.</li>
-      </ul>
-      <h3>Good to know</h3>
-      <p>Taking is never forced. A piece may pass over the point it started from. Attacks can come from across the board, so watch the circuits your pieces sit on.</p>
-      <h3>Controls</h3>
-      <p>Tap a piece. Dots show steps; ringed pieces can be taken, with the route drawn faintly. Tap one to play it.</p>
-    </div>
+    <HowTo
+      puzzle={false}
+      rules={[
+        { text: "Twelve pieces each start on the two back rows. Cowries move first." },
+        { text: "A piece steps one point in any direction, straight or diagonal, to an empty point. A step never takes anything." },
+        { show: <div className="ht-icon"><LoopIcon /></div>, text: "To take, a piece rides along one of the two coloured circuits, round at least one corner loop, over empty points only, and lands on the first enemy piece it meets." },
+        { text: "Take every enemy piece to win. After thirty moves each without a capture, or a very long game, whoever has more pieces wins." },
+      ]}
+      controls={[["move", "Tap a piece, then a dot to step, or a ringed piece to take it"]]}
+      notes={["Taking is never forced. A piece may pass over the point it started from. Attacks can come from across the board, so watch the circuits your pieces sit on."]}
+    />
   );
 }
 

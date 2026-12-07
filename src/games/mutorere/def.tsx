@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import type { GameBoardProps, GameDef, Side } from '../kit';
 import { CENTRE, evaluate, initial, moves, MTMove, MTState, outcome, play, same, turn } from './rules';
 import { useBig } from '../../app/layout';
+import { HowTo } from '../../app/HowTo';
 
 const Piece = ({ x, y, r, side }: { x: number; y: number; r: number; side: Side }) => (
   <g>
@@ -79,17 +80,16 @@ const Swatch = ({ side, size = 20 }: { side: Side; size?: number }) => (
 
 function Rules() {
   return (
-    <div className="rules">
-      <ul>
-        <li><span className="ic"><Swatch side={0} size={30} /></span>The board is an eight-pointed star. Each player has four pieces, starting on four neighbouring points. Only one spot is ever empty.</li>
-        <li><span className="ic"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="5" fill="var(--mt-arm)" stroke="var(--mt-line)" strokeWidth="1.4" /><path d="M15 3v7M15 20v7M3 15h7M20 15h7" stroke="var(--mt-line)" strokeWidth="1.4" /></svg></span>On your turn, move a piece into the empty spot: to the next point round the star, out from the centre, or into the centre.</li>
-        <li><span className="ic"><Swatch side={1} size={30} /></span>A piece may only move into the centre if one of the points beside it holds an enemy piece.</li>
-      </ul>
-      <h3>Winning</h3>
-      <p>Block your opponent so they have no move. If sixty moves each pass without a block, it’s a draw.</p>
-      <h3>Controls</h3>
-      <p>Tap a piece that can move, then the marked spot. Tapping the same piece twice moves it too.</p>
-    </div>
+    <HowTo
+      puzzle={false}
+      rules={[
+        { text: "The board is an eight-pointed star. Each player has four pieces, starting on four neighbouring points. Only one spot is ever empty." },
+        { show: <div className="ht-icon"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="5" fill="var(--mt-arm)" stroke="var(--mt-line)" strokeWidth="1.4" /><path d="M15 3v7M15 20v7M3 15h7M20 15h7" stroke="var(--mt-line)" strokeWidth="1.4" /></svg></div>, text: "On your turn, move a piece into the empty spot: to the next point round the star, out from the centre, or into the centre." },
+        { text: "A piece may only move into the centre if one of the points beside it holds an enemy piece." },
+        { text: "Block your opponent so they have no move. If sixty moves each pass without a block, it’s a draw." },
+      ]}
+      controls={[["move", "Tap a piece that can move, then the marked spot"], ["tap", "Or tap the same piece twice"]]}
+    />
   );
 }
 

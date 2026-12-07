@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import type { GameBoardProps, GameDef, Side } from '../kit';
 import { IntMove as DraughtsMove, IntState as DraughtsState, evaluate, initial, isKing, moves, N, order, outcome, play, sideOf } from './rules';
 import { useBig } from '../../app/layout';
+import { HowTo } from '../../app/HowTo';
 
 const Piece = ({ x, y, r, side, king }: { x: number; y: number; r: number; side: number; king: boolean }) => {
   const fill = side === 0 ? 'var(--intdr-p0)' : 'var(--intdr-p1)';
@@ -81,17 +82,16 @@ const Swatch = ({ side, size = 20 }: { side: Side; size?: number }) => (
 
 function Rules() {
   return (
-    <div className="rules">
-      <ul>
-        <li><span className="ic"><Swatch side={0} size={28} /></span>Twenty pieces each on a 10×10 board. Pieces step one square diagonally forward. White moves first.</li>
-        <li><span className="ic"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><Piece x={8} y={22} r={6} side={0} king={false} /><Piece x={16} y={14} r={6} side={1} king={false} /><path d="M10 20L22 8" stroke="var(--intdr-ink)" strokeWidth="1.6" strokeDasharray="2 2" /></svg></span>Jump an enemy piece to take it, forwards or backwards. Taking is compulsory, and you must choose the capture that takes the most pieces.</li>
-        <li><span className="ic"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><Piece x={14} y={14} r={11} side={0} king /></svg></span>A piece that ends its move on the far row becomes a king. Kings fly: they move any distance along a diagonal, and take from a distance too.</li>
-      </ul>
-      <h3>Good to know</h3>
-      <p>Pieces you jump are lifted only when your move ends, so you can't jump the same piece twice. Twenty-five moves each with only kings moving and nothing taken is a draw.</p>
-      <h3>Controls</h3>
-      <p>Tap a piece, then a highlighted square. A multiple capture is played in one go: tap where it ends.</p>
-    </div>
+    <HowTo
+      puzzle={false}
+      rules={[
+        { text: "Twenty pieces each on a 10×10 board. Pieces step one square diagonally forward. White moves first." },
+        { show: <div className="ht-icon"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><Piece x={8} y={22} r={6} side={0} king={false} /><Piece x={16} y={14} r={6} side={1} king={false} /><path d="M10 20L22 8" stroke="var(--intdr-ink)" strokeWidth="1.6" strokeDasharray="2 2" /></svg></div>, text: "Jump an enemy piece to take it, forwards or backwards. Taking is compulsory, and you must choose the capture that takes the most pieces." },
+        { show: <div className="ht-icon"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><Piece x={14} y={14} r={11} side={0} king /></svg></div>, text: "A piece that ends its move on the far row becomes a king. Kings fly: they move any distance along a diagonal, and take from a distance too." },
+      ]}
+      controls={[["move", "Tap a piece, then a highlighted square"], ["tap", "For a multiple capture, tap where it ends"]]}
+      notes={["Pieces you jump are lifted only when your move ends, so you can't jump the same piece twice. Twenty-five moves each with only kings moving and nothing taken is a draw."]}
+    />
   );
 }
 

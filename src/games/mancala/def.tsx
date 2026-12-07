@@ -1,6 +1,7 @@
 import type { GameBoardProps, GameDef, Side } from '../kit';
 import { evaluate, initial, MancalaState, moves, order, outcome, pitsOf, play, STORE } from './rules';
 import { useBig } from '../../app/layout';
+import { HowTo } from '../../app/HowTo';
 
 /** Scatter n seeds inside an oval in a stable, natural-looking way. */
 function seedSpots(n: number, k: number, max = 18): [number, number][] {
@@ -88,16 +89,16 @@ const Swatch = ({ side, size = 20 }: { side: Side; size?: number }) => (
 
 function Rules() {
   return (
-    <div className="rules">
-      <ul>
-        <li><span className="ic"><Swatch side={0} size={30} /></span>Your six pits run down the left side. Pick one and sow its seeds one by one anticlockwise: down your side, into your store at the bottom, then up the other side (skipping their store at the top).</li>
-        <li><span className="ic num" style={{ fontWeight: 700, color: 'var(--mancala-ink)' }}>+1</span>Last seed in your store? Take another turn.</li>
-        <li><span className="ic num" style={{ fontWeight: 700, color: 'var(--mancala-ink)' }}>⤒</span>Last seed in an empty pit on your side? Capture it along with everything in the pit straight across.</li>
-        <li><span className="ic num" style={{ fontWeight: 700, color: 'var(--mancala-ink)' }}>25</span>When one row is empty the game ends and the other side keeps its seeds. Most seeds in store wins.</li>
-      </ul>
-      <h3>Controls</h3>
-      <p>Tap one of your pits that has a ring to sow it.</p>
-    </div>
+    <HowTo
+      puzzle={false}
+      rules={[
+        { text: "Your six pits run down the left side. Pick one and sow its seeds one by one anticlockwise: down your side, into your store at the bottom, then up the other side (skipping their store at the top)." },
+        { text: "Last seed in your store? Take another turn." },
+        { text: "Last seed in an empty pit on your side? Capture it along with everything in the pit straight across." },
+        { text: "When one row is empty the game ends and the other side keeps its seeds. Most seeds in store wins." },
+      ]}
+      controls={[["tap", "Tap one of your ringed pits to sow it"]]}
+    />
   );
 }
 

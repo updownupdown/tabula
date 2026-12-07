@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import type { GameBoardProps, GameDef, Side } from '../kit';
 import { evaluate, FGMove, FGState, FOX_TAKES, GEESE, initial, LINKS, moves, N, order, outcome, play, POINTS } from './rules';
 import { useBig } from '../../app/layout';
+import { HowTo } from '../../app/HowTo';
 
 const Goose = ({ x, y, r }: { x: number; y: number; r: number }) => (
   <g>
@@ -83,17 +84,16 @@ const Swatch = ({ side, size = 20 }: { side: Side; size?: number }) => (
 
 function Rules() {
   return (
-    <div className="rules">
-      <ul>
-        <li><span className="ic"><Swatch side={0} size={30} /></span>Thirteen geese start along the top and move first. A goose steps one point along a line, forwards or sideways, never back. Geese cannot jump.</li>
-        <li><span className="ic"><Swatch side={1} size={30} /></span>The fox steps one point along a line in any direction, or jumps a goose to the empty point straight beyond it and takes it. It may chain jumps in one move.</li>
-        <li><span className="ic"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><path d="M3 15h24M15 3v24M6 6l18 18M24 6L6 24" stroke="var(--fg-line)" strokeWidth="1.6" strokeLinecap="round" /></svg></span>Every point joins its neighbours across and down; half the points also have diagonal lines.</li>
-      </ul>
-      <h3>Winning</h3>
-      <p>The geese win by hemming the fox in so it cannot move. The fox wins by taking {FOX_TAKES} geese, if the geese get stuck, or if it is still free after 120 moves each.</p>
-      <h3>Controls</h3>
-      <p>Tap a piece, then a highlighted point. For a chain of jumps, tap where it ends.</p>
-    </div>
+    <HowTo
+      puzzle={false}
+      rules={[
+        { text: "Thirteen geese start along the top and move first. A goose steps one point along a line, forwards or sideways, never back. Geese cannot jump." },
+        { text: "The fox steps one point along a line in any direction, or jumps a goose to the empty point straight beyond it and takes it. It may chain jumps in one move." },
+        { show: <div className="ht-icon"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><path d="M3 15h24M15 3v24M6 6l18 18M24 6L6 24" stroke="var(--fg-line)" strokeWidth="1.6" strokeLinecap="round" /></svg></div>, text: "Every point joins its neighbours across and down; half the points also have diagonal lines." },
+        { text: <>The geese win by hemming the fox in so it cannot move. The fox wins by taking {FOX_TAKES} geese, if the geese get stuck, or if it is still free after 120 moves each.</> },
+      ]}
+      controls={[["move", "Tap a piece, then a highlighted point"], ["tap", "For a chain of jumps, tap where it ends"]]}
+    />
   );
 }
 

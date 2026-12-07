@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import type { GameBoardProps, GameDef, Side } from '../kit';
 import { candidates, evaluate, GomokuState, initial, moves, N, outcome, play } from './rules';
 import { useBig } from '../../app/layout';
+import { HowTo, Scene } from '../../app/HowTo';
 
 const Stone = ({ cx, cy, r, side, ghost }: { cx: number; cy: number; r: number; side: number; ghost?: boolean }) => (
   <g opacity={ghost ? 0.5 : 1} pointerEvents="none">
@@ -63,16 +64,20 @@ const Swatch = ({ side, size = 20 }: { side: Side; size?: number }) => (
 );
 
 function Rules() {
-  const cell = 12;
+  // Stones sit on the crossings of a wooden board.
+  const draw = (ch: string, s: number) => <Stone cx={s / 2} cy={s / 2} r={s * 0.4} side={ch === 'b' ? 0 : 1} />;
+  const lines = (n: number) => (_k: number, s: number) => (
+    <g><rect x={-3} y={-3} width={n * s + 6} height={n * s + 6} rx={s * 0.24} fill="var(--gomoku-wood)" /><g stroke="var(--gomoku-line)" strokeWidth={1}>{Array.from({ length: n }, (_, k) => <g key={k}><line x1={s / 2} x2={n * s - s / 2} y1={k * s + s / 2} y2={k * s + s / 2} /><line y1={s / 2} y2={n * s - s / 2} x1={k * s + s / 2} x2={k * s + s / 2} /></g>)}</g></g>
+  );
+  const F = ['...../...../...../...../.....', 'b..../...../...../...../.....', 'bw.../...../...../...../.....', 'bw.../.b.../...../...../.....', 'bw.../.bw../...../...../.....', 'bw.../.bw../..b../...../.....', 'bw.../.bw../.wb../...../.....', 'bw.../.bw../.wb../...b./.....', 'bw.../.bw../.wb../..wb./.....', { g: 'bw.../.bw../.wb../..wb./....b', m: 'g..../.g.../..g../...g./....g' }];
   return (
-    <div className="rules">
-      <ul>
-        <li><span className="ic"><svg width="66" height="24" viewBox="0 0 66 24" aria-hidden="true">{[0, 1, 2, 3, 4].map((k) => <Stone key={k} cx={9 + k * cell} cy={12} r={5.4} side={0} />)}</svg></span>Take turns placing a stone on any empty crossing. Black goes first.</li>
-        <li><span className="ic"><svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true">{[0, 1, 2, 3, 4].map((k) => <Stone key={k} cx={6 + k * 8} cy={6 + k * 8} r={4.2} side={1} />)}</svg></span>Five or more in an unbroken line wins: across, down or diagonally.</li>
-      </ul>
-      <h3>Controls</h3>
-      <p>Tap a crossing to see your stone there, then tap it again to play. Tap somewhere else to change your mind.</p>
-    </div>
+    <HowTo
+      puzzle={false}
+      rules={[
+        { show: <Scene bare draw={draw} cell={34} step={700} frames={F} under={lines(5)} />, text: 'Take turns placing a stone on any empty crossing. Black goes first. Five or more in an unbroken line wins: across, down or diagonally.' },
+      ]}
+      controls={[['tap', 'Tap a crossing to try your stone there'], ['tap', 'Tap it again to play. Tap elsewhere to change your mind.']]}
+    />
   );
 }
 

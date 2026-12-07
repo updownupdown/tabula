@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import type { GameBoardProps, GameDef, Side } from '../kit';
 import { C, candidates, count, evaluate, FMove, FState, FStep, initial, LINKS, moves, N, order, outcome, play, R, same, turn } from './rules';
 import { useBig } from '../../app/layout';
+import { HowTo } from '../../app/HowTo';
 
 const Piece = ({ x, y, r, side }: { x: number; y: number; r: number; side: number }) => (
   <g>
@@ -139,19 +140,18 @@ const Diagram = ({ kind }: { kind: 'approach' | 'withdraw' }) => {
 
 function Rules() {
   return (
-    <div className="rules">
-      <ul>
-        <li><span className="ic"><Swatch side={0} size={24} /></span>Twenty-two pieces each fill the board, all but the centre point. Light moves first. A piece steps one point along a line to an empty point.</li>
-        <li><span className="ic"><Diagram kind="approach" /></span><span><b>Approach.</b> Step straight towards an enemy piece just beyond where you land, and you take it and every enemy piece right behind it in that line.</span></li>
-        <li><span className="ic"><Diagram kind="withdraw" /></span><span><b>Withdrawal.</b> Step straight away from an enemy piece right next to you, and you take it and the unbroken line behind it.</span></li>
-        <li><span className="ic num" style={{ fontWeight: 700, color: 'var(--fanorona-ink)' }}>!</span>If you can take, you must. Your piece may keep taking, but never in the same direction twice running and never back onto a point it visited this turn. You can stop whenever you like.</li>
-        <li><span className="ic"><Swatch side={1} size={24} /></span>Take every enemy piece to win.</li>
-      </ul>
-      <h3>Good to know</h3>
-      <p>Diagonal lines run only through every other point, so some points are stronger than others. On the very first turn of the game, only one capture is allowed. Twenty-five moves each without a capture is a draw.</p>
-      <h3>Controls</h3>
-      <p>Tap a piece, then where it goes. If a step could take in either direction, tap a piece in the line you want to take. Part-way through a chain, tap the next point, or End turn to stop.</p>
-    </div>
+    <HowTo
+      puzzle={false}
+      rules={[
+        { text: "Twenty-two pieces each fill the board, all but the centre point. Light moves first. A piece steps one point along a line to an empty point." },
+        { show: <div className="ht-icon"><Diagram kind="approach" /></div>, text: <><span><b>Approach.</b> Step straight towards an enemy piece just beyond where you land, and you take it and every enemy piece right behind it in that line.</span></> },
+        { show: <div className="ht-icon"><Diagram kind="withdraw" /></div>, text: <><span><b>Withdrawal.</b> Step straight away from an enemy piece right next to you, and you take it and the unbroken line behind it.</span></> },
+        { text: "If you can take, you must. Your piece may keep taking, but never in the same direction twice running and never back onto a point it visited this turn. You can stop whenever you like." },
+        { text: "Take every enemy piece to win." },
+      ]}
+      controls={[["move", "Tap a piece, then where it goes"], ["tap", "If it could take both ways, tap a piece in the line to take"], ["button", "Mid-chain, tap the next point or End turn"]]}
+      notes={["Diagonal lines run only through every other point, so some points are stronger than others. On the very first turn of the game, only one capture is allowed. Twenty-five moves each without a capture is a draw."]}
+    />
   );
 }
 

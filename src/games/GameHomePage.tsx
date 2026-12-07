@@ -53,7 +53,7 @@ export function GameHomePage({ def }: { def: GameDef<any, any> }) {
         onHowTo={() => setModal('how')}
         about={<def.About />}
       />
-      {modal === 'how' && <Modal onClose={() => setModal(null)} title={`How to play ${def.name}`}><GameDemo def={def} /><def.Rules /></Modal>}
+      {modal === 'how' && <Modal onClose={() => setModal(null)} title={`How to play ${def.name}`}><div style={{ ['--accent' as string]: def.theme.accent, ['--accent-tint' as string]: def.theme.tint, ['--accent-ink' as string]: def.theme.ink }}><GameDemo def={def} /><def.Rules /></div></Modal>}
     </>
   );
 }

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import type { GameBoardProps, GameDef, Side } from '../kit';
 import { captures, CENTRE, evaluate, initial, moves, N, onBoard, order, outcome, play, S, same, SMove, SState, turn } from './rules';
 import { useBig } from '../../app/layout';
+import { HowTo } from '../../app/HowTo';
 
 /** Pale limestone pebbles against dark basalt ones, on a board scratched into sand. */
 const Piece = ({ x, y, r, side }: { x: number; y: number; r: number; side: Side }) => (
@@ -83,18 +84,17 @@ const Swatch = ({ side, size = 20 }: { side: Side; size?: number }) => (
 
 function Rules() {
   return (
-    <div className="rules">
-      <ul>
-        <li><span className="ic"><Swatch side={0} size={24} /></span>Each side has twelve pieces. Take turns placing two at a time on any empty square except the centre, until only the centre is left.</li>
-        <li><span className="ic"><Swatch side={1} size={24} /></span>The second player moves first. A turn moves one piece one square up, down, left or right, onto an empty square.</li>
-        <li><span className="ic num" style={{ fontWeight: 700, color: 'var(--seega-ink)' }}>×</span>Trap an enemy piece in a straight line between the piece you moved and another of yours, and it is captured. One move can capture in several directions at once.</li>
-        <li><span className="ic num" style={{ fontWeight: 700, color: 'var(--seega-ink)' }}>+</span>After a capture, the same piece may keep moving as long as every step captures again. Capture all the enemy pieces to win.</li>
-      </ul>
-      <h3>Fine print</h3>
-      <p>A piece on the centre square can’t be captured, and moving in between two enemy pieces is safe. A side that can’t move is skipped. After fifty moves without a capture, or if neither side can move, whoever has more pieces wins; equal pieces is a draw. Rules vary from place to place; these follow the classic account.</p>
-      <h3>Controls</h3>
-      <p>Tap empty squares to place. Tap a piece, then a dot to step; a red dot captures. Tap End turn to stop a capturing run.</p>
-    </div>
+    <HowTo
+      puzzle={false}
+      rules={[
+        { text: "Each side has twelve pieces. Take turns placing two at a time on any empty square except the centre, until only the centre is left." },
+        { text: "The second player moves first. A turn moves one piece one square up, down, left or right, onto an empty square." },
+        { text: "Trap an enemy piece in a straight line between the piece you moved and another of yours, and it is captured. One move can capture in several directions at once." },
+        { text: "After a capture, the same piece may keep moving as long as every step captures again. Capture all the enemy pieces to win." },
+      ]}
+      controls={[["tap", "Tap empty squares to place"], ["move", "Tap a piece, then a dot to step. A red dot captures."], ["button", "End turn stops a capturing run"]]}
+      notes={["A piece on the centre square can’t be captured, and moving in between two enemy pieces is safe. A side that can’t move is skipped. After fifty moves without a capture, or if neither side can move, whoever has more pieces wins; equal pieces is a draw. Rules vary from place to place; these follow the classic account."]}
+    />
   );
 }
 

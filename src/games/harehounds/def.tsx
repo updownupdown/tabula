@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import type { GameBoardProps, GameDef, Side } from '../kit';
 import { ADJ, evaluate, HHMove, HHState, initial, LINES, moves, outcome, play, POS, same, turn } from './rules';
 import { useBig } from '../../app/layout';
+import { HowTo } from '../../app/HowTo';
 
 /** Hound: a russet disc with a pair of floppy ears. Hare: a pale disc with tall ears. */
 const Piece = ({ x, y, r, side }: { x: number; y: number; r: number; side: Side }) => (
@@ -74,18 +75,17 @@ const Swatch = ({ side, size = 20 }: { side: Side; size?: number }) => (
 
 function Rules() {
   return (
-    <div className="rules">
-      <ul>
-        <li><span className="ic"><Swatch side={0} size={24} /></span>Three hounds start at the left and move first. A hound steps along a line to an empty point, forwards or up and down, but never back to the left.</li>
-        <li><span className="ic"><Swatch side={1} size={24} /></span>The hare starts at the far right and steps along a line in any direction. Nobody jumps and nobody is taken.</li>
-        <li><span className="ic num" style={{ fontWeight: 700, color: 'var(--harehounds-ink)' }}>✓</span>The hounds win by trapping the hare so it cannot move.</li>
-        <li><span className="ic num" style={{ fontWeight: 700, color: 'var(--harehounds-ink)' }}>→</span>The hare wins by getting to the left of every hound, or if the hounds stall with ten up-and-down moves in a row.</li>
-      </ul>
-      <h3>Good to know</h3>
-      <p>With perfect play the hounds always win, but it takes care: one loose step and the hare is through. Try both sides.</p>
-      <h3>Controls</h3>
-      <p>Tap a piece, then where it goes.</p>
-    </div>
+    <HowTo
+      puzzle={false}
+      rules={[
+        { text: "Three hounds start at the left and move first. A hound steps along a line to an empty point, forwards or up and down, but never back to the left." },
+        { text: "The hare starts at the far right and steps along a line in any direction. Nobody jumps and nobody is taken." },
+        { text: "The hounds win by trapping the hare so it cannot move." },
+        { text: "The hare wins by getting to the left of every hound, or if the hounds stall with ten up-and-down moves in a row." },
+      ]}
+      controls={[["move", "Tap a piece, then where it goes"]]}
+      notes={["With perfect play the hounds always win, but it takes care: one loose step and the hare is through. Try both sides."]}
+    />
   );
 }
 

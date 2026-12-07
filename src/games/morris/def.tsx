@@ -1,6 +1,7 @@
 import type { GameDef, Side } from '../kit';
 import { makeBoard, Stone } from './ui';
 import { count, evaluate, initial, MorrisMove, MorrisState, moves, NINE, order, outcome, play, POINTS } from './rules';
+import { HowTo } from '../../app/HowTo';
 
 const Board = makeBoard(NINE, false);
 
@@ -10,17 +11,16 @@ const Swatch = ({ side, size = 20 }: { side: Side; size?: number }) => (
 
 function Rules() {
   return (
-    <div className="rules">
-      <ul>
-        <li><span className="ic"><Swatch side={0} size={28} /></span>Take turns placing your nine stones on the points. Then take turns moving one stone along a line to the next empty point.</li>
-        <li><span className="ic"><svg width="34" height="14" viewBox="0 0 34 14" aria-hidden="true"><path d="M5 7H29" stroke="var(--morris-line)" strokeWidth="2" /><circle cx="5" cy="7" r="5" fill="var(--morris-black)" /><circle cx="17" cy="7" r="5" fill="var(--morris-black)" /><circle cx="29" cy="7" r="5" fill="var(--morris-black)" /></svg></span>Three in a row along a line is a mill. Each new mill takes one of the other side’s stones, though not one in a mill unless they all are.</li>
-        <li><span className="ic num" style={{ fontWeight: 700, color: 'var(--morris-ink)' }}>2</span>Bring them down to two stones, or leave them no move, to win. With three left, a side may fly to any empty point.</li>
-      </ul>
-      <h3>Good to know</h3>
-      <p>Opening and closing the same mill, moving a stone out and back, takes a stone every second turn. Build one early. Fifty moves each without a mill is a draw.</p>
-      <h3>Controls</h3>
-      <p>While placing, tap an empty point. While moving, tap your stone, then a highlighted point. When you make a mill, tap the stone you want to take.</p>
-    </div>
+    <HowTo
+      puzzle={false}
+      rules={[
+        { text: "Take turns placing your nine stones on the points. Then take turns moving one stone along a line to the next empty point." },
+        { show: <div className="ht-icon"><svg width="34" height="14" viewBox="0 0 34 14" aria-hidden="true"><path d="M5 7H29" stroke="var(--morris-line)" strokeWidth="2" /><circle cx="5" cy="7" r="5" fill="var(--morris-black)" /><circle cx="17" cy="7" r="5" fill="var(--morris-black)" /><circle cx="29" cy="7" r="5" fill="var(--morris-black)" /></svg></div>, text: "Three in a row along a line is a mill. Each new mill takes one of the other side’s stones, though not one in a mill unless they all are." },
+        { text: "Bring them down to two stones, or leave them no move, to win. With three left, a side may fly to any empty point." },
+      ]}
+      controls={[["tap", "Placing: tap an empty point"], ["move", "Moving: tap your stone, then a highlighted point"], ["tap", "Made a mill? Tap the stone to take."]]}
+      notes={["Opening and closing the same mill, moving a stone out and back, takes a stone every second turn. Build one early. Fifty moves each without a mill is a draw."]}
+    />
   );
 }
 

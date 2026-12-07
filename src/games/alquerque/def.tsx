@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import type { GameBoardProps, GameDef, Side } from '../kit';
 import { AlqMove, AlqState, count, evaluate, initial, LINKS, moves, N, order, outcome, play } from './rules';
 import { useBig } from '../../app/layout';
+import { HowTo } from '../../app/HowTo';
 
 const Piece = ({ x, y, r, side }: { x: number; y: number; r: number; side: number }) => (
   <g>
@@ -77,17 +78,16 @@ const Swatch = ({ side, size = 20 }: { side: Side; size?: number }) => (
 
 function Rules() {
   return (
-    <div className="rules">
-      <ul>
-        <li><span className="ic"><Swatch side={0} size={28} /></span>Twelve pieces each fill the board, leaving only the centre point empty. Red moves first.</li>
-        <li><span className="ic"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><path d="M3 15h24M15 3v24M6 6l18 18M24 6L6 24" stroke="var(--alq-line)" strokeWidth="1.6" strokeLinecap="round" /></svg></span>A piece steps to the next empty point along a line, forwards or sideways, never back.</li>
-        <li><span className="ic"><svg width="44" height="20" viewBox="0 0 44 20" aria-hidden="true"><Piece x={8} y={10} r={6} side={0} /><Piece x={22} y={10} r={6} side={1} /><circle cx={36} cy={10} r={3} fill="var(--accent)" /></svg></span>Jump an enemy piece along a line to the empty point beyond to take it, in any direction. Taking is compulsory, and you keep jumping while you can.</li>
-      </ul>
-      <h3>Winning</h3>
-      <p>Take every enemy piece, or leave them with no move. Thirty moves each without a capture is a draw.</p>
-      <h3>Controls</h3>
-      <p>Tap a piece, then a highlighted point. A chain of jumps is played in one go: tap where it ends.</p>
-    </div>
+    <HowTo
+      puzzle={false}
+      rules={[
+        { text: "Twelve pieces each fill the board, leaving only the centre point empty. Red moves first." },
+        { show: <div className="ht-icon"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><path d="M3 15h24M15 3v24M6 6l18 18M24 6L6 24" stroke="var(--alq-line)" strokeWidth="1.6" strokeLinecap="round" /></svg></div>, text: "A piece steps to the next empty point along a line, forwards or sideways, never back." },
+        { show: <div className="ht-icon"><svg width="44" height="20" viewBox="0 0 44 20" aria-hidden="true"><Piece x={8} y={10} r={6} side={0} /><Piece x={22} y={10} r={6} side={1} /><circle cx={36} cy={10} r={3} fill="var(--accent)" /></svg></div>, text: "Jump an enemy piece along a line to the empty point beyond to take it, in any direction. Taking is compulsory, and you keep jumping while you can." },
+        { text: "Take every enemy piece, or leave them with no move. Thirty moves each without a capture is a draw." },
+      ]}
+      controls={[["move", "Tap a piece, then a highlighted point"], ["tap", "For a chain of jumps, tap where it ends"]]}
+    />
   );
 }
 

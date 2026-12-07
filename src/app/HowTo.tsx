@@ -17,7 +17,7 @@ export function useLoop(n: number, step: number, hold: number) {
   return Math.min(k, Math.max(0, n - 1));
 }
 
-export type Gesture = 'tap' | 'hold' | 'drag' | 'pick' | 'notes' | 'turn' | 'switch' | 'line' | 'erase';
+export type Gesture = 'tap' | 'hold' | 'drag' | 'pick' | 'notes' | 'turn' | 'switch' | 'line' | 'erase' | 'move' | 'roll' | 'button';
 export type Control = [Gesture, ReactNode];
 export interface Rule { show?: ReactNode; text: ReactNode }
 
@@ -166,6 +166,9 @@ function GestureIcon({ g }: { g: Gesture }) {
     case 'turn': return <svg width="40" height="40" viewBox="0 0 40 40"><path d="M30 14a11 11 0 1 0 1.5 9" fill="none" stroke="var(--accent)" strokeWidth="2" strokeLinecap="round" /><path d="M31.5 7.5L30.5 14l-6.3-1.2" fill="none" stroke="var(--accent)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /><g transform="translate(3 6) scale(.8)">{finger(17, 12)}</g></svg>;
     case 'switch': return <svg width="40" height="40" viewBox="0 0 40 40"><rect x="3" y="12" width="34" height="16" rx="5" fill="var(--chip)" /><rect className="gi-switch" x="5" y="14" width="15" height="12" rx="3.5" fill="var(--card)" stroke="var(--line)" /><rect x="8.5" y="17.5" width="8" height="5" rx="1.5" fill="var(--accent)" /></svg>;
     case 'line': return <svg width="40" height="40" viewBox="0 0 40 40">{[[6, 8], [22, 8], [6, 24], [22, 24]].map(([x, y], k) => <circle key={k} cx={x} cy={y} r="2" fill="var(--ink)" />)}<path className="gi-line" d="M6 8H22" stroke="var(--accent)" strokeWidth="2.6" strokeLinecap="round" pathLength="1" strokeDasharray="1 1" /><g transform="translate(6 10) scale(.8)">{finger(17, 12)}</g></svg>;
+    case 'move': return <svg width="40" height="40" viewBox="0 0 40 40"><circle cx="9" cy="27" r="6" fill="var(--ink)" /><circle cx="31" cy="11" r="3" fill="var(--accent)" /><circle cx="31" cy="11" r="6.5" fill="none" stroke="var(--accent)" strokeWidth="1.6" strokeDasharray="2.4 2.4" /><path className="gi-line" d="M13 21Q16 9 25 10" fill="none" stroke="var(--accent)" strokeWidth="2" strokeLinecap="round" pathLength="1" strokeDasharray="1 1" /><path d="M22.5 7.2L25.6 10l-3.4 2.4" fill="none" stroke="var(--accent)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>;
+    case 'roll': return <svg width="40" height="40" viewBox="0 0 40 40"><g className="gi-roll" style={{ transformOrigin: '20px 20px' }}><rect x="8" y="8" width="24" height="24" rx="6" fill="var(--card)" stroke="var(--ink)" strokeWidth="1.6" />{[[14, 14], [20, 20], [26, 26], [26, 14], [14, 26]].map(([x, y], k) => <circle key={k} cx={x} cy={y} r="2.1" fill="var(--ink)" />)}</g></svg>;
+    case 'button': return <svg width="40" height="40" viewBox="0 0 40 40"><rect x="4" y="12" width="32" height="16" rx="8" fill="var(--accent)" /><path d="M12 20h16" stroke="var(--card)" strokeWidth="2.2" strokeLinecap="round" /></svg>;
     case 'erase': return <svg width="40" height="40" viewBox="0 0 40 40"><path d="M8 26l12-12 9 9-8 8h-9z" fill="var(--card)" stroke="var(--ink)" strokeWidth="1.5" strokeLinejoin="round" /><path d="M14 20l9 9" stroke="var(--ink)" strokeWidth="1.5" /><path d="M12 34h22" stroke="var(--muted)" strokeWidth="1.5" strokeLinecap="round" /></svg>;
   }
 }
