@@ -33,9 +33,11 @@ function Pointer({ cx, cy, s, dir, color }: { cx: number; cy: number; s: number;
   const [dr, dc] = DIRS[dir];
   const ang = (Math.atan2(dr, dc) * 180) / Math.PI;
   return (
-    <g transform={`translate(${cx} ${cy}) rotate(${ang})`} stroke={color} strokeWidth={Math.max(1.8, s * 0.16)} strokeLinecap="round" strokeLinejoin="round" fill="none">
-      <line x1={-s * 0.5} y1={0} x2={s * 0.5} y2={0} />
-      <path d={`M${s * 0.12} ${-s * 0.36}L${s * 0.5} 0L${s * 0.12} ${s * 0.36}`} />
+    // A little wooden finger-post: an arrow-shaped board with a nail, turned to point the way.
+    <g transform={`translate(${cx} ${cy}) rotate(${ang})`} strokeLinejoin="round">
+      <path d={`M${-s * 0.6} ${-s * 0.26}H${s * 0.22}L${s * 0.62} 0L${s * 0.22} ${s * 0.26}H${-s * 0.6}Z`} fill={color === 'var(--sp-pointer)' ? 'var(--sp-board)' : 'var(--sp-board-done)'} stroke={color === 'var(--sp-pointer)' ? 'var(--sp-board-edge)' : 'none'} strokeWidth={Math.max(0.8, s * 0.07)} />
+      <line x1={-s * 0.45} y1={0} x2={s * 0.15} y2={0} stroke="var(--sp-grain)" strokeWidth={Math.max(0.6, s * 0.05)} />
+      <circle cx={-s * 0.4} cy={0} r={Math.max(0.8, s * 0.07)} fill="var(--sp-board-edge)" />
     </g>
   );
 }
@@ -113,7 +115,7 @@ function Board({ p, st, commit, marks, width, readOnly }: BoardProps<Signpost>) 
   for (let i = 0; i < N * N; i++) {
     if (!st.v[i]) continue;
     const A = centre(i), B = centre(st.v[i] - 1);
-    els.push(<line key={`l${i}`} x1={A.x} y1={A.y} x2={B.x} y2={B.y} stroke={marks.wrong.has(i) ? 'var(--error)' : 'var(--signpost)'} strokeOpacity={0.35} strokeWidth={Math.max(3, cell * 0.08)} strokeLinecap="round" />);
+    els.push(<line key={`l${i}`} x1={A.x} y1={A.y} x2={B.x} y2={B.y} stroke={marks.wrong.has(i) ? 'var(--error)' : 'var(--sp-trail)'} strokeOpacity={0.5} strokeWidth={Math.max(2.5, cell * 0.06)} strokeDasharray={`0.1 ${cell * 0.13}`} strokeLinecap="round" />);
   }
   for (let i = 0; i < N * N; i++) {
     const x = pad + (i % N) * cell, y = pad + Math.floor(i / N) * cell;
