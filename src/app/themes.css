@@ -129,3 +129,21 @@
 :root { --su-lawn: #cfe2b0; --su-lawn-2: #c4daa3; --su-tile: #cfe2b0; --su-stone: #8e9187; --su-shadow: rgba(40, 60, 20, 0.28); --su-petal: #ffffff; --su-heart: #f1c232; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme='light']) { --su-lawn: #2b3a22; --su-lawn-2: #27351f; --su-tile: #2b3a22; --su-stone: #9a9d91; --su-shadow: rgba(0, 0, 0, 0.45); --su-petal: #e8e6df; --su-heart: #d9aa2a; } }
 :root[data-theme='dark'] { --su-lawn: #2b3a22; --su-lawn-2: #27351f; --su-tile: #2b3a22; --su-stone: #9a9d91; --su-shadow: rgba(0, 0, 0, 0.45); --su-petal: #e8e6df; --su-heart: #d9aa2a; }
+
+/* Arrows: fletched arrows that fly in, numbers on little targets */
+:root { --ar-shaft: #a87b4c; --ar-head: #59606b; --ar-feather: #5552b8; --ar-ring: rgba(85, 82, 184, 0.16); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme='light']) { --ar-shaft: #c39363; --ar-head: #c7ccd4; --ar-feather: #9a97ee; --ar-ring: rgba(154, 151, 238, 0.18); } }
+:root[data-theme='dark'] { --ar-shaft: #c39363; --ar-head: #c7ccd4; --ar-feather: #9a97ee; --ar-ring: rgba(154, 151, 238, 0.18); }
+.ar-fly { animation: ar-fly 260ms cubic-bezier(.2, .9, .3, 1.15) both; }
+@keyframes ar-fly { from { transform: translateX(-40%); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .ar-fly { animation: none !important; } }
+
+/* Links: threads of yarn running between balls of wool */
+:root { --lk-strand: rgba(255, 255, 255, 0.28); --lk-shadow: rgba(0, 0, 0, 0.14); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme='light']) { --lk-strand: rgba(255, 255, 255, 0.2); --lk-shadow: rgba(0, 0, 0, 0.4); } }
+:root[data-theme='dark'] { --lk-strand: rgba(255, 255, 255, 0.2); --lk-shadow: rgba(0, 0, 0, 0.4); }
+
+/* Signpost: wooden finger-posts, and a footpath of steps between them */
+:root { --sp-board: #d9a96a; --sp-board-edge: #8d5f2c; --sp-board-done: #e8dccb; --sp-grain: rgba(120, 75, 30, 0.35); --sp-trail: #9c7a4e; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme='light']) { --sp-board: #b8864a; --sp-board-edge: #5e3d1a; --sp-board-done: #3f3a33; --sp-grain: rgba(60, 35, 10, 0.45); --sp-trail: #c7a172; } }
+:root[data-theme='dark'] { --sp-board: #b8864a; --sp-board-edge: #5e3d1a; --sp-board-done: #3f3a33; --sp-grain: rgba(60, 35, 10, 0.45); --sp-trail: #c7a172; }

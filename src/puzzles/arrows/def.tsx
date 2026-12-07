@@ -6,14 +6,18 @@ import { useBig } from '../../app/layout';
 
 const pack = lazyPack<ArrowsData>('arrows', () => import('../../packs/arrows.json'));
 
-/** An arrow pointing along (dr, dc), centred on (cx, cy). */
-function Arrow({ cx, cy, s, dr, dc, color }: { cx: number; cy: number; s: number; dr: number; dc: number; color: string }) {
+/** A fletched arrow pointing along (dr, dc), centred on (cx, cy): wooden shaft, steel head, feathers. */
+function Arrow({ cx, cy, s, dr, dc, color, fly }: { cx: number; cy: number; s: number; dr: number; dc: number; color: string; fly?: boolean }) {
   const ang = (Math.atan2(dr, dc) * 180) / Math.PI;
-  const h = s * 0.32;
+  const h = s * 0.34, w = Math.max(1.6, s * 0.05);
+  const plain = color !== 'var(--arrows)';
   return (
-    <g transform={`translate(${cx} ${cy}) rotate(${ang})`} stroke={color} strokeWidth={Math.max(2.2, s * 0.08)} strokeLinecap="round" strokeLinejoin="round" fill="none">
-      <line x1={-h} y1={0} x2={h} y2={0} />
-      <path d={`M${h - s * 0.15} ${-s * 0.15}L${h} 0L${h - s * 0.15} ${s * 0.15}`} />
+    <g transform={`translate(${cx} ${cy}) rotate(${ang})`}>
+      <g className={fly ? 'ar-fly' : undefined}>
+        <line x1={-h} y1={0} x2={h - s * 0.1} y2={0} stroke={plain ? color : 'var(--ar-shaft)'} strokeWidth={w} strokeLinecap="round" />
+        <path d={`M${h - s * 0.17} ${-s * 0.1}L${h + s * 0.02} 0L${h - s * 0.17} ${s * 0.1}Z`} fill={plain ? color : 'var(--ar-head)'} strokeLinejoin="round" />
+        {[-1, 1].map((k) => <path key={k} d={`M${-h + s * 0.02} 0L${-h - s * 0.06} ${k * s * 0.12}L${-h + s * 0.16} ${k * s * 0.12}L${-h + s * 0.2} 0Z`} fill={plain ? color : 'var(--ar-feather)'} />)}
+      </g>
     </g>
   );
 }
@@ -45,6 +49,9 @@ function Board({ p, st, commit, marks, width, readOnly }: BoardProps<Arrows>) {
     // A finished number turns green on a pale green tile; one with too many arrows, red on pale red.
     const tile = focus ? 'color-mix(in srgb, var(--accent) 16%, var(--ar-tile))' : over ? 'color-mix(in srgb, var(--error) 13%, var(--ar-tile))' : done ? 'color-mix(in srgb, var(--ok) 15%, var(--ar-tile))' : 'var(--ar-tile)';
     els.push(<rect key={`c${i}`} x={x + 2} y={y + 2} width={cell - 4} height={cell - 4} rx={cell * 0.18} fill={tile} style={{ transition: 'fill .25s' }} />);
+    // Each number sits on a little target.
+    els.push(<circle key={`t${i}`} cx={x + cell / 2} cy={y + cell / 2} r={cell * 0.36} fill="none" stroke={done ? 'var(--ok)' : 'var(--ar-ring)'} strokeOpacity={done ? 0.35 : 1} strokeWidth={Math.max(1, cell * 0.03)} />);
+    els.push(<circle key={`u${i}`} cx={x + cell / 2} cy={y + cell / 2} r={cell * 0.26} fill="none" stroke={done ? 'var(--ok)' : 'var(--ar-ring)'} strokeOpacity={done ? 0.35 : 1} strokeWidth={Math.max(1, cell * 0.03)} />);
     els.push(<text key={`n${i}`} x={x + cell / 2} y={y + cell / 2 + 1} textAnchor="middle" dominantBaseline="central" fontSize={cell * 0.44} fontWeight={600} className="num"
       fill={over ? 'var(--error)' : done ? 'var(--ok)' : 'var(--arrows-ink)'} style={{ transition: 'fill .25s' }}>{p.n[i]}</text>);
   }
@@ -54,7 +61,7 @@ function Board({ p, st, commit, marks, width, readOnly }: BoardProps<Arrows>) {
     els.push(<rect key={`e${a}`} x={x + 3} y={y + 3} width={cell - 6} height={cell - 6} rx={cell * 0.22} fill={v ? 'var(--ar-slot-on)' : 'var(--ar-slot)'} onPointerDown={() => tap(a)} style={{ cursor: readOnly ? 'default' : 'pointer' }} />);
     if (v) {
       const [dr, dc] = delta(e, v);
-      els.push(<g key={`a${a}`} className="shade-in" pointerEvents="none"><Arrow cx={x + cell / 2} cy={y + cell / 2} s={cell} dr={dr} dc={dc} color={wrong ? 'var(--error)' : 'var(--arrows)'} /></g>);
+      els.push(<g key={`a${a}-${v}`} pointerEvents="none"><Arrow cx={x + cell / 2} cy={y + cell / 2} s={cell} dr={dr} dc={dc} color={wrong ? 'var(--error)' : 'var(--arrows)'} fly /></g>);
     } else {
       els.push(<circle key={`d${a}`} cx={x + cell / 2} cy={y + cell / 2} r={2.2} fill="var(--muted)" opacity={0.5} pointerEvents="none" />);
     }
