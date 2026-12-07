@@ -1,5 +1,6 @@
 import { useRef } from 'react';
 import { BoardProps, cloneSt, PuzzleDef, St, cyc3 } from '../kit';
+import { holdMark } from '../marks';
 import { lazyPack } from '../lazyPack';
 import { deductions, Islands, IslandsData, LAND, load, SEA, TECHNIQUES } from './engine';
 import { useBig } from '../../app/layout';
@@ -12,7 +13,7 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<Is
   const cell = Math.min(54 * useBig(), (width - pad * 2) / cols);
   const W = cols * cell + pad * 2, H = rows * cell + pad * 2;
   const svg = useRef<SVGSVGElement>(null);
-  const g = useRef<{ start: number; val: number; painting: boolean; next: St } | null>(null);
+  const g = useRef<{ start: number; val: number; painting: boolean; long: boolean; timer?: ReturnType<typeof setTimeout>; next: St } | null>(null);
 
   const cellAt = (e: React.PointerEvent) => {
     const r = svg.current!.getBoundingClientRect();
@@ -28,21 +29,26 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<Is
     const next = cloneSt(st);
     const val = cyc3(st.v[i], SEA, LAND);
     next.v[i] = val;
-    g.current = { start: i, val, painting: false, next };
+    const cur = { start: i, val, painting: false, long: false, timer: undefined as ReturnType<typeof setTimeout> | undefined, next };
+    // Holding puts the second mark at once (or clears it), like Tents.
+    cur.timer = holdMark(() => g.current === cur && !cur.painting, () => { cur.long = true; const nx = cloneSt(st); nx.v[i] = st.v[i] === LAND ? 0 : LAND; commit(nx, 'soft'); });
+    g.current = cur;
     preview(cloneSt(next));
   };
   const move = (e: React.PointerEvent) => {
     const cur = g.current;
-    if (!cur) return;
+    if (!cur || cur.long) return;
     const i = cellAt(e);
     if (i < 0 || p.clues[i] || (i === cur.start && !cur.painting)) return;
-    cur.painting = true;
+    cur.painting = true; clearTimeout(cur.timer);
     if (cur.next.v[i] !== cur.val) { cur.next.v[i] = cur.val; preview(cloneSt(cur.next)); }
   };
   const up = () => {
     const cur = g.current;
     g.current = null;
     if (!cur) return;
+    clearTimeout(cur.timer);
+    if (cur.long) return;
     commit(cur.next, cur.val === SEA ? 'place' : 'soft');
   };
 
@@ -163,5 +169,5 @@ export const islands: PuzzleDef<IslandsData, Islands> = {
   theme: { accent: 'var(--isl)', tint: 'var(--isl-tint)', ink: 'var(--isl-ink)', sky: 'var(--isl-sky)', fade: 'var(--isl-fade)' },
   kicker: 'Japan · 1991',
   intro: 'Every number is an island of that size. Shade the sea around them: one connected sea, no islands touching, and no 2×2 pools.',
-  howTo: 'Tap for sea, again for land. Drag to paint.',
+  howTo: 'Tap for sea, again for land. Hold for land, drag to paint.',
 };

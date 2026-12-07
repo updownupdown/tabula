@@ -1,5 +1,6 @@
-import { useState } from 'react';
-import { BoardProps, cloneSt, PuzzleDef, press } from '../kit';
+import { useRef } from 'react';
+import { BoardProps, PuzzleDef } from '../kit';
+import { useMarkGesture } from '../marks';
 import { lazyPack } from '../lazyPack';
 import { deductions, DIRS, Fleet, FleetData, G_MID, G_SINGLE, G_WATER, load, SHIP, TECHNIQUES, WATER } from './engine';
 import { useBig } from '../../app/layout';
@@ -28,7 +29,12 @@ function sunk(N: number, ship: (i: number) => boolean, water: (i: number) => boo
   return out;
 }
 
-function Hull({ x, y, s, links, mid, fill }: { x: number; y: number; s: number; links: boolean[]; mid: boolean; fill: string }) {
+/**
+ * One cell of a ship. A round side means the ship stops there; a square or
+ * joined side means it carries on. Your ships are wooden, planked along
+ * their length; given pieces are painted dark, with a rivet.
+ */
+function Hull({ x, y, s, links, mid, given }: { x: number; y: number; s: number; links: boolean[]; mid: boolean; given: boolean }) {
   const cx = x + s / 2, cy = y + s / 2, r = s * 0.34;
   const parts: React.ReactElement[] = [];
   // A given middle piece always stays square, whatever is placed beside it, so it
@@ -40,49 +46,67 @@ function Hull({ x, y, s, links, mid, fill }: { x: number; y: number; s: number; 
   if (links[1]) parts.push(<rect key="l" x={x - 0.5} y={cy - r} width={s / 2 + 0.5} height={2 * r} />);
   if (links[2]) parts.push(<rect key="u" x={cx - r} y={y - 0.5} width={2 * r} height={s / 2 + 0.5} />);
   if (links[3]) parts.push(<rect key="r" x={cx} y={cy - r} width={s / 2 + 0.5} height={2 * r} />);
-  return <g fill={fill}>{parts}</g>;
+  if (given) return <g fill="var(--fl-hull-given)">{parts}</g>;
+  const vert = (links[0] || links[2]) && !links[1] && !links[3];
+  // Planks: two seams along the hull, and a soft highlight on top.
+  const seams = [-r / 3, r / 3].map((d, k) => {
+    const x1 = vert ? cx + d : links[1] ? x : cx - r * 0.9, x2 = vert ? cx + d : links[3] ? x + s : cx + r * 0.9;
+    const y1 = vert ? (links[2] ? y : cy - r * 0.9) : cy + d, y2 = vert ? (links[0] ? y + s : cy + r * 0.9) : cy + d;
+    return <line key={k} x1={x1} y1={y1} x2={x2} y2={y2} stroke="var(--fl-plank)" strokeWidth={Math.max(1, s * 0.03)} strokeLinecap="round" />;
+  });
+  return (
+    <g>
+      <g fill="var(--fl-wood)">{parts}</g>
+      {seams}
+    </g>
+  );
 }
 
-function Board({ p, st, commit, marks, width, readOnly }: BoardProps<Fleet>) {
+function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<Fleet>) {
   const N = p.size;
-  const [mode, setMode] = useState<1 | 2>(1);
   const pad = 6;
   const cell = Math.min(50 * useBig(), (width - pad * 2) / (N + BAND));
   const band = cell * BAND;
   const W = N * cell + band + pad * 2;
   const ox = pad + band, oy = pad + band;
+  const svg = useRef<SVGSVGElement>(null);
   const isShip = (i: number) => (p.givens[i] ? p.givens[i] !== G_WATER : st.v[i] === SHIP);
   const isWater = (i: number) => (p.givens[i] ? p.givens[i] === G_WATER : st.v[i] === WATER);
   const nb = (i: number, k: number) => { const r = Math.floor(i / N) + DIRS[k][0], c = (i % N) + DIRS[k][1]; return r >= 0 && c >= 0 && r < N && c < N ? r * N + c : -1; };
+  /** Whether a given piece carries on towards side k (down, left, up, right). */
+  const opens = (j: number, k: number) => { const g = p.givens[j]; return g === G_MID || (g >= 4 && g - 4 === k); };
 
-  const tap = (i: number) => {
-    if (readOnly || p.givens[i]) return;
-    const next = cloneSt(st);
-    // A right-click (or Shift) places the other mark.
-    const want = (mode === 1) !== press.alt ? SHIP : WATER;
-    next.v[i] = st.v[i] === want ? 0 : want;
-    commit(next, want === SHIP && next.v[i] ? 'place' : 'soft');
+  const cellAt = (e: React.PointerEvent) => {
+    const r = svg.current!.getBoundingClientRect();
+    const x = ((e.clientX - r.left) * W) / r.width - ox, y = ((e.clientY - r.top) * W) / r.height - oy;
+    const c = Math.floor(x / cell), rr = Math.floor(y / cell);
+    return c < 0 || rr < 0 || c >= N || rr >= N ? -1 : rr * N + c;
   };
+  const gesture = useMarkGesture({ st, commit, preview, readOnly, cellAt, editable: (i) => !p.givens[i], thing: SHIP, out: WATER });
 
   const els: React.ReactElement[] = [];
   els.push(<rect key="bg" x={ox - 2} y={oy - 2} width={N * cell + 4} height={N * cell + 4} rx={cell * 0.2} fill="var(--fl-bed)" />);
   for (let i = 0; i < N * N; i++) {
     const x = ox + (i % N) * cell, y = oy + Math.floor(i / N) * cell;
-    const water = isWater(i);
-    els.push(<rect key={`c${i}`} x={x + 1.5} y={y + 1.5} width={cell - 3} height={cell - 3} rx={cell * 0.16}
-      fill={water ? 'var(--fl-sea)' : 'var(--card)'} style={{ transition: 'fill 200ms ease', cursor: readOnly ? 'default' : 'pointer' }} onPointerDown={() => tap(i)} />);
+    const water = isWater(i), fixed = !!p.givens[i];
+    // Given cells are square and set in a deeper tone; yours are rounded.
+    els.push(<rect key={`c${i}`} x={x + 1.5} y={y + 1.5} width={cell - 3} height={cell - 3} rx={fixed ? cell * 0.05 : cell * 0.18}
+      fill={fixed ? (water ? 'var(--fl-sea-given)' : 'var(--fl-dock)') : water ? 'var(--fl-sea)' : 'var(--card)'} style={{ transition: 'fill 200ms ease' }} />);
     if (water) {
       const w = cell * 0.17, cx = x + cell / 2, cy = y + cell / 2;
-      els.push(<path key={`w${i}`} className={p.givens[i] ? undefined : 'fl-wave'} d={`M${cx - w * 1.5} ${cy}q${w * 0.75} ${-w * 0.7} ${w * 1.5} 0t${w * 1.5} 0`} fill="none" stroke={p.givens[i] ? 'var(--fl-wave-given)' : 'var(--fl-wave)'} strokeWidth={2} strokeLinecap="round" pointerEvents="none" />);
+      const wave = (dy: number, k: string) => <path key={k} className={fixed ? undefined : 'fl-wave'} d={`M${cx - w * 1.5} ${cy + dy}q${w * 0.75} ${-w * 0.7} ${w * 1.5} 0t${w * 1.5} 0`} fill="none" stroke={fixed ? 'var(--fl-wave-given)' : 'var(--fl-wave)'} strokeWidth={fixed ? 2.2 : 2} strokeLinecap="round" pointerEvents="none" />;
+      if (fixed) { els.push(wave(-w * 0.55, `w${i}`)); els.push(wave(w * 0.6, `v${i}`)); }
+      else els.push(wave(0, `w${i}`));
     }
   }
   for (let i = 0; i < N * N; i++) {
     if (!isShip(i)) continue;
     const x = ox + (i % N) * cell, y = oy + Math.floor(i / N) * cell, g = p.givens[i];
-    let links = [0, 1, 2, 3].map((k) => { const j = nb(i, k); return j >= 0 && isShip(j); });
+    // Your pieces join a neighbour only where it can carry on: a given piece shows its own shape and nothing more.
+    let links = [0, 1, 2, 3].map((k) => { const j = nb(i, k); return j >= 0 && isShip(j) && (!p.givens[j] || opens(j, (k + 2) % 4)); });
     if (g >= 4) links = [0, 1, 2, 3].map((k) => k === g - 4);
     if (g === G_SINGLE) links = [false, false, false, false];
-    els.push(<g key={`s${i}`} pointerEvents="none" className={g ? undefined : 'fl-hull'}><Hull x={x} y={y} s={cell} links={links} mid={g === G_MID} fill={g ? 'var(--fl-hull-given)' : 'var(--fl-hull)'} /></g>);
+    els.push(<g key={`s${i}`} pointerEvents="none" className={g ? undefined : 'fl-hull'}><Hull x={x} y={y} s={cell} links={links} mid={g === G_MID} given={!!g} /></g>);
     if (g) els.push(<circle key={`g${i}`} cx={x + cell / 2} cy={y + cell / 2} r={cell * 0.07} fill="var(--fl-rivet)" pointerEvents="none" />);
   }
   for (let i = 0; i < N * N; i++) {
@@ -99,39 +123,32 @@ function Board({ p, st, commit, marks, width, readOnly }: BoardProps<Fleet>) {
   for (let r = 0; r < N; r++) clue(p.rows[r], Array.from({ length: N }, (_, c) => r * N + c), pad + band / 2, oy + (r + 0.5) * cell, `r${r}`);
   for (let c = 0; c < N; c++) clue(p.cols[c], Array.from({ length: N }, (_, r) => r * N + c), ox + (c + 0.5) * cell, pad + band / 2, `k${c}`);
 
-  // The fleet still to find, longest first. Finished ships sink into the tray.
+  // The fleet still to find, longest first. Finished ships fill in on the tray.
   const done = sunk(N, isShip, isWater);
   const tray = p.fleet.slice().sort((a, b) => b - a);
   const used = new Map<number, number>();
-  const ts = 12;
+  const ts = Math.round(Math.min(20, Math.max(14, cell * 0.36)));
+  const left = tray.length - tray.filter((L, k) => (done.get(L) ?? 0) > tray.slice(0, k).filter((x) => x === L).length).length;
   return (
     <>
       <div className="pz-board" style={{ width: W, padding: 0 }}>
-        <svg className="pz-svg" width={W} height={W} viewBox={`0 0 ${W} ${W}`} role="group" aria-label={`${N} by ${N} sea`}>{els}</svg>
+        <svg ref={svg} className="pz-svg" width={W} height={W} viewBox={`0 0 ${W} ${W}`} role="group" aria-label={`${N} by ${N} sea`}
+          style={{ touchAction: 'none', cursor: readOnly ? 'default' : 'pointer' }} {...gesture}>{els}</svg>
       </div>
-      <div className="fl-tray" aria-label="Ships to find" style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: '8px 10px', marginTop: 14, maxWidth: W }}>
+      <div className="fl-tray" aria-label={`Ships to find: ${left} left`} style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: '10px 12px', marginTop: 16, maxWidth: W }}>
         {tray.map((L, k) => {
           const n = (used.get(L) ?? 0) + 1;
           used.set(L, n);
           const found = (done.get(L) ?? 0) >= n;
+          const w = L * ts + 2;
           return (
-            <svg key={k} width={L * ts + 2} height={ts + 2} viewBox={`0 0 ${L * ts + 2} ${ts + 2}`} className={found ? 'fl-found' : undefined} aria-label={`${L}-cell ship${found ? ', found' : ''}`}>
-              <rect x={1} y={1} width={L * ts} height={ts} rx={ts / 2} fill={found ? 'var(--fl-hull)' : 'none'} stroke="var(--fl-hull)" strokeWidth={1.4} opacity={found ? 0.9 : 0.55} />
-              {Array.from({ length: L - 1 }, (_, q) => <line key={q} x1={1 + (q + 1) * ts} y1={3} x2={1 + (q + 1) * ts} y2={ts - 1} stroke={found ? 'var(--card)' : 'var(--fl-hull)'} strokeOpacity={0.5} strokeWidth={1} />)}
+            <svg key={k} width={w} height={ts + 2} viewBox={`0 0 ${w} ${ts + 2}`} className={found ? 'fl-found' : undefined} aria-label={`${L}-cell ship${found ? ', found' : ''}`}>
+              <rect x={1} y={1} width={L * ts} height={ts} rx={ts / 2} fill={found ? 'var(--fl-wood)' : 'none'} stroke={found ? 'var(--fl-wood)' : 'var(--fl-hull)'} strokeWidth={1.5} opacity={found ? 1 : 0.55} strokeDasharray={found ? undefined : '3 2.5'} />
+              {found && [-ts / 6, ts / 6].map((d) => <line key={d} x1={1 + ts * 0.35} y1={1 + ts / 2 + d} x2={1 + L * ts - ts * 0.35} y2={1 + ts / 2 + d} stroke="var(--fl-plank)" strokeWidth={1} />)}
             </svg>
           );
         })}
       </div>
-      {!readOnly && (
-        <div className="seg" role="group" aria-label="What a tap does" style={{ width: 220, marginTop: 16 }}>
-          <button aria-pressed={mode === 1} onClick={() => setMode(1)} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
-            <svg width="18" height="16" viewBox="0 0 18 16" aria-hidden="true"><rect x="1" y="4" width="16" height="8" rx="4" fill="var(--fl-hull)" /></svg>Ship
-          </button>
-          <button aria-pressed={mode === 2} onClick={() => setMode(2)} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
-            <svg width="18" height="16" viewBox="0 0 18 16" aria-hidden="true"><path d="M2 9q3.5-3.5 7 0t7 0" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>Water
-          </button>
-        </div>
-      )}
     </>
   );
 }
@@ -192,7 +209,6 @@ export const fleet: PuzzleDef<FleetData, Fleet> = {
   pack,
   load: (e) => load(e.d),
   sizeLabel: (p) => `${p.size}×${p.size}`,
-  count: (p, st) => `${st.v.filter((x, i) => x === SHIP && !p.givens[i]).length + p.givens.filter((g) => g >= G_SINGLE).length} of ${p.rows.reduce((a, x) => a + x, 0)} ship cells`,
   empty: (p) => ({ v: new Uint8Array(p.size * p.size) }),
   wrong: (p, st, sol) => { const w: number[] = []; st.v.forEach((x, i) => { if (x && !p.givens[i] && (x === SHIP) !== (sol[i] === SHIP)) w.push(i); }); return w; },
   solved: (p, st, sol) => st.v.every((x, i) => p.givens[i] || (x === SHIP) === (sol[i] === SHIP)),
@@ -207,5 +223,5 @@ export const fleet: PuzzleDef<FleetData, Fleet> = {
   theme: { accent: 'var(--fleet)', tint: 'var(--fleet-tint)', ink: 'var(--fleet-ink)', sky: 'var(--fleet-sky)', fade: 'var(--fleet-fade)' },
   kicker: 'Europe · 1980s',
   intro: 'Find the hidden fleet from the counts on the edges. Ships are straight and never touch, not even at a corner.',
-  howTo: 'Pick Ship or Water, then tap cells.',
+  howTo: 'Tap for a ship, again for water. Hold or drag for water.',
 };

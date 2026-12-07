@@ -1,5 +1,6 @@
 import { useRef } from 'react';
 import { BoardProps, cloneSt, PuzzleDef, cyc3 } from '../kit';
+import { holdMark } from '../marks';
 import { lazyPack } from '../lazyPack';
 import { Binary, BinaryData, deductions, load, TECHNIQUES } from './engine';
 import { useBig } from '../../app/layout';
@@ -25,7 +26,7 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<Bi
   const cell = Math.min(54 * useBig(), (width - pad * 2) / N);
   const W = N * cell + pad * 2;
   const svg = useRef<SVGSVGElement>(null);
-  const g = useRef<{ start: number; val: number; painting: boolean; next: typeof st } | null>(null);
+  const g = useRef<{ start: number; val: number; painting: boolean; long: boolean; timer?: ReturnType<typeof setTimeout>; next: typeof st } | null>(null);
   const given = (i: number) => p.givens[i] > 0;
 
   const cellAt = (e: React.PointerEvent) => {
@@ -42,22 +43,27 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<Bi
     const next = cloneSt(st);
     const val = cyc3(st.v[i], 1, 2);
     next.v[i] = val;
-    g.current = { start: i, val, painting: false, next };
+    const cur = { start: i, val, painting: false, long: false, timer: undefined as ReturnType<typeof setTimeout> | undefined, next };
+    // Holding puts the second mark at once (or clears it), like Tents.
+    cur.timer = holdMark(() => g.current === cur && !cur.painting, () => { cur.long = true; const nx = cloneSt(st); nx.v[i] = st.v[i] === 2 ? 0 : 2; commit(nx, 'soft'); });
+    g.current = cur;
     preview(cloneSt(next));
   };
   const move = (e: React.PointerEvent) => {
     const cur = g.current;
-    if (!cur) return;
+    if (!cur || cur.long) return;
     const i = cellAt(e);
     if (i < 0 || given(i) || i === cur.start && !cur.painting) return;
     // Dragging paints the same digit along the way.
-    cur.painting = true;
+    cur.painting = true; clearTimeout(cur.timer);
     if (cur.next.v[i] !== cur.val) { cur.next.v[i] = cur.val; preview(cloneSt(cur.next)); }
   };
   const up = () => {
     const cur = g.current;
     g.current = null;
     if (!cur) return;
+    clearTimeout(cur.timer);
+    if (cur.long) return;
     commit(cur.next, cur.val ? 'place' : 'soft');
   };
 
@@ -169,5 +175,5 @@ export const binary: PuzzleDef<BinaryData, Binary> = {
   theme: { accent: 'var(--bin)', tint: 'var(--bin-tint)', ink: 'var(--bin-ink)', sky: 'var(--bin-sky)', fade: 'var(--bin-fade)' },
   kicker: 'Netherlands · 2000s',
   intro: 'Zeros and ones, half and half in every line, never three alike in a row. Simple rules, and the bigger grids get deep.',
-  howTo: 'Tap for 0, again for 1. Drag to paint the same digit.',
+  howTo: 'Tap for 0, again for 1. Hold for 1, drag to paint.',
 };

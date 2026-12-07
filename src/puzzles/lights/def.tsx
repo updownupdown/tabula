@@ -1,5 +1,6 @@
 import { useRef } from 'react';
-import { BoardProps, cloneSt, PuzzleDef, cyc3 } from '../kit';
+import { BoardProps, PuzzleDef } from '../kit';
+import { useMarkGesture } from '../marks';
 import { lazyPack } from '../lazyPack';
 import { deductions, DOT, LAMP, Lights, LightsData, litMap, load, TECHNIQUES, WHITE } from './engine';
 import { useBig } from '../../app/layout';
@@ -21,7 +22,6 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<Li
   const cell = Math.min(52 * useBig(), (width - pad * 2) / C);
   const W = C * cell + pad * 2, H = R * cell + pad * 2;
   const svg = useRef<SVGSVGElement>(null);
-  const gesture = useRef<{ start: number; drag: boolean; mode: 0 | 2; cur: typeof st } | null>(null);
 
   const cellAt = (e: React.PointerEvent) => {
     const r = svg.current!.getBoundingClientRect();
@@ -31,37 +31,7 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<Li
     const i = rr * C + c;
     return p.w[i] === WHITE ? i : -1;
   };
-  const down = (e: React.PointerEvent) => {
-    if (readOnly) return;
-    const i = cellAt(e);
-    if (i < 0) return;
-    (e.target as Element).setPointerCapture?.(e.pointerId);
-    gesture.current = { start: i, drag: false, mode: st.v[i] === DOT ? 0 : 2, cur: cloneSt(st) };
-  };
-  const move = (e: React.PointerEvent) => {
-    const g = gesture.current;
-    if (!g) return;
-    const i = cellAt(e);
-    if (i < 0 || (i === g.start && !g.drag)) return;
-    // Dragging paints "no lamp" marks (or clears them if the drag started on one).
-    if (!g.drag) { g.drag = true; paint(g, g.start); }
-    paint(g, i);
-    preview(cloneSt(g.cur));
-  };
-  const paint = (g: NonNullable<typeof gesture.current>, i: number) => {
-    if (g.mode === 2 && g.cur.v[i] === 0) g.cur.v[i] = DOT;
-    else if (g.mode === 0 && g.cur.v[i] === DOT) g.cur.v[i] = 0;
-  };
-  const up = () => {
-    const g = gesture.current;
-    gesture.current = null;
-    if (!g) return;
-    if (g.drag) { commit(g.cur, 'soft'); return; }
-    preview(null);
-    const next = cloneSt(st);
-    next.v[g.start] = cyc3(st.v[g.start], 1, 2);
-    commit(next, next.v[g.start] === LAMP ? 'place' : 'soft');
-  };
+  const gesture = useMarkGesture({ st, commit, preview, readOnly, cellAt, editable: () => true, thing: LAMP, out: DOT });
 
   const lit = litMap(p, st.v);
   const els = [];
@@ -89,8 +59,7 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<Li
 
   return (
     <div className="pz-board" style={{ width: W, padding: 0 }}>
-      <svg ref={svg} className="pz-svg" width={W} height={H} viewBox={`0 0 ${W} ${H}`} onPointerDown={down} onPointerMove={move} onPointerUp={up}
-        onPointerCancel={() => { gesture.current = null; preview(null); }} role="group" aria-label={`${C} by ${R} lights puzzle`} style={{ touchAction: 'none' }}>
+      <svg ref={svg} className="pz-svg" width={W} height={H} viewBox={`0 0 ${W} ${H}`} {...gesture} role="group" aria-label={`${C} by ${R} lights puzzle`} style={{ touchAction: 'none' }}>
         {els}
       </svg>
     </div>
@@ -167,5 +136,5 @@ export const lights: PuzzleDef<LightsData, Lights> = {
   theme: { accent: 'var(--lights)', tint: 'var(--lights-tint)', ink: 'var(--lights-ink)', sky: 'var(--lights-sky)', fade: 'var(--lights-fade)' },
   kicker: 'Japan · 2001',
   intro: 'Put lamps in the white cells until the whole board is lit. Lamps can’t shine on each other, and numbers count the lamps beside them.',
-  howTo: 'Tap for a lamp, again for a “no lamp” dot. Drag to dot several.',
+  howTo: 'Tap for a lamp, again for a “no lamp” dot. Hold or drag to dot.',
 };

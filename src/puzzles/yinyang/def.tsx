@@ -1,5 +1,6 @@
 import { useRef, type ReactElement } from 'react';
 import { BoardProps, cloneSt, PuzzleDef, St, cyc3 } from '../kit';
+import { holdMark } from '../marks';
 import { lazyPack } from '../lazyPack';
 import { BLACK, deductions, load, TECHNIQUES, WHITE, YinYang, YinYangData } from './engine';
 import { useBig } from '../../app/layout';
@@ -18,7 +19,7 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<Yi
   const cell = Math.min(52 * useBig(), (width - pad * 2) / N);
   const W = N * cell + pad * 2;
   const svg = useRef<SVGSVGElement>(null);
-  const g = useRef<{ start: number; val: number; painting: boolean; next: St } | null>(null);
+  const g = useRef<{ start: number; val: number; painting: boolean; long: boolean; timer?: ReturnType<typeof setTimeout>; next: St } | null>(null);
   const given = (i: number) => p.givens[i] > 0;
 
   const cellAt = (e: React.PointerEvent) => {
@@ -33,21 +34,26 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<Yi
     const i = cellAt(e);
     if (i < 0 || given(i)) return;
     (e.target as Element).setPointerCapture?.(e.pointerId);
-    g.current = { start: i, val: cycle(st.v[i]), painting: false, next: cloneSt(st) };
+    const cur = { start: i, val: cycle(st.v[i]), painting: false, long: false, timer: undefined as ReturnType<typeof setTimeout> | undefined, next: cloneSt(st) };
+    // Holding puts the second mark at once (or clears it), like Tents.
+    cur.timer = holdMark(() => g.current === cur && !cur.painting, () => { cur.long = true; const nx = cloneSt(st); nx.v[i] = st.v[i] === WHITE ? 0 : WHITE; commit(nx, 'soft'); });
+    g.current = cur;
   };
   const move = (e: React.PointerEvent) => {
     const cur = g.current;
-    if (!cur) return;
+    if (!cur || cur.long) return;
     const i = cellAt(e);
     if (i < 0 || given(i) || (i === cur.start && !cur.painting)) return;
     // Dragging paints every cell crossed the way the first one went.
-    if (!cur.painting) { cur.painting = true; cur.next.v[cur.start] = cur.val; }
+    if (!cur.painting) { cur.painting = true; clearTimeout(cur.timer); cur.next.v[cur.start] = cur.val; }
     if (cur.next.v[i] !== cur.val) { cur.next.v[i] = cur.val; preview(cloneSt(cur.next)); }
   };
   const up = () => {
     const cur = g.current;
     g.current = null;
     if (!cur) return;
+    clearTimeout(cur.timer);
+    if (cur.long) return;
     if (!cur.painting) cur.next.v[cur.start] = cur.val;
     commit(cur.next, cur.val ? 'place' : 'soft');
   };
@@ -140,5 +146,5 @@ export const yinyang: PuzzleDef<YinYangData, YinYang> = {
   theme: { accent: 'var(--yinyang)', tint: 'var(--yinyang-tint)', ink: 'var(--yinyang-ink)', sky: 'var(--yinyang-sky)', fade: 'var(--yinyang-fade)' },
   kicker: 'Japan · 2000s',
   intro: 'Fill the grid with black and white so each colour stays in one joined group, with no 2×2 square of a single colour.',
-  howTo: 'Tap for black, again for white. Drag to paint several cells.',
+  howTo: 'Tap for black, again for white. Hold for white, drag to paint.',
 };
