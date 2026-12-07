@@ -5,6 +5,7 @@ import { lazyPack } from '../lazyPack';
 import { HowTo, DIGIT_CONTROLS, Scene, Pair, std } from '../../app/HowTo';
 import { Blocks, BlocksData, blocksOf, deductions, load, MAXV, TECHNIQUES } from './engine';
 import { useBig } from '../../app/layout';
+import { blobCell } from '../theme';
 
 const pack = lazyPack<BlocksData>('blocks', () => import('../../packs/blocks.json'));
 
@@ -84,33 +85,36 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<Bl
   });
 
   const selV = sel !== null ? st.v[sel] : 0;
-  const els = [];
-  els.push(<rect key="bg" x={pad - 2} y={pad - 2} width={C * cell + 4} height={R * cell + 4} rx={cell * 0.18} fill="var(--nb-wall)" />);
+  const els: React.ReactNode[] = [];
+  els.push(<rect key="bg" width={W} height={H} rx={cell * 0.24} fill="var(--nb-wall)" />);
+  for (let i = 0; i < R * C; i++) {
+    const x = pad + (i % C) * cell, y = pad + Math.floor(i / C) * cell;
+    els.push(<rect key={`c${i}`} x={x + 2} y={y + 2} width={cell - 4} height={cell - 4} rx={cell * 0.13} fill="var(--nb-cell)" />);
+  }
   for (let i = 0; i < R * C; i++) {
     const x = pad + (i % C) * cell, y = pad + Math.floor(i / C) * cell;
     const r = Math.floor(i / C), c = i % C;
     const v = st.v[i];
-    const same = (j: number) => v > 0 && st.v[j] === v;
-    const L = c > 0 && same(i - 1), Rt = c < C - 1 && same(i + 1), T = r > 0 && same(i - C), B = r < R - 1 && same(i + C);
-    const g = 1.8;
     const isSel = !readOnly && sel === i;
     const wrong = marks.wrong.has(i);
-    let fill = v ? 'var(--nb-open)' : 'var(--card)';
-    if (shape.done[i]) fill = `var(--nb-${v})`;
-    if (!readOnly && selV && v === selV && !shape.done[i]) fill = 'var(--accent-tint)';
-    if (wrong) fill = 'color-mix(in srgb, var(--error) 14%, var(--card))';
-    const joined = L || Rt || T || B;
-    const ink = shape.over[i] || wrong ? 'var(--error)' : given(i) ? 'var(--ink)' : 'var(--pen)';
+    const done = shape.done[i];
+    // A finished block becomes one flat rounded tile in the colour of its size.
+    const jn = (rr: number, cc: number) => rr >= 0 && cc >= 0 && rr < R && cc < C && st.v[rr * C + cc] === v && !!shape.done[rr * C + cc];
+    let tile = null;
+    if (done) {
+      const d = blobCell(x, y, cell, { l: jn(r, c - 1), r: jn(r, c + 1), t: jn(r - 1, c), b: jn(r + 1, c) },
+        { tl: jn(r - 1, c - 1), tr: jn(r - 1, c + 1), br: jn(r + 1, c + 1), bl: jn(r + 1, c - 1) }, 2, cell * 0.15);
+      tile = <path d={d} fill={`var(--nb-${v})`} className="rc-in" />;
+    } else if (!readOnly && selV && v === selV) tile = <rect x={x + 2} y={y + 2} width={cell - 4} height={cell - 4} rx={cell * 0.13} fill="var(--accent-tint)" />;
+    if (wrong) tile = <rect x={x + 2} y={y + 2} width={cell - 4} height={cell - 4} rx={cell * 0.13} fill="color-mix(in srgb, var(--error) 16%, var(--nb-cell))" />;
+    const ink = shape.over[i] || wrong ? 'var(--error)' : given(i) ? 'var(--nb-given)' : done ? `color-mix(in srgb, var(--nb-${v}) 45%, var(--nb-mix))` : 'var(--nb-pen)';
     els.push(
       <g key={i}>
-        <rect x={x + (L ? 0 : g)} y={y + (T ? 0 : g)} width={cell - (L ? 0 : g) - (Rt ? 0 : g)} height={cell - (T ? 0 : g) - (B ? 0 : g)}
-          rx={joined ? cell * 0.08 : cell * 0.18} fill={fill} style={{ transition: 'fill 260ms ease' }} />
-        {Rt && <line x1={x + cell} y1={y + (T ? 0 : g + 6)} x2={x + cell} y2={y + cell - (B ? 0 : g + 6)} stroke="var(--nb-hair)" strokeWidth={1} />}
-        {B && <line x1={x + (L ? 0 : g + 6)} y1={y + cell} x2={x + cell - (Rt ? 0 : g + 6)} y2={y + cell} stroke="var(--nb-hair)" strokeWidth={1} />}
+        {tile}
         {isSel && <rect x={x + 3} y={y + 3} width={cell - 6} height={cell - 6} rx={cell * 0.15} fill="none" stroke="var(--accent)" strokeWidth={2.5} />}
         {v ? (
-          <text key={`${v}`} x={x + cell / 2} y={y + cell / 2 + cell * 0.04} textAnchor="middle" dominantBaseline="central" fontSize={cell * 0.5}
-            fontWeight={given(i) ? 650 : 450} fill={ink} className={given(i) ? 'num' : 'num nb-pop'}>{v}</text>
+          <text key={`${v}`} x={x + cell / 2} y={y + cell / 2 + cell * 0.03} textAnchor="middle" dominantBaseline="central" fontSize={cell * 0.46}
+            fontWeight={given(i) ? 700 : 500} fill={ink} className={given(i) ? 'num' : 'num nb-pop'} style={{ transition: 'fill 260ms ease' }}>{v}</text>
         ) : (
           <NoteMarks x={x} y={y + cell * 0.04} size={cell * 0.92} mask={st.notes?.[i] ?? 0} max={MAXV} color="var(--muted)" />
         )}
@@ -122,7 +126,7 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<Bl
 
   return (
     <>
-      <div className="pz-board" style={{ width: W, padding: 0 }}>
+      <div className="pz-board" style={{ width: W, padding: 0, background: 'var(--nb-wall)' }}>
         <svg ref={svg} className="pz-svg" width={W} height={H} viewBox={`0 0 ${W} ${H}`} onPointerDown={down} onPointerMove={move} onPointerUp={up}
           onPointerCancel={() => { drag.current = null; preview(null); }} role="group" aria-label={`${R} by ${C} number blocks`} style={{ touchAction: 'none' }}>{els}</svg>
       </div>
