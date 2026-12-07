@@ -69,3 +69,8 @@
 :root { --sd-card: #fffdf8; --sd-on: #fcefb8; --sd-on-edge: #e8cf72; --sd-on-ink: #1d1b17; --sd-off: #2f2d2a; --sd-off-ink: #6e6a62; --sd-open: #f3efe7; --sd-open-ink: #1d1b17; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme='light']) { --sd-card: #23211d; --sd-on: #5a4b1e; --sd-on-edge: #a88b34; --sd-on-ink: #fff3cc; --sd-off: #0d0c0b; --sd-off-ink: #77726a; --sd-open: #33302a; --sd-open-ink: #ece6da; } }
 :root[data-theme='dark'] { --sd-card: #23211d; --sd-on: #5a4b1e; --sd-on-edge: #a88b34; --sd-on-ink: #fff3cc; --sd-off: #0d0c0b; --sd-off-ink: #77726a; --sd-open: #33302a; --sd-open-ink: #ece6da; }
+
+/* Sightlines: autumn wood, trees and lookout platforms */
+:root { --sg-bg: #ead9be; --sg-cell: #f5ebda; --sg-tree-a: #b5532e; --sg-tree-b: #d9783e; --sg-trunk: #6b4a2b; --sg-plat: #4e3a2a; --sg-plat-ink: #fff6e6; --sg-plat-done: #e8d3ae; --sg-plat-done-ink: #6e5640; --sg-plat-over: #c4502a; --sg-grass: #b9b07a; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme='light']) { --sg-bg: #2a2219; --sg-cell: #352c21; --sg-tree-a: #a24a28; --sg-tree-b: #c96b36; --sg-trunk: #5a3e24; --sg-plat: #efe2c8; --sg-plat-ink: #2b2117; --sg-plat-done: #4a3d2e; --sg-plat-done-ink: #c9b89c; --sg-plat-over: #d4582e; --sg-grass: #6f6a44; } }
+:root[data-theme='dark'] { --sg-bg: #2a2219; --sg-cell: #352c21; --sg-tree-a: #a24a28; --sg-tree-b: #c96b36; --sg-trunk: #5a3e24; --sg-plat: #efe2c8; --sg-plat-ink: #2b2117; --sg-plat-done: #4a3d2e; --sg-plat-done-ink: #c9b89c; --sg-plat-over: #d4582e; --sg-grass: #6f6a44; }
