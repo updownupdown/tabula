@@ -1,5 +1,6 @@
 import { useRef, type ReactElement } from 'react';
-import { BoardProps, cloneSt, PuzzleDef, St, cyc3 } from '../kit';
+import { BoardProps, PuzzleDef } from '../kit';
+import { PaintToggle, usePaintMode } from '../paintMode';
 import { lazyPack } from '../lazyPack';
 import { deductions, EMPTY, load, runs, SHADED, TECHNIQUES, Wall, WallData } from './engine';
 import { useBig } from '../../app/layout';
@@ -25,7 +26,6 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<Wa
   const cell = Math.min(50 * useBig(), (width - pad * 2) / N);
   const W = N * cell + pad * 2;
   const svg = useRef<SVGSVGElement>(null);
-  const g = useRef<{ start: number; val: number; painting: boolean; next: St } | null>(null);
   const isClue = (i: number) => !!p.clues[i];
 
   const cellAt = (e: React.PointerEvent) => {
@@ -34,42 +34,37 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<Wa
     const c = Math.floor(x / cell), rr = Math.floor(y / cell);
     return c < 0 || rr < 0 || c >= N || rr >= N ? -1 : rr * N + c;
   };
-  const cycle = (v: number) => cyc3(v, SHADED, EMPTY);
-  const down = (e: React.PointerEvent) => {
-    if (readOnly) return;
-    const i = cellAt(e);
-    if (i < 0 || isClue(i)) return;
-    (e.target as Element).setPointerCapture?.(e.pointerId);
-    g.current = { start: i, val: cycle(st.v[i]), painting: false, next: cloneSt(st) };
-  };
-  const move = (e: React.PointerEvent) => {
-    const cur = g.current;
-    if (!cur) return;
-    const i = cellAt(e);
-    if (i < 0 || isClue(i) || (i === cur.start && !cur.painting)) return;
-    if (!cur.painting) { cur.painting = true; cur.next.v[cur.start] = cur.val; }
-    if (cur.next.v[i] !== cur.val) { cur.next.v[i] = cur.val; preview(cloneSt(cur.next)); }
-  };
-  const up = () => {
-    const cur = g.current;
-    g.current = null;
-    if (!cur) return;
-    if (!cur.painting) cur.next.v[cur.start] = cur.val;
-    commit(cur.next, cur.val === SHADED ? 'place' : 'soft');
-  };
+  const { mode, setMode, handlers } = usePaintMode({ st, shaded: SHADED, empty: EMPTY, readOnly, cellAt, skip: isClue, commit, preview });
 
-  const tiles: ReactElement[] = [], over: ReactElement[] = [], nums: ReactElement[] = [];
+  const tiles: ReactElement[] = [], bricks: ReactElement[] = [], mortar: ReactElement[] = [], over: ReactElement[] = [], nums: ReactElement[] = [];
+  const g = 1.5, rx = cell * 0.18, lw = Math.max(1, cell * 0.045);
+  const sh = (r: number, c: number) => r >= 0 && c >= 0 && r < N && c < N && st.v[r * N + c] === SHADED;
   for (let i = 0; i < N * N; i++) {
-    const x = pad + (i % N) * cell, y = pad + Math.floor(i / N) * cell, v = st.v[i];
+    const r = Math.floor(i / N), c = i % N;
+    const x = pad + c * cell, y = pad + r * cell, v = st.v[i];
     const wrong = marks.wrong.has(i);
     if (isClue(i)) {
-      tiles.push(<rect key={`b${i}`} x={x + 1.5} y={y + 1.5} width={cell - 3} height={cell - 3} rx={cell * 0.18} fill="var(--wl-clue)" />);
+      tiles.push(<rect key={`b${i}`} x={x + g} y={y + g} width={cell - 2 * g} height={cell - 2 * g} rx={rx} fill="var(--wl-clue)" />);
       let m = 0, open = false;
       p.ring[i].forEach((j, k) => { if (j >= 0 && st.v[j] === SHADED) m |= 1 << k; if (j >= 0 && !st.v[j] && !p.clues[j]) open = true; });
       nums.push(<ClueText key={`n${i}`} x={x} y={y} s={cell} nums={p.clues[i]!} faded={!open && runs(m).join(',') === p.clues[i]!.join(',')} />);
+    } else if (v === SHADED) {
+      // Bricks: neighbouring shaded cells join into one stretch of wall, laid in running bond.
+      const R = sh(r, c + 1), D = sh(r + 1, c), U = sh(r - 1, c);
+      const fill = wrong ? 'var(--error)' : 'var(--wl-brick)';
+      bricks.push(<rect key={`b${i}`} className="brick-in" x={x + g} y={y + g} width={cell - 2 * g} height={cell - 2 * g} rx={rx} fill={fill} />);
+      if (R && !marks.wrong.has(i + 1)) bricks.push(<rect key={`r${i}`} x={x + cell - g - rx} y={y + g} width={2 * (g + rx)} height={cell - 2 * g} fill={fill} />);
+      if (D && !marks.wrong.has(i + N)) bricks.push(<rect key={`d${i}`} x={x + g} y={y + cell - g - rx} width={cell - 2 * g} height={2 * (g + rx)} fill={fill} />);
+      if (wrong) continue;
+      const L = x + g + (sh(r, c - 1) ? -g : rx * 0.4), Rx = x + cell - g + (R ? g : -rx * 0.4);
+      const ln = (k: string, x1: number, y1: number, x2: number, y2: number) =>
+        mortar.push(<line key={k} x1={x1} y1={y1} x2={x2} y2={y2} stroke="var(--wl-mortar)" strokeWidth={lw} strokeLinecap="round" />);
+      ln(`m${i}`, L, y + cell / 2, Rx, y + cell / 2);
+      ln(`t${i}`, x + cell / 2, y + (U ? 0 : g + rx * 0.5), x + cell / 2, y + cell / 2);
+      if (R) ln(`j${i}`, x + cell, y + cell / 2, x + cell, y + cell - (D || sh(r + 1, c + 1) ? 0 : g + rx * 0.5));
+      if (D) ln(`h${i}`, L, y + cell, Rx, y + cell);
     } else {
-      tiles.push(<rect key={`b${i}`} className={v === SHADED ? 'shade-in' : undefined} x={x + 1.5} y={y + 1.5} width={cell - 3} height={cell - 3} rx={cell * 0.18}
-        fill={v === SHADED ? (wrong ? 'var(--error)' : 'var(--wl-brick)') : 'var(--wl-tile)'} />);
+      tiles.push(<rect key={`b${i}`} x={x + g} y={y + g} width={cell - 2 * g} height={cell - 2 * g} rx={rx} fill="var(--wl-tile)" />);
       if (v === EMPTY) tiles.push(<circle key={`d${i}`} cx={x + cell / 2} cy={y + cell / 2} r={Math.max(2, cell * 0.07)} fill={wrong ? 'var(--error)' : 'var(--muted)'} opacity={0.7} />);
     }
     if (marks.hl.has(i)) over.push(<rect key={`h${i}`} className="hl" x={x + 2} y={y + 2} width={cell - 4} height={cell - 4} rx={cell * 0.16} fill="none" stroke="var(--accent)" strokeWidth={3} />);
@@ -77,12 +72,19 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<Wa
   }
 
   return (
-    <div className="pz-board" style={{ width: W, padding: 0 }}>
-      <svg ref={svg} className="pz-svg" width={W} height={W} viewBox={`0 0 ${W} ${W}`} onPointerDown={down} onPointerMove={move} onPointerUp={up}
-        onPointerCancel={() => { g.current = null; preview(null); }} role="group" aria-label={`${N} by ${N} wall puzzle`} style={{ touchAction: 'none' }}>
-        {tiles}{over}<g pointerEvents="none">{nums}</g>
-      </svg>
-    </div>
+    <>
+      <div className="pz-board" style={{ width: W, padding: 0 }}>
+        <svg ref={svg} className="pz-svg" width={W} height={W} viewBox={`0 0 ${W} ${W}`} {...handlers}
+          role="group" aria-label={`${N} by ${N} wall puzzle`} style={{ touchAction: 'none' }}>
+          {tiles}{bricks}<g pointerEvents="none">{mortar}</g>{over}<g pointerEvents="none">{nums}</g>
+        </svg>
+      </div>
+      {!readOnly && (
+        <PaintToggle mode={mode} setMode={setMode} shaded={SHADED} empty={EMPTY}
+          shadeIcon={<svg width="18" height="16" viewBox="0 0 18 16" aria-hidden="true"><rect x="1" y="2" width="16" height="12" rx="3" fill="var(--wl-brick)" /><path d="M1.5 8h15M9 2.5v5.5M5 8v5.5M13 8v5.5" stroke="var(--wl-mortar)" strokeWidth="1.2" /></svg>}
+          emptyIcon={<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="1.5" width="13" height="13" rx="4" fill="var(--wl-tile)" stroke="var(--faint)" /><circle cx="8" cy="8" r="1.8" fill="currentColor" /></svg>} />
+      )}
+    </>
   );
 }
 
@@ -107,7 +109,7 @@ function Rules() {
       <h3>Good to know</h3>
       <p>A 0 means nothing around the clue is shaded. A clue fades once the cells around it are decided and match. Every puzzle has one answer, reached by logic alone.</p>
       <h3>Controls</h3>
-      <p>Tap a cell to shade it, again to mark it empty with a dot, once more to clear. Drag to paint several cells the same way.</p>
+      <p>Pick Shade or Empty under the board, then tap a cell to set that mark, or tap again to clear it. Drag to paint several cells. Hold a cell (or right-click) to put down the other mark.</p>
     </div>
   );
 }
@@ -163,5 +165,5 @@ export const wall: PuzzleDef<WallData, Wall> = {
   theme: { accent: 'var(--wall)', tint: 'var(--wall-tint)', ink: 'var(--wall-ink)', sky: 'var(--wall-sky)', fade: 'var(--wall-fade)' },
   kicker: 'Puzzle contests · 2000s',
   intro: 'Shade one joined wall with no 2×2 blocks. Each clue lists the runs of shaded cells around it.',
-  howTo: 'Tap to shade, again for a dot. Drag to paint several cells.',
+  howTo: 'Tap to set the mark chosen below the board. Drag to paint, hold for the other mark.',
 };
