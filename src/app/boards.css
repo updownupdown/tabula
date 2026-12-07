@@ -46,3 +46,8 @@
 .rf-sway { transform-box: fill-box; transform-origin: 50% 100%; animation: rf-sway 1.5s ease-in-out both; }
 @keyframes rf-sway { 0%, 100% { transform: skewX(0); } 35% { transform: skewX(-7deg); } 65% { transform: skewX(3deg); } }
 @media (prefers-reduced-motion: reduce) { .rf-gust, .rf-sway { animation: none; opacity: 0; } .rf-sway { opacity: 1; } }
+
+/* Slant: embroidery threads on plain linen, one colour per tree */
+:root { --sl-linen: #f1ebdf; --sl-weave: rgba(120,100,70,0.10); --sl-nail: #b5a88f; --sl-peg: #2b2620; --sl-peg-ink: #fffdf8; --sl-peg-done: #e2dacb; --sl-peg-done-ink: #8a8070; --sl-peg-over: #c2412f; --sl-shadow: rgba(0,0,0,0.18); --sl-t0: #c65a4a; --sl-t1: #3f6fb5; --sl-t2: #d59a2e; --sl-t3: #3e8e66; --sl-t4: #8c62b5; --sl-t5: #d46f8e; --sl-t6: #2a9595; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme='light']) { --sl-linen: #2c2924; --sl-weave: rgba(255,240,210,0.06); --sl-nail: #6f6656; --sl-peg: #efe8da; --sl-peg-ink: #211d18; --sl-peg-done: #3d3830; --sl-peg-done-ink: #a39886; --sl-peg-over: #d0533f; --sl-shadow: rgba(0,0,0,0.35); --sl-t0: #e07a6a; --sl-t1: #6f97d6; --sl-t2: #e2b04e; --sl-t3: #5fb088; --sl-t4: #a985d0; --sl-t5: #e48fab; --sl-t6: #4fb8b8; } }
+:root[data-theme='dark'] { --sl-linen: #2c2924; --sl-weave: rgba(255,240,210,0.06); --sl-nail: #6f6656; --sl-peg: #efe8da; --sl-peg-ink: #211d18; --sl-peg-done: #3d3830; --sl-peg-done-ink: #a39886; --sl-peg-over: #d0533f; --sl-shadow: rgba(0,0,0,0.35); --sl-t0: #e07a6a; --sl-t1: #6f97d6; --sl-t2: #e2b04e; --sl-t3: #5fb088; --sl-t4: #a985d0; --sl-t5: #e48fab; --sl-t6: #4fb8b8; }

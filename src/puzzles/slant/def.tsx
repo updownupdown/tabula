@@ -11,7 +11,7 @@ const pack = lazyPack<SlantData>('slant', () => import('../../packs/slant.json')
 
 function Board({ p, st, commit, marks, width, readOnly }: BoardProps<Slant>) {
   const R = p.rows, C = p.cols;
-  const pad = 14;
+  const pad = 20;
   const cell = Math.min(52 * useBig(), (width - pad * 2) / C);
   const W = C * cell + pad * 2, H = R * cell + pad * 2;
   const svg = useRef<SVGSVGElement>(null);
@@ -35,7 +35,13 @@ function Board({ p, st, commit, marks, width, readOnly }: BoardProps<Slant>) {
     commit(next, next.v[i] ? 'place' : 'soft');
   };
 
-  const els = [], lines = [], grid = [], clues: React.ReactNode[] = [];
+  const els: React.ReactNode[] = [], lines: React.ReactNode[] = [], grid: React.ReactNode[] = [], clues: React.ReactNode[] = [];
+  // Each tree of joined threads gets its own colour, keyed to its lowest corner so it holds steady while you play.
+  const root = Array.from({ length: (R + 1) * (C + 1) }, (_, k) => k);
+  const find = (k: number): number => (root[k] === k ? k : (root[k] = find(root[k])));
+  const ends = (i: number, v: number) => { const c = i % C, r = Math.floor(i / C), a = r * (C + 1) + c; return v === BACK ? [a, a + C + 2] : [a + 1, a + C + 1]; };
+  for (let i = 0; i < R * C; i++) if (st.v[i]) { const [a, b] = ends(i, st.v[i]).map(find); if (a !== b) root[Math.max(a, b)] = Math.min(a, b); }
+  const tw = Math.max(3, cell * 0.075), sh = Math.max(1, cell * 0.03);
   for (let i = 0; i < R * C; i++) {
     const c = i % C, r = Math.floor(i / C);
     const x = pad + c * cell, y = pad + r * cell;
@@ -45,30 +51,32 @@ function Board({ p, st, commit, marks, width, readOnly }: BoardProps<Slant>) {
     if (v) {
       const bad = marks.wrong.has(i) || loop.has(i);
       const d = v === BACK ? `M${x} ${y}L${x + cell} ${y + cell}` : `M${x + cell} ${y}L${x} ${y + cell}`;
-      lines.push(<path key={`l${i}`} className="ink-drop" d={d} stroke={bad ? 'var(--error)' : 'var(--sl-line)'} strokeWidth={Math.max(3, cell * 0.09)} strokeLinecap="round" />);
+      const col = bad ? 'var(--error)' : `var(--sl-t${(find(ends(i, v)[0]) * 5) % 7})`;
+      lines.push(<g key={`l${i}`} className="ink-drop"><path d={d} transform={`translate(0 ${sh})`} stroke="var(--sl-shadow)" strokeWidth={tw} strokeLinecap="round" />
+        <path d={d} stroke={col} strokeWidth={tw} strokeLinecap="round" style={{ transition: 'stroke 250ms ease' }} /></g>);
     }
   }
-  for (let k = 1; k < C; k++) grid.push(<path key={`gv${k}`} d={`M${pad + k * cell} ${pad}V${pad + R * cell}`} stroke="var(--sl-grid)" strokeWidth={1} />);
-  for (let k = 1; k < R; k++) grid.push(<path key={`gh${k}`} d={`M${pad} ${pad + k * cell}H${pad + C * cell}`} stroke="var(--sl-grid)" strokeWidth={1} />);
-  const rad = Math.max(8, cell * 0.21);
+  for (let k = 1; k < C; k++) grid.push(<path key={`gv${k}`} d={`M${pad + k * cell} ${pad}V${pad + R * cell}`} stroke="var(--sl-weave)" strokeWidth={1} />);
+  for (let k = 1; k < R; k++) grid.push(<path key={`gh${k}`} d={`M${pad} ${pad + k * cell}H${pad + C * cell}`} stroke="var(--sl-weave)" strokeWidth={1} />);
+  const rad = Math.min(pad - 3, Math.max(10, cell * 0.29));
   p.clues.forEach((n, k) => {
-    if (n < 0) return;
     const x = pad + (k % (C + 1)) * cell, y = pad + Math.floor(k / (C + 1)) * cell;
+    if (n < 0) { clues.push(<circle key={`n${k}`} cx={x} cy={y} r={Math.max(2.2, cell * 0.065)} fill="var(--sl-nail)" pointerEvents="none" />); return; }
     const { on, open } = touching(p, st.v, k);
     const over = on > n, done = !over && on === n && !open;
     clues.push(
-      <g key={`c${k}`} opacity={done ? 0.5 : 1} pointerEvents="none">
-        <circle cx={x} cy={y} r={rad} fill="var(--card)" stroke={over ? 'var(--error)' : 'var(--sl-dot)'} strokeWidth={1.6} />
-        <text x={x} y={y + 0.5} textAnchor="middle" dominantBaseline="central" fontSize={rad * 1.15} fontWeight={650} fill={over ? 'var(--error)' : 'var(--slant-ink)'} className="num">{n}</text>
+      <g key={`c${k}`} pointerEvents="none">
+        <circle cx={x} cy={y} r={rad} fill={over ? 'var(--sl-peg-over)' : done ? 'var(--sl-peg-done)' : 'var(--sl-peg)'} style={{ transition: 'fill 250ms ease' }} />
+        <text x={x} y={y + 0.5} textAnchor="middle" dominantBaseline="central" fontSize={rad * 1.27} fontWeight={700} fill={over ? '#fff' : done ? 'var(--sl-peg-done-ink)' : 'var(--sl-peg-ink)'} className="num">{n}</text>
       </g>,
     );
   });
 
   return (
-    <div className="pz-board" style={{ width: W, padding: 0 }}>
+    <div className="pz-board" style={{ width: W, padding: 0, background: 'var(--sl-linen)' }}>
       <svg ref={svg} className="pz-svg" data-grid={`${pad},${pad},${cell},${C},${R}`} width={W} height={H} viewBox={`0 0 ${W} ${H}`} onPointerDown={onDown} onPointerUp={onUp}
         onPointerCancel={() => { down.current = -1; }} role="group" aria-label={`${R} by ${C} slant puzzle`} style={{ touchAction: 'none', overflow: 'visible' }}>
-        <rect x={pad} y={pad} width={C * cell} height={R * cell} rx={cell * 0.12} fill="var(--card)" stroke="var(--sl-grid)" strokeWidth={1.4} />
+        <rect width={W} height={H} rx={cell * 0.24} fill="var(--sl-linen)" />
         {grid}{els}{lines}{clues}
       </svg>
     </div>
