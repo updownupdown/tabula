@@ -20,42 +20,35 @@ export const Boat = ({ x, y, s, wrong }: { x: number; y: number; s: number; wron
 
 type Lamp = 'open' | 'done' | 'over';
 
-/** A lighthouse tower on its rock, with its number in the lantern. */
+/** A lighthouse seen from above: the lamp, with its number, inside the gallery and its railing. */
 export const Tower = ({ x, y, s, n, state }: { x: number; y: number; s: number; n: number; state: Lamp }) => (
   <g pointerEvents="none">
-    <ellipse cx={x} cy={y + s * 0.36} rx={s * 0.3} ry={s * 0.09} fill="var(--lh-rock)" />
-    <path d={`M${x - s * 0.17} ${y + s * 0.37}L${x - s * 0.11} ${y - s * 0.06}H${x + s * 0.11}L${x + s * 0.17} ${y + s * 0.37}Z`} fill="var(--lh-tower)" />
-    <path d={`M${x - s * 0.155} ${y + s * 0.27}H${x + s * 0.155}L${x + s * 0.143} ${y + s * 0.18}H${x - s * 0.143}Z`} fill="var(--lh-stripe)" />
-    <path d={`M${x - s * 0.132} ${y + s * 0.09}H${x + s * 0.132}L${x + s * 0.124} ${y + s * 0.03}H${x - s * 0.124}Z`} fill="var(--lh-stripe)" />
-    <path d={`M${x - s * 0.18} ${y - s * 0.2}a${s * 0.18} ${s * 0.12} 0 0 1 ${s * 0.36} 0Z`} fill="var(--lh-cap)" transform={`translate(0 ${-s * 0.11})`} />
-    <circle cx={x} cy={y - s * 0.17} r={s * 0.2} fill={state === 'over' ? 'var(--error)' : state === 'done' ? 'var(--lh-lamp-lit)' : 'var(--lh-lamp)'} stroke="var(--lh-frame)" strokeWidth={Math.max(1.2, s * 0.03)} />
-    <text x={x} y={y - s * 0.165} textAnchor="middle" dominantBaseline="central" fontSize={s * 0.27} fontWeight={700} fill={state === 'over' ? '#fff' : 'var(--lh-num)'} className="num">{n}</text>
+    <circle cx={x} cy={y} r={s * 0.46} fill="var(--lh-gallery)" />
+    <circle cx={x} cy={y} r={s * 0.46} fill="none" stroke="var(--lh-rail)" strokeWidth={Math.max(1, s * 0.03)} strokeDasharray={`${s * 0.045} ${s * 0.062}`} />
+    <circle cx={x} cy={y} r={s * 0.365} fill={state === 'over' ? 'var(--lh-lamp-over)' : state === 'done' ? 'var(--lh-lamp-lit)' : 'var(--lh-lamp)'} style={{ transition: 'fill .3s' }} />
+    <text x={x} y={y + 1} textAnchor="middle" dominantBaseline="central" fontSize={s * 0.46} fontWeight={700} fill={state === 'over' ? 'var(--lh-num-over)' : state === 'done' ? 'var(--lh-num-lit)' : 'var(--lh-num)'} className="num">{n}</text>
   </g>
 );
 
-/** The warm light a lighthouse gives off once it sees all its boats. */
-const Glow = ({ x, y, s, id }: { x: number; y: number; s: number; id: string }) => {
-  const ly = y - s * 0.17;
-  return (
-    <g className="lh-glow" pointerEvents="none" style={{ transformOrigin: `${x}px ${ly}px` }}>
-      <path d={`M${x} ${ly - s * 0.1}L${x - s * 1.25} ${ly - s * 0.36}V${ly + s * 0.36}L${x} ${ly + s * 0.1}L${x + s * 1.25} ${ly + s * 0.36}V${ly - s * 0.36}Z`} fill={`url(#${id}b)`} />
-      <circle cx={x} cy={ly} r={s * 0.62} fill={`url(#${id}g)`} />
-    </g>
-  );
-};
+/** A lit lighthouse: a soft halo, and beams along its row and column. */
+const Glow = ({ x, y, s, id, W, H, pad }: { x: number; y: number; s: number; id: string; W: number; H: number; pad: number }) => (
+  <g className="lh-glow" pointerEvents="none" style={{ transformOrigin: `${x}px ${y}px` }}>
+    <rect x={pad} y={y - s * 0.24} width={W - pad * 2} height={s * 0.48} fill={`url(#${id}h)`} opacity={0.45} />
+    <rect x={x - s * 0.24} y={pad} width={s * 0.48} height={H - pad * 2} fill={`url(#${id}v)`} opacity={0.45} />
+    <circle cx={x} cy={y} r={s * 0.75} fill={`url(#${id}g)`} />
+  </g>
+);
 
 /** Gradients for the glow, keyed so a board and the rules demo can share a page. */
 const GlowDefs = ({ id }: { id: string }) => (
   <defs>
     <radialGradient id={`${id}g`}>
-      <stop offset="0" stopColor="var(--lh-glow)" stopOpacity="0.95" />
-      <stop offset="0.35" stopColor="var(--lh-glow)" stopOpacity="0.55" />
+      <stop offset="0" stopColor="var(--lh-glow)" stopOpacity="0.75" />
+      <stop offset="0.6" stopColor="var(--lh-glow)" stopOpacity="0.18" />
       <stop offset="1" stopColor="var(--lh-glow)" stopOpacity="0" />
     </radialGradient>
-    <radialGradient id={`${id}b`} cx="0.5" cy="0.5" r="0.5" gradientTransform="translate(0 0.2) scale(1 0.6)">
-      <stop offset="0" stopColor="var(--lh-glow)" stopOpacity="0.5" />
-      <stop offset="1" stopColor="var(--lh-glow)" stopOpacity="0" />
-    </radialGradient>
+    <linearGradient id={`${id}h`} x1="0" x2="1"><stop offset="0" stopColor="var(--lh-glow)" stopOpacity="0" /><stop offset="0.5" stopColor="var(--lh-glow)" stopOpacity="0.55" /><stop offset="1" stopColor="var(--lh-glow)" stopOpacity="0" /></linearGradient>
+    <linearGradient id={`${id}v`} x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor="var(--lh-glow)" stopOpacity="0" /><stop offset="0.5" stopColor="var(--lh-glow)" stopOpacity="0.55" /><stop offset="1" stopColor="var(--lh-glow)" stopOpacity="0" /></linearGradient>
   </defs>
 );
 
@@ -90,6 +83,7 @@ function Islands({ p, cell, pad, grow, fill }: { p: LH; cell: number; pad: numbe
     out.push(<rect key={`c${r}-${c}`} x={x - grow} y={y - grow} width={cell + grow * 2} height={cell + grow * 2} rx={cell * 0.3 + grow} fill={fill} />);
     if (land(r, c + 1)) out.push(<rect key={`h${r}-${c}`} x={x + cell / 2} y={y - grow} width={cell} height={cell + grow * 2} fill={fill} />);
     if (land(r + 1, c)) out.push(<rect key={`v${r}-${c}`} x={x - grow} y={y + cell / 2} width={cell + grow * 2} height={cell} fill={fill} />);
+    if (land(r, c + 1) && land(r + 1, c) && land(r + 1, c + 1)) out.push(<rect key={`q${r}-${c}`} x={x + cell / 2} y={y + cell / 2} width={cell} height={cell} fill={fill} />);
   }
   return <g pointerEvents="none">{out}</g>;
 }
@@ -167,7 +161,7 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<LH
     if (L >= 0) {
       const seen = p.cross.get(i)!.flat().filter((j) => st.v[j] === BOAT).length;
       const state: Lamp = seen > L ? 'over' : seen === L ? 'done' : 'open';
-      if (state === 'done') glow.push(<Glow key={`g${i}`} x={x + cell / 2} y={y + cell / 2} s={cell} id={gid} />);
+      if (state === 'done') glow.push(<Glow key={`g${i}`} x={x + cell / 2} y={y + cell / 2} s={cell} id={gid} W={W} H={H} pad={pad} />);
       top.push(<Tower key={`t${i}`} x={x + cell / 2} y={y + cell / 2} s={cell} n={L} state={state} />);
       if (marks.focus.has(i) || marks.hl.has(i)) top.push(ring(`f${i}`));
       continue;
@@ -180,7 +174,7 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<LH
       if (marks.focus.has(i) || marks.hl.has(i)) top.push(ring(`f${i}`));
       continue;
     }
-    sea.push(<rect key={i} x={x + 1} y={y + 1} width={cell - 2} height={cell - 2} rx={cell * 0.16} fill={v === WATER ? 'var(--lh-water)' : 'var(--lh-sea)'} />);
+    sea.push(<rect key={i} x={x + cell * 0.04} y={y + cell * 0.04} width={cell * 0.92} height={cell * 0.92} rx={cell * 0.18} fill={v === WATER ? 'var(--lh-water)' : 'var(--lh-sea)'} />);
     if (marks.focus.has(i) && !marks.hl.has(i)) sea.push(<rect key={`f${i}`} x={x + 2} y={y + 2} width={cell - 4} height={cell - 4} rx={cell * 0.14} fill="var(--accent)" fillOpacity={0.1} stroke="var(--accent)" strokeOpacity={0.5} strokeWidth={1.6} strokeDasharray="4 4" />);
     if (marks.hl.has(i)) top.push(ring(`h${i}`, true));
     if (v === BOAT) sea.push(<Boat key={`b${i}`} x={x + cell / 2} y={y + cell / 2} s={cell} wrong={wrong} />);
@@ -204,10 +198,10 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<LH
         <rect x={pad - 3} y={pad - 3} width={C * cell + 6} height={R * cell + 6} rx={cell * 0.24} fill="var(--lh-bed)" />
         <g clipPath={`url(#${gid}c)`}>
           {sea}
-          <Islands p={p} cell={cell} pad={pad} grow={2.5} fill="var(--lh-foam)" />
-          <Islands p={p} cell={cell} pad={pad} grow={0} fill="var(--lh-sand)" />
-          {land}
           {glow}
+          <Islands p={p} cell={cell} pad={pad} grow={-cell * 0.06} fill="var(--lh-sand)" />
+          <Islands p={p} cell={cell} pad={pad} grow={-cell * 0.23} fill="var(--lh-isle)" />
+          {land}
         </g>
         {top}
       </svg>

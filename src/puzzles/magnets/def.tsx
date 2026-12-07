@@ -1,4 +1,4 @@
-import type { ReactElement } from 'react';
+import { useId, type ReactElement } from 'react';
 import { BoardProps, cloneSt, PuzzleDef, St, press } from '../kit';
 import { lazyPack } from '../lazyPack';
 import { HowTo, Scene, Pair, std, Walls } from '../../app/HowTo';
@@ -31,6 +31,7 @@ function PoleMark({ x, y, s, pole, color }: { x: number; y: number; s: number; p
 }
 
 function Board({ p, st, commit, marks, width, readOnly }: BoardProps<Magnets>) {
+  const uid = `mg${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
   const R = p.rows, C = p.cols;
   const pad = 4;
   const cell = Math.min(50 * useBig(), (width - pad * 2) / (C + 1.5));
@@ -60,28 +61,44 @@ function Board({ p, st, commit, marks, width, readOnly }: BoardProps<Magnets>) {
     const A = xy(a), B = xy(b), across = b === a + 1;
     const x = A.x + 3, y = A.y + 3, w = B.x - A.x + cell - 6, h = B.y - A.y + cell - 6;
     const va = st.v[a], vb = st.v[b];
-    const half = (k: number, v: number, wrong: boolean) => {
-      const P = xy(k);
-      const fill = v === PLUS ? 'var(--mg-plus)' : v === MINUS ? 'var(--mg-minus)' : 'none';
-      return (
-        <g key={`h${k}`}>
-          {(v === PLUS || v === MINUS) && <rect className="shade-in" x={P.x + 5} y={P.y + 5} width={cell - 10} height={cell - 10} rx={cell * 0.16} fill={fill} />}
-          {(v === PLUS || v === MINUS) && <PoleMark x={P.x + cell / 2} y={P.y + cell / 2} s={cell * 0.62} pole={v} color={wrong ? 'var(--error)' : 'var(--mg-on)'} />}
-          {v === BLANK && <circle cx={P.x + cell / 2} cy={P.y + cell / 2} r={Math.max(2.4, cell * 0.06)} fill={wrong ? 'var(--error)' : 'var(--mg-dot)'} />}
-        </g>
+    const rx = cell * 0.2;
+    const isPole = (v: number) => v === PLUS || v === MINUS;
+    if (isPole(va) || isPole(vb)) {
+      // A magnet: deep red and navy halves with a soft inner rim and a hairline where they meet.
+      const halfEl = (k: number, v: number) => {
+        const P = xy(k), hx = Math.max(P.x, x), hy = Math.max(P.y, y), hw = Math.min(P.x + cell, x + w) - hx, hh = Math.min(P.y + cell, y + h) - hy;
+        const col = v === PLUS ? 'red' : 'blue', wrong = marks.wrong.has(k), ins = Math.max(2.5, cell * 0.06);
+        if (!isPole(v)) return <rect key={`h${k}`} x={hx} y={hy} width={hw} height={hh} fill="var(--mg-slot)" />;
+        return (
+          <g key={`h${k}`}>
+            <rect x={hx} y={hy} width={hw} height={hh} fill={`var(--mg-${col})`} />
+            <rect x={hx + ins} y={hy + ins} width={hw - 2 * ins} height={hh - 2 * ins} rx={cell * 0.12} fill={`var(--mg-${col}-hi)`} />
+            {isPole(v) && <PoleMark x={P.x + cell / 2} y={P.y + cell / 2} s={cell * 0.6} pole={v} color={wrong ? 'var(--error)' : 'var(--mg-on)'} />}
+          </g>
+        );
+      };
+      tiles.push(
+        <g key={`d${a}`} className="shade-in">
+          <rect x={x} y={y + 2} width={w} height={h} rx={rx} fill="rgba(0,0,0,0.16)" />
+          <clipPath id={`${uid}c${a}`}><rect x={x} y={y} width={w} height={h} rx={rx} /></clipPath>
+          <g clipPath={`url(#${uid}c${a})`}>
+            {halfEl(a, va)}{halfEl(b, vb)}
+            {across ? <rect x={A.x + cell - 0.75} y={y} width={1.5} height={h} fill="var(--mg-on)" opacity={0.55} /> : <rect x={x} y={A.y + cell - 0.75} width={w} height={1.5} fill="var(--mg-on)" opacity={0.55} />}
+          </g>
+        </g>,
       );
-    };
-    const isMagnet = (va === PLUS || va === MINUS) && (vb === PLUS || vb === MINUS);
-    tiles.push(
-      <g key={`d${a}`}>
-        <rect x={x} y={y} width={w} height={h} rx={cell * 0.2} fill={isMagnet ? 'var(--mg-body)' : 'var(--mg-tile)'} stroke="var(--mg-edge)" strokeWidth={1.6} />
-        {across
-          ? <line x1={A.x + cell} y1={y + 6} x2={A.x + cell} y2={y + h - 6} stroke="var(--mg-edge)" strokeOpacity={0.35} />
-          : <line x1={x + 6} y1={A.y + cell} x2={x + w - 6} y2={A.y + cell} stroke="var(--mg-edge)" strokeOpacity={0.35} />}
-        {half(a, va, marks.wrong.has(a))}
-        {half(b, vb, marks.wrong.has(b))}
-      </g>,
-    );
+    } else if (va === BLANK) {
+      const wrong = marks.wrong.has(a) || marks.wrong.has(b);
+      tiles.push(
+        <g key={`d${a}`}>
+          <rect x={x} y={y} width={w} height={h} rx={rx} fill="var(--mg-hatch-bg)" />
+          <rect x={x} y={y} width={w} height={h} rx={rx} fill={`url(#${uid}x)`} />
+          <rect x={x} y={y} width={w} height={h} rx={rx} fill="none" stroke={wrong ? 'var(--error)' : 'var(--mg-hatch)'} strokeWidth={wrong ? 2.5 : 1.2} />
+        </g>,
+      );
+    } else {
+      tiles.push(<rect key={`d${a}`} x={x} y={y} width={w} height={h} rx={rx} fill="var(--mg-slot)" />);
+    }
   }
   for (let i = 0; i < R * C; i++) {
     const { x, y } = xy(i);
@@ -99,16 +116,21 @@ function Board({ p, st, commit, marks, width, readOnly }: BoardProps<Magnets>) {
     const over = have > cl.want, done = !over && have === cl.want && !open;
     const x = cl.side === 'left' ? pad + edge / 2 : cl.side === 'right' ? ox + C * cell + edge / 2 : ox + cl.k * cell + cell / 2;
     const y = cl.side === 'top' ? pad + edge / 2 : cl.side === 'bottom' ? oy + R * cell + edge / 2 : oy + cl.k * cell + cell / 2;
-    clues.push(<text key={`${cl.side}${cl.k}`} x={x} y={y} textAnchor="middle" dominantBaseline="central" fontSize={fs} fontWeight={650} className="num"
-      fill={over ? 'var(--error)' : cl.pole === PLUS ? 'var(--mg-plus-ink)' : 'var(--mg-minus-ink)'} opacity={done ? 0.5 : 1} style={{ transition: 'opacity .25s' }}>{cl.want}</text>);
+    const ink = cl.pole === PLUS ? 'var(--mg-plus-ink)' : 'var(--mg-minus-ink)';
+    // Too many: the number turns white on a disc of its pole's colour.
+    if (over) clues.push(<circle key={`o${cl.side}${cl.k}`} cx={x} cy={y} r={fs * 0.68} fill={ink} />);
+    clues.push(<text key={`${cl.side}${cl.k}`} x={x} y={y + 0.5} textAnchor="middle" dominantBaseline="central" fontSize={over ? fs * 0.9 : fs} fontWeight={700} className="num"
+      fill={over ? 'var(--mg-on)' : ink} opacity={done ? 0.4 : 1} style={{ transition: 'opacity .25s' }}>{cl.want}</text>);
   }
   // Corner keys: + counts top and left, − counts bottom and right.
   clues.push(<PoleMark key="kp" x={pad + edge / 2} y={pad + edge / 2} s={edge * 0.7} pole={PLUS} color="var(--mg-plus-ink)" />);
   clues.push(<PoleMark key="km" x={ox + C * cell + edge / 2} y={oy + R * cell + edge / 2} s={edge * 0.7} pole={MINUS} color="var(--mg-minus-ink)" />);
 
   return (
-    <div className="pz-board" style={{ width: W, padding: 0 }}>
+    <div className="pz-board" style={{ width: W, padding: 0, background: 'var(--mg-bg)' }}>
       <svg className="pz-svg" width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="group" aria-label={`${R} by ${C} magnets puzzle`}>
+        <defs><pattern id={`${uid}x`} width={8} height={8} patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1={0} y1={0} x2={0} y2={8} stroke="var(--mg-hatch)" strokeWidth={2} /><line x1={0} y1={4} x2={8} y2={4} stroke="var(--mg-hatch)" strokeWidth={1.2} /></pattern></defs>
+        <rect width={W} height={H} rx={cell * 0.3} fill="var(--mg-bg)" />
         {tiles}<g pointerEvents="none">{clues}</g>{marksEl}
       </svg>
     </div>
