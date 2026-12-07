@@ -19,7 +19,7 @@ export interface LH extends LHData {
 }
 
 export const TECHNIQUES: Technique[] = [
-  { id: 'shore', name: 'Shore and dark', tier: 1, summary: 'Boats never touch a lighthouse, so the cells around one are water. A cell in no lighthouse’s row or column can’t hold a boat either.' },
+  { id: 'shore', name: 'Shore and dark', tier: 1, summary: 'Boats never touch a lighthouse, so the cells around one are rocks. A cell in no lighthouse’s row or column can’t hold a boat either.' },
   { id: 'touch', name: 'Room to moor', tier: 1, summary: 'Boats never touch, so every cell around a boat is water.' },
   { id: 'full', name: 'Count reached', tier: 1, summary: 'When a lighthouse already sees all its boats, the rest of its row and column is water. When it needs every cell it has left, they’re all boats.' },
   { id: 'spacing', name: 'Spacing', tier: 2, summary: 'Boats in a line need a gap between them, so a run of three free cells holds at most two. When a lighthouse needs as many boats as its lines can possibly hold, they have to go in the only spots that fit.' },
