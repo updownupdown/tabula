@@ -46,7 +46,7 @@ function erase(p: Galaxies, v: Uint8Array, i: number) {
   return true;
 }
 
-function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<Galaxies>) {
+function Board({ p, st, commit, preview, marks, width, readOnly, solved }: BoardProps<Galaxies>) {
   const N = p.size;
   const pad = 6;
   const cell = Math.min(52 * useBig(), (width - pad * 2) / N);
@@ -120,14 +120,26 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<Ga
       if (j < 0) continue;
       const a = st.v[i], b = st.v[j];
       if (a && b && a !== b) walls.push(<line key={`w${i}-${j}`} x1={x1} y1={y1} x2={x2} y2={y2} stroke="var(--gx-wall)" strokeWidth={Math.max(2.5, cell * 0.07)} strokeLinecap="round" />);
-      else if (!(a && a === b)) lines.push(<line key={`l${i}-${j}`} x1={x1} y1={y1} x2={x2} y2={y2} stroke="var(--line)" strokeWidth={1} />);
+      else if (!(a && a === b)) lines.push(<line key={`l${i}-${j}`} x1={x1} y1={y1} x2={x2} y2={y2} stroke="var(--gx-grid)" strokeWidth={1} />);
     }
+  }
+  // Faint background stars, the same every time for a given board.
+  const stars: ReactElement[] = [];
+  for (let i = 0; i < N * N; i++) {
+    const h = (i * 2654435761) >>> 0;
+    if (h % 3 === 0) continue;
+    const x = pad + (i % N) * cell + ((h >>> 4) % 80 + 10) / 100 * cell, y = pad + Math.floor(i / N) * cell + ((h >>> 11) % 80 + 10) / 100 * cell;
+    stars.push(<circle key={`s${i}`} cx={x} cy={y} r={Math.max(0.6, cell * (0.012 + ((h >>> 17) % 3) * 0.008))} fill="var(--gx-star)" className={solved && h % 5 === 0 ? 'gx-twinkle' : undefined} style={solved ? { animationDelay: `${(h >>> 7) % 900}ms` } : undefined} />);
   }
   const dots = p.dots.map(([Y, X], d) => {
     const on = sel === d && !readOnly;
+    const cx = pad + (X * cell) / 2, cy = pad + (Y * cell) / 2;
     return (
-      <circle key={`d${d}`} cx={pad + (X * cell) / 2} cy={pad + (Y * cell) / 2} r={cell * (on ? 0.2 : 0.15)} fill={on ? 'var(--galaxies)' : 'var(--gx-dot)'}
-        stroke={on ? 'var(--card)' : 'var(--gx-wall)'} strokeWidth={on ? 3 : 2} style={{ transition: 'r .15s' }} />
+      <g key={`d${d}${solved ? 's' : ''}`} className={`th-piece${solved ? ' gx-flare' : ''}`} style={solved ? { animationDelay: `${(X + Y) * 40}ms` } : undefined}>
+        <circle cx={cx} cy={cy} r={cell * (on ? 0.42 : 0.32)} fill="url(#gx-glow)" style={{ transition: 'r .15s' }} />
+        <path d={`M${cx - cell * 0.2} ${cy}H${cx + cell * 0.2}M${cx} ${cy - cell * 0.2}V${cy + cell * 0.2}`} stroke="var(--gx-dot)" strokeOpacity={0.55} strokeWidth={Math.max(1, cell * 0.025)} strokeLinecap="round" />
+        <circle cx={cx} cy={cy} r={cell * (on ? 0.15 : 0.11)} fill={on ? 'var(--gx-dot-on)' : 'var(--gx-dot)'} style={{ transition: 'r .15s' }} />
+      </g>
     );
   });
 
@@ -135,7 +147,9 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<Ga
     <div className="pz-board" style={{ width: W, padding: 0 }}>
       <svg ref={svg} className="pz-svg" width={W} height={W} viewBox={`0 0 ${W} ${W}`} onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp}
         onPointerCancel={() => { drag.current = null; preview(null); }} role="group" aria-label={`${N} by ${N} galaxies puzzle`} style={{ touchAction: 'none' }}>
+        <defs><radialGradient id="gx-glow"><stop offset="0" stopColor="var(--gx-dot)" stopOpacity={0.75} /><stop offset="0.45" stopColor="var(--gx-halo)" stopOpacity={0.35} /><stop offset="1" stopColor="var(--gx-halo)" stopOpacity={0} /></radialGradient></defs>
         {els}
+        <g pointerEvents="none">{stars}</g>
         {lines}{walls}
         <rect x={pad} y={pad} width={N * cell} height={N * cell} rx={3} fill="none" stroke="var(--gx-wall)" strokeWidth={Math.max(2.5, cell * 0.07)} />
         {over}

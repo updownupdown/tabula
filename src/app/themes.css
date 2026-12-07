@@ -73,3 +73,31 @@
 .lt-glow { animation: lt-glow 900ms ease-in-out both; }
 @keyframes lt-glow { 40% { transform: scale(1.18); filter: brightness(1.15); } }
 @media (prefers-reduced-motion: reduce) { .lt-on, .lt-glow { animation: none !important; } }
+
+/* Galaxies: a night sky; each galaxy a soft nebula, each centre a star */
+:root {
+  --gx-cell: #1f2347; --gx-grid: rgba(255, 255, 255, 0.07); --gx-wall: #d8d1f3; --gx-dot: #ffffff; --gx-dot-on: #ffd86b; --gx-halo: #b9b2ff; --gx-star: rgba(255, 255, 255, 0.55); --gx-shade: rgba(0, 0, 0, 0.35);
+  --gx-1: #4d3d86; --gx-2: #275e5a; --gx-3: #7a4a45; --gx-4: #2f4f8c; --gx-5: #6d5f2c; --gx-6: #74385f;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme='light']) { --gx-cell: #171a36; --gx-grid: rgba(255, 255, 255, 0.06); --gx-wall: #cfc7ee; --gx-dot: #ffffff; --gx-shade: rgba(0, 0, 0, 0.4); --gx-1: #3f3270; --gx-2: #214f4b; --gx-3: #653d39; --gx-4: #284376; --gx-5: #5a4f25; --gx-6: #612f4f; } }
+:root[data-theme='dark'] { --gx-cell: #171a36; --gx-grid: rgba(255, 255, 255, 0.06); --gx-wall: #cfc7ee; --gx-dot: #ffffff; --gx-shade: rgba(0, 0, 0, 0.4); --gx-1: #3f3270; --gx-2: #214f4b; --gx-3: #653d39; --gx-4: #284376; --gx-5: #5a4f25; --gx-6: #612f4f; }
+.gx-twinkle { animation: gx-twinkle 1200ms ease-in-out 2 both; transform-box: fill-box; transform-origin: center; }
+@keyframes gx-twinkle { 50% { transform: scale(2.4); opacity: 1; } }
+.gx-flare { animation: gx-flare 900ms ease-in-out both; }
+@keyframes gx-flare { 40% { transform: scale(1.35) rotate(45deg); } }
+@media (prefers-reduced-motion: reduce) { .gx-twinkle, .gx-flare { animation: none !important; } }
+
+/* Pearls: a necklace on a velvet tray */
+:root { --pe-velvet: #e3d6ea; --pe-velvet-hi: #f1e9f4; --pe-tile: rgba(255, 255, 255, 0.38); --pe-dot: #b9a6c4; --pe-line: #b98d38; --pe-link: #f3dc96; --pe-shadow: rgba(70, 40, 80, 0.22);
+  --pe-nacre: #f1e3ec; --pe-white-rim: #cdbfd8; --pe-black-hi: #786a83; --pe-black-rim: #0f0c12; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme='light']) { --pe-velvet: #1f1726; --pe-velvet-hi: #2c2134; --pe-tile: rgba(255, 255, 255, 0.04); --pe-dot: #4f4258; --pe-line: #c49a45; --pe-link: #f0d78e; --pe-nacre: #e3d4df; --pe-white-rim: #a597b0; --pe-black-hi: #5d5066; --pe-black-rim: #050406; } }
+:root[data-theme='dark'] { --pe-velvet: #1f1726; --pe-velvet-hi: #2c2134; --pe-tile: rgba(255, 255, 255, 0.04); --pe-dot: #4f4258; --pe-line: #c49a45; --pe-link: #f0d78e; --pe-nacre: #e3d4df; --pe-white-rim: #a597b0; --pe-black-hi: #5d5066; --pe-black-rim: #050406; }
+.pe-links { animation: fade 400ms ease-out both; }
+
+/* Dominoes: ivory tiles with pips and a brass pin, on a green baize table */
+:root { --dm-felt: #2f6a52; --dm-cell: #3a7a60; --dm-num: #f4efe1; --dm-tile: #f3ecdc; --dm-tile-hi: #fffdf6; --dm-side: #cdbf9e; --dm-rim: #bfae8a; --dm-pip: #26231f; --dm-brass: #c3953e; --dm-wall: #f1d98c; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme='light']) { --dm-felt: #183a2d; --dm-cell: #21493a; --dm-num: #e7e1d2; --dm-tile: #e6dcc6; --dm-tile-hi: #f6efe0; --dm-side: #9a8c6c; --dm-rim: #a8987a; --dm-pip: #1d1b18; --dm-brass: #c3953e; --dm-wall: #e3c977; } }
+:root[data-theme='dark'] { --dm-felt: #183a2d; --dm-cell: #21493a; --dm-num: #e7e1d2; --dm-tile: #e6dcc6; --dm-tile-hi: #f6efe0; --dm-side: #9a8c6c; --dm-rim: #a8987a; --dm-pip: #1d1b18; --dm-brass: #c3953e; --dm-wall: #e3c977; }
+.dm-drop { animation: dm-drop 260ms cubic-bezier(.3, 1.3, .5, 1) both; }
+@keyframes dm-drop { from { transform: translateY(-8%) scale(1.06); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .dm-drop { animation: none !important; } }
