@@ -1,4 +1,4 @@
-import { useMemo, useRef } from 'react';
+import { useId, useMemo, useRef } from 'react';
 import { BoardProps, PuzzleDef } from '../kit';
 import { useMarkGesture } from '../marks';
 import { lazyPack } from '../lazyPack';
@@ -20,32 +20,12 @@ export function starPath(cx: number, cy: number, R: number) {
   return d + 'Z';
 }
 
-/** Give neighbouring regions different tints (greedy colouring, 6 tints). */
-function tints(p: Stars): number[] {
-  const N = p.size;
-  const adj: Set<number>[] = Array.from({ length: N }, () => new Set());
-  for (let i = 0; i < N * N; i++) {
-    const r = Math.floor(i / N), c = i % N;
-    if (c + 1 < N && p.region[i] !== p.region[i + 1]) { adj[p.region[i]].add(p.region[i + 1]); adj[p.region[i + 1]].add(p.region[i]); }
-    if (r + 1 < N && p.region[i] !== p.region[i + N]) { adj[p.region[i]].add(p.region[i + N]); adj[p.region[i + N]].add(p.region[i]); }
-  }
-  const col = new Array(N).fill(-1);
-  for (let g = 0; g < N; g++) {
-    const used = new Set([...adj[g]].map((h) => col[h]));
-    let k = (g * 5) % 6;
-    while (used.has(k)) k = (k + 1) % 6;
-    col[g] = k;
-  }
-  return col;
-}
-
 function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<Stars>) {
   const N = p.size;
   const pad = 8;
   const cell = Math.min(54 * useBig(), (width - pad * 2) / N);
   const W = N * cell + pad * 2;
   const svg = useRef<SVGSVGElement>(null);
-  const tint = useMemo(() => tints(p), [p]);
 
   const cellAt = (e: React.PointerEvent) => {
     const r = svg.current!.getBoundingClientRect();
@@ -55,34 +35,74 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<St
   };
   const gesture = useMarkGesture({ st, commit, preview, readOnly, cellAt, editable: () => true, thing: STAR, out: DOT });
 
+  const uid = `st${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
+  // A star clashes when its row, column or region holds too many, or it touches another star.
+  const clash = useMemo(() => {
+    const out = new Set<number>(), rows = new Map<number, number[]>(), cols = new Map<number, number[]>(), regs = new Map<number, number[]>();
+    const add = (m: Map<number, number[]>, k: number, i: number) => { const a = m.get(k) ?? []; a.push(i); m.set(k, a); };
+    for (let i = 0; i < N * N; i++) if (st.v[i] === STAR) {
+      add(rows, Math.floor(i / N), i); add(cols, i % N, i); add(regs, p.region[i], i);
+      const r = Math.floor(i / N), c = i % N;
+      for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) {
+        const rr = r + dr, cc = c + dc;
+        if ((dr || dc) && rr >= 0 && cc >= 0 && rr < N && cc < N && st.v[rr * N + cc] === STAR) out.add(i);
+      }
+    }
+    for (const m of [rows, cols, regs]) for (const a of m.values()) if (a.length > p.k) a.forEach((i) => out.add(i));
+    return out;
+  }, [st, p, N]);
+  // Faint stardust, placed the same way every time.
+  const dust = useMemo(() => {
+    const out: [number, number, number, number][] = [];
+    let h = N * 7919;
+    const rnd = () => { h = (h * 1103515245 + 12345) & 0x7fffffff; return h / 0x7fffffff; };
+    for (let k = 0; k < N * N * 2; k++) out.push([rnd(), rnd(), 0.5 + rnd() * 0.6, 0.2 + rnd() * 0.4]);
+    return out;
+  }, [N]);
+
   const els = [];
   const lines = [];
+  els.push(<rect key="sky" x={pad} y={pad} width={N * cell} height={N * cell} fill="var(--st-cell)" />);
+  dust.forEach(([dx, dy, r, o], k) => els.push(<circle key={`u${k}`} cx={pad + dx * N * cell} cy={pad + dy * N * cell} r={r} fill="var(--st-dust)" opacity={o} />));
   for (let i = 0; i < N * N; i++) {
     const c = i % N, r = Math.floor(i / N);
     const x = pad + c * cell, y = pad + r * cell;
-    els.push(<rect key={`t${i}`} x={x} y={y} width={cell} height={cell} fill={`var(--stars-r${tint[p.region[i]]})`} />);
-    if (marks.focus.has(i) && !marks.hl.has(i)) els.push(<rect key={`f${i}`} x={x + 3} y={y + 3} width={cell - 6} height={cell - 6} rx={6} fill="var(--accent)" fillOpacity={0.12} />);
+    if (marks.focus.has(i) && !marks.hl.has(i)) els.push(<rect key={`f${i}`} x={x + 3} y={y + 3} width={cell - 6} height={cell - 6} rx={6} fill="var(--accent)" fillOpacity={0.25} />);
     const v = st.v[i];
-    if (v === STAR) els.push(<path key={`s${i}`} d={starPath(x + cell / 2, y + cell / 2 + cell * 0.02, cell * 0.36)} fill={marks.wrong.has(i) ? 'var(--error)' : 'var(--stars-star)'} stroke={marks.wrong.has(i) ? 'var(--error)' : 'var(--stars-star-edge)'} strokeWidth={1.2} strokeLinejoin="round" className="star-pop" />);
-    if (v === DOT) els.push(<circle key={`d${i}`} cx={x + cell / 2} cy={y + cell / 2} r={Math.max(2.4, cell * 0.07)} fill="var(--stars-dot)" />);
+    if (v === STAR) {
+      const bad = marks.wrong.has(i) || clash.has(i), cx = x + cell / 2, cy = y + cell / 2;
+      els.push(
+        <g key={`s${i}`} className="star-pop">
+          <circle cx={cx} cy={cy} r={cell * 0.46} fill={`url(#${uid}${bad ? 'e' : 'g'})`} />
+          <path d={starPath(cx, cy + cell * 0.02, cell * 0.3)} fill={bad ? 'var(--st-clash)' : 'var(--st-star)'} />
+          <path d={starPath(cx, cy + cell * 0.02, cell * 0.13)} fill="var(--st-core)" opacity={0.9} />
+        </g>,
+      );
+    }
+    if (v === DOT) { const d = Math.max(3, cell * 0.075); els.push(<path key={`d${i}`} d={`M${x + cell / 2 - d} ${y + cell / 2}h${2 * d}M${x + cell / 2} ${y + cell / 2 - d}v${2 * d}`} stroke="var(--st-no)" strokeWidth={1.8} strokeLinecap="round" />); }
     if (marks.hl.has(i)) els.push(<rect key={`h${i}`} className="hl" x={x + 2.5} y={y + 2.5} width={cell - 5} height={cell - 5} rx={6} fill="none" stroke="var(--accent)" strokeWidth={3} />);
-    // Thin grid lines inside a region, thick ones between regions.
+    // A faint chart grid inside a region, pale-blue lines between regions.
     if (c + 1 < N) {
       const thick = p.region[i] !== p.region[i + 1];
-      lines.push(<path key={`v${i}`} d={`M${x + cell} ${y}V${y + cell}`} stroke={thick ? 'var(--stars-wall)' : 'var(--stars-grid)'} strokeWidth={thick ? 2.6 : 1} strokeLinecap="round" />);
+      lines.push(<path key={`v${i}`} d={`M${x + cell} ${y}V${y + cell}`} stroke={thick ? 'var(--st-edge)' : 'var(--st-grid)'} strokeWidth={thick ? 2.4 : 1} strokeLinecap="round" />);
     }
     if (r + 1 < N) {
       const thick = p.region[i] !== p.region[i + N];
-      lines.push(<path key={`h${i}`} d={`M${x} ${y + cell}H${x + cell}`} stroke={thick ? 'var(--stars-wall)' : 'var(--stars-grid)'} strokeWidth={thick ? 2.6 : 1} strokeLinecap="round" />);
+      lines.push(<path key={`h${i}`} d={`M${x} ${y + cell}H${x + cell}`} stroke={thick ? 'var(--st-edge)' : 'var(--st-grid)'} strokeWidth={thick ? 2.4 : 1} strokeLinecap="round" />);
     }
   }
 
   return (
-    <div className="pz-board" style={{ width: W, padding: 0 }}>
+    <div className="pz-board" style={{ width: W, padding: 0, background: 'var(--st-sky)' }}>
       <svg ref={svg} className="pz-svg" width={W} height={W} viewBox={`0 0 ${W} ${W}`} {...gesture} role="group" aria-label={`${N} by ${N} star puzzle, ${p.k} per line`} style={{ touchAction: 'none' }}>
-        <defs><clipPath id="stars-clip"><rect x={pad} y={pad} width={N * cell} height={N * cell} rx={cell * 0.16} /></clipPath></defs>
-        <g clipPath="url(#stars-clip)">{els}{lines}</g>
-        <rect x={pad} y={pad} width={N * cell} height={N * cell} rx={cell * 0.16} fill="none" stroke="var(--stars-wall)" strokeWidth={2.6} />
+        <defs>
+          <clipPath id={`${uid}c`}><rect x={pad} y={pad} width={N * cell} height={N * cell} rx={cell * 0.16} /></clipPath>
+          <radialGradient id={`${uid}g`}><stop offset="0" stopColor="var(--st-glow)" stopOpacity="0.7" /><stop offset="1" stopColor="var(--st-glow)" stopOpacity="0" /></radialGradient>
+          <radialGradient id={`${uid}e`}><stop offset="0" stopColor="var(--st-clash)" stopOpacity="0.6" /><stop offset="1" stopColor="var(--st-clash)" stopOpacity="0" /></radialGradient>
+        </defs>
+        <rect width={W} height={W} fill="var(--st-sky)" />
+        <g clipPath={`url(#${uid}c)`}>{els}{lines}</g>
+        <rect x={pad} y={pad} width={N * cell} height={N * cell} rx={cell * 0.16} fill="none" stroke="var(--st-edge)" strokeWidth={2.4} />
       </svg>
     </div>
   );

@@ -5,6 +5,7 @@ import { lazyPack } from '../lazyPack';
 import { HowTo, Scene, Pair, std, Walls, SHADE_CONTROLS } from '../../app/HowTo';
 import { deductions, load, pieceIn, SHADED, Tetro, TetroData, TECHNIQUES, WHITE } from './engine';
 import { useBig } from '../../app/layout';
+import { blobCell } from '../theme';
 
 const pack = lazyPack<TetroData>('tetro', () => import('../../packs/tetro.json'));
 
@@ -76,38 +77,45 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<Te
     commit(next, cur.val === SHADED ? 'place' : 'soft');
   };
 
-  const els = [];
-  const lines = [];
+  const els = [], blocks = [], lines = [];
+  // Shaded cells in one region join into one painted wooden block.
+  const sh = (i: number, r: number, c: number) => r >= 0 && c >= 0 && r < R && c < C && st.v[r * C + c] === SHADED && p.region[r * C + c] === p.region[i];
+  const gi = Math.max(2, cell * 0.06), rad = cell * 0.17;
   for (let i = 0; i < R * C; i++) {
     const c = i % C, r = Math.floor(i / C);
     const x = pad + c * cell, y = pad + r * cell;
     const v = st.v[i];
-    els.push(<rect key={`t${i}`} x={x} y={y} width={cell} height={cell} fill="var(--card)" />);
+    els.push(<rect key={`t${i}`} x={x + 1.5} y={y + 1.5} width={cell - 3} height={cell - 3} rx={cell * 0.12} fill="var(--tt-cell)" />);
     if (v === SHADED) {
       const wrong = marks.wrong.has(i) || over.has(i);
       const fill = wrong ? 'var(--error)' : shapeOf[i] >= 0 ? SHAPE_FILL[shapeOf[i]] : 'var(--tt-shade)';
-      els.push(<rect key={`s${i}`} x={x + 2} y={y + 2} width={cell - 4} height={cell - 4} rx={cell * 0.16} fill={fill} className="shade-in" style={{ transition: 'fill 250ms ease' }} />);
+      const d = blobCell(x, y, cell, { l: sh(i, r, c - 1), r: sh(i, r, c + 1), t: sh(i, r - 1, c), b: sh(i, r + 1, c) },
+        { tl: sh(i, r - 1, c - 1), tr: sh(i, r - 1, c + 1), br: sh(i, r + 1, c + 1), bl: sh(i, r + 1, c - 1) }, gi, rad);
+      blocks.push(
+        <g key={`s${i}`} className="shade-in">
+          <path d={d} fill="rgba(40,25,10,0.22)" transform={`translate(0 ${Math.max(1.5, cell * 0.045)})`} />
+          <path d={d} fill={fill} style={{ transition: 'fill 250ms ease' }} />
+          <clipPath id={`ttc${i}`}><path d={d} /></clipPath>
+          <g clipPath={`url(#ttc${i})`} stroke="var(--tt-grain)" strokeWidth={1} fill="none">
+            {[0.2, 0.42, 0.63, 0.84].map((f, k) => <path key={k} d={`M${x - 1} ${y + cell * f}q${cell * 0.25} ${(((r * 7 + k * 3) % 5) - 2) * 0.6} ${cell * 0.5} 0t${cell * 0.5 + 2} 0`} />)}
+          </g>
+        </g>,
+      );
     }
-    if (v === WHITE) els.push(<circle key={`d${i}`} cx={x + cell / 2} cy={y + cell / 2} r={Math.max(2.4, cell * 0.07)} fill={marks.wrong.has(i) ? 'var(--error)' : 'var(--tt-dot)'} />);
-    if (marks.focus.has(i) && !marks.hl.has(i)) els.push(<rect key={`f${i}`} x={x + 3} y={y + 3} width={cell - 6} height={cell - 6} rx={6} fill="var(--accent)" fillOpacity={0.14} />);
-    if (marks.hl.has(i)) els.push(<rect key={`h${i}`} className="hl" x={x + 2.5} y={y + 2.5} width={cell - 5} height={cell - 5} rx={6} fill="none" stroke="var(--accent)" strokeWidth={3} />);
-    if (c + 1 < C) {
-      const thick = p.region[i] !== p.region[i + 1];
-      lines.push(<path key={`v${i}`} d={`M${x + cell} ${y}V${y + cell}`} stroke={thick ? 'var(--tt-wall)' : 'var(--tt-grid)'} strokeWidth={thick ? 2.6 : 1} strokeLinecap="round" />);
-    }
-    if (r + 1 < R) {
-      const thick = p.region[i] !== p.region[i + C];
-      lines.push(<path key={`h${i}`} d={`M${x} ${y + cell}H${x + cell}`} stroke={thick ? 'var(--tt-wall)' : 'var(--tt-grid)'} strokeWidth={thick ? 2.6 : 1} strokeLinecap="round" />);
-    }
+    if (v === WHITE) { const k = Math.max(3.5, cell * 0.08); els.push(<path key={`d${i}`} d={`M${x + cell / 2 - k} ${y + cell / 2 - k}l${2 * k} ${2 * k}M${x + cell / 2 + k} ${y + cell / 2 - k}l${-2 * k} ${2 * k}`} stroke={marks.wrong.has(i) ? 'var(--error)' : 'var(--tt-x)'} strokeWidth={2} strokeLinecap="round" />); }
+    if (marks.focus.has(i) && !marks.hl.has(i)) blocks.push(<rect key={`f${i}`} x={x + 3} y={y + 3} width={cell - 6} height={cell - 6} rx={6} fill="var(--accent)" fillOpacity={0.14} />);
+    if (marks.hl.has(i)) blocks.push(<rect key={`h${i}`} className="hl" x={x + 2.5} y={y + 2.5} width={cell - 5} height={cell - 5} rx={6} fill="none" stroke="var(--accent)" strokeWidth={3} />);
+    if (c + 1 < C && p.region[i] !== p.region[i + 1]) lines.push(<path key={`v${i}`} d={`M${x + cell} ${y}V${y + cell}`} stroke="var(--tt-wall)" strokeWidth={3} strokeLinecap="round" />);
+    if (r + 1 < R && p.region[i] !== p.region[i + C]) lines.push(<path key={`h${i}`} d={`M${x} ${y + cell}H${x + cell}`} stroke="var(--tt-wall)" strokeWidth={3} strokeLinecap="round" />);
   }
 
   return (
-    <div className="pz-board" style={{ width: W, padding: 0 }}>
+    <div className="pz-board" style={{ width: W, padding: 0, background: 'var(--tt-board)' }}>
       <svg ref={svg} className="pz-svg" width={W} height={H} viewBox={`0 0 ${W} ${H}`} onPointerDown={down} onPointerMove={move} onPointerUp={up}
         onPointerCancel={() => { if (g.current) clearTimeout(g.current.timer); g.current = null; preview(null); }} role="group" aria-label={`${R} by ${C} tetromino puzzle`} style={{ touchAction: 'none' }}>
-        <defs><clipPath id="tt-clip"><rect x={pad} y={pad} width={C * cell} height={R * cell} rx={cell * 0.16} /></clipPath></defs>
-        <g clipPath="url(#tt-clip)">{els}{lines}</g>
-        <rect x={pad} y={pad} width={C * cell} height={R * cell} rx={cell * 0.16} fill="none" stroke="var(--tt-wall)" strokeWidth={2.6} />
+        <rect width={W} height={H} rx={cell * 0.3} fill="var(--tt-board)" />
+        {els}{lines}{blocks}
+        <rect x={pad} y={pad} width={C * cell} height={R * cell} rx={cell * 0.12} fill="none" stroke="var(--tt-wall)" strokeWidth={3} />
       </svg>
     </div>
   );
