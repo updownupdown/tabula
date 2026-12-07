@@ -147,3 +147,29 @@
 :root { --sp-board: #d9a96a; --sp-board-edge: #8d5f2c; --sp-board-done: #e8dccb; --sp-grain: rgba(120, 75, 30, 0.35); --sp-trail: #9c7a4e; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme='light']) { --sp-board: #b8864a; --sp-board-edge: #5e3d1a; --sp-board-done: #3f3a33; --sp-grain: rgba(60, 35, 10, 0.45); --sp-trail: #c7a172; } }
 :root[data-theme='dark'] { --sp-board: #b8864a; --sp-board-edge: #5e3d1a; --sp-board-done: #3f3a33; --sp-grain: rgba(60, 35, 10, 0.45); --sp-trail: #c7a172; }
+
+/* Tracks: a train runs the finished line */
+:root { --tr-engine: #b8463a; --tr-cab: #6b2a22; --tr-car: #2f6a8f; --tr-window: #f3e7c4; --tr-train-edge: #2b2522; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme='light']) { --tr-engine: #d05a4c; --tr-cab: #7a3328; --tr-car: #4a8db8; --tr-window: #f3e7c4; --tr-train-edge: #0f0d0c; } }
+:root[data-theme='dark'] { --tr-engine: #d05a4c; --tr-cab: #7a3328; --tr-car: #4a8db8; --tr-window: #f3e7c4; --tr-train-edge: #0f0d0c; }
+
+/* Loop: a wooden fence with posts; the finished field becomes a pasture with sheep */
+:root { --loop-line: #9b6a3c; --loop-rail: #d2a874; --loop-post: #6c4524; --loop-pasture: #cfe3b5; --loop-wool: #fbf8f1; --loop-sheep-face: #3b3430; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme='light']) { --loop-line: #b07c4a; --loop-rail: #d7ae7c; --loop-post: #4a2f18; --loop-pasture: #2c3d25; --loop-wool: #ece7dc; --loop-sheep-face: #1a1715; } }
+:root[data-theme='dark'] { --loop-line: #b07c4a; --loop-rail: #d7ae7c; --loop-post: #4a2f18; --loop-pasture: #2c3d25; --loop-wool: #ece7dc; --loop-sheep-face: #1a1715; }
+:root { --loop-wool-edge: rgba(90, 80, 70, 0.35); }
+.loop-pasture { animation: loopfill 700ms ease both; }
+@media (prefers-reduced-motion: reduce) { .loop-pasture { animation: none; } }
+
+/* Ripples: a digit sends out rings as far as its rule reaches */
+:root { --rp-ring: rgba(47, 128, 160, 0.5); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme='light']) { --rp-ring: rgba(120, 190, 220, 0.45); } }
+:root[data-theme='dark'] { --rp-ring: rgba(120, 190, 220, 0.45); }
+.rp-ring { animation: rp-ring 900ms ease-out both; transform-box: fill-box; transform-origin: center; opacity: 0; }
+@keyframes rp-ring { 0% { transform: scale(0.15); opacity: 0.8; } 100% { transform: scale(1); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .rp-ring { display: none; } }
+
+/* Hex: a honeycomb of maple tiles set in a walnut board */
+:root { --hex-board: #7a5434; --hex-cell: #e4c99c; --hex-gap: #6a482b; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme='light']) { --hex-board: #3a2818; --hex-cell: #7b6244; --hex-gap: #2f2013; } }
+:root[data-theme='dark'] { --hex-board: #3a2818; --hex-cell: #7b6244; --hex-gap: #2f2013; }
