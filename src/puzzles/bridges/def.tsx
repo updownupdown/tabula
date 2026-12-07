@@ -4,17 +4,20 @@ import { BoardProps, cloneSt, PuzzleDef, press } from '../kit';
 import { lazyPack } from '../lazyPack';
 import { Bridges, BridgesData, deductions, load, TECHNIQUES } from './engine';
 import { useBig } from '../../app/layout';
+import { Island, Plank, wave } from './pieces';
 
 const pack = lazyPack<BridgesData>('bridges', () => import('../../packs/bridges.json'));
 
-function Board({ p, st, commit, marks, width, readOnly }: BoardProps<Bridges>) {
+function Board({ p, st, commit, marks, width, readOnly, solved }: BoardProps<Bridges>) {
   const { rows, cols } = p;
-  const pad = 6;
-  const cell = Math.min(46 * useBig(), (width - pad * 2) / cols);
+  const cell = Math.min(46 * useBig(), (width - 12) / (cols + 0.3));
+  const pad = cell * 0.15;
   const W = cols * cell + pad * 2, H = rows * cell + pad * 2;
   const cx = (c: number) => pad + (c + 0.5) * cell, cy = (r: number) => pad + (r + 0.5) * cell;
   const svg = useRef<SVGSVGElement>(null);
   const down = useRef<{ x: number; y: number; island: number | null } | null>(null);
+  /** The island the last bridge was dragged from, so it can be built outward from there. */
+  const from = useRef<{ j: number; k: number } | null>(null);
 
   const sums = p.isl.map((_, k) => p.at[k].reduce((a, j) => a + st.v[j], 0));
 
@@ -58,10 +61,11 @@ function Board({ p, st, commit, marks, width, readOnly }: BoardProps<Bridges>) {
         const o = p.isl[ed.a === d.island ? ed.b : ed.a];
         return horiz ? Math.sign(o.c - s.c) === Math.sign(dx) : Math.sign(o.r - s.r) === Math.sign(dy);
       });
-      if (j !== undefined) cycle(j);
+      if (j !== undefined) { from.current = { j, k: d.island }; cycle(j); }
       return;
     }
     if (d.island !== null) return;
+    from.current = null;
     // A tap on the water between two islands.
     const c = Math.floor((x - pad) / cell), r = Math.floor((y - pad) / cell);
     const cellIdx = r * cols + c;
@@ -74,6 +78,25 @@ function Board({ p, st, commit, marks, width, readOnly }: BoardProps<Bridges>) {
     cycle(hits.find((j) => p.edges[j].horiz === (oy < ox)) ?? hits[0]);
   };
 
+  // Remember which bridges just went up (to build them across) and which islands just filled.
+  const prev = useRef<{ v: Uint8Array; done: boolean[] } | null>(null);
+  const tick = useRef<{ edge: number[]; isl: number[]; ripple: number[] }>({ edge: [], isl: [], ripple: [] });
+  const doneNow = p.isl.map((s, k) => sums[k] === s.n);
+  if (prev.current && prev.current.v !== st.v) {
+    const t = tick.current;
+    for (let j = 0; j < p.edges.length; j++) {
+      if (st.v[j] > prev.current.v[j]) {
+        t.edge[j] = (t.edge[j] ?? 0) + 1;
+        const to = from.current?.j === j ? (p.edges[j].a === from.current.k ? p.edges[j].b : p.edges[j].a) : null;
+        for (const k of to === null ? [p.edges[j].a, p.edges[j].b] : [to]) t.ripple[k] = (t.ripple[k] ?? 0) + 1;
+      }
+    }
+    doneNow.forEach((d, k) => { if (d && !prev.current!.done[k]) t.isl[k] = (t.isl[k] ?? 0) + 1; });
+  }
+  const fresh = prev.current !== null;
+  if (!prev.current || prev.current.v !== st.v) prev.current = { v: st.v, done: doneNow };
+  const R = cell * 0.36;
+
   const lines = [];
   for (let j = 0; j < p.edges.length; j++) {
     const e = p.edges[j];
@@ -81,35 +104,50 @@ function Board({ p, st, commit, marks, width, readOnly }: BoardProps<Bridges>) {
     const x1 = cx(A.c), y1 = cy(A.r), x2 = cx(B.c), y2 = cy(B.r);
     const v = st.v[j];
     const wrong = marks.wrong.has(j);
-    const col = wrong ? 'var(--error)' : 'var(--bridges-ink)';
-    const off = cell * 0.11;
-    const ox = e.horiz ? 0 : off, oy = e.horiz ? off : 0;
     if (marks.focus.has(j) && !marks.hl.has(j)) lines.push(<line key={`f${j}`} x1={x1} y1={y1} x2={x2} y2={y2} stroke="var(--accent)" strokeOpacity={0.18} strokeWidth={cell * 0.5} strokeLinecap="round" />);
-    if (marks.hl.has(j)) lines.push(<line key={`h${j}`} className="hl" x1={x1} y1={y1} x2={x2} y2={y2} stroke="var(--accent)" strokeOpacity={0.5} strokeWidth={cell * 0.42} strokeLinecap="round" />);
-    if (v === 1) lines.push(<line key={j} x1={x1} y1={y1} x2={x2} y2={y2} stroke={col} strokeWidth={Math.max(2.5, cell * 0.08)} strokeLinecap="round" />);
-    if (v === 2) {
-      lines.push(<line key={`${j}a`} x1={x1 - ox} y1={y1 - oy} x2={x2 - ox} y2={y2 - oy} stroke={col} strokeWidth={Math.max(2.2, cell * 0.07)} strokeLinecap="round" />);
-      lines.push(<line key={`${j}b`} x1={x1 + ox} y1={y1 + oy} x2={x2 + ox} y2={y2 + oy} stroke={col} strokeWidth={Math.max(2.2, cell * 0.07)} strokeLinecap="round" />);
-    }
+    if (marks.hl.has(j)) lines.push(<line key={`h${j}`} className="hl" x1={x1} y1={y1} x2={x2} y2={y2} stroke="var(--accent)" strokeOpacity={0.5} strokeWidth={cell * 0.5} strokeLinecap="round" />);
+    if (!v) continue;
+    // A new bridge is built out from the island it was dragged from, or from both banks when tapped.
+    const k = tick.current.edge[j] ?? 0;
+    const src = from.current?.j === j ? p.isl[from.current.k] : null;
+    const ox = src ? cx(src.c) : (x1 + x2) / 2, oy = src ? cy(src.r) : (y1 + y2) / 2;
+    const anim = k && fresh ? (e.horiz ? 'br-build-h' : 'br-build-v') : undefined;
+    const off = cell * 0.13;
+    const dx = e.horiz ? 0 : off, dy = e.horiz ? off : 0;
+    lines.push(
+      <g key={`b${j}-${k}`} className={anim} style={anim ? { transformOrigin: `${ox}px ${oy}px` } : undefined}>
+        {v === 1
+          ? <Plank x1={x1} y1={y1} x2={x2} y2={y2} w={cell * 0.24} wrong={wrong} />
+          : <><Plank x1={x1 - dx} y1={y1 - dy} x2={x2 - dx} y2={y2 - dy} w={cell * 0.18} wrong={wrong} /><Plank x1={x1 + dx} y1={y1 + dy} x2={x2 + dx} y2={y2 + dy} w={cell * 0.18} wrong={wrong} /></>}
+      </g>,
+    );
   }
-  const dots = [];
-  for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) dots.push(<circle key={`${r}-${c}`} cx={cx(c)} cy={cy(r)} r={1.3} fill="var(--faint)" opacity={0.6} />);
+  const occupied = new Set(p.isl.map((s) => s.r * cols + s.c));
+  for (const ed of p.edges) for (let j = 0; j < ed.cells.length; j++) if (st.v[p.edges.indexOf(ed)]) occupied.add(ed.cells[j]);
+  const waves = [];
+  for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+    if (occupied.has(r * cols + c) || (r * 3 + c * 5) % 3 === 1) continue;
+    const s = cell * 0.09, shift = ((r * 7 + c * 3) % 3 - 1) * cell * 0.12;
+    waves.push(<path key={`${r}-${c}`} d={wave(cx(c) + shift, cy(r) + ((c + r) % 2 ? cell * 0.08 : -cell * 0.06), s)} fill="none" stroke="var(--bridges-wave)" strokeWidth={Math.max(1.2, cell * 0.035)} strokeLinecap="round" />);
+  }
   const islands = p.isl.map((s, k) => {
-    const done = sums[k] === s.n, over = sums[k] > s.n;
+    const done = doneNow[k], over = sums[k] > s.n;
+    const bump = tick.current.isl[k] ?? 0, rip = tick.current.ripple[k] ?? 0;
     return (
       <g key={k}>
-        <circle cx={cx(s.c)} cy={cy(s.r)} r={cell * 0.4} fill={done ? 'var(--accent)' : 'var(--card)'} stroke={over ? 'var(--error)' : done ? 'var(--accent)' : 'var(--bridges-ink)'} strokeWidth={over ? 2.4 : 1.8} />
-        <text x={cx(s.c)} y={cy(s.r) + 1} textAnchor="middle" dominantBaseline="central" fontSize={cell * 0.44} fontWeight={600}
-          fill={over ? 'var(--error)' : done ? '#fff' : 'var(--ink)'} className="num">{s.n}</text>
+        {rip > 0 && fresh && <circle key={`r${rip}`} className="br-ripple" cx={cx(s.c)} cy={cy(s.r) + R * 0.15} r={R * 1.15} stroke="var(--bridges-wave)" strokeWidth={2} />}
+        <g key={`i${bump}-${solved ? 'w' : ''}`} className={`th-piece${solved ? ' th-wave' : bump && fresh ? ' th-bump' : ''}`} style={solved ? { animationDelay: `${(s.r + s.c) * 55}ms` } : undefined}>
+          <Island x={cx(s.c)} y={cy(s.r)} R={R} n={s.n} done={done} over={over} font={cell * 0.42} seed={s.r * 13 + s.c * 7} />
+        </g>
       </g>
     );
   });
 
   return (
-    <div className="pz-board" style={{ width: W, background: 'var(--bridges-water)' }}>
+    <div className="pz-board" style={{ width: W, background: 'linear-gradient(170deg, var(--bridges-water), var(--bridges-water-2))' }}>
       <svg ref={svg} className="pz-svg" width={W} height={H} viewBox={`0 0 ${W} ${H}`} onPointerDown={onDown} onPointerUp={onUp}
         role="group" aria-label={`${rows} by ${cols} bridges puzzle with ${p.isl.length} islands`}>
-        {dots}
+        <g className="br-drift">{waves}</g>
         {lines}
         {islands}
       </svg>
@@ -117,18 +155,16 @@ function Board({ p, st, commit, marks, width, readOnly }: BoardProps<Bridges>) {
   );
 }
 
-const Isl = ({ n, x, y }: { n: number; x: number; y: number }) => (
-  <g><circle cx={x} cy={y} r="9" fill="var(--card)" stroke="var(--bridges-ink)" strokeWidth="1.6" /><text x={x} y={y + 0.5} textAnchor="middle" dominantBaseline="central" fontSize="10" fontWeight="600" fill="var(--ink)">{n}</text></g>
-);
+const Isl = ({ n, x, y }: { n: number; x: number; y: number }) => <Island x={x} y={y} R={7} n={n} font={8.5} seed={x + y} />;
 
 function Rules() {
   return (
     <div className="rules">
       <ul>
-        <li><span className="ic"><svg width="34" height="22" viewBox="0 0 34 22" aria-hidden="true"><line x1="8" y1="11" x2="26" y2="11" stroke="var(--bridges-ink)" strokeWidth="2.2" /><Isl n={1} x={8} y={11} /><Isl n={1} x={26} y={11} /></svg></span>Each number says how many bridges leave that island.</li>
-        <li><span className="ic"><svg width="34" height="22" viewBox="0 0 34 22" aria-hidden="true"><line x1="8" y1="8.5" x2="26" y2="8.5" stroke="var(--bridges-ink)" strokeWidth="2" /><line x1="8" y1="13.5" x2="26" y2="13.5" stroke="var(--bridges-ink)" strokeWidth="2" /><Isl n={2} x={8} y={11} /><Isl n={2} x={26} y={11} /></svg></span>Bridges run straight, across or down, and at most two join the same pair.</li>
+        <li><span className="ic"><svg width="40" height="22" viewBox="0 0 40 22" aria-hidden="true"><Plank x1={7} y1={11} x2={33} y2={11} w={5} /><Isl n={1} x={7} y={11} /><Isl n={1} x={33} y={11} /></svg></span>Each number says how many bridges leave that island.</li>
+        <li><span className="ic"><svg width="40" height="22" viewBox="0 0 40 22" aria-hidden="true"><Plank x1={7} y1={8} x2={33} y2={8} w={4} /><Plank x1={7} y1={14} x2={33} y2={14} w={4} /><Isl n={2} x={7} y={11} /><Isl n={2} x={33} y={11} /></svg></span>Bridges run straight, across or down, and at most two join the same pair.</li>
         <li><span className="ic"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><path d="M3 13h20M13 3v20" stroke="var(--muted)" strokeWidth="2" /><path d="M6 6l14 14" stroke="var(--error)" strokeWidth="2.2" strokeLinecap="round" /></svg></span>Bridges never cross each other or pass over an island.</li>
-        <li><span className="ic"><svg width="30" height="22" viewBox="0 0 30 22" aria-hidden="true"><path d="M5 16L15 6L25 16" fill="none" stroke="var(--bridges-ink)" strokeWidth="2" /><circle cx="5" cy="16" r="3.5" fill="var(--bridges-ink)" /><circle cx="15" cy="6" r="3.5" fill="var(--bridges-ink)" /><circle cx="25" cy="16" r="3.5" fill="var(--bridges-ink)" /></svg></span>In the end every island is connected to every other one.</li>
+        <li><span className="ic"><svg width="30" height="22" viewBox="0 0 30 22" aria-hidden="true"><Plank x1={5} y1={16} x2={25} y2={16} w={3} /><Plank x1={15} y1={6} x2={15} y2={16} w={3} /><Island x={5} y={16} R={4} seed={1} /><Island x={15} y={6} R={4} seed={2} /><Island x={25} y={16} R={4} seed={3} /><Island x={15} y={16} R={4} seed={4} /></svg></span>In the end every island is connected to every other one.</li>
       </ul>
       <h3>Controls</h3>
       <p>Drag from an island toward a neighbour to build a bridge, or tap the water between them. Do it again for a second bridge, and once more to remove both.</p>
@@ -147,25 +183,19 @@ function About() {
 }
 
 function Art() {
-  const I = ({ x, y, n }: { x: number; y: number; n: number }) => (
-    <g>
-      <circle cx={x} cy={y + 4} r="17" fill="var(--bridges)" opacity="0.15" />
-      <circle cx={x} cy={y} r="17" fill="var(--bridges-island)" stroke="var(--bridges)" strokeWidth="2.5" />
-      <text x={x} y={y + 1} textAnchor="middle" dominantBaseline="central" fontSize="17" fontWeight="600" fill="var(--ink)" style={{ fontFamily: 'var(--font)' }}>{n}</text>
-    </g>
-  );
+  const I = ({ x, y, n }: { x: number; y: number; n: number }) => <Island x={x} y={y} R={19} n={n} font={18} seed={x * 0.3 + y} />;
   return (
     <svg viewBox="0 0 366 300" preserveAspectRatio="xMidYMin slice" aria-hidden="true">
       <rect width="366" height="300" fill="var(--bridges-sky)" />
       {[0, 1, 2, 3].map((k) => (
         <path key={k} d={`M${-20 + (k % 2) * 30} ${168 + k * 14} q 16 -6 32 0 t 32 0 t 32 0 t 32 0 t 32 0 t 32 0 t 32 0 t 32 0 t 32 0 t 32 0 t 32 0 t 32 0`} fill="none" stroke="var(--bridges)" strokeOpacity={0.18} strokeWidth="2" />
       ))}
-      <g stroke="var(--bridges-ink)" strokeWidth="3" strokeLinecap="round">
-        <line x1="70" y1="132" x2="170" y2="132" />
-        <line x1="170" y1="76" x2="170" y2="132" />
-        <line x1="170" y1="70" x2="276" y2="70" /><line x1="170" y1="80" x2="276" y2="80" />
-        <line x1="276" y1="75" x2="276" y2="146" />
-      </g>
+      {[[118, 104], [226, 112], [320, 120], [40, 98]].map(([x, y], k) => <path key={k} d={wave(x, y, 6)} fill="none" stroke="var(--bridges-wave)" strokeWidth="2" strokeLinecap="round" />)}
+      <Plank x1={70} y1={132} x2={170} y2={132} w={10} />
+      <Plank x1={170} y1={75} x2={170} y2={132} w={10} />
+      <Plank x1={170} y1={68} x2={276} y2={68} w={8} />
+      <Plank x1={170} y1={82} x2={276} y2={82} w={8} />
+      <Plank x1={276} y1={75} x2={276} y2={146} w={10} />
       <I x={70} y={132} n={1} />
       <I x={170} y={132} n={2} />
       <I x={170} y={75} n={3} />

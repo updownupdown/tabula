@@ -279,12 +279,12 @@ function Game({ def, n }: { def: PuzzleDef<any, any>; n: number }) {
           {zoom ? (
             <div ref={port} className="zoom-port" style={{ width: lay.width, height: Math.min(lay.width * 1.1, window.innerHeight - 330) }}>
               <BigCtx.Provider value={lay.big * ZOOM}>
-                <Board p={p} st={shown} commit={commit} preview={setPreview} marks={marks} width={avail} readOnly={!!hint || solved} opts={opts} />
+                <Board p={p} st={shown} commit={commit} preview={setPreview} marks={marks} width={avail} readOnly={!!hint || solved} solved={solved} opts={opts} />
               </BigCtx.Provider>
             </div>
           ) : (
             <BigCtx.Provider value={lay.big}>
-              <Board p={p} st={shown} commit={commit} preview={setPreview} marks={marks} width={avail} readOnly={!!hint || solved} opts={opts} />
+              <Board p={p} st={shown} commit={commit} preview={setPreview} marks={marks} width={avail} readOnly={!!hint || solved} solved={solved} opts={opts} />
             </BigCtx.Provider>
           )}
         </div>
