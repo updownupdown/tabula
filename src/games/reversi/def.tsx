@@ -1,6 +1,7 @@
 import type { GameBoardProps, GameDef, Side } from '../kit';
 import { count, evaluate, initial, moves, order, outcome, play, ReversiMove, ReversiState } from './rules';
 import { useBig } from '../../app/layout';
+import { HowTo, Scene } from '../../app/HowTo';
 
 const Disc = ({ x, y, r, side }: { x: number; y: number; r: number; side: number }) => (
   <g>
@@ -57,16 +58,19 @@ const Swatch = ({ side, size = 20 }: { side: Side; size?: number }) => (
 );
 
 function Rules() {
+  const draw = (ch: string, s: number) => <Disc x={s / 2} y={s / 2} r={s * 0.36} side={ch === 'd' ? 0 : 1} />;
+  const fill = () => 'var(--reversi-felt)';
   return (
-    <div className="rules">
-      <ul>
-        <li><span className="ic"><svg width="34" height="14" viewBox="0 0 34 14" aria-hidden="true"><Disc x={6} y={7} r={5} side={0} /><Disc x={17} y={7} r={5} side={1} /><Disc x={28} y={7} r={5} side={0} /></svg></span>Place a disc so that it traps a straight line of the other colour between it and one of yours. Every trapped disc flips to your colour.</li>
-        <li><span className="ic"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><rect x="1" y="1" width="26" height="26" rx="5" fill="var(--reversi-felt)" /><Disc x={8} y={8} r={5.5} side={0} /></svg></span>Lines can run across, up and down, or diagonally, and one move can flip several lines at once. Dark moves first.</li>
-        <li><span className="ic num" style={{ fontWeight: 700, color: 'var(--reversi-ink)' }}>33</span>If you can’t flip anything, you pass. When neither side can move, the side with more discs wins.</li>
-      </ul>
-      <h3>Good to know</h3>
-      <p>Corners can never be flipped. The squares touching an empty corner are dangerous: taking them often hands the corner over. Having fewer discs in the middle of the game is usually fine; having more choices of move matters more.</p>
-    </div>
+    <HowTo
+      puzzle={false}
+      rules={[
+        { show: <Scene draw={draw} fill={fill} cell={44} step={1300} frames={['dll.', 'dlld', 'dddd']} />, text: 'Place a disc so it traps a straight line of the other colour between it and one of yours. Every trapped disc flips.' },
+        { show: <Scene draw={draw} fill={fill} cell={42} step={1300} frames={['d.d/.ll/dl.', 'd.d/.ll/dld', 'd.d/.dd/ddd']} />, text: 'Lines run across, up and down, or diagonally, and one move can flip several at once. Dark moves first.' },
+        { text: 'If you can’t flip anything, you pass. When neither side can move, the side with more discs wins.' },
+      ]}
+      controls={[['tap', 'Tap a dotted square to place a disc']]}
+      notes={['Corners can never be flipped. The squares touching an empty corner are risky: taking them often hands the corner over.', 'Fewer discs in the middle game is usually fine; more choice of moves matters more.']}
+    />
   );
 }
 

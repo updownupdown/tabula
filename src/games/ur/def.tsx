@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import type { GameBoardProps, GameDef, Side } from '../kit';
 import { captures, chance, evaluate, initial, moves, OFF, order, outcome, PIECES, play, ROSETTES, same, turn, UrMove, UrState } from './rules';
 import { useBig } from '../../app/layout';
+import { HowTo } from '../../app/HowTo';
 
 /** Where route square x of a side sits: [row, col] on the 3 × 8 board. */
 const spot = (x: number, top: boolean): [number, number] => {
@@ -136,18 +137,17 @@ const Swatch = ({ side, size = 20 }: { side: Side; size?: number }) => (
 
 function Rules() {
   return (
-    <div className="rules">
-      <ul>
-        <li><span className="ic"><Swatch side={0} size={30} /></span>Each player has seven pieces to bring round the board and off the end. You enter on your own row, run along the shared middle row, and come back onto your own row to finish.</li>
-        <li><span className="ic"><Dice n={2} seed={1} size={14} /></span>Roll four pyramid dice: count the white tips, 0 to 4. Move one piece exactly that many squares. You can’t land on your own piece. Taking a piece off needs the exact count.</li>
-        <li><span className="ic"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect x="1" y="1" width="28" height="28" rx="6" fill="var(--ur-rosette-sq)" /><Rosette x={15} y={15} s={28} /></svg></span>Land on a rosette and you roll again. The middle rosette is safe: no one can land on a piece standing there.</li>
-        <li><span className="ic"><Swatch side={1} size={30} /></span>Land on an enemy piece in the middle row and it goes back to the start.</li>
-      </ul>
-      <h3>Winning</h3>
-      <p>The first to bring all seven pieces off the board wins.</p>
-      <h3>Controls</h3>
-      <p>Tap Roll, then tap a piece and the marked square. If no move is possible, tap Pass.</p>
-    </div>
+    <HowTo
+      puzzle={false}
+      rules={[
+        { text: "Each player has seven pieces to bring round the board and off the end. You enter on your own row, run along the shared middle row, and come back onto your own row to finish." },
+        { show: <div className="ht-icon"><Dice n={2} seed={1} size={14} /></div>, text: "Roll four pyramid dice: count the white tips, 0 to 4. Move one piece exactly that many squares. You can’t land on your own piece. Taking a piece off needs the exact count." },
+        { show: <div className="ht-icon"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect x="1" y="1" width="28" height="28" rx="6" fill="var(--ur-rosette-sq)" /><Rosette x={15} y={15} s={28} /></svg></div>, text: "Land on a rosette and you roll again. The middle rosette is safe: no one can land on a piece standing there." },
+        { text: "Land on an enemy piece in the middle row and it goes back to the start." },
+        { text: "The first to bring all seven pieces off the board wins." },
+      ]}
+      controls={[["roll", "Tap Roll"], ["move", "Tap a piece, then the marked square"], ["button", "No move? Tap Pass."]]}
+    />
   );
 }
 

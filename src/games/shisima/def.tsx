@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import type { GameBoardProps, GameDef, Side } from '../kit';
 import { ADJ, CENTRE, evaluate, initial, LINES, moves, outcome, play, same, ShMove, ShState, turn } from './rules';
 import { useBig } from '../../app/layout';
+import { HowTo } from '../../app/HowTo';
 
 /** Point k of the octagon, or the centre, on a board of radius R around (c, c). */
 const pt = (i: number, c: number, R: number): [number, number] => {
@@ -75,15 +76,16 @@ const Swatch = ({ side, size = 20 }: { side: Side; size?: number }) => (
 
 function Rules() {
   return (
-    <div className="rules">
-      <ul>
-        <li><span className="ic"><Swatch side={0} size={30} /></span>Each side starts with three pieces on its own side of the octagon. The centre and the two points between the sides are empty.</li>
-        <li><span className="ic"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><Octagon c={15} R={12} w={1.6} /><circle cx="15" cy="15" r="3.5" fill="var(--accent)" /></svg></span>On your turn, move one piece along a line to the next point, if it is empty: round the octagon, or in or out of the centre. There is no jumping.</li>
-        <li><span className="ic"><Swatch side={1} size={30} /></span>Three of your pieces in a straight line through the centre wins.</li>
-      </ul>
-      <h3>Fine print</h3>
-      <p>If you have no move, you lose. If forty moves each pass without a row, the game is drawn.</p>
-    </div>
+    <HowTo
+      puzzle={false}
+      rules={[
+        { text: "Each side starts with three pieces on its own side of the octagon. The centre and the two points between the sides are empty." },
+        { show: <div className="ht-icon"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><Octagon c={15} R={12} w={1.6} /><circle cx="15" cy="15" r="3.5" fill="var(--accent)" /></svg></div>, text: "On your turn, move one piece along a line to the next point, if it is empty: round the octagon, or in or out of the centre. There is no jumping." },
+        { text: "Three of your pieces in a straight line through the centre wins." },
+      ]}
+      controls={[["move", "Tap a piece, then where it goes"]]}
+      notes={["If you have no move, you lose. If forty moves each pass without a row, the game is drawn."]}
+    />
   );
 }
 

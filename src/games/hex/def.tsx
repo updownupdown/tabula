@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import type { GameBoardProps, GameDef, Side } from '../kit';
 import { candidates, evaluate, HexState, initial, moves, N, outcome, play } from './rules';
 import { useBig } from '../../app/layout';
+import { HowTo } from '../../app/HowTo';
 
 const hexPath = (cx: number, cy: number, R: number) => {
   let d = '';
@@ -89,14 +90,14 @@ function Mini({ cells }: { cells: Record<number, number> }) {
 
 function Rules() {
   return (
-    <div className="rules">
-      <ul>
-        <li><span className="ic"><Mini cells={{ 1: 1, 5: 1, 8: 1, 13: 1, 6: 2, 10: 2 }} /></span>Take turns colouring one empty cell. Red tries to join the top and bottom edges with an unbroken chain; blue joins left and right.</li>
-        <li><span className="ic"><Mini cells={{ 4: 2, 5: 2, 6: 2, 7: 2, 1: 1, 9: 1 }} /></span>The first chain to connect wins. Someone always does, so a game of Hex can never be drawn.</li>
-      </ul>
-      <h3>Controls</h3>
-      <p>Tap a cell to see your colour there, then tap it again to play. Red always moves first.</p>
-    </div>
+    <HowTo
+      puzzle={false}
+      rules={[
+        { show: <div className="ht-icon"><Mini cells={{ 1: 1, 5: 1, 8: 1, 13: 1, 6: 2, 10: 2 }} /></div>, text: "Take turns colouring one empty cell. Red tries to join the top and bottom edges with an unbroken chain; blue joins left and right." },
+        { show: <div className="ht-icon"><Mini cells={{ 4: 2, 5: 2, 6: 2, 7: 2, 1: 1, 9: 1 }} /></div>, text: "The first chain to connect wins. Someone always does, so a game of Hex can never be drawn." },
+      ]}
+      controls={[["tap", "Tap a cell to try your colour there"], ["tap", "Tap it again to play"]]}
+    />
   );
 }
 

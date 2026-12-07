@@ -2,6 +2,7 @@ import { useRef, type ReactElement } from 'react';
 import { BoardProps, cloneSt, PuzzleDef, St, cyc3 } from '../kit';
 import { holdMark } from '../marks';
 import { lazyPack } from '../lazyPack';
+import { HowTo, Scene, Pair, std, SHADE_CONTROLS } from '../../app/HowTo';
 import { deductions, EMPTY, load, SHADED, SHAPES, shapeKey, Statues, StatuesData, TECHNIQUES } from './engine';
 import { useBig } from '../../app/layout';
 
@@ -130,26 +131,19 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<St
 }
 
 function Rules() {
-  const mini = (cells: number[], b: number[], w: number[]) => (
-    <svg width="30" height="30" viewBox="-1 -1 32 32" aria-hidden="true">
-      {Array.from({ length: 9 }, (_, i) => <rect key={i} x={(i % 3) * 10 + 0.5} y={Math.floor(i / 3) * 10 + 0.5} width="9" height="9" rx="2" fill="var(--su-tile)" />)}
-      {stones(new Set(cells), 3, 0, 0, 10, () => 'var(--su-stone)')}
-      {b.map((i) => <circle key={`b${i}`} cx={(i % 3) * 10 + 5} cy={Math.floor(i / 3) * 10 + 5} r="2.2" fill="var(--su-on-stone)" />)}
-      {w.map((i) => <circle key={`w${i}`} cx={(i % 3) * 10 + 5} cy={Math.floor(i / 3) * 10 + 5} r="2.2" fill="var(--su-tile)" stroke="var(--su-ink)" strokeWidth="1" />)}
-    </svg>
-  );
+  // "B" a shaded cell on a black circle, "W" a shaded cell on a white circle.
+  const circ = (ch: string, s: number) => (ch === 'B' || ch === 'W' ? <circle cx={s / 2} cy={s / 2} r={s * 0.28} fill={ch === 'B' ? 'var(--ink)' : 'var(--card)'} stroke="var(--ink)" strokeWidth={1.6} /> : undefined);
+  const { draw, fill } = std({ shade: 'var(--su-stone)', extra: circ, fillExtra: (ch) => (ch === 'B' || ch === 'W' ? 'var(--su-stone)' : undefined) });
+  const sc = (g: string, m?: string) => <Scene draw={draw} fill={fill} cell={28} frames={[{ g, m }]} />;
   return (
-    <div className="rules">
-      <ul>
-        <li><span className="ic">{mini([0, 1, 2, 4], [], [])}</span>Place every piece shown above the grid, once each, as shaded cells. Pieces may be turned and flipped.</li>
-        <li><span className="ic">{mini([0, 3, 2, 5, 8], [], [])}</span>Pieces never touch each other side by side, though corners are fine. All the unshaded cells join up side by side.</li>
-        <li><span className="ic">{mini([0, 1, 4], [4], [6])}</span>Black circles are covered by a piece; white circles never are.</li>
-      </ul>
-      <h3>Good to know</h3>
-      <p>A piece in the tray fades once its shape is on the board. Every puzzle has one answer, reached by logic alone.</p>
-      <h3>Controls</h3>
-      <p>Tap a cell to shade it, again to mark it empty with a dot, once more to clear. Drag to paint several cells the same way.</p>
-    </div>
+    <HowTo
+      rules={[
+        { show: <Scene draw={draw} fill={fill} cell={36} frames={['.../.../...', '#../.../...', '#../#../...', '#../#../##.']} />, text: 'Place every piece shown above the grid once, as shaded cells. Pieces may be turned and flipped.' },
+        { show: <Pair good={sc('##../#..#/...#')} bad={sc('##../#.#./..#.', '..../..r./..r.')} />, text: 'Pieces never touch side by side (corners are fine), and all the unshaded cells join up.' },
+        { show: <Pair good={sc('B#o/...')} bad={sc('##W/@..', '..r/r..')} />, text: 'Black circles are always covered by a piece; white circles never are.' },
+      ]}
+      controls={SHADE_CONTROLS('shade', 'a dot')}
+    />
   );
 }
 

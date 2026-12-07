@@ -2,6 +2,7 @@ import { useMemo, useRef } from 'react';
 import { haptic } from '../../app/sound';
 import { BoardProps, cloneSt, PuzzleDef, St, cyc3, holdMs, press } from '../kit';
 import { lazyPack } from '../lazyPack';
+import { HowTo, Scene, Pair, std, Walls, SHADE_CONTROLS } from '../../app/HowTo';
 import { deductions, load, pieceIn, SHADED, Tetro, TetroData, TECHNIQUES, WHITE } from './engine';
 import { useBig } from '../../app/layout';
 
@@ -112,37 +113,18 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<Te
   );
 }
 
-/** The four shapes, each in its colour. */
-const SHAPE_CELLS: [number, number][][] = [
-  [[0, 0], [1, 0], [2, 0], [2, 1]],
-  [[0, 0], [1, 0], [2, 0], [3, 0]],
-  [[0, 0], [0, 1], [0, 2], [1, 1]],
-  [[0, 1], [0, 2], [1, 0], [1, 1]],
-];
-const ShapeIcon = ({ k, s = 7 }: { k: number; s?: number }) => {
-  const cs = SHAPE_CELLS[k];
-  const h = Math.max(...cs.map((c) => c[0])) + 1, w = Math.max(...cs.map((c) => c[1])) + 1;
-  return (
-    <svg width={w * s + 2} height={h * s + 2} viewBox={`0 0 ${w * s + 2} ${h * s + 2}`} aria-hidden="true">
-      {cs.map(([r, c], j) => <rect key={j} x={1 + c * s} y={1 + r * s} width={s - 1} height={s - 1} rx={1.5} fill={SHAPE_FILL[k]} />)}
-    </svg>
-  );
-};
-
 function Rules() {
+  const { draw, fill } = std({ shade: 'var(--tetro)' });
+  const walls = (map: string) => (_: number, s: number) => <Walls map={map} s={s} color="var(--tt-wall)" />;
   return (
-    <div className="rules">
-      <ul>
-        <li><span className="ic" style={{ display: 'flex', gap: 2, alignItems: 'center' }}><ShapeIcon k={0} s={6} /><ShapeIcon k={2} s={6} /></span>In every outlined region, shade exactly four cells that join side by side to make one tetromino: an L, I, T or S shape.</li>
-        <li><span className="ic" style={{ display: 'flex', gap: 2, alignItems: 'center' }}><ShapeIcon k={3} s={6} /><ShapeIcon k={3} s={6} /></span>Two tetrominoes of the same shape never touch side by side across a border. Turned or mirrored shapes count as the same.</li>
-        <li><span className="ic num" style={{ fontWeight: 700, color: 'var(--tetro-ink)' }}>∞</span>All the shaded cells join into one connected piece.</li>
-        <li><span className="ic num" style={{ fontWeight: 700, color: 'var(--tetro-ink)' }}>⊞</span>No 2×2 block is ever fully shaded.</li>
-      </ul>
-      <h3>Good to know</h3>
-      <p>A finished piece takes its shape’s colour. A region turns red if it has more than four shaded cells. Every puzzle has one answer, reached by logic alone.</p>
-      <h3>Controls</h3>
-      <p>Tap a cell to shade it, again to dot it as white, once more to clear it. Drag to paint several cells the same way. Press and hold to dot a cell straight away.</p>
-    </div>
+    <HowTo
+      rules={[
+        { show: <Scene draw={draw} fill={fill} cell={32} over={walls('aaab/aabb/aabb')} frames={['..../..../....', '#.../#.../....', '#.../#.../##..', '#..#/#.##/###.']} />, text: 'In every outlined region, shade four cells that join up into one shape: an L, I, T or S.' },
+        { show: <Pair good={<Scene draw={draw} fill={fill} cell={26} over={walls('aabb/aabb/aabb')} frames={['#..#/#.##/##.#']} />} bad={<Scene draw={draw} fill={fill} cell={26} over={walls('aabb/aabb/aabb')} frames={[{ g: '#..#/#..#/####', m: 'r..r/r..r/rrrr' }]} />} />, text: 'Two of the same shape never touch across a border. Turned or mirrored shapes count as the same.' },
+        { show: <Pair good={<Scene draw={draw} fill={fill} cell={28} frames={['##./.#./.##']} />} bad={<Scene draw={draw} fill={fill} cell={28} frames={[{ g: '##./##./...', m: 'rr./rr./...' }]} />} />, text: 'All the shaded cells join into one piece, and no 2×2 block is fully shaded.' },
+      ]}
+      controls={SHADE_CONTROLS('shade', 'a dot')}
+    />
   );
 }
 

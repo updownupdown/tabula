@@ -1,6 +1,7 @@
 import type { GameBoardProps, GameDef, Side } from '../kit';
 import { C, candidates, DotsState, E, evaluate, HE, initial, moves, outcome, play, R } from './rules';
 import { useBig } from '../../app/layout';
+import { HowTo, Scene } from '../../app/HowTo';
 
 const INK = ['var(--dots-a)', 'var(--dots-b)'];
 const TINT = ['var(--dots-a-tint)', 'var(--dots-b-tint)'];
@@ -67,25 +68,25 @@ const Swatch = ({ side, size = 20 }: { side: Side; size?: number }) => (
   </svg>
 );
 
-const Mini = ({ lines, claimed }: { lines: [number, number, number, number, number][]; claimed?: number }) => (
-  <svg width={46} height={46} viewBox="0 0 46 46" aria-hidden="true">
-    {claimed != null && <rect x={8} y={8} width={30} height={30} rx={4} fill={TINT[claimed]} />}
-    {lines.map(([x1, y1, x2, y2, s], k) => <path key={k} d={`M${x1} ${y1}L${x2} ${y2}`} stroke={INK[s]} strokeWidth="3.5" strokeLinecap="round" />)}
-    {[[5, 5], [41, 5], [5, 41], [41, 41]].map(([x, y]) => <circle key={`${x}${y}`} cx={x} cy={y} r="3" fill="var(--dots-dot)" />)}
-  </svg>
-);
-
 function Rules() {
+  // Lines by frame: [row, col, horizontal?] on a 2 × 2 box grid; "B" boxes belong to the second player.
+  const L: [number, number, boolean, number][] = [[0, 0, true, 0], [1, 0, true, 1], [0, 0, false, 0], [0, 1, false, 1], [0, 1, true, 1], [1, 1, true, 0], [0, 2, false, 1]];
+  const fill = (ch: string) => (ch === 'B' ? 'var(--dots-b-tint)' : undefined);
+  const over = (k: number, s: number) => (
+    <g>
+      {L.slice(0, k + 1).map(([r, c, h, p], j) => <line key={j} className={j === k ? 'ht-pop' : undefined} x1={c * s} y1={r * s} x2={h ? (c + 1) * s : c * s} y2={h ? r * s : (r + 1) * s} stroke={p ? 'var(--dots-b)' : 'var(--dots-a)'} strokeWidth={3.4} strokeLinecap="round" />)}
+      {Array.from({ length: 9 }, (_, i) => <circle key={i} cx={(i % 3) * s} cy={Math.floor(i / 3) * s} r={3.2} fill="var(--dots-dot)" />)}
+    </g>
+  );
   return (
-    <div className="rules">
-      <ul>
-        <li><span className="ic"><Mini lines={[[5, 5, 41, 5, 0], [5, 5, 5, 41, 1]]} /></span>Take turns drawing a line between two neighbouring dots.</li>
-        <li><span className="ic"><Mini lines={[[5, 5, 41, 5, 0], [5, 5, 5, 41, 1], [41, 5, 41, 41, 1], [5, 41, 41, 41, 0]]} claimed={0} /></span>Draw the fourth side of a box and it’s yours, and you must draw another line straight away.</li>
-        <li><span className="ic num" style={{ fontWeight: 700, color: 'var(--dots-ink)' }}>13</span>When every line is drawn, whoever has more of the 25 boxes wins.</li>
-      </ul>
-      <h3>Controls</h3>
-      <p>Tap between two dots to draw that line.</p>
-    </div>
+    <HowTo
+      puzzle={false}
+      rules={[
+        { show: <Scene bare fill={fill} cell={50} step={1100} frames={['../..', '../..', '../..', 'B./..', 'B./..', 'B./..', 'BB/..']} over={over} />, text: 'Take turns drawing a line between two neighbouring dots. Draw the fourth side of a box and it’s yours, and you draw again straight away.' },
+        { text: 'When every line is drawn, whoever has more of the 25 boxes wins.' },
+      ]}
+      controls={[['line', 'Tap between two dots to draw that line']]}
+    />
   );
 }
 

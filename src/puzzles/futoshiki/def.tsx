@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { NoteMarks, NumPad, eraseCell, useDigitKeys, writeDigit } from '../digits';
 import { BoardProps, cloneSt, PuzzleDef, St } from '../kit';
 import { lazyPack } from '../lazyPack';
+import { HowTo, DIGIT_CONTROLS, Scene, Pair, std } from '../../app/HowTo';
 import { deductions, Futoshiki, FutoshikiData, TECHNIQUES } from './engine';
 import { useBig } from '../../app/layout';
 
@@ -114,20 +115,21 @@ function Board({ p, st, commit, marks, width, readOnly, opts }: BoardProps<Futos
   );
 }
 
-const lt = (a: number) => <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><rect x="1" y="6" width="10" height="14" rx="3" fill="var(--card)" /><text x="6" y="14" textAnchor="middle" dominantBaseline="central" fontSize="10" fontWeight="600" fill="var(--ink)">{a}</text><path d="M18 9l-4 4 4 4" fill="none" stroke="var(--futoshiki)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /><rect x="20" y="6" width="5" height="14" rx="2" fill="var(--card)" /></svg>;
-
 function Rules() {
+  const { draw } = std();
+  const sign = (s: number, bad?: boolean) => <text x={s} y={s / 2 + 1} textAnchor="middle" dominantBaseline="central" fontSize={s * 0.5} fontWeight={700} fill={bad ? 'var(--error)' : 'var(--accent-ink)'}>&gt;</text>;
   return (
-    <div className="rules">
-      <ul>
-        <li><span className="ic num" style={{ fontWeight: 600, color: 'var(--futoshiki-ink)' }}>1–5</span>Fill every row and column with each digit once. A 5×5 board uses 1 to 5.</li>
-        <li><span className="ic">{lt(2)}</span>Signs between cells must hold. The point of a sign faces the smaller digit.</li>
-        <li><span className="ic"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><text x="12" y="12" textAnchor="middle" dominantBaseline="central" fontSize="16" fontWeight="650" fill="var(--ink)">3</text></svg></span>Printed digits are fixed. Every puzzle has exactly one answer.</li>
-      </ul>
-      <h3>Controls</h3>
-      <p>Tap a cell, then a digit. Tap the same digit again to clear it. Turn on Notes to pencil in the digits a cell could still be; writing a digit tidies those notes away from its row and column.</p>
-      <p>On a keyboard, use the arrow keys, the digits, Backspace, and N for notes.</p>
-    </div>
+    <HowTo
+      rules={[
+        { show: <Scene draw={draw} cell={38} frames={['2.5.3', '2a5.3', '2a5d3']} />, text: 'Every row and column holds each digit once: 1 to 5 on a 5×5 board.' },
+        {
+          show: <Pair good={<Scene draw={draw} cell={40} gap={12} over={(_, s) => sign(s)} frames={['ca']} />} bad={<Scene draw={draw} cell={40} gap={12} over={(_, s) => sign(s, true)} frames={[{ g: 'ac', m: 'rr' }]} />} />,
+          text: 'A sign between two cells must hold. Its point faces the smaller digit.',
+        },
+      ]}
+      controls={DIGIT_CONTROLS}
+      notes={['Printed digits are fixed.']}
+    />
   );
 }
 

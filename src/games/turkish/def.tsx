@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import type { GameBoardProps, GameDef, Side } from '../kit';
 import { TurkMove as DraughtsMove, TurkState as DraughtsState, evaluate, initial, isKing, moves, N, order, outcome, play, sideOf } from './rules';
 import { useBig } from '../../app/layout';
+import { HowTo } from '../../app/HowTo';
 
 const Piece = ({ x, y, r, side, king }: { x: number; y: number; r: number; side: number; king: boolean }) => {
   const fill = side === 0 ? 'var(--turk-p0)' : 'var(--turk-p1)';
@@ -81,17 +82,16 @@ const Swatch = ({ side, size = 20 }: { side: Side; size?: number }) => (
 
 function Rules() {
   return (
-    <div className="rules">
-      <ul>
-        <li><span className="ic"><Swatch side={0} size={28} /></span>Sixteen pieces each, on every square of the board. Pieces step one square forward or sideways, never diagonally or back. White moves first.</li>
-        <li><span className="ic"><svg width="44" height="22" viewBox="0 0 44 22" aria-hidden="true"><Piece x={8} y={11} r={6} side={0} king={false} /><Piece x={22} y={11} r={6} side={1} king={false} /><path d="M10 4H36" stroke="var(--turk-ink)" strokeWidth="1.6" strokeDasharray="2 2" /></svg></span>Jump an enemy piece straight ahead or to the side to take it. It's lifted at once. Taking is compulsory, and you must take the most pieces you can.</li>
-        <li><span className="ic"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><Piece x={14} y={14} r={11} side={0} king /></svg></span>Reach the far row to become a king. Kings fly along rows and columns, and take from a distance.</li>
-      </ul>
-      <h3>Good to know</h3>
-      <p>A capturing piece can't turn straight back on itself between jumps. A lone king beats a lone piece. Thirty moves each with only kings moving and nothing taken is a draw.</p>
-      <h3>Controls</h3>
-      <p>Tap a piece, then a highlighted square. A multiple capture is played in one go: tap where it ends.</p>
-    </div>
+    <HowTo
+      puzzle={false}
+      rules={[
+        { text: "Sixteen pieces each, on every square of the board. Pieces step one square forward or sideways, never diagonally or back. White moves first." },
+        { show: <div className="ht-icon"><svg width="44" height="22" viewBox="0 0 44 22" aria-hidden="true"><Piece x={8} y={11} r={6} side={0} king={false} /><Piece x={22} y={11} r={6} side={1} king={false} /><path d="M10 4H36" stroke="var(--turk-ink)" strokeWidth="1.6" strokeDasharray="2 2" /></svg></div>, text: "Jump an enemy piece straight ahead or to the side to take it. It's lifted at once. Taking is compulsory, and you must take the most pieces you can." },
+        { show: <div className="ht-icon"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><Piece x={14} y={14} r={11} side={0} king /></svg></div>, text: "Reach the far row to become a king. Kings fly along rows and columns, and take from a distance." },
+      ]}
+      controls={[["move", "Tap a piece, then a highlighted square"], ["tap", "For a multiple capture, tap where it ends"]]}
+      notes={["A capturing piece can't turn straight back on itself between jumps. A lone king beats a lone piece. Thirty moves each with only kings moving and nothing taken is a draw."]}
+    />
   );
 }
 

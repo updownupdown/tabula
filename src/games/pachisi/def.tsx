@@ -1,6 +1,7 @@
 import type { GameBoardProps, GameDef, Side } from '../kit';
 import { CASTLES, cell, chance, destination, evaluate, G, grace, HOME, initial, moves, order, outcome, PachisiMove, PachisiState, PIECES, play, ROUTE, same, turn, victims } from './rules';
 import { useBig } from '../../app/layout';
+import { HowTo } from '../../app/HowTo';
 
 export const Pawn = ({ x, y, r, side }: { x: number; y: number; r: number; side: Side }) => (
   <g>
@@ -113,18 +114,17 @@ const Swatch = ({ side, size = 20 }: { side: Side; size?: number }) => (
 
 function Rules() {
   return (
-    <div className="rules">
-      <ul>
-        <li><span className="ic"><Swatch side={0} size={28} /></span>Four pieces each, starting in the centre. Each piece runs down the middle of your arm, once round the outside of the whole cross anticlockwise, and back up the middle into home. Getting home needs the exact count.</li>
-        <li><span className="ic"><Cowries roll={3} seed={2} size={12} /></span>Throw six cowries and count the open mouths: 2 to 5 move that many, 6 moves 6, one alone moves 10, and none moves 25.</li>
-        <li><span className="ic"><Cowries roll={6} seed={5} size={12} /></span>A 6, 10 or 25 is a grace: you may bring a new piece in instead of moving, and you throw again.</li>
-        <li><span className="ic"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><rect x="1" y="1" width="24" height="24" rx="4" fill="var(--pachisi-sq)" /><path d="M6 6L20 20M20 6L6 20" stroke="var(--pachisi-castle)" strokeWidth="2.2" strokeLinecap="round" /></svg></span>Land on enemy pieces on the outside track to send them back to the centre, and throw again. Squares with a cross are castles, where nobody can be taken.</li>
-      </ul>
-      <h3>Winning</h3>
-      <p>The first to bring all four pieces home wins.</p>
-      <h3>Controls</h3>
-      <p>Tap Throw, then tap a ringed piece. A dot marks where it will land; red means a capture.</p>
-    </div>
+    <HowTo
+      puzzle={false}
+      rules={[
+        { text: "Four pieces each, starting in the centre. Each piece runs down the middle of your arm, once round the outside of the whole cross anticlockwise, and back up the middle into home. Getting home needs the exact count." },
+        { show: <div className="ht-icon"><Cowries roll={3} seed={2} size={12} /></div>, text: "Throw six cowries and count the open mouths: 2 to 5 move that many, 6 moves 6, one alone moves 10, and none moves 25." },
+        { show: <div className="ht-icon"><Cowries roll={6} seed={5} size={12} /></div>, text: "A 6, 10 or 25 is a grace: you may bring a new piece in instead of moving, and you throw again." },
+        { show: <div className="ht-icon"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><rect x="1" y="1" width="24" height="24" rx="4" fill="var(--pachisi-sq)" /><path d="M6 6L20 20M20 6L6 20" stroke="var(--pachisi-castle)" strokeWidth="2.2" strokeLinecap="round" /></svg></div>, text: "Land on enemy pieces on the outside track to send them back to the centre, and throw again. Squares with a cross are castles, where nobody can be taken." },
+        { text: "The first to bring all four pieces home wins." },
+      ]}
+      controls={[["roll", "Tap Throw"], ["tap", "Tap a ringed piece. A dot shows where it lands; red captures."]]}
+    />
   );
 }
 

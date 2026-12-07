@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { NoteMarks, NumPad, eraseCell, useDigitKeys, writeDigit } from '../digits';
 import { BoardProps, cloneSt, PuzzleDef, St } from '../kit';
 import { lazyPack } from '../lazyPack';
+import { HowTo, DIGIT_CONTROLS, Scene, Pair, std, Walls, Corner } from '../../app/HowTo';
 import { deductions, KS, KSData, load, TECHNIQUES } from './engine';
 import { useBig } from '../../app/layout';
 
@@ -138,33 +139,24 @@ function Board({ p, st, commit, marks, width, readOnly, opts }: BoardProps<KS>) 
   );
 }
 
-/** A little cage of cells with a total, for the rules. */
-const MiniCage = ({ sum, cells }: { sum: number; cells: string }) => {
-  const s = 15, w = cells.length * s + 4;
-  return (
-    <svg width={w} height={s + 4} viewBox={`0 0 ${w} ${s + 4}`} aria-hidden="true">
-      <rect x={1} y={1} width={w - 2} height={s + 2} rx={3.5} fill="var(--card)" stroke="var(--ks-box)" strokeWidth={1} />
-      <rect x={3} y={3} width={w - 6} height={s - 2} rx={2} fill="none" stroke="var(--ks-cage)" strokeWidth={0.8} strokeDasharray="2 1.6" />
-      <rect x={3.5} y={3.5} width={String(sum).length * 3.6 + 1.5} height={5.6} fill="var(--card)" />
-      <text x={4} y={6.6} fontSize={5.6} fontWeight={700} fill="var(--ks-label)" dominantBaseline="central">{sum}</text>
-      {[...cells].map((d, k) => <text key={k} x={2 + k * s + s / 2} y={2 + s / 2 + 2} textAnchor="middle" dominantBaseline="central" fontSize={8.5} fontWeight={600} fill="var(--accent-ink)">{d}</text>)}
-    </svg>
-  );
-};
-
 function Rules() {
+  const { draw } = std();
+  const cage = (s: number, cols: number, total: number) => (
+    <g>
+      <rect x={3} y={3} width={cols * s - 6} height={s - 6} rx={s * 0.14} fill="none" stroke="var(--ink)" strokeWidth={1.4} strokeDasharray="4 3" />
+      <Corner r={0} c={0} s={s} t={total} />
+    </g>
+  );
   return (
-    <div className="rules">
-      <ul>
-        <li><span className="ic num" style={{ fontWeight: 600, color: 'var(--killer-ink)' }}>1–9</span>Fill every row, column and outlined box with the digits 1 to 9, each once. The smaller 6×6 boards use 1 to 6 and boxes of 2×3.</li>
-        <li><span className="ic"><MiniCage sum={10} cells="37" /></span>Dashed cages cover the grid. The digits in a cage add up to the small total in its corner.</li>
-        <li><span className="ic"><MiniCage sum={6} cells="123" /></span>A digit never repeats inside a cage, even across boxes. Every puzzle has exactly one answer, and none needs guessing.</li>
-      </ul>
-      <h3>Good to know</h3>
-      <p>The 45 rule: every row, column and box of a 9×9 adds up to 45 (21 on a 6×6). It’s often the key to the harder puzzles. A cage’s total fades once its cells are full and right, and turns red if they’re full and add up wrong.</p>
-      <h3>Controls</h3>
-      <p>Tap a cell, then a digit. Tap the same digit again to clear it. Turn on Notes to pencil in candidates. On a keyboard, use the arrow keys, the digits, Backspace, and N for notes.</p>
-    </div>
+    <HowTo
+      rules={[
+        { show: <Scene draw={draw} cell={30} over={(_, s) => <Walls map="aaabbb/aaabbb" s={s} />} frames={['1.5.../.6..3.', '1c5d../b6..3.', '1c5dfb/b6da3e']} />, text: 'Every row, column and outlined box holds each digit once, as in classic number place.' },
+        { show: <Scene draw={draw} cell={40} over={(_, s) => cage(s, 3, 7)} frames={['...', 'd..', 'db.', 'dba']} />, text: 'The digits in a dashed cage add up to the total in its corner. Here 4 + 2 + 1 = 7.' },
+        { show: <Pair good={<Scene draw={draw} cell={40} over={(_, s) => cage(s, 2, 4)} frames={['ac']} />} bad={<Scene draw={draw} cell={40} over={(_, s) => cage(s, 2, 4)} frames={[{ g: 'bb', m: 'rr' }]} />} />, text: 'A digit never repeats inside a cage.' },
+      ]}
+      controls={DIGIT_CONTROLS}
+      notes={['Every row, column and box of a 9×9 adds up to 45 (21 on a 6×6). It’s often the key.']}
+    />
   );
 }
 

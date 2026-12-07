@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import type { GameBoardProps, GameDef, Side } from '../kit';
 import { C, candidates, evaluate, initial, moves, N, order, outcome, play, R, same, total, turn, YMove, YState } from './rules';
 import { useBig } from '../../app/layout';
+import { HowTo } from '../../app/HowTo';
 
 /** Pebbles (light) and short sticks (dark), as the game is played in the sand. */
 const Piece = ({ x, y, r, side }: { x: number; y: number; r: number; side: Side }) => side === 0 ? (
@@ -108,19 +109,18 @@ const Swatch = ({ side, size = 20 }: { side: Side; size?: number }) => (
 
 function Rules() {
   return (
-    <div className="rules">
-      <ul>
-        <li><span className="ic"><Swatch side={0} size={24} /></span>The board starts empty. Each side holds twelve pieces in hand; pebbles go first.</li>
-        <li><span className="ic"><Swatch side={1} size={24} /></span>On your turn, do one thing: place a piece from your hand on any empty square, or step a piece one square up, down, left or right.</li>
-        <li><span className="ic num" style={{ fontWeight: 700, color: 'var(--yote-ink)' }}>⤳</span>Or jump: leap over a next-door enemy piece, in a straight line, to the empty square beyond. The jumped piece is taken.</li>
-        <li><span className="ic num" style={{ fontWeight: 700, color: 'var(--yote-ink)' }}>+1</span>Every capture also lets you remove one more enemy piece of your choice: any one on the board, or one from their hand.</li>
-        <li><span className="ic num" style={{ fontWeight: 700, color: 'var(--yote-ink)' }}>!</span>Lose every piece, on the board and in hand, and you lose. After twenty-five moves each with no capture and no placing, whoever has more pieces wins.</li>
-      </ul>
-      <h3>Good to know</h3>
-      <p>Taking is never forced. Because each capture costs two pieces, games swing fast; keeping pieces in hand is a strong reserve, since they can appear anywhere.</p>
-      <h3>Controls</h3>
-      <p>Tap an empty square to place. Tap a piece, then a dot to step or a red dot to jump. After a jump, tap the extra piece to remove, or take one from their hand.</p>
-    </div>
+    <HowTo
+      puzzle={false}
+      rules={[
+        { text: "The board starts empty. Each side holds twelve pieces in hand; pebbles go first." },
+        { text: "On your turn, do one thing: place a piece from your hand on any empty square, or step a piece one square up, down, left or right." },
+        { text: "Or jump: leap over a next-door enemy piece, in a straight line, to the empty square beyond. The jumped piece is taken." },
+        { text: "Every capture also lets you remove one more enemy piece of your choice: any one on the board, or one from their hand." },
+        { text: "Lose every piece, on the board and in hand, and you lose. After twenty-five moves each with no capture and no placing, whoever has more pieces wins." },
+      ]}
+      controls={[["tap", "Tap an empty square to place"], ["move", "Tap a piece, then a dot to step, or a red dot to jump"], ["tap", "After a jump, tap one more piece to take, or take from their hand"]]}
+      notes={["Taking is never forced. Because each capture costs two pieces, games swing fast; keeping pieces in hand is a strong reserve, since they can appear anywhere."]}
+    />
   );
 }
 

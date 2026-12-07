@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { NoteMarks, NumPad, eraseCell, useDigitKeys, writeDigit } from '../digits';
 import { BoardProps, cloneSt, PuzzleDef, St } from '../kit';
 import { lazyPack } from '../lazyPack';
+import { HowTo, DIGIT_CONTROLS, Scene, Pair, std } from '../../app/HowTo';
 import { BLACK, deductions, Dots, DotsData, load, TECHNIQUES, WHITE } from './engine';
 import { useBig } from '../../app/layout';
 
@@ -110,28 +111,20 @@ function Board({ p, st, commit, marks, width, readOnly, opts }: BoardProps<Dots>
   );
 }
 
-const pair = (a: number, b: number, kind: number) => (
-  <svg width="34" height="22" viewBox="0 0 34 22" aria-hidden="true">
-    <rect x="1" y="3" width="15" height="16" rx="4" fill="var(--card)" /><rect x="18" y="3" width="15" height="16" rx="4" fill="var(--card)" />
-    <text x="8.5" y="11.5" textAnchor="middle" dominantBaseline="central" fontSize="10" fontWeight="600" fill="var(--ink)">{a}</text>
-    <text x="25.5" y="11.5" textAnchor="middle" dominantBaseline="central" fontSize="10" fontWeight="600" fill="var(--ink)">{b}</text>
-    <circle cx="17" cy="11" r="3.6" fill={kind === BLACK ? 'var(--dt-black)' : 'var(--dt-white)'} stroke="var(--dt-black)" strokeWidth="1.3" />
-  </svg>
-);
-
 function Rules() {
+  const { draw } = std();
+  const dot = (s: number, black: boolean) => <circle cx={s} cy={s / 2} r={s * 0.13} fill={black ? 'var(--ink)' : 'var(--card)'} stroke="var(--ink)" strokeWidth={1.6} />;
+  const pair = (g: string, black: boolean, bad?: boolean) => <Scene draw={draw} cell={40} gap={10} over={(_, s) => dot(s, black)} frames={[{ g, m: bad ? 'rr' : undefined }]} />;
   return (
-    <div className="rules">
-      <ul>
-        <li><span className="ic num" style={{ fontWeight: 600, color: 'var(--dotpairs-ink)' }}>1–6</span>Fill every row and column with each digit once. A 6×6 board uses 1 to 6.</li>
-        <li><span className="ic">{pair(4, 5, WHITE)}</span>A white dot joins two digits one apart, like 4 and 5.</li>
-        <li><span className="ic">{pair(3, 6, BLACK)}</span>A black dot joins two digits where one is double the other, like 3 and 6. 1 and 2 always get a black dot.</li>
-        <li><span className="ic">{pair(2, 5, 0)}</span>Every dot is shown: two neighbours with no dot are neither one apart nor double.</li>
-      </ul>
-      <h3>Controls</h3>
-      <p>Tap a cell, then a digit. Tap the same digit again to clear it. Turn on Notes to pencil in the digits a cell could still be; writing a digit tidies those notes away from its row and column.</p>
-      <p>On a keyboard, use the arrow keys, the digits, Backspace, and N for notes.</p>
-    </div>
+    <HowTo
+      rules={[
+        { show: <Scene draw={draw} cell={36} frames={['3.4.6.', '3a4.6.', '3a4b6e']} />, text: 'Every row and column holds each digit once: 1 to 6 on a 6×6 board.' },
+        { show: <Pair good={pair('de', false)} bad={pair('db', false, true)} />, text: 'A white dot joins two digits one apart, like 4 and 5.' },
+        { show: <Pair good={pair('cf', true)} bad={pair('ce', true, true)} />, text: 'A black dot joins two digits where one is double the other, like 3 and 6.' },
+      ]}
+      controls={DIGIT_CONTROLS}
+      notes={['Every dot is shown: two neighbours with no dot are neither one apart nor double.', '1 and 2 always get a black dot.']}
+    />
   );
 }
 

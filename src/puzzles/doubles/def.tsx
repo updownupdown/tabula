@@ -2,6 +2,7 @@ import { useRef, type ReactElement } from 'react';
 import { BoardProps, cloneSt, PuzzleDef, St, cyc3 } from '../kit';
 import { holdMark } from '../marks';
 import { lazyPack } from '../lazyPack';
+import { HowTo, Scene, Pair, std, Walls, SHADE_CONTROLS } from '../../app/HowTo';
 import { deductions, Doubles, DoublesData, EMPTY, load, SHADED, TECHNIQUES } from './engine';
 import { useBig } from '../../app/layout';
 
@@ -100,30 +101,18 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<Do
   );
 }
 
-/** A small board for the rules: regions, plus shaded cells. */
-function Mini({ N, region, shaded }: { N: number; region: number[]; shaded: number[] }) {
-  const s = 26 / N;
-  return (
-    <svg width="30" height="30" viewBox="-2 -2 30 30" aria-hidden="true">
-      {region.map((_, i) => <rect key={i} x={(i % N) * s} y={Math.floor(i / N) * s} width={s} height={s} fill={shaded.includes(i) ? 'var(--db-shade)' : 'var(--db-tile)'} stroke="var(--db-grid)" strokeWidth={0.6} />)}
-      {walls(N, region, 0, 0, s, 1.6)}
-    </svg>
-  );
-}
-
 function Rules() {
+  const { draw, fill } = std({ shade: 'var(--db-shade)' });
+  const walls = (map: string) => (_: number, s: number) => <Walls map={map} s={s} color="var(--db-wall)" />;
   return (
-    <div className="rules">
-      <ul>
-        <li><span className="ic"><Mini N={3} region={[0, 0, 1, 0, 1, 1, 0, 1, 1]} shaded={[0, 1, 5, 8]} /></span>Shade exactly two cells in every outlined region.</li>
-        <li><span className="ic"><Mini N={3} region={[0, 0, 0, 0, 0, 0, 0, 0, 0]} shaded={[0, 3, 5, 8]} /></span>Every shaded cell touches exactly one other shaded cell side by side, so the shading is made of dominoes. Dominoes never touch each other side by side, though corners are fine.</li>
-        <li><span className="ic"><Mini N={3} region={[0, 1, 1, 0, 1, 1, 0, 0, 1]} shaded={[3, 4]} /></span>A domino may cross from one region into the next, counting one cell for each.</li>
-      </ul>
-      <h3>Good to know</h3>
-      <p>Shading turns red if a region has more than two shaded cells, or a cell touches two others. Every puzzle has one answer, reached by logic alone.</p>
-      <h3>Controls</h3>
-      <p>Tap a cell to shade it, again to mark it empty with a dot, once more to clear. Drag to paint several cells the same way.</p>
-    </div>
+    <HowTo
+      rules={[
+        { show: <Scene draw={draw} fill={fill} cell={32} over={walls('aabb/aabb/ccdd/ccdd')} frames={['..../..../..../....', '#.../#.../..../....', '#.##/#.../..../....', '#.##/#.../...#/##.#']} />, text: 'Shade exactly two cells in every outlined region.' },
+        { show: <Pair good={<Scene draw={draw} fill={fill} cell={30} frames={['##../...#/...#']} />} bad={<Scene draw={draw} fill={fill} cell={30} frames={[{ g: '##../.#../....', m: 'rr../.r../....' }]} />} />, text: 'Shaded cells come in pairs (dominoes), and dominoes never touch side by side. Corners are fine.' },
+      ]}
+      controls={SHADE_CONTROLS('shade', 'a dot')}
+      notes={['A domino may cross from one region into the next, counting one cell in each.']}
+    />
   );
 }
 

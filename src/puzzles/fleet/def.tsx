@@ -2,6 +2,7 @@ import { useRef } from 'react';
 import { BoardProps, PuzzleDef } from '../kit';
 import { useMarkGesture } from '../marks';
 import { lazyPack } from '../lazyPack';
+import { HowTo, Scene, Pair, std } from '../../app/HowTo';
 import { deductions, DIRS, Fleet, FleetData, G_MID, G_SINGLE, G_WATER, load, SHIP, TECHNIQUES, WATER } from './engine';
 import { useBig } from '../../app/layout';
 
@@ -153,29 +154,27 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<Fl
   );
 }
 
-const MiniShip = ({ L }: { L: number }) => {
-  const s = 14;
-  return (
-    <svg width={L * s + 4} height={s + 4} viewBox={`0 0 ${L * s + 4} ${s + 4}`} aria-hidden="true">
-      <rect x={2} y={2} width={L * s} height={s} rx={s / 2} fill="var(--fl-hull)" />
-    </svg>
-  );
-};
-
 function Rules() {
+  // Ships: "o" a one-cell boat, "<" ">" "=" ends and middles across, "A" "V" "|" down. "G" a given end piece. "~" water.
+  const ship = (ch: string, s: number) => {
+    const map: Record<string, boolean[]> = { o: [false, false, false, false], '<': [false, false, false, true], '>': [false, true, false, false], '=': [false, true, false, true], A: [true, false, false, false], V: [false, false, true, false], '|': [true, false, true, false], G: [false, false, false, true] };
+    const links = map[ch];
+    if (ch === '~') return <path d={`M${s * 0.25} ${s / 2}q${s * 0.125} ${-s * 0.12} ${s * 0.25} 0t${s * 0.25} 0`} fill="none" stroke="var(--fl-wave)" strokeWidth={2} strokeLinecap="round" />;
+    if (!links) return undefined;
+    return <Hull x={0} y={0} s={s} links={links} mid={false} given={ch === 'G'} />;
+  };
+  const { draw, fill } = std({ extra: ship, fillExtra: (ch) => (ch === '~' ? 'var(--fl-sea)' : ch === 'G' ? 'var(--fl-dock)' : undefined) });
+  const sc = (g: string, m?: string) => <Scene draw={draw} fill={fill} cell={28} frames={[{ g, m }]} />;
   return (
-    <div className="rules">
-      <ul>
-        <li><span className="ic"><MiniShip L={3} /></span>A fleet of straight ships is hidden in the sea. The tray under the grid lists them, from the longest down to the little one-cell boats.</li>
-        <li><span className="ic num" style={{ fontWeight: 700, color: 'var(--fleet-ink)' }}>3</span>The numbers beside each row and above each column say how many of its cells are ship.</li>
-        <li><span className="ic"><svg width="26" height="18" viewBox="0 0 26 18" aria-hidden="true"><circle cx="6" cy="9" r="5" fill="var(--fl-hull)" /><circle cx="20" cy="9" r="5" fill="var(--fl-hull)" /><path d="M11 4l4 10" stroke="var(--error)" strokeWidth="1.6" strokeLinecap="round" opacity=".7" /></svg></span>Ships never touch each other, not side by side and not at a corner.</li>
-        <li><span className="ic"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5" fill="var(--card)" stroke="var(--line)" /><circle cx="12" cy="12" r="7" fill="var(--fl-hull-given)" /><rect x="12" y="5" width="10" height="14" fill="var(--fl-hull-given)" /></svg></span>Some cells are revealed. A round side means the ship stops there and a square side means it carries on: an end piece is round on one side, a middle piece is square all round, and a round dot is a whole one-cell ship. Every puzzle has one answer.</li>
-      </ul>
-      <h3>Good to know</h3>
-      <p>A number fades once its line has that many ship cells, and turns red if it has too many. When a ship is closed off by water or the edge, its shape fills in on the tray.</p>
-      <h3>Controls</h3>
-      <p>Pick Ship or Water, then tap cells. Tap a cell again to clear it. You don’t have to mark the water; it just helps.</p>
-    </div>
+    <HowTo
+      rules={[
+        { show: <Scene draw={draw} fill={fill} cell={34} top={[1, 1, 1, 1]} left={[3, 0, 1]} frames={['..../..../....', '<=>./..../....', '<=>./..../...o']} />, text: 'A fleet of straight ships is hidden in the sea; the tray under the grid lists them. The numbers count the ship cells in each row and column.' },
+        { show: <Pair good={sc('<>../...o/A.../V...')} bad={sc('<>./..o/.o./...', '.../..r/.r./...')} />, text: 'Ships never touch each other, not side by side and not at a corner.' },
+        { show: <Scene draw={draw} fill={fill} cell={36} frames={['G...', 'G=..', 'G=>.', 'G=>~']} />, text: 'Some pieces are given. A round side means the ship stops there; a square side means it carries on.' },
+      ]}
+      controls={[['tap', 'Ship, then water, then clear'], ['hold', 'Water straight away'], ['drag', 'Water on several. Start on water to clear.']]}
+      notes={['You don’t have to mark the water; it just helps.', 'A ship closed off by water or the edge fills in on the tray.']}
+    />
   );
 }
 

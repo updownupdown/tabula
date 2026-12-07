@@ -1157,3 +1157,39 @@ input, textarea, [contenteditable='true'] { user-select: text; -webkit-user-sele
 .seg.mode-seg { padding: 5px; border-radius: 12px; max-width: 100%; }
 .seg.mode-seg button { height: 42px; font-size: 16px; border-radius: 8px; }
 .seg.mode-seg button svg { transform: scale(1.15); }
+
+/* How to play: each rule has its own little animation; controls are a gesture icon and a few words. */
+.howto h3 { font-size: 18px; font-weight: 600; margin-top: 22px; }
+.howto h3:first-child { margin-top: 6px; }
+.ht-rules { list-style: none; padding: 0; margin: 10px 0 0; display: flex; flex-direction: column; gap: 16px; }
+.ht-rules li { display: flex; flex-direction: column; gap: 8px; }
+.ht-rules p { font-size: 16.5px; line-height: 1.4; color: var(--ink); margin: 0; }
+.ht-stage { border-radius: 18px; background: var(--accent-tint, var(--sunk)); padding: 12px; display: flex; justify-content: center; align-items: center; min-height: 96px; overflow: hidden; }
+.ht-scene { display: block; max-width: 100%; height: auto; }
+.ht-icon { display: flex; justify-content: center; align-items: center; }
+.ht-icon > svg { width: auto; height: 84px; max-width: 100%; overflow: visible; }
+.gi-roll { animation: gi-roll 2.4s ease-in-out infinite; }
+@keyframes gi-roll { 0%, 60%, 100% { transform: rotate(0); } 70% { transform: rotate(-18deg); } 80% { transform: rotate(14deg); } 90% { transform: rotate(-6deg); } }
+@media (prefers-reduced-motion: reduce) { .gi-roll { animation: none; } }
+.ht-pair { display: flex; gap: 10px; justify-content: center; width: 100%; }
+.ht-pair figure { margin: 0; flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.ht-pair-box { display: flex; justify-content: center; align-items: center; flex: 1; }
+.ht-pair figcaption { display: flex; align-items: center; gap: 5px; font-size: 13.5px; font-weight: 600; }
+.ht-pair figcaption.ok { color: var(--ok); }
+.ht-pair figcaption.no { color: var(--error); }
+.ht-controls { list-style: none; padding: 0; margin: 10px 0 0; display: flex; flex-direction: column; gap: 8px; }
+.ht-controls li { display: flex; align-items: center; gap: 12px; font-size: 16px; line-height: 1.3; }
+.ht-gesture { width: 48px; height: 48px; border-radius: 14px; background: var(--accent-tint, var(--sunk)); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.ht-notes { margin: 8px 0 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; font-size: 15px; line-height: 1.45; color: var(--muted); }
+.ht-pop { animation: ht-pop 380ms cubic-bezier(.3, 1.4, .5, 1) both; }
+@keyframes ht-pop { from { opacity: 0; transform: scale(.4); } to { opacity: 1; transform: none; } }
+.gi-ripple { transform-box: fill-box; transform-origin: center; animation: gi-ripple 1.8s ease-out infinite; }
+@keyframes gi-ripple { 0% { opacity: 0; transform: scale(.4); } 25% { opacity: 1; } 70%, 100% { opacity: 0; transform: scale(1.5); } }
+.gi-hold { animation: gi-hold 1.8s ease-in-out infinite; }
+@keyframes gi-hold { 0% { stroke-dashoffset: 1; } 60%, 100% { stroke-dashoffset: 0; } }
+.gi-drag { animation: gi-drag 1.8s ease-in-out infinite; }
+@keyframes gi-drag { 0%, 15% { transform: translateX(-6px); } 70%, 100% { transform: translateX(8px); } }
+.gi-switch { animation: gi-switch 2.4s ease-in-out infinite; }
+@keyframes gi-switch { 0%, 40% { transform: none; } 50%, 90% { transform: translateX(15px); } }
+.gi-line { animation: gi-hold 1.8s ease-in-out infinite reverse; }
+@media (prefers-reduced-motion: reduce) { .ht-pop, .gi-ripple, .gi-hold, .gi-drag, .gi-switch, .gi-line { animation: none; } }

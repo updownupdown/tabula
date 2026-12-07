@@ -2,6 +2,7 @@ import { useId, useRef } from 'react';
 import { BoardProps, cloneSt, PuzzleDef, cyc3 } from '../kit';
 import { holdMark } from '../marks';
 import { lazyPack } from '../lazyPack';
+import { HowTo, Scene, Pair, std } from '../../app/HowTo';
 import { BOAT, deductions, LH, LHData, load, TECHNIQUES, WATER } from './engine';
 import { useBig, useViewport, WIDE } from '../../app/layout';
 
@@ -215,18 +216,25 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<LH
 }
 
 function Rules() {
+  // "2" a lighthouse that sees two boats, "b" a boat, "r" rock round a lighthouse, "~" open water.
+  const art = (ch: string, s: number) => {
+    if (ch >= '0' && ch <= '9') return <g><circle cx={s / 2} cy={s / 2} r={s * 0.32} fill="var(--lh-lamp)" stroke="var(--lh-tower)" strokeWidth={1.6} /><text x={s / 2} y={s / 2 + 1} textAnchor="middle" dominantBaseline="central" fontSize={s * 0.36} fontWeight={700} fill="var(--lh-num)" className="num">{ch}</text></g>;
+    if (ch === 'b') return <path d={`M${s * 0.2} ${s * 0.52}h${s * 0.6}l${-s * 0.1} ${s * 0.16}h${-s * 0.4}z M${s / 2} ${s * 0.22}v${s * 0.28}l${s * 0.2} 0z`} fill="var(--lh-hull)" />;
+    if (ch === 'r' || ch === '~') return null;
+    return undefined;
+  };
+  const { draw, fill } = std({ extra: art, fillExtra: (ch) => (ch === 'r' || (ch >= '0' && ch <= '9') ? 'var(--lh-sand)' : ch === '~' ? 'var(--lh-water)' : 'var(--lh-sea)') });
+  const sc = (g: string, m?: string) => <Scene draw={draw} fill={fill} cell={28} frames={[{ g, m }]} />;
   return (
-    <div className="rules">
-      <ul>
-        <li><span className="ic"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect x="1" y="1" width="28" height="28" rx="8" fill="var(--lh-sand)" /><Tower x={15} y={16} s={28} n={2} state="open" /></svg></span>Each lighthouse counts the boats in its whole row and column together.</li>
-        <li><span className="ic"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect x="1" y="1" width="28" height="28" rx="8" fill="var(--lh-sea)" /><Boat x={15} y={15} s={28} /></svg></span>Boats take one cell. They never touch each other, not even at a corner.</li>
-        <li><span className="ic"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect x="1" y="1" width="28" height="28" rx="8" fill="var(--lh-sand)" /><Pebbles x={1} y={1} s={28} i={4} /></svg></span>Boats can’t touch a lighthouse either, so the cells around each one are rocks.</li>
-        <li><span className="ic"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect x="1" y="1" width="28" height="28" rx="8" fill="var(--lh-water)" /><path d="M8 16q3.5 -3.5 7 0t7 0" fill="none" stroke="var(--lh-wave)" strokeWidth="2" strokeLinecap="round" /></svg></span>Every boat is in the row or column of at least one lighthouse. Every puzzle has one answer, and none needs guessing.</li>
-      </ul>
-      <h3>Controls</h3>
-      <p>Tap a cell for a boat, again to mark open water, and once more to clear it. Drag across cells to mark water on several at once, or start on water to clear it.</p>
-      <p>A lighthouse lights up once it sees all its boats, and its lamp turns red if it sees too many.</p>
-    </div>
+    <HowTo
+      rules={[
+        { show: <Scene draw={draw} fill={fill} cell={34} frames={[{ g: '...../.rrr./.r2r./.rrr./.....', m: '..a../..a../aa.aa/..a../..a..' }, '..b../.rrr./.r2r./.rrr./.....', '..b../.rrr./br2r./.rrr./.....']} />, text: 'Each lighthouse counts the boats in its whole row and column together.' },
+        { show: <Pair good={sc('b.b/.../b..')} bad={sc('b../.b./...', 'r../.r./...')} />, text: 'Boats take one cell and never touch each other, not even at a corner.' },
+        { show: <Scene draw={draw} fill={fill} cell={30} frames={['.../.1./...', 'rrr/r1r/rrr']} />, text: 'Boats never touch a lighthouse either, so the cells around it are rock.' },
+      ]}
+      controls={[['tap', 'Boat, then water, then clear'], ['hold', 'Water straight away'], ['drag', 'Water on several. Start on water to clear.']]}
+      notes={['Every boat is in the row or column of at least one lighthouse.']}
+    />
   );
 }
 

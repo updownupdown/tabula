@@ -1,6 +1,7 @@
 import type { ReactElement } from 'react';
 import { BoardProps, cloneSt, PuzzleDef, St, press } from '../kit';
 import { lazyPack } from '../lazyPack';
+import { HowTo, Scene, Pair, std, Walls } from '../../app/HowTo';
 import { BLANK, deductions, load, Magnets, MagnetsData, MINUS, PLUS, TECHNIQUES } from './engine';
 import { useBig } from '../../app/layout';
 
@@ -114,29 +115,25 @@ function Board({ p, st, commit, marks, width, readOnly }: BoardProps<Magnets>) {
   );
 }
 
-const mini = (a: number, b: number) => (
-  <svg width="34" height="20" viewBox="0 0 34 20" aria-hidden="true">
-    <rect x="1" y="2" width="32" height="16" rx="4" fill={a === BLANK ? 'var(--mg-tile)' : 'var(--mg-body)'} stroke="var(--mg-edge)" strokeWidth="1.3" />
-    {[a, b].map((v, k) => (v === BLANK
-      ? <circle key={k} cx={9 + k * 16} cy="10" r="1.8" fill="var(--mg-dot)" />
-      : <g key={k}><rect x={3 + k * 16} y="4" width="12" height="12" rx="3" fill={v === PLUS ? 'var(--mg-plus)' : 'var(--mg-minus)'} /><PoleMark x={9 + k * 16} y={10} s={9} pole={v} color="var(--mg-on)" /></g>))}
-  </svg>
-);
-
 function Rules() {
+  // "P" a + end, "N" a − end, "n" a blank end.
+  const pole = (ch: string, s: number) => {
+    if (ch === 'P' || ch === 'N') return <text x={s / 2} y={s / 2 + 1} textAnchor="middle" dominantBaseline="central" fontSize={s * 0.56} fontWeight={700} fill={ch === 'P' ? 'var(--mg-plus-ink)' : 'var(--mg-minus-ink)'}>{ch === 'P' ? '+' : '−'}</text>;
+    if (ch === 'n') return null;
+    return undefined;
+  };
+  const { draw, fill } = std({ extra: pole, fillExtra: (ch) => (ch === 'P' ? 'var(--mg-plus)' : ch === 'N' ? 'var(--mg-minus)' : ch === 'n' ? 'var(--mg-tile)' : undefined) });
+  const walls = (map: string) => (_: number, s: number) => <Walls map={map} s={s} color="var(--mg-edge)" />;
   return (
-    <div className="rules">
-      <ul>
-        <li><span className="ic">{mini(PLUS, MINUS)}</span>Each domino is a magnet, with a + end and a − end.</li>
-        <li><span className="ic">{mini(BLANK, BLANK)}</span>Or it is blank at both ends.</li>
-        <li><span className="ic num" style={{ fontWeight: 650, color: 'var(--mg-plus-ink)' }}>+ 2</span>Numbers top and left count the + ends in that column or row; numbers bottom and right count the − ends. A line with no number can have any count.</li>
-        <li><span className="ic">{mini(PLUS, PLUS)}</span>Two + ends, or two − ends, never touch side by side.</li>
-      </ul>
-      <h3>Good to know</h3>
-      <p>A number turns red if its line has too many, and fades once its line is finished. Every puzzle has one answer, reached by logic alone.</p>
-      <h3>Controls</h3>
-      <p>Tap an end to make it +, again for −, again to blank the domino, and once more to clear it. The other end follows.</p>
-    </div>
+    <HowTo
+      rules={[
+        { show: <Scene draw={draw} fill={fill} cell={36} over={walls('aab/ccb')} frames={['.../...', 'NP./...', 'NPN/..P', 'NPN/nnP']} />, text: 'Each domino is a magnet, with a + end and a − end, or it is blank at both ends.' },
+        { show: <Pair good={<Scene draw={draw} fill={fill} cell={32} over={walls('ab/ab')} frames={['PN/NP']} />} bad={<Scene draw={draw} fill={fill} cell={32} over={walls('ab/ab')} frames={[{ g: 'PP/NN', m: 'rr/rr' }]} />} />, text: 'Two + ends, or two − ends, never touch side by side.' },
+        { show: <Scene draw={draw} fill={fill} cell={36} over={walls('aa')} left={[1]} right={[1]} frames={['..', 'PN']} />, text: 'Numbers top and left count the + ends in that line; bottom and right count the − ends.' },
+      ]}
+      controls={[['tap', '+, then −, then blank, then clear. The other end follows.']]}
+      notes={['A line with no number can have any count.']}
+    />
   );
 }
 

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import type { GameBoardProps, GameDef, Side } from '../kit';
 import { evaluate, initial, KonaneMove, KonaneState, moves, N, order, outcome, play, taken } from './rules';
 import { useBig } from '../../app/layout';
+import { HowTo, Scene, Pair } from '../../app/HowTo';
 
 /** A basalt or coral stone, lit from the top left. */
 const Stone = ({ x, y, r, side, className }: { x: number; y: number; r: number; side: number; className?: string }) => (
@@ -70,18 +71,19 @@ const Swatch = ({ side, size = 20 }: { side: Side; size?: number }) => (
 );
 
 function Rules() {
+  const draw = (ch: string, s: number) => <Stone x={s / 2} y={s / 2} r={s * 0.36} side={ch === 'b' ? 0 : 1} />;
+  const fill = () => 'var(--konane-slab)';
   return (
-    <div className="rules">
-      <ul>
-        <li><span className="ic"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><Stone x={9} y={9} r={6} side={0} /><Stone x={25} y={9} r={6} side={1} /><Stone x={9} y={25} r={6} side={1} /><Stone x={25} y={25} r={6} side={0} /></svg></span>The board starts full, black and white in a checker pattern. Black lifts one stone from the centre or a corner, then White lifts one next to the gap.</li>
-        <li><span className="ic"><svg width="44" height="20" viewBox="0 0 44 20" aria-hidden="true"><Stone x={8} y={10} r={6} side={0} /><Stone x={22} y={10} r={6} side={1} /><circle cx={36} cy={10} r={4} fill="none" stroke="var(--konane)" strokeWidth={1.6} /><path d="M8 3q14-8 27 2" fill="none" stroke="var(--konane)" strokeWidth={1.5} strokeDasharray="2 2" /></svg></span>From then on every move is a jump over a neighbouring enemy stone into an empty point, across or down, never diagonally. The jumped stone is taken.</li>
-        <li><span className="ic"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><path d="M4 14h20M18 8l6 6-6 6" fill="none" stroke="var(--konane-ink)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg></span>A stone may keep jumping, but only in a straight line. You choose where to stop.</li>
-      </ul>
-      <h3>Winning</h3>
-      <p>The first player who cannot jump loses. There are no draws.</p>
-      <h3>Controls</h3>
-      <p>Tap a stone that can jump, then where it lands. For a double jump, tap the farther point.</p>
-    </div>
+    <HowTo
+      puzzle={false}
+      rules={[
+        { text: 'The board starts full, black and white in a checker pattern. Black lifts one stone from the centre or a corner, then White lifts one next to the gap.' },
+        { show: <Pair good={<Scene draw={draw} fill={fill} cell={34} step={1200} frames={['bw./.../...', '..b/.../...']} />} bad={<Scene draw={draw} fill={fill} cell={34} frames={[{ g: 'b../.w./...', m: 'r../.../..r' }]} />} />, text: 'Every move jumps a neighbouring enemy stone into an empty point, across or down, never diagonally. The jumped stone is taken.' },
+        { show: <Scene draw={draw} fill={fill} cell={40} step={1200} frames={['bw.w.', '..bw.', '....b']} />, text: 'A stone may keep jumping, but only in a straight line. You choose where to stop.' },
+        { text: 'The first player who cannot jump loses. There are no draws.' },
+      ]}
+      controls={[['move', 'Tap a stone that can jump, then where it lands'], ['tap', 'For a double jump, tap the farther point']]}
+    />
   );
 }
 

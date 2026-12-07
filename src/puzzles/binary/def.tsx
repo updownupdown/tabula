@@ -2,6 +2,7 @@ import { useRef } from 'react';
 import { BoardProps, cloneSt, PuzzleDef, cyc3 } from '../kit';
 import { holdMark } from '../marks';
 import { lazyPack } from '../lazyPack';
+import { HowTo, Scene, Pair, std } from '../../app/HowTo';
 import { Binary, BinaryData, deductions, load, TECHNIQUES } from './engine';
 import { useBig } from '../../app/layout';
 
@@ -94,32 +95,19 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<Bi
   );
 }
 
-const Row = ({ vals, cross }: { vals: number[]; cross?: number }) => {
-  const s = 16;
-  return (
-    <svg width={vals.length * s + 2} height={s + 2} viewBox={`0 0 ${vals.length * s + 2} ${s + 2}`} aria-hidden="true">
-      {vals.map((v, k) => (
-        <g key={k}>
-          <rect x={1 + k * s + 1} y={2} width={s - 2} height={s - 2} rx={3.5} fill={v ? FILL[v] : 'var(--card)'} stroke="var(--line)" strokeWidth={0.6} />
-          {v > 0 && <Glyph x={1 + k * s} y={1} s={s} v={v} />}
-        </g>
-      ))}
-      {cross != null && <path d={`M${1 + cross * s + 3} ${4}l${s - 6} ${s - 6}M${1 + cross * s + s - 3} ${4}l${-(s - 6)} ${s - 6}`} stroke="var(--error)" strokeWidth={1.6} strokeLinecap="round" />}
-    </svg>
-  );
-};
-
 function Rules() {
+  const bits = (ch: string, s: number) => (ch === 'Z' || ch === 'O' ? <text x={s / 2} y={s / 2 + 1} textAnchor="middle" dominantBaseline="central" fontSize={s * 0.5} fontWeight={600} fill={ch === 'Z' ? 'var(--bin-zero-ink)' : 'var(--bin-one-ink)'} className="num">{ch === 'Z' ? 0 : 1}</text> : undefined);
+  const { draw, fill } = std({ extra: bits, fillExtra: (ch) => (ch === 'Z' ? 'var(--bin-zero)' : ch === 'O' ? 'var(--bin-one)' : undefined) });
+  const sc = (g: string, m?: string, cell = 32) => <Scene draw={draw} fill={fill} cell={cell} frames={[{ g, m }]} />;
   return (
-    <div className="rules">
-      <ul>
-        <li><span className="ic"><Row vals={[1, 2, 2, 1, 2, 1]} /></span>Fill every cell with 0 or 1. Each row and each column has as many 0s as 1s.</li>
-        <li><span className="ic"><Row vals={[2, 2, 0]} cross={2} /></span>Never three of the same digit side by side, across or down.</li>
-        <li><span className="ic"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect x="2" y="4" width="30" height="10" rx="3" fill="var(--bin-zero)" opacity="0.7" /><rect x="2" y="20" width="30" height="10" rx="3" fill="var(--bin-zero)" opacity="0.7" /><text x="17" y="17.5" textAnchor="middle" dominantBaseline="central" fontSize="9" fontWeight="700" fill="var(--error)">≠</text></svg></span>No two rows are the same, and no two columns. Every puzzle has one answer.</li>
-      </ul>
-      <h3>Controls</h3>
-      <p>Tap a cell for 0, again for 1, and once more to clear it. Drag from a cell to paint the same digit across several.</p>
-    </div>
+    <HowTo
+      rules={[
+        { show: <Scene draw={draw} fill={fill} cell={36} frames={['Z.O..O', 'ZZO..O', 'ZZOZ.O', 'ZZOZOO']} />, text: 'Fill every cell with 0 or 1. Each row and each column has as many 0s as 1s.' },
+        { show: <Pair good={sc('ZZOZ')} bad={sc('ZZZO', 'rrr.')} />, text: 'Never three of the same digit side by side, across or down.' },
+        { show: <Pair good={sc('ZOZO/OZZO')} bad={sc('ZOOZ/ZOOZ', 'rrrr/rrrr')} />, text: 'No two rows are the same, and no two columns.' },
+      ]}
+      controls={[['tap', '0, then 1, then clear'], ['hold', '1 straight away'], ['drag', 'Paint the same digit along the way']]}
+    />
   );
 }
 

@@ -1,6 +1,7 @@
 import { useRef, type ReactElement } from 'react';
 import { BoardProps, cloneSt, PuzzleDef, press } from '../kit';
 import { lazyPack } from '../lazyPack';
+import { HowTo, Scene, Pair } from '../../app/HowTo';
 import { deductions, lit, load, Network, NetworkData, TECHNIQUES, turn } from './engine';
 import { useBig } from '../../app/layout';
 
@@ -94,27 +95,25 @@ function Board({ p, st, commit, marks, width, readOnly, solved }: BoardProps<Net
   );
 }
 
-const icon = (mask: number, on = true, source = false) => (
-  <svg width="26" height="26" viewBox="-13 -13 26 26" aria-hidden="true">
-    <rect x={-12} y={-12} width={24} height={24} rx={5} fill="var(--nw-tile)" />
-    <Pipes mask={mask} s={24} on={on} source={source} />
-    {!source && [1, 2, 4, 8].includes(mask) && <House s={24} on={on} />}
-  </svg>
-);
-
 function Rules() {
+  // A tile by the ends it joins: letter = 96 + (1 up | 2 right | 4 down | 8 left). Capitals are lit (joined to the source).
+  const SRC = 0;
+  const draw = (ch: string, s: number, i: number) => {
+    const m = ch.toLowerCase().charCodeAt(0) - 96, lit = ch !== ch.toLowerCase();
+    const end = [1, 2, 4, 8].includes(m) && i !== SRC;
+    return <g transform={`translate(${s / 2} ${s / 2})`}><Pipes mask={m} s={s} on={lit} source={i === SRC} />{end && <House s={s} on={lit} />}</g>;
+  };
+  const fill = () => 'var(--nw-tile)';
   return (
-    <div className="rules">
-      <ul>
-        <li><span className="ic">{icon(0b1011, true, true)}</span>Turn the tiles so every pipe joins into one network, spreading out from the source in the middle.</li>
-        <li><span className="ic">{icon(0b0100, false)}</span>No pipe end may be left open or point off the board. Houses are dead ends, joined by exactly one pipe.</li>
-        <li><span className="ic">{icon(0b0101)}</span>No loops: there is exactly one way between any two tiles.</li>
-      </ul>
-      <h3>Good to know</h3>
-      <p>Water runs through pipes joined to the source, and a house lights up once it is reached. Darker tiles are already turned the right way. Every puzzle has one answer, reached by logic alone.</p>
-      <h3>Controls</h3>
-      <p>Tap a tile to turn it a quarter turn clockwise.</p>
-    </div>
+    <HowTo
+      rules={[
+        { show: <Scene draw={draw} fill={fill} cell={46} frames={['Fd/ld', 'FH/ld', 'FH/id', 'FH/Cd', 'FH/CH']} />, text: 'Turn the tiles so every pipe joins into one network, spreading out from the source.' },
+        { show: <Pair good={<Scene draw={draw} fill={fill} cell={34} frames={['FH/CH']} />} bad={<Scene draw={draw} fill={fill} cell={34} frames={[{ g: 'FH/Cd', m: '../.r' }]} />} />, text: 'No pipe end is left open or points off the board. Houses are dead ends, joined by exactly one pipe.' },
+        { show: <Pair good={<Scene draw={draw} fill={fill} cell={34} frames={['FH/CH']} />} bad={<Scene draw={draw} fill={fill} cell={34} frames={[{ g: 'FL/CI', m: 'rr/rr' }]} />} />, text: 'No loops: there is exactly one way between any two tiles.' },
+      ]}
+      controls={[['turn', 'Tap a tile to turn it a quarter turn']]}
+      notes={['Water runs through pipes joined to the source, and a house lights up once it is reached.', 'Darker tiles are already turned the right way.']}
+    />
   );
 }
 

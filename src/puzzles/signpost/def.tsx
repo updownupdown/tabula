@@ -1,6 +1,7 @@
 import { useRef, useState, type ReactElement } from 'react';
 import { BoardProps, cloneSt, PuzzleDef, St } from '../kit';
 import { lazyPack } from '../lazyPack';
+import { HowTo, Scene, std, starD, through } from '../../app/HowTo';
 import { deductions, DIRS, load, Signpost, SignpostData, TECHNIQUES } from './engine';
 import { useBig } from '../../app/layout';
 
@@ -141,18 +142,27 @@ function Board({ p, st, commit, marks, width, readOnly }: BoardProps<Signpost>) 
 }
 
 function Rules() {
+  // Arrows by cell (row by row); the chain runs 1 → 2 → … → star.
+  const ARROW = [0, 90, 90, -45, null, 180] as const;
+  const order: [number, number][] = [[0, 0], [0, 2], [1, 2], [1, 0], [0, 1], [1, 1]];
+  const { draw: digit } = std();
+  const draw = (ch: string, s: number, i: number) => {
+    const a = ARROW[i];
+    return (
+      <g>
+        {a === null ? <path d={starD(s * 0.8, s * 0.2, s * 0.12)} fill="var(--signpost-ink)" /> : <g transform={`translate(${s * 0.8} ${s * 0.2}) rotate(${a})`}><path d={`M${-s * 0.1} 0h${s * 0.18}m-${s * 0.07} -${s * 0.06}l${s * 0.07} ${s * 0.06}l-${s * 0.07} ${s * 0.06}`} fill="none" stroke="var(--signpost-ink)" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" /></g>}
+        {ch !== '-' && digit(ch, s)}
+      </g>
+    );
+  };
   return (
-    <div className="rules">
-      <ul>
-        <li><span className="ic"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><Pointer cx={13} cy={13} s={22} dir={3} color="var(--signpost)" /></svg></span>Every cell but the last has an arrow. The next cell in the chain lies somewhere along that arrow, near or far.</li>
-        <li><span className="ic num" style={{ fontWeight: 700, color: 'var(--ink)' }}>1 → 2</span>Link all the cells into one chain, numbered from 1 to the last cell, marked with a star.</li>
-        <li><span className="ic num" style={{ fontWeight: 500, color: 'var(--muted)' }}>a+1</span>Pieces of chain not yet joined to a number are labelled with letters, so you can see how long they are.</li>
-      </ul>
-      <h3>Good to know</h3>
-      <p>Bold numbers are given. Every puzzle has one answer, reached by logic alone.</p>
-      <h3>Controls</h3>
-      <p>Drag from a cell to the next one, or tap a cell and then the next. The cells its arrow reaches light up. Tap a linked cell twice to undo its link.</p>
-    </div>
+    <HowTo
+      rules={[
+        { show: <Scene draw={draw} cell={46} frames={['1--/-6-', '1-b/-6-', '1-b/-6c', '1-b/d6c', '1eb/d6c']} under={(k, s) => <path d={through(order.slice(0, k + 1), s)} fill="none" stroke="var(--accent)" strokeOpacity={0.45} strokeWidth={s * 0.1} strokeLinecap="round" strokeLinejoin="round" />} />, text: 'Link every cell into one chain, from 1 to the star. Each arrow points to the next cell, near or far.' },
+      ]}
+      controls={[['drag', 'Drag from a cell to the next one'], ['tap', 'Or tap a cell, then the next. Tap a linked cell twice to undo.']]}
+      notes={['Bold numbers are given.', 'Pieces of chain not joined to a number yet get letters, so you can see how long they are.']}
+    />
   );
 }
 

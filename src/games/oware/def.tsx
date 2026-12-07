@@ -1,6 +1,7 @@
 import type { GameBoardProps, GameDef, Side } from '../kit';
 import { evaluate, initial, moves, outcome, OwareState, play } from './rules';
 import { useBig } from '../../app/layout';
+import { HowTo } from '../../app/HowTo';
 
 /** Scatter n seeds inside a pit in a stable, natural-looking way. */
 function seedSpots(n: number, k: number): [number, number][] {
@@ -60,18 +61,16 @@ const Swatch = ({ side, size = 20 }: { side: Side; size?: number }) => (
 
 function Rules() {
   return (
-    <div className="rules">
-      <ul>
-        <li><span className="ic"><Swatch side={0} size={30} /></span>Each side owns the six pits nearest them. Pick one of yours and sow its seeds one by one into the following pits, anticlockwise.</li>
-        <li><span className="ic num" style={{ fontWeight: 700, color: 'var(--oware-ink)' }}>2·3</span>If your last seed lands on the other side and makes 2 or 3, you capture them, plus any 2s and 3s just before it on that side.</li>
-        <li><span className="ic num" style={{ fontWeight: 700, color: 'var(--oware-ink)' }}>25</span>Capture 25 of the 48 seeds to win. 24 each is a draw.</li>
-      </ul>
-      <h3>Fine print</h3>
-      <p>A pit with 12 or more seeds skips itself as it goes round. If your opponent has no seeds, you must give them some if you can; if you can’t, the game ends and you keep what is on your side. A capture that would take every one of their seeds takes nothing.</p>
-      <p>If the seeds circle for a long time with no capture, the game ends and each side keeps the seeds on its own side.</p>
-      <h3>Controls</h3>
-      <p>Tap one of your pits that has a ring to sow it.</p>
-    </div>
+    <HowTo
+      puzzle={false}
+      rules={[
+        { text: "Each side owns the six pits nearest them. Pick one of yours and sow its seeds one by one into the following pits, anticlockwise." },
+        { text: "If your last seed lands on the other side and makes 2 or 3, you capture them, plus any 2s and 3s just before it on that side." },
+        { text: "Capture 25 of the 48 seeds to win. 24 each is a draw." },
+      ]}
+      controls={[["tap", "Tap one of your ringed pits to sow it"]]}
+      notes={["A pit with 12 or more seeds skips itself as it goes round. If your opponent has no seeds, you must give them some if you can; if you can’t, the game ends and you keep what is on your side. A capture that would take every one of their seeds takes nothing.", "If the seeds circle for a long time with no capture, the game ends and each side keeps the seeds on its own side."]}
+    />
   );
 }
 

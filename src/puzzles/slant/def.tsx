@@ -1,6 +1,7 @@
 import { useMemo, useRef } from 'react';
 import { BoardProps, cloneSt, PuzzleDef, cyc3 } from '../kit';
 import { lazyPack } from '../lazyPack';
+import { HowTo, Scene, Pair } from '../../app/HowTo';
 import { BACK, deductions, FWD, load, loopCells, Slant, SlantData, TECHNIQUES, touching } from './engine';
 import { fill } from './generator';
 import { makeRng } from '../../engine/rng';
@@ -74,27 +75,31 @@ function Board({ p, st, commit, marks, width, readOnly }: BoardProps<Slant>) {
   );
 }
 
-/** A cell with its diagonal, and a numbered corner. */
-const SlashIcon = ({ back = true }: { back?: boolean }) => (
-  <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true">
-    <rect x="4" y="4" width="22" height="22" rx="4" fill="var(--card)" stroke="var(--sl-grid)" strokeWidth="1.4" />
-    <path d={back ? 'M6 6L24 24' : 'M24 6L6 24'} stroke="var(--sl-line)" strokeWidth="3" strokeLinecap="round" />
-  </svg>
-);
-
 function Rules() {
+  // "l" runs top left to bottom right, "r" the other way.
+  const slash = (ch: string, s: number, bad?: boolean) => {
+    const p = s * 0.12;
+    const d = ch === 'l' ? `M${p} ${p}L${s - p} ${s - p}` : `M${s - p} ${p}L${p} ${s - p}`;
+    return <path d={d} stroke={bad ? 'var(--error)' : 'var(--slant-ink)'} strokeWidth={3} strokeLinecap="round" />;
+  };
+  const draw = (ch: string, s: number) => (ch === 'l' || ch === 'r' ? slash(ch, s) : ch === 'L' || ch === 'R' ? slash(ch.toLowerCase(), s, true) : null);
+  const corners = (pts: [number, number, number][]) => (_k: number, s: number) => (
+    <g>{pts.map(([r, c, n]) => (
+      <g key={`${r}${c}`}>
+        <circle cx={c * s} cy={r * s} r={s * 0.2} fill="var(--card)" stroke="var(--slant-ink)" strokeWidth={1.6} />
+        <text x={c * s} y={r * s + 0.5} textAnchor="middle" dominantBaseline="central" fontSize={s * 0.24} fontWeight={700} fill="var(--slant-ink)" className="num">{n}</text>
+      </g>
+    ))}</g>
+  );
   return (
-    <div className="rules">
-      <ul>
-        <li><span className="ic"><SlashIcon /></span>Draw a diagonal line in every cell, sloping one way or the other.</li>
-        <li><span className="ic num" style={{ fontWeight: 700, color: 'var(--slant-ink)' }}>2</span>A number on a corner says exactly how many lines touch that corner, from 0 to 4.</li>
-        <li><span className="ic"><SlashIcon back={false} /></span>The lines never close into a loop, of any size.</li>
-      </ul>
-      <h3>Good to know</h3>
-      <p>A number turns red if more lines touch it than it says, and lines turn red if they close a loop. A number fades once it is finished. Every puzzle has one answer, reached by logic alone.</p>
-      <h3>Controls</h3>
-      <p>Tap a cell for a line from top left to bottom right, again for the other way, and once more to clear it.</p>
-    </div>
+    <HowTo
+      rules={[
+        { show: <Scene draw={draw} cell={46} frames={['../..', 'l./..', 'lr/..', 'lr/r.', 'lr/rr']} over={corners([[1, 1, 3], [0, 1, 0], [2, 2, 0]])} />, text: 'Draw a diagonal in every cell. A number on a corner says how many lines touch it.' },
+        { show: <Pair good={<Scene draw={draw} cell={34} frames={['ll/ll']} />} bad={<Scene draw={draw} cell={34} frames={[{ g: 'RL/LR', m: 'rr/rr' }]} />} />, text: 'The lines never close into a loop, of any size.' },
+      ]}
+      controls={[['tap', 'A line one way, then the other, then clear']]}
+      notes={['A number fades once it is finished, and turns red if too many lines touch it.']}
+    />
   );
 }
 

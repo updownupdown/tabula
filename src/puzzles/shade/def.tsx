@@ -2,6 +2,7 @@ import { useRef } from 'react';
 import { haptic } from '../../app/sound';
 import { BoardProps, cloneSt, PuzzleDef, holdMs } from '../kit';
 import { lazyPack } from '../lazyPack';
+import { HowTo, Scene, Pair, std } from '../../app/HowTo';
 import { deductions, KEPT, load, Shade, ShadeData, SHADED, TECHNIQUES } from './engine';
 import { useBig } from '../../app/layout';
 
@@ -73,25 +74,19 @@ function Board({ p, st, commit, marks, width, readOnly }: BoardProps<Shade>) {
   );
 }
 
-const Cell = ({ x, n, kind }: { x: number; n: number; kind: 0 | 1 | 2 }) => (
-  <g>
-    <rect x={x} y={2} width={20} height={20} rx={4} fill={kind === 1 ? 'var(--hush-ink)' : 'var(--card)'} stroke="var(--line)" />
-    {kind === 2 && <circle cx={x + 10} cy={12} r={7} fill="var(--accent-tint)" stroke="var(--hush)" strokeWidth={1.4} />}
-    <text x={x + 10} y={12.5} textAnchor="middle" dominantBaseline="central" fontSize={11} fontWeight={600} fill={kind === 1 ? 'var(--hush-on-ink)' : 'var(--ink)'}>{n}</text>
-  </g>
-);
-
 function Rules() {
+  const shaded = (ch: string, s: number) => (ch >= 'A' && ch <= 'D' ? <text x={s / 2} y={s / 2 + 1} textAnchor="middle" dominantBaseline="central" fontSize={s * 0.5} fontWeight={600} fill="var(--hush-on-ink)" className="num">{ch.charCodeAt(0) - 64}</text> : undefined);
+  const { draw, fill } = std({ extra: shaded, fillExtra: (ch) => (ch >= 'A' && ch <= 'D' ? 'var(--hush-ink)' : undefined) });
+  const sc = (g: string, m?: string) => <Scene draw={draw} fill={fill} cell={32} frames={[{ g, m }]} />;
   return (
-    <div className="rules">
-      <ul>
-        <li><span className="ic"><svg width="70" height="24" viewBox="0 0 70 24" aria-hidden="true"><Cell x={1} n={3} kind={1} /><Cell x={24} n={5} kind={2} /><Cell x={47} n={3} kind={2} /></svg></span>Shade cells so that no number appears twice in a row or column among the white cells.</li>
-        <li><span className="ic"><svg width="48" height="24" viewBox="0 0 48 24" aria-hidden="true"><Cell x={2} n={4} kind={1} /><Cell x={25} n={4} kind={1} /><path d="M20 4L28 20" stroke="var(--error)" strokeWidth="2" strokeLinecap="round" /></svg></span>Shaded cells never touch side by side (corners are fine).</li>
-        <li><span className="ic"><svg width="48" height="48" viewBox="0 0 48 48" aria-hidden="true"><rect x="2" y="2" width="44" height="44" rx="8" fill="var(--card)" stroke="var(--line)" /><rect x="17" y="2" width="14" height="14" fill="var(--hush-ink)" /><rect x="2" y="17" width="14" height="14" fill="var(--hush-ink)" /><circle cx="9" cy="9" r="4" fill="var(--error)" /></svg></span>All the white cells stay joined in one piece. Every puzzle has one answer.</li>
-      </ul>
-      <h3>Controls</h3>
-      <p>Tap a cell to shade it, again to circle it (a reminder that it stays white), and once more to clear it. Press and hold to circle straight away.</p>
-    </div>
+    <HowTo
+      rules={[
+        { show: <Scene draw={draw} fill={fill} cell={38} frames={[{ g: '2312', m: 'a..a' }, 'B312']} />, text: 'Shade cells so that no number appears twice in a row or column among the white cells.' },
+        { show: <Pair good={sc('A3B')} bad={sc('AB3', 'rr.')} />, text: 'Shaded cells never touch side by side. Corners are fine.' },
+        { show: <Pair good={sc('A12/34B')} bad={sc('1A2/B34', 'r../...')} />, text: 'All the white cells stay joined in one piece.' },
+      ]}
+      controls={[['tap', 'Shade, then circle (stays white), then clear'], ['hold', 'Circle straight away']]}
+    />
   );
 }
 

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { BoardProps, cloneSt, PuzzleDef, press } from '../kit';
 import { lazyPack } from '../lazyPack';
+import { HowTo, Scene, Pair, std } from '../../app/HowTo';
 import { deductions, EMPTY, FILL, load, TECHNIQUES, Thermo, ThermoData } from './engine';
 import { useBig } from '../../app/layout';
 
@@ -108,33 +109,32 @@ function Board({ p, st, commit, marks, width, readOnly }: BoardProps<Thermo>) {
   );
 }
 
-const MiniTherm = ({ level, len = 4 }: { level: number; len?: number }) => {
-  const s = 14;
-  return (
-    <svg width={len * s + 4} height={s + 4} viewBox={`0 0 ${len * s + 4} ${s + 4}`} aria-hidden="true">
-      <line x1={2 + s / 2} y1={2 + s / 2} x2={2 + (len - 0.5) * s} y2={2 + s / 2} stroke="var(--th-glass-edge)" strokeWidth={7.5} strokeLinecap="round" />
-      <circle cx={2 + s / 2} cy={2 + s / 2} r={6} fill="var(--th-glass-edge)" />
-      <line x1={2 + s / 2} y1={2 + s / 2} x2={2 + (len - 0.5) * s} y2={2 + s / 2} stroke="var(--th-glass)" strokeWidth={5.5} strokeLinecap="round" />
-      <circle cx={2 + s / 2} cy={2 + s / 2} r={5} fill="var(--th-glass)" />
-      {level > 0 && <circle cx={2 + s / 2} cy={2 + s / 2} r={3.6} fill="var(--th-merc)" />}
-      {level > 1 && <line x1={2 + s / 2} y1={2 + s / 2} x2={2 + (level - 0.5) * s} y2={2 + s / 2} stroke="var(--th-merc)" strokeWidth={3.2} strokeLinecap="round" />}
-    </svg>
-  );
-};
-
 function Rules() {
+  // A thermometer laid left to right: "b" bulb, "t" tube, "e" top end; capitals are filled.
+  const therm = (ch: string, s: number) => {
+    const k = 'btBT'.includes(ch) || 'eE'.includes(ch) ? ch : null;
+    if (!k) return undefined;
+    const full = k === k.toUpperCase(), kind = k.toLowerCase();
+    const col = full ? 'var(--th-merc)' : 'var(--th-glass)';
+    const w = s * 0.34;
+    return (
+      <g>
+        {kind === 'b' ? <circle cx={s / 2} cy={s / 2} r={s * 0.3} fill={col} stroke="var(--th-glass-edge)" strokeWidth={1.4} /> : null}
+        <rect x={kind === 'b' ? s / 2 : -1} y={s / 2 - w / 2} width={kind === 'e' ? s * 0.82 : kind === 'b' ? s / 2 + 1 : s + 2} height={w} rx={kind === 'e' ? w / 2 : 0} fill={col} />
+      </g>
+    );
+  };
+  const { draw } = std({ extra: therm });
   return (
-    <div className="rules">
-      <ul>
-        <li><span className="ic"><MiniTherm level={2} /></span>Fill some cells with mercury. In every thermometer it starts at the round bulb and rises without gaps, so a thermometer is filled up to some level, maybe not at all, maybe all the way.</li>
-        <li><span className="ic num" style={{ fontWeight: 700, color: 'var(--thermo-ink)' }}>3</span>The numbers beside each row and above each column say how many of its cells are filled.</li>
-        <li><span className="ic"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5" fill="var(--sunk)" /><path d="M8 8l8 8M16 8l-8 8" stroke="var(--ink)" strokeWidth="2" strokeLinecap="round" /></svg></span>Shaded cells are given. Every puzzle has exactly one answer.</li>
-      </ul>
-      <h3>Good to know</h3>
-      <p>A number fades once its line has exactly that many filled cells, and turns red if it has too many.</p>
-      <h3>Controls</h3>
-      <p>In Fill mode, tap a cell to fill its thermometer up to there; tap the top of the mercury to lower it a step. In Cross mode, tap to mark a cell you know is empty.</p>
-    </div>
+    <HowTo
+      rules={[
+        { show: <Scene draw={draw} cell={40} gap={0} step={800} frames={['btte', 'Btte', 'BTte', 'BTTe']} />, text: 'Fill thermometers with mercury. It starts at the round bulb and rises without gaps.' },
+        { show: <Pair good={<Scene draw={draw} cell={32} gap={0} frames={['BTte']} />} bad={<Scene draw={draw} cell={32} gap={0} frames={[{ g: 'bTte', m: 'r...' }]} />} />, text: 'So a thermometer is filled up to some level: maybe not at all, maybe all the way.' },
+        { show: <Scene draw={draw} cell={40} gap={0} left={[2, 1]} frames={['btte/bte.', 'BTte/bte.', 'BTte/Bte.']} />, text: 'The numbers beside each row and above each column count its filled cells.' },
+      ]}
+      controls={[['switch', 'Pick Fill or Cross under the board'], ['tap', 'Fill up to the cell. Tap the top to lower it.'], ['hold', 'Cross']]}
+      notes={['Shaded cells are given.']}
+    />
   );
 }
 

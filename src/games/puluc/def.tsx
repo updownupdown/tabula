@@ -1,6 +1,7 @@
 import type { GameBoardProps, GameDef, Side } from '../kit';
 import { captures, chance, evaluate, initial, moves, order, outcome, PIECES, play, PulucMove, PulucState, same, SPACES, target, turn } from './rules';
 import { useBig } from '../../app/layout';
+import { HowTo } from '../../app/HowTo';
 
 export const Warrior = ({ x, y, r, side }: { x: number; y: number; r: number; side: Side }) => (
   <g>
@@ -92,18 +93,17 @@ const Swatch = ({ side, size = 20 }: { side: Side; size?: number }) => (
 
 function Rules() {
   return (
-    <div className="rules">
-      <ul>
-        <li><span className="ic"><Kernels n={2} seed={3} size={14} /></span>Throw four kernels. Each marked face up moves one space; with none marked, move five. A 4 or a 5 earns another throw.</li>
-        <li><span className="ic"><Swatch side={0} size={28} /></span>Five warriors each. On each throw, send a new warrior in from your end or march one of your stacks towards the far end.</li>
-        <li><span className="ic"><svg width="28" height="30" viewBox="0 0 28 30" aria-hidden="true"><Warrior x={14} y={20} r={9} side={1} /><Warrior x={14} y={12} r={9} side={0} /></svg></span>Land on enemies and you take them prisoner: your warrior climbs on top and carries them. Land on your own stack and you join it. A stack belongs to whoever is on top, so prisoners can be freed.</li>
-        <li><span className="ic"><Swatch side={1} size={28} /></span>When your stack passes the far end, your own warriors go home to enter again and the prisoners are killed.</li>
-      </ul>
-      <h3>Winning</h3>
-      <p>Win when your rival has no warriors left at home and no stack of their own on the board.</p>
-      <h3>Controls</h3>
-      <p>Tap Throw, then tap the warrior or stack to move. Its path is marked under the board.</p>
-    </div>
+    <HowTo
+      puzzle={false}
+      rules={[
+        { show: <div className="ht-icon"><Kernels n={2} seed={3} size={14} /></div>, text: "Throw four kernels. Each marked face up moves one space; with none marked, move five. A 4 or a 5 earns another throw." },
+        { text: "Five warriors each. On each throw, send a new warrior in from your end or march one of your stacks towards the far end." },
+        { show: <div className="ht-icon"><svg width="28" height="30" viewBox="0 0 28 30" aria-hidden="true"><Warrior x={14} y={20} r={9} side={1} /><Warrior x={14} y={12} r={9} side={0} /></svg></div>, text: "Land on enemies and you take them prisoner: your warrior climbs on top and carries them. Land on your own stack and you join it. A stack belongs to whoever is on top, so prisoners can be freed." },
+        { text: "When your stack passes the far end, your own warriors go home to enter again and the prisoners are killed." },
+        { text: "Win when your rival has no warriors left at home and no stack of their own on the board." },
+      ]}
+      controls={[["roll", "Tap Throw"], ["tap", "Tap the warrior or stack to move. Its path shows under the board."]]}
+    />
   );
 }
 

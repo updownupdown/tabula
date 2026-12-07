@@ -1,6 +1,7 @@
 import { useRef } from 'react';
 import { BoardProps, cloneSt, PuzzleDef, St, cyc3 } from '../kit';
 import { lazyPack } from '../lazyPack';
+import { HowTo, Scene, Pair, std, along } from '../../app/HowTo';
 import { deductions, isSolved, load, Loop, LoopData, TECHNIQUES } from './engine';
 import { useBig } from '../../app/layout';
 
@@ -153,17 +154,23 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<Lo
 }
 
 function Rules() {
+  // Dots on every corner; the loop runs along the lines between them.
+  const dots = (R: number, C: number) => (_k: number, s: number) => (
+    <g>{Array.from({ length: (R + 1) * (C + 1) }, (_, i) => <circle key={i} cx={(i % (C + 1)) * s} cy={Math.floor(i / (C + 1)) * s} r={2.6} fill="var(--ink)" />)}</g>
+  );
+  const line = (d: string, bad?: boolean) => <path d={d} fill="none" stroke={bad ? 'var(--error)' : 'var(--loop-ink)'} strokeWidth={3.4} strokeLinecap="round" strokeLinejoin="round" />;
+  const { draw } = std();
+  const ring: [number, number][] = [[0, 0], [0, 1], [0, 2], [1, 2], [2, 2], [2, 1], [2, 0], [1, 0], [0, 0]];
   return (
-    <div className="rules">
-      <ul>
-        <li><span className="ic"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><path d="M5 5H25V25H5Z" fill="none" stroke="var(--loop-ink)" strokeWidth="2.4" strokeLinejoin="round" /></svg></span>Draw a single closed loop along the lines between the dots.</li>
-        <li><span className="ic"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><path d="M5 5H25V25" fill="none" stroke="var(--loop-ink)" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" /><text x="15" y="16" textAnchor="middle" dominantBaseline="central" fontSize="12" fontWeight="600" fill="var(--ink)">2</text></svg></span>A number says how many of the cell’s four sides the loop uses. Empty cells can have any number.</li>
-        <li><span className="ic"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><path d="M5 15H25M15 5V25" stroke="var(--muted)" strokeWidth="2" /><circle cx="15" cy="15" r="3" fill="var(--error)" /></svg></span>The loop never crosses itself or branches. Every puzzle has one answer.</li>
-      </ul>
-      <h3>Controls</h3>
-      <p>Tap between two dots to draw a line, again to cross it out, and once more to clear it. Drag from dot to dot to draw several lines at once, or start a drag on a line to rub it out.</p>
-      <p>A number fades when it has all its lines, and turns red if it has too many.</p>
-    </div>
+    <HowTo
+      rules={[
+        { show: <Scene bare draw={draw} cell={40} frames={['221/..1/110', '221/..1/110', '221/..1/110', '221/..1/110', '221/..1/110']} under={dots(3, 3)} over={(k, s) => line(along(ring.slice(0, 1 + 2 * k), s))} />, text: 'Draw one closed loop along the lines between the dots.' },
+        { show: <Pair good={<Scene bare draw={draw} cell={36} frames={['3.']} under={dots(1, 2)} over={(_k, s) => line(along([[0, 0], [0, 2], [1, 2], [1, 0]], s, true))} />} bad={<Scene bare draw={draw} cell={36} frames={[{ g: '3.', m: 'r.' }]} under={dots(1, 2)} over={(_k, s) => line(along([[0, 0], [0, 1], [1, 1], [1, 0]], s, true), true)} />} />, text: 'A number counts the sides of its cell that the loop uses. Empty cells can have any number.' },
+        { show: <Pair good={<Scene bare cell={30} frames={['...']} under={dots(1, 3)} over={(_k, s) => line(along([[0, 0], [0, 3], [1, 3], [1, 0]], s, true))} />} bad={<Scene bare cell={30} frames={['...']} under={dots(1, 3)} over={(_k, s) => <g>{line(along([[0, 0], [0, 1], [1, 1], [1, 0]], s, true), true)}{line(along([[0, 2], [0, 3], [1, 3], [1, 2]], s, true), true)}</g>} />} />, text: 'Just one loop: it never crosses itself, branches or splits in two.' },
+      ]}
+      controls={[['line', 'Tap between two dots: a line, then a cross, then clear'], ['drag', 'Drag from dot to dot for several lines. Start on a line to rub out.']]}
+      notes={['A number fades when it has all its lines, and turns red if it has too many.']}
+    />
   );
 }
 

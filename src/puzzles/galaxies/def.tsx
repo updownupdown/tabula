@@ -1,6 +1,7 @@
 import { ReactElement, useMemo, useRef, useState } from 'react';
 import { BoardProps, cloneSt, PuzzleDef, St } from '../kit';
 import { lazyPack } from '../lazyPack';
+import { HowTo, Scene, Pair } from '../../app/HowTo';
 import { deductions, Galaxies, GalaxiesData, load, startState, TECHNIQUES } from './engine';
 import { useBig } from '../../app/layout';
 
@@ -159,31 +160,20 @@ function Board({ p, st, commit, preview, marks, width, readOnly, solved }: Board
   );
 }
 
-function Mini({ cells, dot, size = 26 }: { cells: string[]; dot: [number, number]; size?: number }) {
-  const R = cells.length, C = cells[0].length, s = size / Math.max(R, C);
-  return (
-    <svg width={C * s} height={R * s} viewBox={`0 0 ${C * s} ${R * s}`} aria-hidden="true">
-      {cells.flatMap((row, r) => [...row].map((ch, c) => (
-        <rect key={`${r}${c}`} x={c * s + 0.5} y={r * s + 0.5} width={s - 1} height={s - 1} rx="1.5" fill={ch === '#' ? 'var(--gx-1)' : 'var(--gx-cell)'} stroke="var(--line)" strokeWidth="0.6" />
-      )))}
-      <circle cx={(dot[1] * s) / 2} cy={(dot[0] * s) / 2} r={s * 0.22} fill="var(--gx-dot)" stroke="var(--gx-wall)" strokeWidth="1.2" />
-    </svg>
-  );
-}
-
 function Rules() {
+  // "A" and "B" cells belong to two galaxies.
+  const fill = (ch: string) => (ch === 'A' ? 'color-mix(in srgb, var(--accent) 30%, var(--card))' : ch === 'B' ? 'color-mix(in srgb, var(--ok) 30%, var(--card))' : undefined);
+  const dot = (x: number, y: number) => <circle key={`${x}${y}`} cx={x} cy={y} r={5} fill="var(--card)" stroke="var(--ink)" strokeWidth={1.8} />;
+  const dots = (pts: [number, number][]) => (_k: number, s: number) => <g>{pts.map(([r, c]) => dot(c * s, r * s))}</g>;
   return (
-    <div className="rules">
-      <ul>
-        <li><span className="ic"><Mini cells={['##.', '.#.', '.##']} dot={[3, 3]} /></span>Split the grid into galaxies, one around each dot. Every cell belongs to exactly one.</li>
-        <li><span className="ic"><Mini cells={['#..', '###', '..#']} dot={[3, 3]} /></span>Turned half way round its dot, a galaxy looks exactly the same. The dot can sit in a cell, on an edge or on a corner.</li>
-        <li><span className="ic"><Mini cells={['##', '##']} dot={[2, 2]} size={20} /></span>Each galaxy is one piece, joined side to side.</li>
-      </ul>
-      <h3>Good to know</h3>
-      <p>The cells touching a dot start in its galaxy. Every puzzle has one answer, reached by logic alone.</p>
-      <h3>Controls</h3>
-      <p>Tap a dot to choose it, then tap or drag across cells to add them. The cell opposite, across the dot, joins at the same time. Tap a cell of the chosen galaxy to take it out again. Cells the chosen dot can't reach are shaded.</p>
-    </div>
+    <HowTo
+      rules={[
+        { show: <Scene fill={fill} cell={42} frames={['.../.../...', '.../A../...', 'A../A../A..', 'A../ABB/A..', 'ABB/ABB/ABB']} over={dots([[1.5, 0.5], [1.5, 2]])} />, text: 'Split the grid into galaxies, one around each dot. Every cell belongs to exactly one.' },
+        { show: <Pair good={<Scene fill={fill} cell={34} frames={['AA/AA']} over={dots([[1, 1]])} />} bad={<Scene fill={fill} cell={34} frames={[{ g: 'AA/A.', m: 'rr/r.' }]} over={dots([[1, 1]])} />} />, text: 'Turned half way round its dot, a galaxy looks exactly the same. A dot can sit in a cell, on an edge or on a corner.' },
+      ]}
+      controls={[['tap', 'Tap a dot to choose its galaxy'], ['drag', 'Tap or drag across cells to add them. The cell opposite joins too.'], ['erase', 'Tap a cell of the chosen galaxy to take it out']]}
+      notes={['The cells touching a dot start in its galaxy.']}
+    />
   );
 }
 

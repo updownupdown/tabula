@@ -1,6 +1,7 @@
 import { useRef } from 'react';
 import { BoardProps, cloneSt, PuzzleDef, St, cyc3 } from '../kit';
 import { lazyPack } from '../lazyPack';
+import { HowTo, Scene, Pair, through } from '../../app/HowTo';
 import { BLACK, deductions, isSolved, load, Pearls, PearlsData, TECHNIQUES } from './engine';
 import { useBig } from '../../app/layout';
 
@@ -131,16 +132,21 @@ const Pearl = ({ x, y, black }: { x: number; y: number; black?: boolean }) => (
 );
 
 function Rules() {
+  // Pearls sit on dots (cell centres here); "w" white, "b" black, "-" a plain dot.
+  const draw = (ch: string, s: number) => ch === '-' ? <circle cx={s / 2} cy={s / 2} r={2.6} fill="var(--muted)" /> : <g transform={`translate(${s / 2} ${s / 2}) scale(${s / 22})`}><Pearl x={0} y={0} black={ch === 'b'} /></g>;
+  const line = (d: string, bad?: boolean) => <path d={d} fill="none" stroke={bad ? 'var(--error)' : 'var(--pearls-ink)'} strokeWidth={3.4} strokeLinecap="round" strokeLinejoin="round" />;
+  const under = (cells: [number, number][], close: boolean, bad?: boolean) => (_k: number, s: number) => line(through(cells, s, close), bad);
+  const ring: [number, number][] = [[0, 0], [0, 1], [0, 2], [1, 2], [2, 2], [2, 1], [2, 0], [1, 0], [0, 0]];
+  const G = '-w-/---/--b';
   return (
-    <div className="rules">
-      <ul>
-        <li><span className="ic"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><path d="M6 6H24V24H6Z" fill="none" stroke="var(--pearls-ink)" strokeWidth="2.4" strokeLinejoin="round" /></svg></span>Draw one closed loop from dot to dot, straight across or down, never crossing or branching. It doesn’t have to visit every dot, but it passes through every pearl.</li>
-        <li><span className="ic"><svg width="36" height="30" viewBox="0 0 36 30" aria-hidden="true"><path d="M4 22V10H32V22" fill="none" stroke="var(--pearls-ink)" strokeWidth="2.2" strokeLinejoin="round" strokeLinecap="round" /><Pearl x={18} y={10} /></svg></span>On a white pearl the loop goes straight through, and turns in the dot just before it, just after it, or both.</li>
-        <li><span className="ic"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><path d="M26 6H6V26" fill="none" stroke="var(--pearls-ink)" strokeWidth="2.2" strokeLinejoin="round" strokeLinecap="round" /><Pearl x={6} y={6} black /></svg></span>On a black pearl the loop turns, and then goes straight on through the next dot in both directions. Every puzzle has one answer.</li>
-      </ul>
-      <h3>Controls</h3>
-      <p>Tap between two dots to draw a line, again to cross it out, and once more to clear it. Drag from dot to dot to draw several lines at once, or start a drag on a line to rub it out.</p>
-    </div>
+    <HowTo
+      rules={[
+        { show: <Scene bare draw={draw} cell={42} frames={[G, G, G, G, G]} under={(k, s) => line(through(ring.slice(0, 1 + 2 * k), s))} />, text: 'Draw one closed loop from dot to dot, across or down. It needn’t visit every dot, but it passes through every pearl.' },
+        { show: <Pair good={<Scene bare draw={draw} cell={30} frames={['-w-/---/---']} under={under(ring, true)} />} bad={<Scene bare draw={draw} cell={30} frames={[{ g: '-w-/---/---', m: '.r./.../...' }]} under={under([[0, 0], [0, 1], [1, 1], [1, 0]], true, true)} />} />, text: 'On a white pearl the loop goes straight, and turns just before it, just after it, or both.' },
+        { show: <Pair good={<Scene bare draw={draw} cell={30} frames={['b--/---/---']} under={under(ring, true)} />} bad={<Scene bare draw={draw} cell={30} frames={[{ g: 'b--/---/---', m: 'r../.../...' }]} under={under([[0, 0], [0, 1], [1, 1], [1, 0]], true, true)} />} />, text: 'On a black pearl the loop turns, then runs straight through the next dot both ways.' },
+      ]}
+      controls={[['line', 'Tap between two dots: a line, then a cross, then clear'], ['drag', 'Drag from dot to dot for several lines. Start on a line to rub out.']]}
+    />
   );
 }
 

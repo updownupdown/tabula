@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import type { GameBoardProps, GameDef, Side } from '../kit';
 import { AchiMove, AchiState, evaluate, initial, LINES, moves, outcome, PIECES, play, same, turn } from './rules';
 import { useBig } from '../../app/layout';
+import { HowTo } from '../../app/HowTo';
 
 /** Pale pebbles against dark seeds, as the game is played in the yard. */
 const Piece = ({ x, y, r, side }: { x: number; y: number; r: number; side: Side }) => side === 0 ? (
@@ -78,15 +79,16 @@ const Swatch = ({ side, size = 20 }: { side: Side; size?: number }) => (
 
 function Rules() {
   return (
-    <div className="rules">
-      <ul>
-        <li><span className="ic"><Swatch side={0} size={30} /></span>Each player has four pieces. Take turns placing them on the empty points of the board.</li>
-        <li><span className="ic"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><path d="M4 4L26 26M26 4L4 26M4 15h22M15 4v22" stroke="var(--ac-line)" strokeWidth="2" strokeLinecap="round" /><circle cx="15" cy="15" r="4" fill="var(--accent)" /></svg></span>When all eight are down, one point is left empty. On your turn, slide one of your pieces along a line into it.</li>
-        <li><span className="ic"><Swatch side={1} size={30} /></span>Three of your pieces in a row along any line wins, across, down or corner to corner.</li>
-      </ul>
-      <h3>Fine print</h3>
-      <p>If none of your pieces touches the empty point, you can’t move and you lose. If forty moves each pass without a row, the game is drawn.</p>
-    </div>
+    <HowTo
+      puzzle={false}
+      rules={[
+        { text: "Each player has four pieces. Take turns placing them on the empty points of the board." },
+        { show: <div className="ht-icon"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><path d="M4 4L26 26M26 4L4 26M4 15h22M15 4v22" stroke="var(--ac-line)" strokeWidth="2" strokeLinecap="round" /><circle cx="15" cy="15" r="4" fill="var(--accent)" /></svg></div>, text: "When all eight are down, one point is left empty. On your turn, slide one of your pieces along a line into it." },
+        { text: "Three of your pieces in a row along any line wins, across, down or corner to corner." },
+      ]}
+      controls={[["tap", "Tap a point to place a piece"], ["move", "Then tap a piece, then the empty point"]]}
+      notes={["If none of your pieces touches the empty point, you can’t move and you lose. If forty moves each pass without a row, the game is drawn."]}
+    />
   );
 }
 

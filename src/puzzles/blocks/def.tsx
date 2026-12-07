@@ -2,6 +2,7 @@ import { useMemo, useRef, useState } from 'react';
 import { NoteMarks, NumPad, eraseCell, useDigitKeys, writeDigit } from '../digits';
 import { BoardProps, cloneSt, PuzzleDef, St } from '../kit';
 import { lazyPack } from '../lazyPack';
+import { HowTo, DIGIT_CONTROLS, Scene, Pair, std } from '../../app/HowTo';
 import { Blocks, BlocksData, blocksOf, deductions, load, MAXV, TECHNIQUES } from './engine';
 import { useBig } from '../../app/layout';
 
@@ -132,38 +133,18 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<Bl
   );
 }
 
-const Mini = ({ cells }: { cells: [number, number][] }) => {
-  const s = 15;
-  return (
-    <svg width={cells.length * s + 4} height={s + 4} viewBox={`0 0 ${cells.length * s + 4} ${s + 4}`} aria-hidden="true">
-      <rect x={1} y={1} width={cells.length * s + 2} height={s + 2} rx={4} fill="var(--nb-wall)" />
-      {cells.map(([d, run], k) => {
-        const L = k > 0 && cells[k - 1][1] === run, Rt = k < cells.length - 1 && cells[k + 1][1] === run;
-        return (
-          <g key={k}>
-            <rect x={2 + k * s + (L ? 0 : 1)} y={3} width={s - (L ? 0 : 1) - (Rt ? 0 : 1)} height={s - 2} rx={L || Rt ? 1 : 3} fill={`var(--nb-${d})`} />
-            <text x={2 + k * s + s / 2} y={2 + s / 2 + 1} textAnchor="middle" dominantBaseline="central" fontSize={9} fontWeight={600} fill="var(--accent-ink)">{d}</text>
-          </g>
-        );
-      })}
-    </svg>
-  );
-};
-
 function Rules() {
+  const tint = (ch: string) => ({ c: 'color-mix(in srgb, var(--accent) 22%, var(--card))', '3': 'color-mix(in srgb, var(--accent) 22%, var(--card))', b: 'color-mix(in srgb, #d99a1e 24%, var(--card))', '2': 'color-mix(in srgb, #d99a1e 24%, var(--card))', a: 'color-mix(in srgb, #3e8e5e 20%, var(--card))', '1': 'color-mix(in srgb, #3e8e5e 20%, var(--card))' } as Record<string, string>)[ch];
+  const { draw } = std();
   return (
-    <div className="rules">
-      <ul>
-        <li><span className="ic"><Mini cells={[[3, 0], [3, 0], [3, 0], [1, 1]]} /></span>Write a number in every cell. Side-by-side cells with the same number form a block.</li>
-        <li><span className="ic"><Mini cells={[[2, 0], [2, 0], [4, 1], [4, 1]]} /></span>Each block has exactly as many cells as its number: a 3 block has three cells, a 1 stands alone.</li>
-        <li><span className="ic num" style={{ fontWeight: 650, color: 'var(--blocks-ink)' }}>2|2</span>So two blocks of the same size can never touch along a side, or they would merge into one too big.</li>
-        <li><span className="ic num" style={{ fontWeight: 650, color: 'var(--blocks-ink)' }}>!</span>Some numbers are given, and some blocks have no given number at all. Every puzzle has one answer, reached by logic alone.</li>
-      </ul>
-      <h3>Good to know</h3>
-      <p>A block takes on its colour once it has exactly the right number of cells. If a block grows past its number, its digits turn red.</p>
-      <h3>Controls</h3>
-      <p>Tap a cell, then a number. Drag out of a filled cell to paint its number into the cells you pass over. Notes let you pencil in candidates. On a keyboard, use the arrow keys, the digits, Backspace, and N for notes.</p>
-    </div>
+    <HowTo
+      rules={[
+        { show: <Scene draw={draw} fill={tint} cell={38} frames={['3.2/.../...', '3c2/.../...', '3c2/c.b/...', '3c2/cab/...']} />, text: 'Write a number in every cell. Touching cells with the same number form a block, and a block has exactly that many cells.' },
+        { show: <Pair good={<Scene draw={draw} fill={tint} cell={34} frames={['bbc/acc']} />} bad={<Scene draw={draw} cell={34} frames={[{ g: 'bb/bb', m: 'rr/rr' }]} />} />, text: 'So two blocks of the same size never touch along a side: they would merge into one too big.' },
+      ]}
+      controls={[DIGIT_CONTROLS[0], ['drag', 'Drag out of a filled cell to paint its number along.'], DIGIT_CONTROLS[1]]}
+      notes={['Some blocks have no given number at all.']}
+    />
   );
 }
 

@@ -52,7 +52,7 @@ function Demo({ def }: { def: PuzzleDef<any, any> }) {
     if (def.solved(p, st, sol) && def.finish) frames.push({ st: def.finish(p, st, sol), hl: [] });
     return { p, frames };
   }, [def]);
-  const k = useFrames(frames.length, frames.length > 30 ? 420 : 650, 2200);
+  const k = useFrames(frames.length, frames.length > 30 ? 840 : 1300, 3400);
   const f = frames[k];
   const noop = () => {};
   const Board = def.Board;
@@ -85,7 +85,7 @@ export function GameDemo({ def }: { def: GameDef<any, any> }) {
     }
     return out;
   }, [def]);
-  const k = useFrames(frames.length, 900, 2400);
+  const k = useFrames(frames.length, 1800, 3400);
   const f = frames[k];
   const Board = def.Board;
   return (
@@ -118,7 +118,7 @@ export function TentsDemo() {
     return out;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-  const k = useFrames(frames.length, 900, 2400);
+  const k = useFrames(frames.length, 1800, 3400);
   const f = frames[k];
   const rows = [1, 0, 1, 1], cols = [1, 0, 1, 1];
   const c = 54;

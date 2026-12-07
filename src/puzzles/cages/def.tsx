@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { NoteMarks, NumPad, eraseCell, useDigitKeys, writeDigit } from '../digits';
 import { BoardProps, cloneSt, PuzzleDef, St } from '../kit';
 import { lazyPack } from '../lazyPack';
+import { HowTo, DIGIT_CONTROLS, Scene, std, Walls, Corner } from '../../app/HowTo';
 import { Cages, CagesData, deductions, label, load, meets, TECHNIQUES } from './engine';
 import { useBig } from '../../app/layout';
 
@@ -111,31 +112,25 @@ function Board({ p, st, commit, marks, width, readOnly, opts }: BoardProps<Cages
   );
 }
 
-const MiniCage = ({ text, cells }: { text: string; cells: string }) => {
-  const s = 15;
-  return (
-    <svg width={cells.length * s + 4} height={s + 4} viewBox={`0 0 ${cells.length * s + 4} ${s + 4}`} aria-hidden="true">
-      <rect x={1} y={1} width={cells.length * s + 2} height={s + 2} rx={4} fill="var(--cg-wall)" />
-      <rect x={2} y={2} width={cells.length * s} height={s} rx={3} fill="var(--card)" />
-      <text x={3.5} y={6.5} fontSize={5.5} fontWeight={700} fill="var(--cg-label)">{text}</text>
-      {[...cells].map((d, k) => <text key={k} x={2 + k * s + s / 2} y={2 + s / 2 + 2} textAnchor="middle" dominantBaseline="central" fontSize={8.5} fontWeight={600} fill="var(--accent-ink)">{d}</text>)}
-    </svg>
-  );
-};
-
 function Rules() {
+  const { draw } = std();
+  const cages = (s: number) => (
+    <g>
+      <Walls map="aab/ccb" s={s} />
+      <Corner r={0} c={0} s={s} t="5+" />
+      <Corner r={0} c={2} s={s} t="2÷" />
+      <Corner r={1} c={0} s={s} t="3−" />
+    </g>
+  );
   return (
-    <div className="rules">
-      <ul>
-        <li><span className="ic num" style={{ fontWeight: 600, color: 'var(--cages-ink)' }}>1–6</span>Fill every row and every column with each digit once: a 6×6 board uses 1 to 6.</li>
-        <li><span className="ic"><MiniCage text="7+" cells="34" /></span>Each outlined cage shows a target and a sign. Its digits must reach the target: added (+), multiplied (×), or for two cells, the difference (−) or the larger divided by the smaller (÷).</li>
-        <li><span className="ic"><MiniCage text="12×" cells="262" /></span>A digit can repeat inside a cage if the copies are in different rows and columns. A cage of one cell just gives its digit. Every puzzle has one answer.</li>
-      </ul>
-      <h3>Good to know</h3>
-      <p>A cage’s label fades once its cells are full and right, and turns red if they’re full and miss the target.</p>
-      <h3>Controls</h3>
-      <p>Tap a cell, then a digit. Tap the same digit again to clear it. Turn on Notes to pencil in candidates. On a keyboard, use the arrow keys, the digits, Backspace, and N for notes.</p>
-    </div>
+    <HowTo
+      rules={[
+        { show: <Scene draw={draw} cell={36} frames={['3.4.6.', '3a4.6.', '3a4b6e']} />, text: 'Every row and column holds each digit once: 1 to 6 on a 6×6 board.' },
+        { show: <Scene draw={draw} cell={46} over={(_, s) => cages(s)} frames={['.../...', 'bc./...', 'bca/..b', 'bca/dab']} />, text: 'Each cage reaches its target: added (+), multiplied (×), the difference (−), or the larger divided by the smaller (÷).' },
+      ]}
+      controls={DIGIT_CONTROLS}
+      notes={['A digit may repeat in a cage if the copies are in different rows and columns. A one-cell cage just gives its digit.']}
+    />
   );
 }
 

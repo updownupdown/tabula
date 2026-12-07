@@ -1,6 +1,7 @@
 import type { ReactElement } from 'react';
 import { BoardProps, cloneSt, PuzzleDef, St, press } from '../kit';
 import { lazyPack } from '../lazyPack';
+import { HowTo, Scene, std } from '../../app/HowTo';
 import { Arrows, ArrowsData, deductions, delta, edges, hitCounts, load, TECHNIQUES } from './engine';
 import { useBig } from '../../app/layout';
 
@@ -77,17 +78,24 @@ function Board({ p, st, commit, marks, width, readOnly }: BoardProps<Arrows>) {
 }
 
 function Rules() {
+  // Arrow cells point with u d l r and diagonals q (up-left) e (up-right) z (down-left) c (down-right).
+  const D: Record<string, [number, number]> = { u: [-1, 0], d: [1, 0], l: [0, -1], r: [0, 1], q: [-1, -1], e: [-1, 1], z: [1, -1], c: [1, 1] };
+  const arrow = (ch: string, s: number) => {
+    const v = D[ch];
+    if (!v) return ch === 's' ? <circle cx={s / 2} cy={s / 2} r={2.2} fill="var(--muted)" opacity={0.5} /> : undefined;
+    const [dr, dc] = v, a = Math.atan2(dr, dc) * (180 / Math.PI), h = s * 0.28;
+    return <g transform={`translate(${s / 2} ${s / 2}) rotate(${a})`} stroke="var(--arrows)" strokeWidth={s * 0.08} strokeLinecap="round" strokeLinejoin="round" fill="none"><line x1={-h} y1={0} x2={h} y2={0} /><path d={`M${h - s * 0.15} ${-s * 0.15}L${h} 0L${h - s * 0.15} ${s * 0.15}`} /></g>;
+  };
+  const { draw, fill } = std({ extra: arrow, fillExtra: (ch) => (D[ch] || ch === 's' ? 'var(--ar-slot-on)' : ch === '-' ? 'transparent' : 'var(--ar-tile)') });
   return (
-    <div className="rules">
-      <ul>
-        <li><span className="ic"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><Arrow cx={13} cy={13} s={26} dr={1} dc={1} color="var(--arrows)" /></svg></span>Put an arrow in every cell around the edge. It points into the grid: straight across, or along a diagonal.</li>
-        <li><span className="ic num" style={{ fontWeight: 650, color: 'var(--arrows-ink)' }}>2</span>Each number counts the arrows pointing at its cell, from any distance.</li>
-      </ul>
-      <h3>Good to know</h3>
-      <p>A number turns red if more arrows point at it than it counts, and fades once it has exactly enough. Every puzzle has one answer, reached by logic alone.</p>
-      <h3>Controls</h3>
-      <p>Tap an edge cell to place an arrow, and tap again to turn it. After the last direction it clears.</p>
-    </div>
+    <HowTo
+      rules={[
+        { show: <Scene draw={draw} fill={fill} cell={34} frames={['-ss-/s21s/s10s/-ss-', '-cs-/s21s/s10s/-ss-', '-cz-/s21s/s10s/-ss-', '-cz-/c21s/e10s/-ss-']} />, text: 'Put an arrow in every cell around the edge. It points into the grid: straight across, or along a diagonal.' },
+        { show: <Scene draw={draw} fill={fill} cell={34} step={900} frames={[{ g: '-cz-/c21s/e10s/-ss-', m: '..../.a../..../....' }, { g: '-cz-/c21s/e10s/-ss-', m: '..g./.a../g.../....' }]} />, text: 'Each number counts the arrows pointing at its cell, from any distance.' },
+      ]}
+      controls={[['tap', 'Place an arrow; tap again to turn it. After the last way it clears.']]}
+      notes={['A number turns green once it has exactly enough arrows, and red if it has too many.']}
+    />
   );
 }
 

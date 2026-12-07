@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import type { GameBoardProps, GameDef, Side } from '../kit';
 import { evaluate, initial, LINES, moves, NHMove, NHState, outcome, play, same, turn } from './rules';
 import { useBig } from '../../app/layout';
+import { HowTo, Scene, Pair } from '../../app/HowTo';
 
 const Stone = ({ x, y, r, side }: { x: number; y: number; r: number; side: Side }) => (
   <g>
@@ -59,16 +60,25 @@ const Swatch = ({ side, size = 20 }: { side: Side; size?: number }) => (
 );
 
 function Rules() {
+  const draw = (ch: string, s: number) => <Stone x={s / 2} y={s / 2} r={s * 0.3} side={ch === 'l' ? 0 : 1} />;
+  const under = (_k: number, s: number) => (
+    <g>
+      <g stroke="var(--nh-line)" strokeWidth={2}>{[0, 1, 2].map((k) => <g key={k}><line x1={s / 2} x2={2.5 * s} y1={k * s + s / 2} y2={k * s + s / 2} /><line y1={s / 2} y2={2.5 * s} x1={k * s + s / 2} x2={k * s + s / 2} /></g>)}</g>
+      {Array.from({ length: 9 }, (_, i) => <circle key={i} cx={(i % 3) * s + s / 2} cy={Math.floor(i / 3) * s + s / 2} r={s * 0.18} fill="var(--nh-hole)" />)}
+    </g>
+  );
+  const nh = { bare: true, draw, under };
   return (
-    <div className="rules">
-      <ul>
-        <li><span className="ic"><Swatch side={0} size={30} /></span>Each player has three stones. Take turns placing them on empty holes of the 3 × 3 board.</li>
-        <li><span className="ic"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><path d="M4 15h22M15 4v22" stroke="var(--nh-line)" strokeWidth="2" strokeLinecap="round" /><circle cx="15" cy="15" r="4" fill="var(--accent)" /></svg></span>When all six are down, a turn moves one of your stones to an empty hole next to it, along a line: across or up and down, not diagonally.</li>
-        <li><span className="ic"><Swatch side={1} size={30} /></span>Three of your stones in a row, across or down, wins. Diagonals don’t count.</li>
-      </ul>
-      <h3>Draws</h3>
-      <p>If forty moves each pass without a row, the game is drawn.</p>
-    </div>
+    <HowTo
+      puzzle={false}
+      rules={[
+        { show: <Scene {...nh} cell={40} step={900} frames={['.../.../...', 'l../.../...', 'l../.../d..', 'l.l/.../d..', 'l.l/.../d.d', 'l.l/.l./d.d', 'l.l/.ld/d.d']} />, text: 'Each player has three stones. Take turns placing them on empty holes.' },
+        { show: <Scene {...nh} cell={40} step={1300} frames={['l.l/.ld/d.d', { g: 'lll/..d/d.d', m: 'ggg/.../...' }]} />, text: 'Then a turn moves one of your stones to an empty hole next to it, across or up and down.' },
+        { show: <Pair good={<Scene {...nh} cell={30} frames={[{ g: 'lll/..d/d.d', m: 'ggg/.../...' }]} />} bad={<Scene {...nh} cell={30} frames={[{ g: 'l.d/dl./d.l', m: 'r../.r./..r' }]} />} />, text: 'Three in a row, across or down, wins. Diagonals don’t count.' },
+      ]}
+      controls={[['tap', 'Tap a hole to place a stone'], ['move', 'Then tap a stone, then the hole to move to']]}
+      notes={['If forty moves each pass without a row, the game is drawn.']}
+    />
   );
 }
 

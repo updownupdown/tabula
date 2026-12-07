@@ -1,6 +1,7 @@
 import { useRef, type ReactElement } from 'react';
 import { BoardProps, cloneSt, PuzzleDef, St } from '../kit';
 import { lazyPack } from '../lazyPack';
+import { HowTo, Scene, Pair, through } from '../../app/HowTo';
 import { colours, deductions, Links, LinksData, linked, load, need, TECHNIQUES } from './engine';
 import { useBig } from '../../app/layout';
 
@@ -140,30 +141,29 @@ function Board({ p, st, commit, preview, marks, width, readOnly, opts }: BoardPr
   );
 }
 
-function Mini({ rows, paths }: { rows: string[]; paths: [number, number][][] }) {
-  const s = 9, R = rows.length, C = rows[0].length;
-  return (
-    <svg width={C * s} height={R * s} viewBox={`0 0 ${C * s} ${R * s}`} aria-hidden="true">
-      {rows.flatMap((row, r) => [...row].map((_, c) => <rect key={`${r}${c}`} x={c * s + 0.5} y={r * s + 0.5} width={s - 1} height={s - 1} rx="2" fill="var(--lk-tile)" />))}
-      {paths.map((pa, k) => <polyline key={k} points={pa.map(([r, c]) => `${c * s + s / 2},${r * s + s / 2}`).join(' ')} fill="none" stroke={hue(k + 1)} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />)}
-      {rows.flatMap((row, r) => [...row].map((ch, c) => (ch !== '.' ? <circle key={`d${r}${c}`} cx={c * s + s / 2} cy={r * s + s / 2} r="3" fill={hue(+ch)} /> : null)))}
-    </svg>
-  );
-}
-
 function Rules() {
+  const A = 'var(--accent)', B = 'var(--ok)';
+  // Numbers sit on coloured badges, as on the board.
+  const draw = (ch: string, s: number) => (
+    <g>
+      <circle cx={s / 2} cy={s / 2} r={s * 0.32} fill={ch === '1' ? A : B} />
+      <text x={s / 2} y={s / 2 + 1} textAnchor="middle" dominantBaseline="central" fontSize={s * 0.4} fontWeight={700} fill="#fff" className="num">{ch}</text>
+    </g>
+  );
+  const line = (cells: [number, number][], s: number, col: string) => <path d={through(cells, s)} fill="none" stroke={col} strokeOpacity={0.55} strokeWidth={s * 0.3} strokeLinecap="round" strokeLinejoin="round" />;
+  const one: [number, number][] = [[0, 0], [1, 0], [2, 0], [2, 1], [2, 2]];
+  const two: [number, number][] = [[0, 1], [0, 2], [1, 2], [1, 1]];
+  const G = '12./.2./..1';
   return (
-    <div className="rules">
-      <ul>
-        <li><span className="ic"><Mini rows={['1..', '..1', '...']} paths={[[[0, 0], [0, 1], [0, 2], [1, 2]]]} /></span>Join each pair of matching numbers with one line, moving from cell to cell side to side.</li>
-        <li><span className="ic"><Mini rows={['1.1', '2.2']} paths={[[[0, 0], [0, 1], [0, 2]], [[1, 0], [1, 1], [1, 2]]]} /></span>Lines never cross, branch or share a cell.</li>
-        <li><span className="ic"><Mini rows={['12.', '.2.', '..1']} paths={[[[0, 0], [1, 0], [2, 0], [2, 1], [2, 2]], [[0, 1], [0, 2], [1, 2], [1, 1]]]} /></span>Together the lines fill every cell of the grid.</li>
-      </ul>
-      <h3>Good to know</h3>
-      <p>Cells take on a pair's colour once a line joins them to its number. Every puzzle has one answer, reached by logic alone.</p>
-      <h3>Controls</h3>
-      <p>Drag from cell to cell to draw a line. Go back the way you came to rub it out. Drawing through a cell that already has its lines reroutes it. Tap a cell to clear the lines through it.</p>
-    </div>
+    <HowTo
+      rules={[
+        { show: <Scene draw={draw} cell={42} frames={[G, G, G, G, G, G, G, G]} under={(k, s) => <g>{line(one.slice(0, Math.min(5, k + 1)), s, A)}{k >= 5 && line(two.slice(0, k - 3), s, B)}</g>} />, text: 'Join each pair of matching numbers with a line, moving from cell to cell, side to side.' },
+        { show: <Pair good={<Scene draw={draw} cell={30} frames={['1.1/2.2/...']} under={(_k, s) => <g>{line([[0, 0], [0, 1], [0, 2]], s, A)}{line([[1, 0], [2, 0], [2, 1], [2, 2], [1, 2]], s, B)}</g>} />} bad={<Scene draw={draw} cell={30} frames={[{ g: '.1./2.2/.1.', m: '.../.r./...' }]} under={(_k, s) => <g>{line([[0, 1], [1, 1], [2, 1]], s, A)}{line([[1, 0], [1, 1], [1, 2]], s, B)}</g>} />} />, text: 'Lines never cross, branch or share a cell.' },
+        { show: <Pair good={<Scene draw={draw} cell={30} frames={[G]} under={(_k, s) => <g>{line(one, s, A)}{line(two, s, B)}</g>} />} bad={<Scene draw={draw} cell={30} frames={[{ g: G, m: '..r/..r/...' }]} under={(_k, s) => <g>{line(one, s, A)}{line([[0, 1], [1, 1]], s, B)}</g>} />} />, text: 'Together the lines fill every cell.' },
+      ]}
+      controls={[['drag', 'Drag from cell to cell to draw. Go back to rub out.'], ['tap', 'Tap a cell to clear the lines through it']]}
+      notes={['Cells take on a pair’s colour once a line joins them to its number.']}
+    />
   );
 }
 

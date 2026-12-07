@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import type { GameBoardProps, GameDef, Side } from '../kit';
 import { BaoMove, BaoState, capturing, evaluate, initial, INNER, moves, order, outcome, play, RING, same, total } from './rules';
 import { useBig } from '../../app/layout';
+import { HowTo } from '../../app/HowTo';
 
 function seedSpots(n: number, k: number, max = 14): [number, number][] {
   const out: [number, number][] = [];
@@ -108,19 +109,18 @@ const Ic = ({ children }: { children: string }) => <span className="ic num" styl
 
 function Rules() {
   return (
-    <div className="rules">
-      <ul>
-        <li><span className="ic"><Swatch side={0} size={30} /></span>Your sixteen pits are the two rows nearest you: the inner row facing your rival and the outer row behind it. Together they make a loop, and you only ever sow round your own loop.</li>
-        <li><Ic>⇄</Ic>Pick up a pit of two or more seeds and sow them one per pit, either way round.</li>
-        <li><Ic>✕</Ic>Last seed in an occupied pit of your inner row, facing seeds on their side? Capture them, and sow them into your inner row from the nearer end. Then carry on from where they end.</li>
-        <li><Ic>↻</Ic>Last seed in any other occupied pit? Pick up everything there and keep sowing. Your turn ends when a last seed falls into an empty pit.</li>
-        <li><Ic>!</Ic>If you can capture, you must.</li>
-      </ul>
-      <h3>Winning</h3>
-      <p>Win when your rival’s inner row is empty, or when they have no pit with two or more seeds.</p>
-      <h3>Controls</h3>
-      <p>Tap a ringed pit, then the arrow for the direction to sow. Red rings mark captures.</p>
-    </div>
+    <HowTo
+      puzzle={false}
+      rules={[
+        { text: "Your sixteen pits are the two rows nearest you: the inner row facing your rival and the outer row behind it. Together they make a loop, and you only ever sow round your own loop." },
+        { text: <><Ic>⇄</Ic>Pick up a pit of two or more seeds and sow them one per pit, either way round.</> },
+        { text: <><Ic>✕</Ic>Last seed in an occupied pit of your inner row, facing seeds on their side? Capture them, and sow them into your inner row from the nearer end. Then carry on from where they end.</> },
+        { text: <><Ic>↻</Ic>Last seed in any other occupied pit? Pick up everything there and keep sowing. Your turn ends when a last seed falls into an empty pit.</> },
+        { text: <><Ic>!</Ic>If you can capture, you must.</> },
+        { text: "Win when your rival’s inner row is empty, or when they have no pit with two or more seeds." },
+      ]}
+      controls={[["tap", "Tap a ringed pit"], ["move", "Then tap the arrow for the way to sow"]]}
+    />
   );
 }
 

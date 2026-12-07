@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import type { GameBoardProps, GameDef, Side } from '../kit';
 import { after, BAR, BGMove, BGState, candidates, chance, evaluate, HOME, initial, moves, order, outcome, pips, play, resultKey, same, sequences, Step, turn } from './rules';
 import { useBig } from '../../app/layout';
+import { HowTo } from '../../app/HowTo';
 
 const Checker = ({ x, y, r, side }: { x: number; y: number; r: number; side: Side }) => (
   <g>
@@ -134,17 +135,16 @@ const Swatch = ({ side, size = 20 }: { side: Side; size?: number }) => (
 
 function Rules() {
   return (
-    <div className="rules">
-      <ul>
-        <li><span className="ic"><Swatch side={0} size={30} /></span>Each side has fifteen checkers. Roll two dice and move checkers that many points, one die at a time, round the board toward your home corner. Doubles count four times.</li>
-        <li><span className="ic"><Die n={5} size={26} /></span>A checker may land on an empty point, on your own, or on a single enemy checker, which is hit and goes to the bar. Two or more enemy checkers block the point.</li>
-        <li><span className="ic"><Swatch side={1} size={30} /></span>A checker on the bar must come back in, in the far corner, before anything else moves. You must use both dice if you can; if only one, the larger.</li>
-      </ul>
-      <h3>Winning</h3>
-      <p>Once all fifteen are in your home corner, bear them off with the dice. The first to bear off all fifteen wins. This version plays one game at a time, without the doubling cube.</p>
-      <h3>Controls</h3>
-      <p>Tap Roll, then tap a checker and a highlighted point, once for each die. Take back undoes a step before the turn is over. Your home corner is at the bottom right.</p>
-    </div>
+    <HowTo
+      puzzle={false}
+      rules={[
+        { text: "Each side has fifteen checkers. Roll two dice and move checkers that many points, one die at a time, round the board toward your home corner. Doubles count four times." },
+        { show: <div className="ht-icon"><Die n={5} size={26} /></div>, text: "A checker may land on an empty point, on your own, or on a single enemy checker, which is hit and goes to the bar. Two or more enemy checkers block the point." },
+        { text: "A checker on the bar must come back in, in the far corner, before anything else moves. You must use both dice if you can; if only one, the larger." },
+        { text: "Once all fifteen are in your home corner, bear them off with the dice. The first to bear off all fifteen wins. This version plays one game at a time, without the doubling cube." },
+      ]}
+      controls={[["roll", "Tap Roll"], ["move", "Tap a checker, then a highlighted point, once per die"], ["button", "Take back undoes a step before your turn ends"]]}
+    />
   );
 }
 

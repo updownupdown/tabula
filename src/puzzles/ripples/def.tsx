@@ -2,6 +2,7 @@ import { useMemo, useRef, useState } from 'react';
 import { NoteMarks, NumPad, eraseCell, useDigitKeys, writeDigit } from '../digits';
 import { BoardProps, cloneSt, PuzzleDef, St } from '../kit';
 import { lazyPack } from '../lazyPack';
+import { HowTo, DIGIT_CONTROLS, Scene, Pair, std, Walls } from '../../app/HowTo';
 import { deductions, load, reach, Ripples, RipplesData, TECHNIQUES } from './engine';
 import { useBig } from '../../app/layout';
 
@@ -140,30 +141,17 @@ function Board({ p, st, commit, marks, width, readOnly, opts, solved }: BoardPro
   );
 }
 
-const Mini = ({ cells }: { cells: string }) => {
-  const s = 15;
-  return (
-    <svg width={cells.length * s + 4} height={s + 4} viewBox={`0 0 ${cells.length * s + 4} ${s + 4}`} aria-hidden="true">
-      <rect x={1} y={1} width={cells.length * s + 2} height={s + 2} rx={4} fill="var(--rp-wall)" />
-      <rect x={2} y={2} width={cells.length * s} height={s} rx={3} fill="var(--rp-1)" />
-      {[...cells].map((d, k) => <text key={k} x={2 + k * s + s / 2} y={2 + s / 2 + 1} textAnchor="middle" dominantBaseline="central" fontSize={9} fontWeight={600} fill="var(--accent-ink)">{d}</text>)}
-    </svg>
-  );
-};
-
 function Rules() {
+  const { draw } = std();
   return (
-    <div className="rules">
-      <ul>
-        <li><span className="ic"><Mini cells="312" /></span>The grid is split into ripples of one to five cells. A region of three cells holds 1, 2 and 3; a region of five holds 1 to 5.</li>
-        <li><span className="ic num" style={{ fontWeight: 650, color: 'var(--ripples-ink)' }}>2··2</span>Two copies of a digit in the same row or column need at least that many cells between them: two 2s need two cells between, two 3s need three. The rule crosses region edges.</li>
-        <li><span className="ic num" style={{ fontWeight: 650, color: 'var(--ripples-ink)' }}>!</span>Some digits are given. Every puzzle has one answer, reached by logic alone.</li>
-      </ul>
-      <h3>Good to know</h3>
-      <p>The digit pad greys out digits too big for the region you’ve selected. Selecting a digit shows how far it reaches along its row and column. A region turns a little deeper once all its cells hold different digits.</p>
-      <h3>Controls</h3>
-      <p>Tap a cell, then a digit. Tap the same digit again to clear it. Turn on Notes to pencil in candidates. On a keyboard, use the arrow keys, the digits, Backspace, and N for notes.</p>
-    </div>
+    <HowTo
+      rules={[
+        { show: <Scene draw={draw} cell={38} over={(_, s) => <Walls map="aaabb" s={s} />} frames={['.3..1', 'b3..1', 'b3ab1']} />, text: 'Each region of N cells holds 1 to N: a three-cell region holds 1, 2 and 3.' },
+        { show: <Pair good={<Scene draw={draw} cell={32} frames={[{ g: 'bacb', m: '.gg.' }]} />} bad={<Scene draw={draw} cell={32} frames={[{ g: 'bab.', m: 'r.r.' }]} />} />, text: 'Two of the same digit in a row or column need at least that many cells between them: two 2s need two cells between.' },
+      ]}
+      controls={DIGIT_CONTROLS}
+      notes={['The rule crosses region edges.', 'Picking a digit shows how far it reaches along its row and column.']}
+    />
   );
 }
 

@@ -1,6 +1,7 @@
 import type { GameBoardProps, GameDef, Side } from '../kit';
 import { choose, evaluate, GoState, initial, moves, N, NB, NN, outcome, PASS, play } from './rules';
 import { useBig } from '../../app/layout';
+import { HowTo, Scene } from '../../app/HowTo';
 
 const Stone = ({ cx, cy, r, side, ghost }: { cx: number; cy: number; r: number; side: number; ghost?: boolean }) => (
   <g opacity={ghost ? 0.5 : 1} pointerEvents="none">
@@ -89,38 +90,23 @@ const Swatch = ({ side, size = 20 }: { side: Side; size?: number }) => (
   <svg width={size} height={size} viewBox="0 0 20 20" aria-hidden="true"><Stone cx={10} cy={9.5} r={8} side={side} /></svg>
 );
 
-/** A small diagram: rows of '.', 'x' (black), 'o' (white), '+' (marked empty point). */
-function Mini({ rows }: { rows: string[] }) {
-  const g = 11, n = rows[0].length, h = rows.length;
-  return (
-    <svg width={g * n + 6} height={g * h + 6} viewBox={`-3 -3 ${g * n + 6} ${g * h + 6}`} aria-hidden="true">
-      <rect x={-3} y={-3} width={g * n + 6} height={g * h + 6} rx={4} fill="var(--go-wood)" />
-      {rows.map((_, r) => <path key={`r${r}`} d={`M${g / 2} ${g / 2 + r * g}H${g / 2 + (n - 1) * g}`} stroke="var(--go-line)" strokeWidth={0.8} />)}
-      {rows[0].split('').map((_, c) => <path key={`c${c}`} d={`M${g / 2 + c * g} ${g / 2}V${g / 2 + (h - 1) * g}`} stroke="var(--go-line)" strokeWidth={0.8} />)}
-      {rows.flatMap((row, r) => row.split('').map((ch, c) => {
-        const x = g / 2 + c * g, y = g / 2 + r * g;
-        if (ch === 'x' || ch === 'o') return <Stone key={`${r}${c}`} cx={x} cy={y} r={4.6} side={ch === 'x' ? 0 : 1} />;
-        if (ch === '+') return <circle key={`${r}${c}`} cx={x} cy={y} r={2.6} fill="var(--error)" />;
-        return null;
-      }))}
-    </svg>
-  );
-}
-
 function Rules() {
+  const draw = (ch: string, s: number) => <Stone cx={s / 2} cy={s / 2} r={s * 0.42} side={ch === 'b' ? 0 : 1} />;
+  const lines = (n: number) => (_k: number, s: number) => (
+    <g><rect x={-3} y={-3} width={n * s + 6} height={n * s + 6} rx={s * 0.24} fill="var(--go-wood)" /><g stroke="var(--go-line)" strokeWidth={1}>{Array.from({ length: n }, (_, k) => <g key={k}><line x1={s / 2} x2={n * s - s / 2} y1={k * s + s / 2} y2={k * s + s / 2} /><line y1={s / 2} y2={n * s - s / 2} x1={k * s + s / 2} x2={k * s + s / 2} /></g>)}</g></g>
+  );
   return (
-    <div className="rules">
-      <ul>
-        <li><span className="ic"><Mini rows={['.....', '.x.o.', '..x..', '.....']} /></span>Take turns placing a stone on any empty crossing. Black goes first. Stones never move once placed.</li>
-        <li><span className="ic"><Mini rows={['.....', '..x..', '.x+x.', '..x..']} /></span>A stone or a joined group needs at least one empty point beside it. Take its last one and the whole group is captured.</li>
-        <li><span className="ic"><Mini rows={['..o..', '.oxo.', '..+..', '.....']} /></span>You can't play where your stone would have no empty point, unless it captures. You also can't retake a single stone straight back (ko): play elsewhere first.</li>
-        <li><span className="ic"><Mini rows={['xxo..', '.xo..', 'xxoo.', '.xo..']} /></span>When neither side wants to play, both pass. You score every stone you have on the board, plus every empty point only your stones surround. White gets 7½ extra for moving second.</li>
-      </ul>
-      <h3>Good to know</h3>
-      <p>The board is counted as it stands, so capture any stones that can't escape before you pass. The computer does the same.</p>
-      <h3>Controls</h3>
-      <p>Tap a crossing to play there. The Pass button is under the board.</p>
-    </div>
+    <HowTo
+      puzzle={false}
+      rules={[
+        { text: 'Take turns placing a stone on any empty crossing. Black goes first. Stones never move once placed.' },
+        { show: <Scene bare draw={draw} cell={40} step={1300} frames={['.b./bwb/...', { g: '.b./bwb/.b.', m: '.../.r./...' }, '.b./b.b/.b.']} under={lines(3)} />, text: 'A stone or joined group needs at least one empty point beside it. Take its last one and the whole group is captured.' },
+        { text: 'You can’t play where your stone would have no empty point, unless it captures. Nor can you retake a single stone straight back (ko): play elsewhere first.' },
+        { text: 'When neither side wants to play, both pass. You score your stones on the board plus the empty points only your stones surround. White gets 7½ extra for moving second.' },
+      ]}
+      controls={[['tap', 'Tap a crossing to play there'], ['button', 'Pass is under the board']]}
+      notes={['The board is counted as it stands, so capture stones that can’t escape before you pass.']}
+    />
   );
 }
 

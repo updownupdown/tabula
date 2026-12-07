@@ -1,6 +1,7 @@
 import type { GameBoardProps, GameDef, Side } from '../kit';
 import { evaluate, H, initial, moves, outcome, play, same, TKState, turn } from './rules';
 import { useBig } from '../../app/layout';
+import { HowTo } from '../../app/HowTo';
 
 /** Up to 15 stones in a hole, arranged in a stable little heap. */
 function stoneSpots(n: number, k: number): [number, number][] {
@@ -73,18 +74,17 @@ const Swatch = ({ side, size = 20 }: { side: Side; size?: number }) => (
 
 function Rules() {
   return (
-    <div className="rules">
-      <ul>
-        <li><span className="ic"><Swatch side={0} size={30} /></span>Each side owns nine holes with nine stones each. Pick up every stone in one of your holes and sow them one by one anticlockwise. The first stone goes back into the hole you emptied; a lone stone just moves on to the next hole.</li>
-        <li><span className="ic num" style={{ fontWeight: 700, color: 'var(--toguz-ink)' }}>2·4·6</span>If your last stone lands on the other side and leaves an even number there, you take them all.</li>
-        <li><span className="ic num" style={{ fontWeight: 700, color: 'var(--toguz-ink)' }}>★</span>If it leaves exactly three, that hole becomes your tuzdyk: you take the three, and every stone that later falls into it is yours. Each side gets one tuzdyk a game, never in the ninth hole, and never the twin of the other side’s.</li>
-        <li><span className="ic num" style={{ fontWeight: 700, color: 'var(--toguz-ink)' }}>82</span>Collect 82 of the 162 stones to win; 81 each is a draw.</li>
-      </ul>
-      <h3>Fine print</h3>
-      <p>If a side has nothing left to sow, the game ends and the other side keeps the stones on its own side. A very long game ends the same way.</p>
-      <h3>Controls</h3>
-      <p>Tap one of your ringed holes to sow it. The bars in the middle show each side’s store.</p>
-    </div>
+    <HowTo
+      puzzle={false}
+      rules={[
+        { text: "Each side owns nine holes with nine stones each. Pick up every stone in one of your holes and sow them one by one anticlockwise. The first stone goes back into the hole you emptied; a lone stone just moves on to the next hole." },
+        { text: "If your last stone lands on the other side and leaves an even number there, you take them all." },
+        { text: "If it leaves exactly three, that hole becomes your tuzdyk: you take the three, and every stone that later falls into it is yours. Each side gets one tuzdyk a game, never in the ninth hole, and never the twin of the other side’s." },
+        { text: "Collect 82 of the 162 stones to win; 81 each is a draw." },
+      ]}
+      controls={[["tap", "Tap one of your ringed holes to sow it"]]}
+      notes={["If a side has nothing left to sow, the game ends and the other side keeps the stones on its own side. A very long game ends the same way."]}
+    />
   );
 }
 

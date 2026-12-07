@@ -2,6 +2,7 @@ import { useMemo, useRef } from 'react';
 import { BoardProps, PuzzleDef } from '../kit';
 import { useMarkGesture } from '../marks';
 import { lazyPack } from '../lazyPack';
+import { HowTo, Scene, Pair, std, Walls, starD } from '../../app/HowTo';
 import { deductions, DOT, load, STAR, Stars, StarsData, TECHNIQUES } from './engine';
 import { useBig } from '../../app/layout';
 
@@ -87,28 +88,18 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<St
   );
 }
 
-const Mini = ({ cells, stars, dots, regions }: { cells: number; stars: number[]; dots?: number[]; regions?: number[] }) => {
-  const s = 14, n = cells;
-  return (
-    <svg width={n * s + 4} height={n * s + 4} viewBox={`0 0 ${n * s + 4} ${n * s + 4}`} aria-hidden="true">
-      {Array.from({ length: n * n }, (_, i) => <rect key={i} x={2 + (i % n) * s} y={2 + Math.floor(i / n) * s} width={s} height={s} fill={regions ? `var(--stars-r${regions[i]})` : 'var(--card)'} stroke="var(--stars-grid)" strokeWidth={0.8} />)}
-      {stars.map((i) => <path key={`s${i}`} d={starPath(2 + (i % n) * s + s / 2, 2 + Math.floor(i / n) * s + s / 2, s * 0.38)} fill="var(--stars-star)" />)}
-      {(dots ?? []).map((i) => <circle key={`d${i}`} cx={2 + (i % n) * s + s / 2} cy={2 + Math.floor(i / n) * s + s / 2} r={1.6} fill="var(--stars-dot)" />)}
-      <rect x={2} y={2} width={n * s} height={n * s} fill="none" stroke="var(--stars-wall)" strokeWidth={1.6} />
-    </svg>
-  );
-};
-
 function Rules() {
+  const star = (ch: string, s: number) => (ch === '*' ? <path d={starD(s / 2, s / 2 + s * 0.02, s * 0.36)} fill="var(--stars-star)" stroke="var(--stars-star-edge)" strokeWidth={1.2} strokeLinejoin="round" /> : undefined);
+  const { draw } = std({ extra: star });
+  const walls = (_: number, s: number) => <Walls map="aabb/cabb/ccdd/ccdd" s={s} color="var(--stars-wall)" />;
   return (
-    <div className="rules">
-      <ul>
-        <li><span className="ic"><Mini cells={4} stars={[1, 7, 8, 14]} regions={[0, 0, 1, 1, 0, 2, 2, 1, 3, 2, 2, 1, 3, 3, 3, 3]} /></span>Put stars in the grid so that every row, every column and every outlined region has the same number of stars: one on smaller boards, two on the biggest.</li>
-        <li><span className="ic"><Mini cells={3} stars={[4]} dots={[0, 1, 2, 3, 5, 6, 7, 8]} /></span>Stars never touch, not even at a corner.</li>
-      </ul>
-      <h3>Controls</h3>
-      <p>Tap a cell for a star, again to mark it empty, and once more to clear it. Drag across cells to mark them all empty in one go.</p>
-    </div>
+    <HowTo
+      rules={[
+        { show: <Scene draw={draw} cell={34} over={walls} frames={['..../..../..../....', '.*../..../..../....', '.*../...*/..../....', '.*../...*/*.../....', '.*../...*/*.../..*.']} />, text: 'Every row, every column and every outlined region holds the same number of stars: one, or two on the biggest boards.' },
+        { show: <Pair good={<Scene draw={draw} cell={30} frames={['*../..*/...']} />} bad={<Scene draw={draw} cell={30} frames={[{ g: '*../.*./...', m: 'r../.r./...' }]} />} />, text: 'Stars never touch, not even at a corner.' },
+      ]}
+      controls={[['tap', 'Star, then dot (no star), then clear'], ['hold', 'Dot straight away'], ['drag', 'Dot several. Start on a dot to clear.']]}
+    />
   );
 }
 

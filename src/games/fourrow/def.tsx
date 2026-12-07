@@ -1,6 +1,7 @@
 import type { GameBoardProps, GameDef, Side } from '../kit';
 import { COLS, dropRow, evaluate, FourMove, FourState, initial, moves, order, outcome, play, ROWS, winLine } from './rules';
 import { useBig } from '../../app/layout';
+import { HowTo, Scene } from '../../app/HowTo';
 
 const Disc = ({ x, y, r, side }: { x: number; y: number; r: number; side: number }) => (
   <g>
@@ -60,16 +61,19 @@ const Swatch = ({ side, size = 20 }: { side: Side; size?: number }) => (
 );
 
 function Rules() {
+  const draw = (ch: string, s: number) => <Disc x={s / 2} y={s / 2} r={s * 0.38} side={ch === 'a' ? 0 : 1} />;
+  const fill = () => 'var(--fourrow-tint)';
   return (
-    <div className="rules">
-      <ul>
-        <li><span className="ic"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><rect x="1" y="1" width="26" height="26" rx="5" fill="var(--fourrow-frame)" /><circle cx="14" cy="20" r="5" fill="var(--fourrow-a)" /><path d="M14 4V11M10.5 8L14 11.5 17.5 8" stroke="var(--fourrow-hint)" strokeWidth="2" fill="none" strokeLinecap="round" strokeLinejoin="round" /></svg></span>Take turns dropping a disc into a column. It falls to the lowest empty space.</li>
-        <li><span className="ic"><svg width="34" height="14" viewBox="0 0 34 14" aria-hidden="true">{[0, 1, 2, 3].map((k) => <circle key={k} cx={4.5 + k * 8.3} cy="7" r="3.8" fill="var(--fourrow-b)" />)}</svg></span>Get four of yours in a line, across, up and down, or diagonally, to win.</li>
-        <li><span className="ic"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><rect x="1" y="1" width="26" height="26" rx="5" fill="var(--fourrow-frame)" />{[0, 1, 2].map((rr) => [0, 1, 2].map((c) => <circle key={`${rr}${c}`} cx={6 + c * 8} cy={6 + rr * 8} r="3" fill={(rr + c) % 2 ? 'var(--fourrow-a)' : 'var(--fourrow-b)'} />))}</svg></span>If the grid fills with no line of four, it’s a draw.</li>
-      </ul>
-      <h3>Good to know</h3>
-      <p>The middle column is part of more lines than any other. Watch for threats you can’t block in time: two places that would each make four.</p>
-    </div>
+    <HowTo
+      puzzle={false}
+      rules={[
+        { show: <Scene draw={draw} fill={fill} cell={36} frames={['..../..../..../....', '..../..../..../.a..', '..../..../..../.ab.', '..../..../.a../.ab.', '..../..../.ab./.ab.']} />, text: 'Take turns dropping a disc into a column. It falls to the lowest empty space.' },
+        { show: <Scene draw={draw} fill={fill} cell={36} frames={['..../..../.ab./aba.', '..../..a./.ab./aba.', { g: '...a/..a./.ab./aba.', m: '...g/..g./.g../g...' }]} />, text: 'Four of yours in a line wins: across, up and down, or diagonally.' },
+        { text: 'If the grid fills with no line of four, it’s a draw.' },
+      ]}
+      controls={[['tap', 'Tap a column to drop a disc']]}
+      notes={['The middle column is part of more lines than any other.', 'Watch for two threats at once: you can only block one.']}
+    />
   );
 }
 

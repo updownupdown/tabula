@@ -65,9 +65,11 @@ export function PuzzleHome({ def }: { def: PuzzleDef<any, any> }) {
       />
       {modal === 'how' && (
         <Modal onClose={() => setModal(null)} title={`How to play ${def.name}`}>
-          <PuzzleDemo def={def} />
-          <def.Rules />
-          <Techniques techniques={def.techniques} used={used} accent={def.theme.accent} />
+          <div style={{ ['--accent' as string]: def.theme.accent, ['--accent-tint' as string]: def.theme.tint, ['--accent-ink' as string]: def.theme.ink, ['--pen' as string]: def.theme.pen ?? def.theme.accent }}>
+            <PuzzleDemo def={def} />
+            <def.Rules />
+            <Techniques techniques={def.techniques} used={used} accent={def.theme.accent} />
+          </div>
         </Modal>
       )}
     </>
