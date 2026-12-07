@@ -31,7 +31,9 @@ function sunk(N: number, ship: (i: number) => boolean, water: (i: number) => boo
 function Hull({ x, y, s, links, mid, fill }: { x: number; y: number; s: number; links: boolean[]; mid: boolean; fill: string }) {
   const cx = x + s / 2, cy = y + s / 2, r = s * 0.34;
   const parts: React.ReactElement[] = [];
-  if (mid && !links.some(Boolean)) parts.push(<rect key="m" x={cx - r} y={cy - r} width={2 * r} height={2 * r} rx={r * 0.3} />);
+  // A given middle piece always stays square, whatever is placed beside it, so it
+  // never reads as a rounded end (a round side means the ship stops there).
+  if (mid) parts.push(<rect key="m" x={cx - r} y={cy - r} width={2 * r} height={2 * r} rx={r * 0.12} />);
   else parts.push(<circle key="c" cx={cx} cy={cy} r={r} />);
   // down, left, up, right
   if (links[0]) parts.push(<rect key="d" x={cx - r} y={cy} width={2 * r} height={s / 2 + 0.5} />);
@@ -150,7 +152,7 @@ function Rules() {
         <li><span className="ic"><MiniShip L={3} /></span>A fleet of straight ships is hidden in the sea. The tray under the grid lists them, from the longest down to the little one-cell boats.</li>
         <li><span className="ic num" style={{ fontWeight: 700, color: 'var(--fleet-ink)' }}>3</span>The numbers beside each row and above each column say how many of its cells are ship.</li>
         <li><span className="ic"><svg width="26" height="18" viewBox="0 0 26 18" aria-hidden="true"><circle cx="6" cy="9" r="5" fill="var(--fl-hull)" /><circle cx="20" cy="9" r="5" fill="var(--fl-hull)" /><path d="M11 4l4 10" stroke="var(--error)" strokeWidth="1.6" strokeLinecap="round" opacity=".7" /></svg></span>Ships never touch each other, not side by side and not at a corner.</li>
-        <li><span className="ic"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5" fill="var(--card)" stroke="var(--line)" /><circle cx="12" cy="12" r="7" fill="var(--fl-hull-given)" /><rect x="12" y="5" width="10" height="14" fill="var(--fl-hull-given)" /></svg></span>Some cells are revealed. A rounded end shows which way its ship carries on; a square middle has ship on both sides. Every puzzle has one answer.</li>
+        <li><span className="ic"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5" fill="var(--card)" stroke="var(--line)" /><circle cx="12" cy="12" r="7" fill="var(--fl-hull-given)" /><rect x="12" y="5" width="10" height="14" fill="var(--fl-hull-given)" /></svg></span>Some cells are revealed. A round side means the ship stops there and a square side means it carries on: an end piece is round on one side, a middle piece is square all round, and a round dot is a whole one-cell ship. Every puzzle has one answer.</li>
       </ul>
       <h3>Good to know</h3>
       <p>A number fades once its line has that many ship cells, and turns red if it has too many. When a ship is closed off by water or the edge, its shape fills in on the tray.</p>
