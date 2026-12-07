@@ -1,6 +1,7 @@
 import { ReactElement, useRef } from 'react';
 import { BoardProps, cloneSt, PuzzleDef, St } from '../kit';
 import { lazyPack } from '../lazyPack';
+import { HowTo, Scene, Pair, std } from '../../app/HowTo';
 import { deductions, DOMINO, Dominoes, DominoesData, load, NONE, TECHNIQUES } from './engine';
 import { useBig } from '../../app/layout';
 
@@ -163,17 +164,21 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<Do
 }
 
 function Rules() {
+  const { draw } = std();
+  const tile = (r: number, c: number, horiz: boolean, s: number, bad?: boolean) => (
+    <rect key={`${r}${c}${horiz}`} className="ht-pop" x={c * s + 3} y={r * s + 3} width={(horiz ? 2 : 1) * s - 6} height={(horiz ? 1 : 2) * s - 6} rx={s * 0.22} fill={bad ? 'var(--error)' : 'var(--accent)'} fillOpacity={0.16} stroke={bad ? 'var(--error)' : 'var(--dm-ink, var(--accent-ink))'} strokeWidth={2.2} />
+  );
+  const G = '001/011';
+  const set: [number, number, boolean][] = [[0, 0, true], [0, 2, false], [1, 0, true]];
   return (
-    <div className="rules">
-      <ul>
-        <li><span className="ic"><svg width="30" height="22" viewBox="0 0 30 22" aria-hidden="true"><rect x="2" y="4" width="26" height="14" rx="4" fill="var(--dm-tile)" stroke="var(--dm-edge)" strokeWidth="1.5" /><line x1="15" y1="7" x2="15" y2="15" stroke="var(--dm-edge)" /></svg></span>A full set of dominoes covers the grid: every pair of numbers from 0–0 up to the highest double, each exactly once.</li>
-        <li><span className="ic num" style={{ fontWeight: 600, color: 'var(--muted)' }}>2 5</span>The lines between them are gone. Find where every domino lies.</li>
-      </ul>
-      <h3>Good to know</h3>
-      <p>The set below the grid fades each pair once you have placed it. Every puzzle has one answer, reached by logic alone.</p>
-      <h3>Controls</h3>
-      <p>Drag from a number to its neighbour to lay a domino, and again to lift it. Tap near the side of a cell to draw a line there, meaning those two are not a domino.</p>
-    </div>
+    <HowTo
+      rules={[
+        { show: <Scene draw={draw} cell={42} frames={[G, G, G, G]} under={(k, s) => <g>{set.slice(0, k).map(([r, c, h]) => tile(r, c, h, s))}</g>} />, text: 'A full set of dominoes covers the grid, but the lines between them are gone. Find where each one lies.' },
+        { show: <Pair good={<Scene draw={draw} cell={30} frames={[G]} under={(_k, s) => <g>{set.map(([r, c, h]) => tile(r, c, h, s))}</g>} />} bad={<Scene draw={draw} cell={30} frames={['0101/1100']} under={(_k, s) => <g>{tile(0, 0, true, s, true)}{tile(0, 2, true, s, true)}{tile(1, 0, true, s)}{tile(1, 2, true, s)}</g>} />} />, text: 'Every pair, from 0–0 up to the highest double, appears exactly once.' },
+      ]}
+      controls={[['drag', 'Drag from a number to its neighbour to lay a domino. Again to lift it.'], ['tap', 'Tap near a side for a line: those two aren’t one domino']]}
+      notes={['The set below the grid fades each pair once you’ve placed it.']}
+    />
   );
 }
 

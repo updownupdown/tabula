@@ -1,6 +1,7 @@
 import { useRef, type ReactElement } from 'react';
 import { BoardProps, cloneSt, PuzzleDef, St, cyc3 } from '../kit';
 import { lazyPack } from '../lazyPack';
+import { HowTo, Scene, Pair, std, through } from '../../app/HowTo';
 import { deductions, Detour, DetourData, DOT, load, seen, SHADE, TECHNIQUES } from './engine';
 import { useBig } from '../../app/layout';
 
@@ -136,21 +137,28 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<De
   );
 }
 
-const ic = (body: ReactElement) => <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true">{body}</svg>;
-
 function Rules() {
+  // "R" a clue: 1 shaded cell to its right.
+  const clue = (ch: string, s: number) => ch === 'R' ? (
+    <g>
+      <text x={s * 0.4} y={s / 2 + 1} textAnchor="middle" dominantBaseline="central" fontSize={s * 0.46} fontWeight={650} fill="var(--detour-ink)" className="num">1</text>
+      <path d={`M${s * 0.6} ${s / 2}h${s * 0.24}m-${s * 0.09} -${s * 0.08}l${s * 0.09} ${s * 0.08}l-${s * 0.09} ${s * 0.08}`} fill="none" stroke="var(--detour-ink)" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" />
+    </g>
+  ) : undefined;
+  const { draw, fill } = std({ extra: clue });
+  const loop: [number, number][] = [[0, 1], [0, 2], [1, 2], [1, 3], [2, 3], [2, 2], [2, 1], [2, 0], [1, 0], [1, 1], [0, 1]];
+  const line = (cells: [number, number][], s: number) => <path d={through(cells, s)} fill="none" stroke="var(--detour-ink)" strokeWidth={s * 0.14} strokeLinecap="round" strokeLinejoin="round" />;
+  const G = 'R..#/..../....';
   return (
-    <div className="rules">
-      <ul>
-        <li><span className="ic">{ic(<><rect x="1" y="1" width="28" height="28" rx="6" fill="var(--de-tile)" /><path d="M8 8H22V22H8Z" fill="none" stroke="var(--detour)" strokeWidth="3.4" strokeLinejoin="round" /></>)}</span>Draw one closed loop through the centres of cells, side to side. It visits every cell that isn't shaded or a clue, never branching or crossing itself.</li>
-        <li><span className="ic">{ic(<><rect x="1" y="1" width="13" height="13" rx="3" fill="var(--de-shade)" /><rect x="16" y="16" width="13" height="13" rx="3" fill="var(--de-shade)" /><rect x="16" y="1" width="13" height="13" rx="3" fill="var(--de-tile)" /><rect x="1" y="16" width="13" height="13" rx="3" fill="var(--de-tile)" /></>)}</span>Shaded cells never touch side by side.</li>
-        <li><span className="ic">{ic(<><rect x="1" y="1" width="28" height="28" rx="6" fill="var(--de-clue)" /><Clue cx={15} cy={15} s={28} dir={1} n={2} faded={false} over={false} /></>)}</span>A clue says how many shaded cells lie in the arrow's direction, all the way to the edge.</li>
-      </ul>
-      <h3>Good to know</h3>
-      <p>A clue fades once it sees exactly enough shaded cells, and turns red if it sees too many. Every puzzle has one answer, reached by logic alone.</p>
-      <h3>Controls</h3>
-      <p>Drag from cell to cell to draw the loop, and go back the way you came to rub it out. Tap a cell to shade it, again for a dot (loop goes here), once more to clear. Tapping a cell with loop through it clears that part.</p>
-    </div>
+    <HowTo
+      rules={[
+        { show: <Scene draw={draw} fill={fill} cell={40} frames={['R.../..../....', G, G, G, G, G, G]} over={(k, s) => (k > 0 ? line(loop.slice(0, Math.min(loop.length, 2 * k)), s) : null)} />, text: 'Draw one closed loop through the centres of the cells. It visits every cell that isn’t shaded or a clue.' },
+        { show: <Scene draw={draw} fill={fill} cell={40} frames={[{ g: 'R...', m: '.aaa' }, { g: 'R..#', m: '.aaa' }]} />, text: 'A clue counts the shaded cells in its arrow’s direction, all the way to the edge.' },
+        { show: <Pair good={<Scene draw={draw} fill={fill} cell={30} frames={['#.#/...']} />} bad={<Scene draw={draw} fill={fill} cell={30} frames={[{ g: '##./...', m: 'rr./...' }]} />} />, text: 'Shaded cells never touch side by side.' },
+      ]}
+      controls={[['drag', 'Draw the loop. Go back to rub it out.'], ['tap', 'Shade, then a dot (the loop goes here), then clear']]}
+      notes={['A clue fades once it sees exactly enough shaded cells, and turns red if it sees too many.']}
+    />
   );
 }
 

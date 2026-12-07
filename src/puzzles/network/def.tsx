@@ -1,6 +1,7 @@
 import { useRef, type ReactElement } from 'react';
 import { BoardProps, cloneSt, PuzzleDef, press } from '../kit';
 import { lazyPack } from '../lazyPack';
+import { HowTo, Scene, Pair } from '../../app/HowTo';
 import { deductions, lit, load, Network, NetworkData, TECHNIQUES, turn } from './engine';
 import { useBig } from '../../app/layout';
 
@@ -71,26 +72,34 @@ function Board({ p, st, commit, marks, width, readOnly }: BoardProps<Network>) {
   );
 }
 
-const icon = (mask: number, on = true, source = false) => (
-  <svg width="26" height="26" viewBox="-13 -13 26 26" aria-hidden="true">
-    <rect x={-12} y={-12} width={24} height={24} rx={5} fill="var(--nw-tile)" />
-    <Pipes mask={mask} s={24} on={on} source={source} />
-  </svg>
-);
-
 function Rules() {
+  // A tile by the ends it joins: letter = 96 + (1 up | 2 right | 4 down | 8 left). Capitals are lit (joined to the source).
+  const SRC = 0;
+  const draw = (ch: string, s: number, i: number) => {
+    const m = ch.toLowerCase().charCodeAt(0) - 96, lit = ch !== ch.toLowerCase();
+    const col = lit ? 'var(--accent)' : 'var(--muted)';
+    const c = s / 2, n = [1, 2, 4, 8].filter((b) => m & b).length;
+    const arm = (b: number) => {
+      const [dx, dy] = b === 1 ? [0, -1] : b === 2 ? [1, 0] : b === 4 ? [0, 1] : [-1, 0];
+      return <line key={b} x1={c} y1={c} x2={c + dx * c} y2={c + dy * c} />;
+    };
+    return (
+      <g stroke={col} strokeWidth={s * 0.16} strokeLinecap="butt">
+        {[1, 2, 4, 8].filter((b) => m & b).map(arm)}
+        {i === SRC ? <circle cx={c} cy={c} r={s * 0.2} fill="var(--card)" stroke={col} strokeWidth={s * 0.08} /> : n === 1 ? <rect x={c - s * 0.15} y={c - s * 0.15} width={s * 0.3} height={s * 0.3} rx={3} fill="var(--card)" stroke={col} strokeWidth={s * 0.07} /> : <circle cx={c} cy={c} r={s * 0.08} fill={col} stroke="none" />}
+      </g>
+    );
+  };
   return (
-    <div className="rules">
-      <ul>
-        <li><span className="ic">{icon(0b1011, true, true)}</span>Turn the tiles so every pipe joins into one network, spreading out from the source in the middle.</li>
-        <li><span className="ic">{icon(0b0100, false)}</span>No pipe end may be left open or point off the board. Small boxes are dead ends, joined by exactly one pipe.</li>
-        <li><span className="ic">{icon(0b0101)}</span>No loops: there is exactly one way between any two tiles.</li>
-      </ul>
-      <h3>Good to know</h3>
-      <p>Pipes joined to the source light up. Darker tiles are already turned the right way. Every puzzle has one answer, reached by logic alone.</p>
-      <h3>Controls</h3>
-      <p>Tap a tile to turn it a quarter turn clockwise.</p>
-    </div>
+    <HowTo
+      rules={[
+        { show: <Scene draw={draw} cell={46} frames={['Fd/ld', 'FH/ld', 'FH/id', 'FH/Cd', 'FH/CH']} />, text: 'Turn the tiles so every pipe joins into one network, spreading out from the source.' },
+        { show: <Pair good={<Scene draw={draw} cell={34} frames={['FH/CH']} />} bad={<Scene draw={draw} cell={34} frames={[{ g: 'FH/Cd', m: '../.r' }]} />} />, text: 'No pipe end is left open or points off the board. Small boxes are dead ends.' },
+        { show: <Pair good={<Scene draw={draw} cell={34} frames={['FH/CH']} />} bad={<Scene draw={draw} cell={34} frames={[{ g: 'FL/CI', m: 'rr/rr' }]} />} />, text: 'No loops: there is exactly one way between any two tiles.' },
+      ]}
+      controls={[['turn', 'Tap a tile to turn it a quarter turn']]}
+      notes={['Pipes joined to the source light up. Darker tiles are already turned the right way.']}
+    />
   );
 }
 

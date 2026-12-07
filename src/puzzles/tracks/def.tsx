@@ -2,6 +2,7 @@ import { useId, useRef, type ReactElement } from 'react';
 import { BoardProps, cloneSt, holdMs, PuzzleDef, St } from '../kit';
 import { haptic } from '../../app/sound';
 import { lazyPack } from '../lazyPack';
+import { HowTo, Scene, Pair } from '../../app/HowTo';
 import { deductions, givenEdge, load, NOTRACK, stubs, Tracks, TracksData, trackCells, TECHNIQUES } from './engine';
 import { useBig } from '../../app/layout';
 
@@ -310,17 +311,30 @@ function tapCell(p: Tracks, st: St, i: number): St {
 }
 
 function Rules() {
+  // Track pieces by the ends they join (0 up, 1 right, 2 down, 3 left); capitals are given, on stone.
+  const ENDS: Record<string, number[]> = { h: [1, 3], v: [0, 2], j: [3, 2], l: [0, 1], r: [1, 2], k: [3, 0] };
+  const draw = (ch: string, s: number) => {
+    const e = ENDS[ch.toLowerCase()];
+    if (!e) return null;
+    return <Piece cx={s / 2} cy={s / 2} s={s} ends={e} given={ch !== ch.toLowerCase()} open />;
+  };
+  const fill = (ch: string) => (ch !== '.' && ch === ch.toUpperCase() ? 'var(--tr-stone)' : 'var(--tr-tile)');
+  const ok = { top: [1, 2, 2], left: [2, 2, 1] };
   return (
-    <div className="rules">
-      <ul>
-        <li><span className="ic"><svg width="30" height="22" viewBox="0 0 30 22" aria-hidden="true"><Rail x1={0} y1={11} x2={15} y2={11} s={22} given /><Rail x1={15} y1={11} x2={15} y2={22} s={22} given /></svg></span>Lay one railway line from the entrance on the left edge to the exit at the bottom. It runs side to side through cell centres and never branches or crosses itself.</li>
-        <li><span className="ic num" style={{ fontWeight: 650, color: 'var(--tracks-ink)' }}>4</span>A number outside the grid says how many cells in that row or column the line passes through.</li>
-      </ul>
-      <h3>Good to know</h3>
-      <p>Darker pieces are given. A number fades when its row or column has exactly enough track, and turns red if it has too much. Every puzzle has one answer, reached by logic alone.</p>
-      <h3>Controls</h3>
-      <p>Drag from cell to cell to lay track, and go back the way you came to take it up. Drawing through a cell that already has two ends reroutes it. Tap a cell to clear its track, or tap an empty cell to mark it with a cross.</p>
-    </div>
+    <HowTo
+      rules={[
+        {
+          show: <Scene fill={fill} draw={draw} cell={42} {...ok} frames={['H../.../...', 'Hj./.../...', 'Hj./.l./...', 'Hj./.lj/...', 'Hj./.lj/..V']} />,
+          text: 'Lay one railway from the entrance on the left to the exit at the bottom. It runs side to side, never branching or crossing.',
+        },
+        {
+          show: <Pair good={<Scene fill={fill} draw={draw} cell={32} {...ok} frames={['Hj./.lj/..V']} />} bad={<Scene fill={fill} draw={draw} cell={32} top={[1, 2, 2]} left={[2, 2, 1]} clue={(side, i) => (side === 'l' && i === 0 ? 'var(--error)' : undefined)} frames={[{ g: 'Hhj/..v/..V', m: 'rrr/.../...' }]} />} />,
+          text: 'A number outside the grid counts the cells in its row or column that the track runs through.',
+        },
+      ]}
+      controls={[['tap', 'Lay track. Tap again to turn it.'], ['drag', 'Lay track along the way'], ['hold', 'A cross: no track here']]}
+      notes={['Pieces on stone are given, and so are the entrance and exit.', 'A number fades when its row or column has exactly enough track.']}
+    />
   );
 }
 

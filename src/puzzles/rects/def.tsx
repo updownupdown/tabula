@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { BoardProps, cloneSt, PuzzleDef, St } from '../kit';
 import { lazyPack } from '../lazyPack';
+import { HowTo, Scene, Pair, std } from '../../app/HowTo';
 import { deductions, load, Rects, RectsData, TECHNIQUES } from './engine';
 import { useBig } from '../../app/layout';
 
@@ -132,30 +133,22 @@ function Board({ p, st, commit, marks, width, readOnly }: BoardProps<Rects>) {
   );
 }
 
-const Mini = () => (
-  <svg width="40" height="28" viewBox="0 0 40 28" aria-hidden="true">
-    <rect x="1" y="1" width="38" height="26" rx="5" fill="var(--rc-wall)" />
-    <rect x="3" y="3" width="22" height="22" rx="4" fill="var(--rc-1)" stroke="var(--rc-1-edge)" />
-    <rect x="27" y="3" width="10" height="22" rx="4" fill="var(--rc-3)" stroke="var(--rc-3-edge)" />
-    <text x="14" y="15" textAnchor="middle" dominantBaseline="central" fontSize="10" fontWeight="650" fill="var(--ink)">4</text>
-    <text x="32" y="15" textAnchor="middle" dominantBaseline="central" fontSize="10" fontWeight="650" fill="var(--ink)">2</text>
-  </svg>
-);
-
 function Rules() {
+  const { draw } = std();
+  const box = (r: number, c: number, h: number, w: number, s: number, bad?: boolean) => (
+    <rect key={`${r}${c}${h}${w}`} className="ht-pop" x={c * s + 3} y={r * s + 3} width={w * s - 6} height={h * s - 6} rx={s * 0.2} fill={bad ? 'var(--error)' : 'var(--accent)'} fillOpacity={0.14} stroke={bad ? 'var(--error)' : 'var(--rects-ink)'} strokeWidth={2.4} />
+  );
+  const G = '4../..3/.2.';
+  const all: [number, number, number, number][] = [[0, 0, 2, 2], [0, 2, 3, 1], [2, 0, 1, 2]];
   return (
-    <div className="rules">
-      <ul>
-        <li><span className="ic"><Mini /></span>Split the whole grid into rectangles (squares count too).</li>
-        <li><span className="ic num" style={{ fontWeight: 700, color: 'var(--rects-ink)' }}>1</span>Each rectangle holds exactly one number.</li>
-        <li><span className="ic num" style={{ fontWeight: 700, color: 'var(--rects-ink)' }}>2×3</span>That number is the rectangle’s area: a 6 might be 1×6, 2×3, 3×2 or 6×1.</li>
-        <li><span className="ic num" style={{ fontWeight: 700, color: 'var(--rects-ink)' }}>!</span>Every puzzle has one answer, reached by logic alone.</li>
-      </ul>
-      <h3>Good to know</h3>
-      <p>A number turns red if the box drawn round it is bigger than it.</p>
-      <h3>Controls</h3>
-      <p>Drag from corner to corner to draw a box around a number; its size shows as you go. Drawing over other boxes replaces them. Tap a box to remove it.</p>
-    </div>
+    <HowTo
+      rules={[
+        { show: <Scene draw={draw} cell={42} frames={[G, G, G, G]} under={(k, s) => <g>{all.slice(0, k).map(([r, c, h, w]) => box(r, c, h, w, s))}</g>} />, text: 'Split the whole grid into rectangles, each holding exactly one number.' },
+        { show: <Pair good={<Scene draw={draw} cell={34} frames={['.2.']} under={(_k, s) => box(0, 0, 1, 2, s)} />} bad={<Scene draw={draw} cell={34} frames={['.2.']} under={(_k, s) => box(0, 0, 1, 3, s, true)} />} />, text: 'The number is the rectangle’s area: a 6 could be 1×6, 2×3, 3×2 or 6×1.' },
+      ]}
+      controls={[['drag', 'Drag from corner to corner to draw a box'], ['tap', 'Tap a box to remove it']]}
+      notes={['A number turns red if the box drawn round it is bigger than it.']}
+    />
   );
 }
 

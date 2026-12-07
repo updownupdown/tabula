@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { BoardProps, cloneSt, PuzzleDef, St } from '../kit';
 import { lazyPack } from '../lazyPack';
+import { HowTo, Scene, Pair, std, through } from '../../app/HowTo';
 import { deductions, dist, load, NumPath, NumPathData, TECHNIQUES } from './engine';
 import { useBig } from '../../app/layout';
 
@@ -99,30 +100,21 @@ function Board({ p, st, commit, marks, width, readOnly }: BoardProps<NumPath>) {
   );
 }
 
-function Mini() {
-  const s = 13;
-  const pts = [[0, 0, 1], [1, 0, 2], [2, 1, 3], [3, 0, 4]];
-  return (
-    <svg width={4 * s + 4} height={2 * s + 4} viewBox={`0 0 ${4 * s + 4} ${2 * s + 4}`} aria-hidden="true">
-      <polyline points={pts.map(([c, r]) => `${2 + c * s + s / 2},${2 + r * s + s / 2}`).join(' ')} fill="none" stroke="var(--np-path)" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" />
-      {pts.map(([c, r, v]) => <g key={v}><circle cx={2 + c * s + s / 2} cy={2 + r * s + s / 2} r={5.2} fill="var(--np-given)" /><text x={2 + c * s + s / 2} y={2 + r * s + s / 2 + 0.5} textAnchor="middle" dominantBaseline="central" fontSize={7.5} fontWeight={700} fill="var(--np-given-ink)">{v}</text></g>)}
-    </svg>
-  );
-}
-
 function Rules() {
+  const { draw } = std();
+  const order: [number, number][] = [[0, 0], [0, 1], [1, 0], [2, 0], [2, 1], [1, 1], [0, 2], [1, 2], [2, 2]];
+  const line = (n: number) => (_k: number, s: number) => <path d={through(order.slice(0, n), s)} fill="none" stroke="var(--accent)" strokeOpacity={0.4} strokeWidth={s * 0.1} strokeLinecap="round" strokeLinejoin="round" />;
+  const F = ['1../.6./..9', '1b./.6./..9', '1b./c6./..9', '1b./c6./d.9', '1b./c6./de9', '1bg/c6./de9', '1bg/c6h/de9'];
+  const reach = [1, 2, 3, 4, 5, 7, 9];
   return (
-    <div className="rules">
-      <ul>
-        <li><span className="ic"><Mini /></span>Fill every cell with the numbers from 1 up to the number of cells, each used once.</li>
-        <li><span className="ic num" style={{ fontWeight: 700, color: 'var(--numpath-ink)' }}>↗</span>Each number must touch the next one: side by side or corner to corner. Together they make one path through the whole grid.</li>
-        <li><span className="ic num" style={{ fontWeight: 700, color: 'var(--numpath-ink)' }}>!</span>Some numbers are given, always the first and the last. Every puzzle has one answer, reached by logic alone.</li>
-      </ul>
-      <h3>Good to know</h3>
-      <p>Two numbers n apart can be at most n cells apart. That simple distance check does a lot of the work.</p>
-      <h3>Controls</h3>
-      <p>Tap a number to carry on from it, then tap a cell for the next one; the cells it could reach are tinted. Switch to counting down to work backwards from a number. Erase removes the number you're on.</p>
-    </div>
+    <HowTo
+      rules={[
+        { show: <Scene draw={draw} cell={42} frames={F} under={(k, s) => line(reach[k])(k, s)} />, text: 'Fill the grid with 1 up to the number of cells, each once. Each number touches the next, side by side or corner to corner.' },
+        { show: <Pair good={<Scene draw={draw} cell={34} frames={['1b.']} />} bad={<Scene draw={draw} cell={34} frames={[{ g: '1.b', m: 'r.r' }]} />} />, text: 'So the numbers make one path through the whole grid.' },
+      ]}
+      controls={[['tap', 'Tap a number to carry on from it, then a cell for the next'], ['switch', 'Switch to counting down to work backwards'], ['erase', 'Erase removes the number you’re on']]}
+      notes={['Some numbers are given, always including the first and the last.', 'Two numbers n apart are at most n cells apart.']}
+    />
   );
 }
 
