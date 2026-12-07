@@ -5,6 +5,7 @@ import { lazyPack } from '../lazyPack';
 import { HowTo, Scene, Pair, std, Walls, SHADE_CONTROLS } from '../../app/HowTo';
 import { deductions, Doubles, DoublesData, EMPTY, load, SHADED, TECHNIQUES } from './engine';
 import { useBig } from '../../app/layout';
+import { blobCell } from '../theme';
 
 const pack = lazyPack<DoublesData>('doubles', () => import('../../packs/doubles.json'));
 
@@ -68,34 +69,48 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<Do
   for (const cells of p.regions) if (cells.filter((i) => st.v[i] === SHADED).length > 2) for (const i of cells) if (st.v[i] === SHADED) over.add(i);
   for (let i = 0; i < N * N; i++) if (st.v[i] === SHADED && p.nb[i].filter((j) => st.v[j] === SHADED).length > 1) over.add(i);
 
-  const tiles: ReactElement[] = [], top: ReactElement[] = [];
+  const tiles: ReactElement[] = [], hedges: ReactElement[][] = [[], [], [], []], top: ReactElement[] = [];
+  const reg = (r: number, c: number) => (r < 0 || c < 0 || r >= N || c >= N ? -1 : p.region[r * N + c]);
+  const sh = (r: number, c: number) => r >= 0 && c >= 0 && r < N && c < N && st.v[r * N + c] === SHADED;
+  const u = cell / 54;
   for (let i = 0; i < N * N; i++) {
-    const x = pad + (i % N) * cell, y = pad + Math.floor(i / N) * cell, v = st.v[i];
+    const c = i % N, r = Math.floor(i / N);
+    const x = pad + c * cell, y = pad + r * cell, v = st.v[i];
     const wrong = marks.wrong.has(i);
-    tiles.push(<rect key={`g${i}`} x={x} y={y} width={cell} height={cell} fill="var(--db-tile)" stroke="var(--db-grid)" strokeWidth={1} />);
+    // Stone beds: a fine path shows only where two regions meet.
+    const k = p.region[i], e = 1.5;
+    const l = reg(r, c - 1) !== k ? e : -0.5, rt = reg(r, c + 1) !== k ? e : -0.5, t = reg(r - 1, c) !== k ? e : -0.5, bt = reg(r + 1, c) !== k ? e : -0.5;
+    tiles.push(<rect key={`g${i}`} x={x + l} y={y + t} width={cell - l - rt} height={cell - t - bt} fill={`var(--db-bed${k % 7})`} />);
     if (v === SHADED) {
-      // Shaded cells join up visually with a shaded neighbour, so dominoes read as one piece.
-      const inset = cell * 0.1, r = cell * 0.16;
-      tiles.push(<rect key={`s${i}`} className="shade-in" x={x + inset} y={y + inset} width={cell - 2 * inset} height={cell - 2 * inset} rx={r}
-        fill={wrong || over.has(i) ? 'var(--error)' : 'var(--db-shade)'} />);
-      for (const j of p.nb[i]) {
-        if (j < i || st.v[j] !== SHADED) continue;
-        const horiz = j === i + 1;
-        tiles.push(<rect key={`j${i}-${j}`} x={horiz ? x + cell / 2 : x + inset} y={horiz ? y + inset : y + cell / 2} width={horiz ? cell : cell - 2 * inset} height={horiz ? cell - 2 * inset : cell}
-          fill={wrong || over.has(i) || marks.wrong.has(j) || over.has(j) ? 'var(--error)' : 'var(--db-shade)'} />);
-      }
+      // A clipped hedge; joined cells grow into one. Hedges that touch too many die back to brown.
+      const dead = over.has(i), tone = wrong ? null : dead ? 'dead' : 'h';
+      const j = { l: sh(r, c - 1), r: sh(r, c + 1), t: sh(r - 1, c), b: sh(r + 1, c) };
+      const d = blobCell(x, y, cell, j, { tl: sh(r - 1, c - 1), tr: sh(r - 1, c + 1), br: sh(r + 1, c + 1), bl: sh(r + 1, c - 1) }, cell * 0.13, cell * 0.18);
+      const d2 = blobCell(x, y, cell, j, { tl: sh(r - 1, c - 1), tr: sh(r - 1, c + 1), br: sh(r + 1, c + 1), bl: sh(r + 1, c - 1) }, cell * 0.13 + 2, cell * 0.16);
+      let seed = i * 9301 + 49297;
+      const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+      const leaves = Array.from({ length: 9 }, (_, q) => <circle key={q} cx={x + cell * (0.2 + rnd() * 0.6)} cy={y + cell * (0.18 + rnd() * 0.55)} r={(2.5 + rnd() * 2) * u} />);
+      const fl = (part: string) => (tone ? `var(--db-${tone}-${part})` : 'var(--error)');
+      hedges[0].push(<path key={i} className="shade-in" d={d} fill="#000" opacity={0.2} transform={`translate(0 ${4 * u})`} />);
+      hedges[1].push(<path key={i} className="shade-in" d={d} fill={fl('dark')} style={{ transition: 'fill 250ms ease' }} />);
+      hedges[2].push(<path key={i} className="shade-in" d={d2} fill={fl('mid')} transform={`translate(0 ${-1.5 * u})`} style={{ transition: 'fill 250ms ease' }} />);
+      if (tone) hedges[3].push(<g key={i} className="shade-in"><clipPath id={`dbc${i}`}><path d={d2} /></clipPath>
+        <g clipPath={`url(#dbc${i})`} fill={fl('leaf')} opacity={0.85}>{leaves}</g></g>);
     } else if (v === EMPTY) {
-      tiles.push(<circle key={`d${i}`} cx={x + cell / 2} cy={y + cell / 2} r={Math.max(2, cell * 0.07)} fill={wrong ? 'var(--error)' : 'var(--muted)'} opacity={0.7} />);
+      const q = Math.max(3.5, 5.5 * u);
+      tiles.push(<path key={`d${i}`} d={`M${x + cell / 2 - q} ${y + cell / 2 - q}l${2 * q} ${2 * q}M${x + cell / 2 + q} ${y + cell / 2 - q}l${-2 * q} ${2 * q}`} stroke={wrong ? 'var(--error)' : 'var(--db-x)'} strokeWidth={2.2} strokeLinecap="round" />);
     }
     if (marks.hl.has(i)) top.push(<rect key={`h${i}`} className="hl" x={x + 3} y={y + 3} width={cell - 6} height={cell - 6} rx={cell * 0.14} fill="none" stroke="var(--accent)" strokeWidth={3} />);
     else if (marks.focus.has(i)) top.push(<rect key={`f${i}`} x={x + 3} y={y + 3} width={cell - 6} height={cell - 6} rx={cell * 0.14} fill="var(--accent)" fillOpacity={0.14} />);
   }
 
   return (
-    <div className="pz-board" style={{ width: W, padding: 0 }}>
+    <div className="pz-board" style={{ width: W, padding: 0, background: 'var(--db-board)' }}>
       <svg ref={svg} className="pz-svg" width={W} height={W} viewBox={`0 0 ${W} ${W}`} onPointerDown={down} onPointerMove={move} onPointerUp={up}
         onPointerCancel={() => { g.current = null; preview(null); }} role="group" aria-label={`${N} by ${N} doubles puzzle`} style={{ touchAction: 'none' }}>
-        {tiles}<g pointerEvents="none">{walls(N, p.region, pad, pad, cell, Math.max(2.4, cell * 0.06))}{top}</g>
+        <rect width={W} height={W} rx={cell * 0.24} fill="var(--db-board)" />
+        <rect x={pad} y={pad} width={N * cell} height={N * cell} rx={cell * 0.08} fill="var(--db-path)" />
+        {tiles}{hedges}<g pointerEvents="none">{top}</g>
       </svg>
     </div>
   );

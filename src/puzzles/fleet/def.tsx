@@ -36,29 +36,27 @@ function sunk(N: number, ship: (i: number) => boolean, water: (i: number) => boo
  * their length; given pieces are painted dark, with a rivet.
  */
 function Hull({ x, y, s, links, mid, given }: { x: number; y: number; s: number; links: boolean[]; mid: boolean; given: boolean }) {
-  const cx = x + s / 2, cy = y + s / 2, r = s * 0.34;
-  const parts: React.ReactElement[] = [];
-  // A given middle piece always stays square, whatever is placed beside it, so it
-  // never reads as a rounded end (a round side means the ship stops there).
-  if (mid) parts.push(<rect key="m" x={cx - r} y={cy - r} width={2 * r} height={2 * r} rx={r * 0.12} />);
-  else parts.push(<circle key="c" cx={cx} cy={cy} r={r} />);
-  // down, left, up, right
-  if (links[0]) parts.push(<rect key="d" x={cx - r} y={cy} width={2 * r} height={s / 2 + 0.5} />);
-  if (links[1]) parts.push(<rect key="l" x={x - 0.5} y={cy - r} width={s / 2 + 0.5} height={2 * r} />);
-  if (links[2]) parts.push(<rect key="u" x={cx - r} y={y - 0.5} width={2 * r} height={s / 2 + 0.5} />);
-  if (links[3]) parts.push(<rect key="r" x={cx} y={cy - r} width={s / 2 + 0.5} height={2 * r} />);
-  if (given) return <g fill="var(--fl-hull-given)">{parts}</g>;
-  const vert = (links[0] || links[2]) && !links[1] && !links[3];
-  // Planks: two seams along the hull, and a soft highlight on top.
-  const seams = [-r / 3, r / 3].map((d, k) => {
-    const x1 = vert ? cx + d : links[1] ? x : cx - r * 0.9, x2 = vert ? cx + d : links[3] ? x + s : cx + r * 0.9;
-    const y1 = vert ? (links[2] ? y : cy - r * 0.9) : cy + d, y2 = vert ? (links[0] ? y + s : cy + r * 0.9) : cy + d;
-    return <line key={k} x1={x1} y1={y1} x2={x2} y2={y2} stroke="var(--fl-plank)" strokeWidth={Math.max(1, s * 0.03)} strokeLinecap="round" />;
-  });
+  const cx = x + s / 2, cy = y + s / 2;
+  // The hull outline, then a lighter deck inset inside it. Given pieces are brass, yours white.
+  const shape = (r: number, ext: number) => {
+    const parts: React.ReactElement[] = [];
+    // A given middle piece always stays square, whatever is placed beside it, so it
+    // never reads as a rounded end (a round side means the ship stops there).
+    if (mid) parts.push(<rect key="m" x={cx - r} y={cy - r} width={2 * r} height={2 * r} rx={r * 0.12} />);
+    else parts.push(<circle key="c" cx={cx} cy={cy} r={r} />);
+    // down, left, up, right
+    if (links[0]) parts.push(<rect key="d" x={cx - r} y={cy} width={2 * r} height={s / 2 + ext} />);
+    if (links[1]) parts.push(<rect key="l" x={x - ext} y={cy - r} width={s / 2 + ext} height={2 * r} />);
+    if (links[2]) parts.push(<rect key="u" x={cx - r} y={y - ext} width={2 * r} height={s / 2 + ext} />);
+    if (links[3]) parts.push(<rect key="r" x={cx} y={cy - r} width={s / 2 + ext} height={2 * r} />);
+    return parts;
+  };
+  const r = s * 0.3, k = Math.max(2, s * 0.06);
   return (
     <g>
-      <g fill="var(--fl-wood)">{parts}</g>
-      {seams}
+      <g fill="rgba(0,0,0,0.28)" transform={`translate(0 ${Math.max(1.5, s * 0.05)})`}>{shape(r, 0.5)}</g>
+      <g fill={given ? 'var(--fl-brass)' : 'var(--fl-ship)'}>{shape(r, 0.5)}</g>
+      <g fill={given ? 'var(--fl-brass-hi)' : 'var(--fl-ship-hi)'}>{shape(r - k, 0.5)}</g>
     </g>
   );
 }
@@ -86,13 +84,13 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<Fl
   const gesture = useMarkGesture({ st, commit, preview, readOnly, cellAt, editable: (i) => !p.givens[i], thing: SHIP, out: WATER });
 
   const els: React.ReactElement[] = [];
-  els.push(<rect key="bg" x={ox - 2} y={oy - 2} width={N * cell + 4} height={N * cell + 4} rx={cell * 0.2} fill="var(--fl-bed)" />);
+  els.push(<rect key="bg" x={0} y={0} width={W} height={W} rx={cell * 0.3} fill="var(--fl-board)" />);
   for (let i = 0; i < N * N; i++) {
     const x = ox + (i % N) * cell, y = oy + Math.floor(i / N) * cell;
     const water = isWater(i), fixed = !!p.givens[i];
     // Given cells are square and set in a deeper tone; yours are rounded.
-    els.push(<rect key={`c${i}`} x={x + 1.5} y={y + 1.5} width={cell - 3} height={cell - 3} rx={fixed ? cell * 0.05 : cell * 0.18}
-      fill={fixed ? (water ? 'var(--fl-sea-given)' : 'var(--fl-dock)') : water ? 'var(--fl-sea)' : 'var(--card)'} style={{ transition: 'fill 200ms ease' }} />);
+    els.push(<rect key={`c${i}`} x={x + 1.5} y={y + 1.5} width={cell - 3} height={cell - 3} rx={cell * 0.16}
+      fill="var(--fl-cell)" />);
     if (water) {
       const w = cell * 0.17, cx = x + cell / 2, cy = y + cell / 2;
       const wave = (dy: number, k: string) => <path key={k} className={fixed ? undefined : 'fl-wave'} d={`M${cx - w * 1.5} ${cy + dy}q${w * 0.75} ${-w * 0.7} ${w * 1.5} 0t${w * 1.5} 0`} fill="none" stroke={fixed ? 'var(--fl-wave-given)' : 'var(--fl-wave)'} strokeWidth={fixed ? 2.2 : 2} strokeLinecap="round" pointerEvents="none" />;
@@ -108,7 +106,6 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<Fl
     if (g >= 4) links = [0, 1, 2, 3].map((k) => k === g - 4);
     if (g === G_SINGLE) links = [false, false, false, false];
     els.push(<g key={`s${i}`} pointerEvents="none" className={g ? undefined : 'fl-hull'}><Hull x={x} y={y} s={cell} links={links} mid={g === G_MID} given={!!g} /></g>);
-    if (g) els.push(<circle key={`g${i}`} cx={x + cell / 2} cy={y + cell / 2} r={cell * 0.07} fill="var(--fl-rivet)" pointerEvents="none" />);
   }
   for (let i = 0; i < N * N; i++) {
     const x = ox + (i % N) * cell, y = oy + Math.floor(i / N) * cell;
@@ -118,8 +115,8 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<Fl
   }
   const clue = (n: number, cells: number[], x: number, y: number, key: string) => {
     const f = cells.filter(isShip).length;
-    const col = f > n ? 'var(--error)' : f === n ? 'var(--done)' : 'var(--ink)';
-    els.push(<text key={key} x={x} y={y + 1} textAnchor="middle" dominantBaseline="central" fontSize={cell * 0.4} fontWeight={600} fill={col} className="num">{n}</text>);
+    const col = f > n ? 'var(--fl-clue-over)' : f === n ? 'var(--fl-clue-done)' : 'var(--fl-clue)';
+    els.push(<text key={key} x={x} y={y + 1} textAnchor="middle" dominantBaseline="central" fontSize={cell * 0.42} fontWeight={700} fill={col} className="num">{n}</text>);
   };
   for (let r = 0; r < N; r++) clue(p.rows[r], Array.from({ length: N }, (_, c) => r * N + c), pad + band / 2, oy + (r + 0.5) * cell, `r${r}`);
   for (let c = 0; c < N; c++) clue(p.cols[c], Array.from({ length: N }, (_, r) => r * N + c), ox + (c + 0.5) * cell, pad + band / 2, `k${c}`);
@@ -144,8 +141,7 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<Fl
           const w = L * ts + 2;
           return (
             <svg key={k} width={w} height={ts + 2} viewBox={`0 0 ${w} ${ts + 2}`} className={found ? 'fl-found' : undefined} aria-label={`${L}-cell ship${found ? ', found' : ''}`}>
-              <rect x={1} y={1} width={L * ts} height={ts} rx={ts / 2} fill={found ? 'var(--fl-wood)' : 'none'} stroke={found ? 'var(--fl-wood)' : 'var(--fl-hull)'} strokeWidth={1.5} opacity={found ? 1 : 0.55} strokeDasharray={found ? undefined : '3 2.5'} />
-              {found && [-ts / 6, ts / 6].map((d) => <line key={d} x1={1 + ts * 0.35} y1={1 + ts / 2 + d} x2={1 + L * ts - ts * 0.35} y2={1 + ts / 2 + d} stroke="var(--fl-plank)" strokeWidth={1} />)}
+              <rect x={1} y={1} width={L * ts} height={ts} rx={ts / 2} fill={found ? 'var(--fl-tray)' : 'none'} stroke="var(--fl-tray)" strokeWidth={1.5} opacity={found ? 1 : 0.55} strokeDasharray={found ? undefined : '3 2.5'} />
             </svg>
           );
         })}
@@ -163,7 +159,7 @@ function Rules() {
     if (!links) return undefined;
     return <Hull x={0} y={0} s={s} links={links} mid={false} given={ch === 'G'} />;
   };
-  const { draw, fill } = std({ extra: ship, fillExtra: (ch) => (ch === '~' ? 'var(--fl-sea)' : ch === 'G' ? 'var(--fl-dock)' : undefined) });
+  const { draw, fill } = std({ extra: ship, fillExtra: () => 'var(--fl-cell)' });
   const sc = (g: string, m?: string) => <Scene draw={draw} fill={fill} cell={28} frames={[{ g, m }]} />;
   return (
     <HowTo

@@ -1,6 +1,6 @@
 import { useRef, type ReactElement } from 'react';
 import { BoardProps, PuzzleDef } from '../kit';
-import { jitter, PaintToggle, usePaintMode } from '../paintMode';
+import { PaintToggle, usePaintMode } from '../paintMode';
 import { lazyPack } from '../lazyPack';
 import { HowTo, Scene, std, PAINT_CONTROLS } from '../../app/HowTo';
 import { deductions, EMPTY, load, Mosaic, MosaicData, SHADED, TECHNIQUES } from './engine';
@@ -24,34 +24,21 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<Mo
   const { mode, setMode, handlers } = usePaintMode({ st, shaded: SHADED, empty: EMPTY, readOnly, cellAt, commit, preview });
 
   const tiles: ReactElement[] = [], nums: ReactElement[] = [], over: ReactElement[] = [];
-  const gap = cell > 34 ? 1.5 : 1;
   for (let i = 0; i < N * N; i++) {
     const x = pad + (i % N) * cell, y = pad + Math.floor(i / N) * cell, v = st.v[i];
     const wrong = marks.wrong.has(i);
-    if (v === SHADED) {
-      // A glazed tessera, set by hand: each sits a touch askew, with its own shade and a glint of glaze.
-      const ins = gap + cell * 0.045, s = cell - 2 * ins, tint = jitter(i, 1);
-      tiles.push(
-        <g key={`b${i}`} transform={`rotate(${(jitter(i) * 3.2).toFixed(2)} ${x + cell / 2} ${y + cell / 2})`}>
-          <g className="tile-set">
-            <rect x={x + ins} y={y + ins} width={s} height={s} rx={cell * 0.13} fill={wrong ? 'var(--error)' : 'var(--mz-ink)'} />
-            {!wrong && <rect x={x + ins} y={y + ins} width={s} height={s} rx={cell * 0.13} fill={tint > 0 ? '#fff' : '#000'} opacity={Math.abs(tint) * 0.09} />}
-            <rect x={x + ins + s * 0.16} y={y + ins + s * 0.1} width={s * 0.34} height={Math.max(1.5, s * 0.075)} rx={s * 0.04} fill="#fff" opacity={0.26} />
-            <rect x={x + ins} y={y + ins + s * 0.82} width={s} height={s * 0.18} rx={cell * 0.13} fill="#000" opacity={0.1} />
-          </g>
-        </g>,
-      );
-    } else {
-      tiles.push(<rect key={`b${i}`} x={x + gap} y={y + gap} width={cell - 2 * gap} height={cell - 2 * gap} rx={cell * 0.16} fill="var(--mz-tile)" />);
-      if (v === EMPTY) tiles.push(<circle key={`d${i}`} cx={x + cell / 2} cy={y + cell / 2} r={Math.max(2, cell * 0.07)} fill={wrong ? 'var(--error)' : 'var(--muted)'} opacity={0.7} />);
-    }
+    // Square tiles: violet when filled, lilac when empty, pale while undecided.
+    const ins = cell > 34 ? 2.5 : 1.5;
+    tiles.push(<rect key={`b${i}`} className={v === SHADED ? 'tile-set' : undefined} x={x + ins} y={y + ins} width={cell - 2 * ins} height={cell - 2 * ins} rx={cell * 0.12}
+      fill={v === SHADED ? (wrong ? 'var(--error)' : 'var(--mz-ink)') : v === EMPTY ? 'var(--mz-empty)' : 'var(--mz-tile)'}
+      stroke={v === EMPTY && wrong ? 'var(--error)' : v ? 'none' : 'var(--mz-edge)'} strokeWidth={v === EMPTY ? 2.5 : 1} style={{ transition: 'fill 200ms ease' }} />);
     const k = p.clues[i];
     if (k >= 0) {
       let shaded = 0, open = 0;
       for (const j of p.area[i]) { if (st.v[j] === SHADED) shaded++; else if (!st.v[j]) open++; }
       const overCount = shaded > k, done = !open && shaded === k;
-      nums.push(<text key={`n${i}`} x={x + cell / 2} y={y + cell / 2 + 1} textAnchor="middle" dominantBaseline="central" fontSize={cell * 0.5} fontWeight={600} className="num"
-        fill={overCount ? 'var(--error)' : v === SHADED ? 'var(--mz-on-ink)' : 'var(--mosaic-ink)'} opacity={done ? 0.5 : 1} style={{ transition: 'opacity .25s, fill .2s' }}>{k}</text>);
+      nums.push(<text key={`n${i}`} x={x + cell / 2} y={y + cell / 2 + 1} textAnchor="middle" dominantBaseline="central" fontSize={cell * 0.5} fontWeight={700} className="num"
+        fill={overCount ? 'var(--error)' : v === SHADED ? 'var(--mz-on-ink)' : v === EMPTY ? 'var(--mz-empty-ink)' : 'var(--mz-open-ink)'} opacity={done ? 0.45 : 1} style={{ transition: 'opacity .25s, fill .2s' }}>{k}</text>);
     }
     if (marks.hl.has(i)) over.push(<rect key={`h${i}`} className="hl" x={x + 2} y={y + 2} width={cell - 4} height={cell - 4} rx={cell * 0.16} fill="none" stroke="var(--accent)" strokeWidth={3} />);
     else if (marks.focus.has(i)) over.push(<rect key={`f${i}`} x={x + 1} y={y + 1} width={cell - 2} height={cell - 2} fill="var(--accent)" fillOpacity={0.14} />);
@@ -59,17 +46,17 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<Mo
 
   return (
     <>
-      <div className="pz-board mz-board" style={{ width: W, padding: 0 }}>
+      <div className="pz-board mz-board" style={{ width: W, padding: 0, background: 'var(--mz-grout)' }}>
         <svg ref={svg} className="pz-svg" width={W} height={W} viewBox={`0 0 ${W} ${W}`} {...handlers}
           role="group" aria-label={`${N} by ${N} mosaic puzzle`} style={{ touchAction: 'none' }}>
-          <rect x={pad} y={pad} width={N * cell} height={N * cell} rx={cell * 0.2} fill="var(--mz-grout)" />
+          <rect width={W} height={W} rx={cell * 0.24} fill="var(--mz-grout)" />
           {tiles}{over}<g pointerEvents="none">{nums}</g>
         </svg>
       </div>
       {!readOnly && (
         <PaintToggle width={W} mode={mode} setMode={setMode} shaded={SHADED} empty={EMPTY}
-          shadeIcon={<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="2" width="12" height="12" rx="3.5" fill="var(--mz-ink)" transform="rotate(-6 8 8)" /><rect x="4.5" y="3.8" width="4.5" height="1.3" rx=".6" fill="#fff" opacity=".35" transform="rotate(-6 8 8)" /></svg>}
-          emptyIcon={<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="1.5" width="13" height="13" rx="4" fill="var(--mz-tile)" stroke="var(--faint)" /><circle cx="8" cy="8" r="1.8" fill="currentColor" /></svg>} />
+          shadeIcon={<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="2" width="12" height="12" rx="3" fill="var(--mz-ink)" /></svg>}
+          emptyIcon={<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="2" width="12" height="12" rx="3" fill="var(--mz-empty)" /></svg>} />
       )}
     </>
   );

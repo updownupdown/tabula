@@ -5,6 +5,7 @@ import { lazyPack } from '../lazyPack';
 import { HowTo, Scene, Pair, std } from '../../app/HowTo';
 import { deductions, load, SHADED, Sight, SightData, TECHNIQUES, WHITE } from './engine';
 import { useBig } from '../../app/layout';
+import { tuftPath } from '../theme';
 
 const pack = lazyPack<SightData>('sight', () => import('../../packs/sight.json'));
 
@@ -13,6 +14,12 @@ function seen(p: Sight, v: ArrayLike<number>, i: number) {
   let n = 1;
   for (const ray of p.rays[i]) for (const x of ray) { if (v[x] !== WHITE && !p.clues[x]) break; n++; }
   return n;
+}
+
+/** Whether every line of sight from i is closed off by a tree or the edge. */
+function closed(p: Sight, v: ArrayLike<number>, i: number) {
+  for (const ray of p.rays[i]) for (const x of ray) { if (v[x] === SHADED) break; if (v[x] !== WHITE && !p.clues[x]) return false; }
+  return true;
 }
 
 function Board({ p, st, commit, marks, width, readOnly }: BoardProps<Sight>) {
@@ -56,28 +63,48 @@ function Board({ p, st, commit, marks, width, readOnly }: BoardProps<Sight>) {
     commit(next, next.v[cur.i] === SHADED ? 'place' : 'soft');
   };
 
-  const els = [];
+  const els: React.ReactNode[] = [], tops: React.ReactNode[] = [];
+  const u = cell / 54;
   for (let i = 0; i < R * C; i++) {
-    const x = pad + (i % C) * cell, y = pad + Math.floor(i / C) * cell;
+    const x = pad + (i % C) * cell, y = pad + Math.floor(i / C) * cell, cx = x + cell / 2, cy = y + cell / 2;
     const v = st.v[i], k = p.clues[i];
     const wrong = marks.wrong.has(i);
-    const r = cell * 0.18;
-    els.push(<rect key={`b${i}`} x={x + 1.5} y={y + 1.5} width={cell - 3} height={cell - 3} rx={r} fill={v === SHADED ? (wrong ? 'var(--error)' : 'var(--sg-shade)') : k ? 'var(--sg-clue)' : 'var(--card)'} className={v === SHADED ? 'shade-in' : undefined} />);
-    if (marks.focus.has(i) && !marks.hl.has(i)) els.push(<rect key={`f${i}`} x={x + 3} y={y + 3} width={cell - 6} height={cell - 6} rx={r * 0.8} fill="none" stroke="var(--accent)" strokeOpacity={0.55} strokeWidth={2} strokeDasharray="4 4" />);
-    if (marks.hl.has(i)) els.push(<rect key={`h${i}`} className="hl" x={x + 3} y={y + 3} width={cell - 6} height={cell - 6} rx={r * 0.8} fill="none" stroke="var(--accent)" strokeWidth={3} />);
-    if (v === WHITE && !k) els.push(<circle key={`k${i}`} cx={x + cell / 2} cy={y + cell / 2} r={cell * 0.1} fill={wrong ? 'var(--error)' : 'var(--accent)'} />);
+    const r = cell * 0.15;
+    els.push(<rect key={`b${i}`} x={x + 2} y={y + 2} width={cell - 4} height={cell - 4} rx={r} fill="var(--sg-cell)" />);
+    if (wrong) els.push(<rect key={`w${i}`} x={x + 2} y={y + 2} width={cell - 4} height={cell - 4} rx={r} fill="var(--error)" fillOpacity={0.22} stroke="var(--error)" strokeWidth={2} />);
+    if (v === SHADED) {
+      tops.push(<g key={`t${i}`} className="shade-in">
+        <ellipse cx={cx} cy={cy + 18 * u} rx={14 * u} ry={3.5 * u} fill="#000" opacity={0.14} />
+        <rect x={cx - 2.5 * u} y={cy + 11 * u} width={5 * u} height={7 * u} fill="var(--sg-trunk)" />
+        <path d={`M${cx} ${cy - 21 * u}L${cx + 14 * u} ${cy + 2 * u}L${cx - 14 * u} ${cy + 2 * u}Z`} fill="var(--sg-tree-a)" />
+        <path d={`M${cx} ${cy - 12 * u}L${cx + 17 * u} ${cy + 13 * u}L${cx - 17 * u} ${cy + 13 * u}Z`} fill="var(--sg-tree-b)" />
+      </g>);
+    }
+    if (v === WHITE && !k) {
+      const q = (cell - 12) / 100, ox = x + 6, oy = y + 6;
+      els.push(<path key={`g${i}`} className="th-pop th-piece" d={tuftPath(ox + 24 * q, oy + 62 * q, 1.6 * q) + tuftPath(ox + 80 * q, oy + 38 * q, 1.1 * q) + tuftPath(ox + 72 * q, oy + 90 * q, 0.8 * q)} fill="var(--sg-grass)" />);
+    }
+    if (marks.focus.has(i) && !marks.hl.has(i)) tops.push(<rect key={`f${i}`} x={x + 3} y={y + 3} width={cell - 6} height={cell - 6} rx={r * 0.8} fill="none" stroke="var(--accent)" strokeOpacity={0.55} strokeWidth={2} strokeDasharray="4 4" />);
+    if (marks.hl.has(i)) tops.push(<rect key={`h${i}`} className="hl" x={x + 3} y={y + 3} width={cell - 6} height={cell - 6} rx={r * 0.8} fill="none" stroke="var(--accent)" strokeWidth={3} />);
     if (k) {
-      const over = seen(p, st.v, i) > k;
-      els.push(<text key={`n${i}`} x={x + cell / 2} y={y + cell / 2 + 1} textAnchor="middle" dominantBaseline="central" fontSize={cell * 0.46} fontWeight={650}
-        fill={over ? 'var(--error)' : 'var(--sight-ink)'} className="num" pointerEvents="none">{k}</text>);
+      // A lookout platform: dark while counting, pale once it sees exactly its number, burnt orange if it sees too many.
+      const n = seen(p, st.v, i), state = n > k ? 'over' : n === k && closed(p, st.v, i) ? 'done' : 'open';
+      const h = cell * 0.7;
+      tops.push(<g key={`n${i}`} pointerEvents="none">
+        <rect x={cx - h / 2} y={cy - h / 2 + 2 * u} width={h} height={h} rx={cell * 0.18} fill="#000" opacity={0.16} />
+        <rect x={cx - h / 2} y={cy - h / 2} width={h} height={h} rx={cell * 0.18} fill={state === 'over' ? 'var(--sg-plat-over)' : state === 'done' ? 'var(--sg-plat-done)' : 'var(--sg-plat)'} style={{ transition: 'fill 250ms ease' }} />
+        <text x={cx} y={cy + 0.5} textAnchor="middle" dominantBaseline="central" fontSize={cell * 0.43} fontWeight={700}
+          fill={state === 'over' ? '#fff' : state === 'done' ? 'var(--sg-plat-done-ink)' : 'var(--sg-plat-ink)'} className="num">{k}</text>
+      </g>);
     }
   }
+  els.push(...tops);
 
   return (
-    <div className="pz-board" style={{ width: W, padding: 0 }}>
+    <div className="pz-board" style={{ width: W, padding: 0, background: 'var(--sg-bg)' }}>
       <svg ref={svg} className="pz-svg" width={W} height={H} viewBox={`0 0 ${W} ${H}`} onPointerDown={down} onPointerUp={up}
         onPointerCancel={() => { if (g.current) clearTimeout(g.current.timer); g.current = null; }} role="group" aria-label={`${R} by ${C} sightlines puzzle`} style={{ touchAction: 'none' }}>
-        <rect x={pad} y={pad} width={C * cell} height={R * cell} rx={cell * 0.2} fill="var(--line)" opacity={0.45} />
+        <rect width={W} height={H} rx={cell * 0.24} fill="var(--sg-bg)" />
         {els}
       </svg>
     </div>

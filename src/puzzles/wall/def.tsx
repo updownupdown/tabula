@@ -5,23 +5,24 @@ import { lazyPack } from '../lazyPack';
 import { HowTo, Scene, Pair, std, PAINT_CONTROLS } from '../../app/HowTo';
 import { deductions, EMPTY, load, runs, SHADED, TECHNIQUES, Wall, WallData } from './engine';
 import { useBig } from '../../app/layout';
+import { joinedCell, tuftPath } from '../theme';
 
 const pack = lazyPack<WallData>('wall', () => import('../../packs/wall.json'));
 
 /** A clue's numbers: one large, or two to four small ones in a tidy cluster. */
-function ClueText({ x, y, s, nums, faded }: { x: number; y: number; s: number; nums: number[]; faded: boolean }) {
+function ClueText({ x, y, s, nums, faded, fill = 'var(--wl-ink2)' }: { x: number; y: number; s: number; nums: number[]; faded: boolean; fill?: string }) {
   const spots = nums.length === 1 ? [[0, 0]] : nums.length === 2 ? [[-0.2, 0], [0.2, 0]] : nums.length === 3 ? [[-0.2, -0.17], [0.2, -0.17], [0, 0.2]] : [[-0.2, -0.18], [0.2, -0.18], [-0.2, 0.2], [0.2, 0.2]];
   const size = nums.length === 1 ? 0.48 : nums.length === 2 ? 0.36 : 0.28;
   return (
-    <g opacity={faded ? 0.35 : 1} style={{ transition: 'opacity .25s' }}>
+    <g opacity={faded ? 0.4 : 1} style={{ transition: 'opacity .25s' }}>
       {nums.map((n, k) => (
-        <text key={k} x={x + s / 2 + spots[k][0] * s} y={y + s / 2 + spots[k][1] * s + 1} textAnchor="middle" dominantBaseline="central" fontSize={s * size} fontWeight={650} fill="var(--wall-ink)" className="num">{n}</text>
+        <text key={k} x={x + s / 2 + spots[k][0] * s} y={y + s / 2 + spots[k][1] * s + 1} textAnchor="middle" dominantBaseline="central" fontSize={s * size} fontWeight={650} fill={fill} className="num">{n}</text>
       ))}
     </g>
   );
 }
 
-function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<Wall>) {
+function Board({ p, st, commit, preview, marks, width, readOnly, solved }: BoardProps<Wall>) {
   const N = p.size;
   const pad = 5;
   const cell = Math.min(50 * useBig(), (width - pad * 2) / N);
@@ -37,36 +38,51 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<Wa
   };
   const { mode, setMode, handlers } = usePaintMode({ st, shaded: SHADED, empty: EMPTY, readOnly, cellAt, skip: isClue, commit, preview });
 
-  const tiles: ReactElement[] = [], bricks: ReactElement[] = [], mortar: ReactElement[] = [], over: ReactElement[] = [], nums: ReactElement[] = [];
-  const g = 1.5, rx = cell * 0.18, lw = Math.max(1, cell * 0.045);
-  const sh = (r: number, c: number) => r >= 0 && c >= 0 && r < N && c < N && st.v[r * N + c] === SHADED;
+  const tiles: ReactElement[] = [], bricks: ReactElement[] = [], over: ReactElement[] = [], nums: ReactElement[] = [];
+  const g = Math.max(1.5, cell * 0.055), rx = cell * 0.16;
+  const sh = (r: number, c: number) => r >= 0 && c >= 0 && r < N && c < N && st.v[r * N + c] === SHADED && !marks.wrong.has(r * N + c);
+  // Running bond: three courses per cell, bricks two-thirds of a cell long, every other course offset by half a brick.
+  const ch = cell / 3, bl = (cell * 2) / 3, bg = Math.max(0.8, cell * 0.022);
+  const brickRow = (i: number, x: number, y: number) => {
+    const out: ReactElement[] = [];
+    for (let m = 0; m < 3; m++) {
+      const k = Math.floor(i / N) * 3 + m, by = y + m * ch, off = k % 2 ? bl / 2 : 0;
+      const q0 = Math.floor((x - pad + off) / bl) - 1;
+      for (let q = q0; q <= q0 + 3; q++) {
+        const bx = pad - off + q * bl;
+        if (bx > x + cell || bx + bl < x) continue;
+        const tone = ((k * 7 + q * 13 + ((k * q) % 5)) % 5 + 5) % 5 + 1;
+        out.push(<rect key={`${m}-${q}`} x={bx + bg} y={by + bg} width={bl - 2 * bg} height={ch - 2 * bg} rx={bg * 1.2} fill={`var(--wl-b${tone})`} />);
+        out.push(<rect key={`s${m}-${q}`} x={bx + bg} y={by + ch - bg - ch * 0.16} width={bl - 2 * bg} height={ch * 0.16} fill="var(--wl-shade)" />);
+      }
+    }
+    return out;
+  };
   for (let i = 0; i < N * N; i++) {
     const r = Math.floor(i / N), c = i % N;
     const x = pad + c * cell, y = pad + r * cell, v = st.v[i];
     const wrong = marks.wrong.has(i);
     if (isClue(i)) {
-      tiles.push(<rect key={`b${i}`} x={x + g} y={y + g} width={cell - 2 * g} height={cell - 2 * g} rx={rx} fill="var(--wl-clue)" />);
+      tiles.push(<rect key={`b${i}`} x={x + g} y={y + g} width={cell - 2 * g} height={cell - 2 * g} rx={rx} fill="var(--wl-plaque)" />);
       let m = 0, open = false;
       p.ring[i].forEach((j, k) => { if (j >= 0 && st.v[j] === SHADED) m |= 1 << k; if (j >= 0 && !st.v[j] && !p.clues[j]) open = true; });
       nums.push(<ClueText key={`n${i}`} x={x} y={y} s={cell} nums={p.clues[i]!} faded={!open && runs(m).join(',') === p.clues[i]!.join(',')} />);
     } else if (v === SHADED) {
-      // Bricks: neighbouring shaded cells join into one stretch of wall, laid in running bond.
-      const R = sh(r, c + 1), D = sh(r + 1, c), U = sh(r - 1, c);
-      const fill = wrong ? 'var(--error)' : 'var(--wl-brick)';
-      bricks.push(<rect key={`b${i}`} className="brick-in" x={x + g} y={y + g} width={cell - 2 * g} height={cell - 2 * g} rx={rx} fill={fill} />);
-      if (R && !marks.wrong.has(i + 1)) bricks.push(<rect key={`r${i}`} x={x + cell - g - rx} y={y + g} width={2 * (g + rx)} height={cell - 2 * g} fill={fill} />);
-      if (D && !marks.wrong.has(i + N)) bricks.push(<rect key={`d${i}`} x={x + g} y={y + cell - g - rx} width={cell - 2 * g} height={2 * (g + rx)} fill={fill} />);
-      if (wrong) continue;
-      const L = x + g + (sh(r, c - 1) ? -g : rx * 0.4), Rx = x + cell - g + (R ? g : -rx * 0.4);
-      const ln = (k: string, x1: number, y1: number, x2: number, y2: number) =>
-        mortar.push(<line key={k} x1={x1} y1={y1} x2={x2} y2={y2} stroke="var(--wl-mortar)" strokeWidth={lw} strokeLinecap="round" />);
-      ln(`m${i}`, L, y + cell / 2, Rx, y + cell / 2);
-      ln(`t${i}`, x + cell / 2, y + (U ? 0 : g + rx * 0.5), x + cell / 2, y + cell / 2);
-      if (R) ln(`j${i}`, x + cell, y + cell / 2, x + cell, y + cell - (D || sh(r + 1, c + 1) ? 0 : g + rx * 0.5));
-      if (D) ln(`h${i}`, L, y + cell, Rx, y + cell);
+      // Touching shaded cells join into one stretch of wall, bricks running across the joins.
+      const d = joinedCell(x, y, cell, { l: sh(r, c - 1), r: sh(r, c + 1), t: sh(r - 1, c), b: sh(r + 1, c) }, g, rx);
+      if (wrong) { bricks.push(<path key={`b${i}`} className="brick-in" d={joinedCell(x, y, cell, { l: false, r: false, t: false, b: false }, g, rx)} fill="var(--error)" />); continue; }
+      bricks.push(
+        <g key={`b${i}`} className="brick-in">
+          <clipPath id={`wlc${i}`}><path d={d} /></clipPath>
+          <g clipPath={`url(#wlc${i})`}><rect x={x - 1} y={y - 1} width={cell + 2} height={cell + 2} fill="var(--wl-mortar2)" />{brickRow(i, x, y)}</g>
+        </g>,
+      );
+    } else if (v === EMPTY) {
+      const k = (cell - 12) / 100, ox = x + 6, oy = y + 5;
+      tiles.push(<rect key={`b${i}`} x={x + g} y={y + g} width={cell - 2 * g} height={cell - 2 * g} rx={rx} fill={wrong ? 'var(--error)' : 'var(--wl-grass)'} fillOpacity={wrong ? 0.25 : 1} />);
+      tiles.push(<path key={`t${i}`} className={solved ? 'wl-sway' : 'th-pop th-piece'} style={solved ? { animationDelay: `${(r + c) * 40}ms` } : undefined} d={tuftPath(ox + 24 * k, oy + 62 * k, 1.6 * k) + tuftPath(ox + 80 * k, oy + 38 * k, 1.1 * k) + tuftPath(ox + 72 * k, oy + 90 * k, 0.8 * k)} fill="var(--wl-blade)" />);
     } else {
-      tiles.push(<rect key={`b${i}`} x={x + g} y={y + g} width={cell - 2 * g} height={cell - 2 * g} rx={rx} fill="var(--wl-tile)" />);
-      if (v === EMPTY) tiles.push(<circle key={`d${i}`} cx={x + cell / 2} cy={y + cell / 2} r={Math.max(2, cell * 0.07)} fill={wrong ? 'var(--error)' : 'var(--muted)'} opacity={0.7} />);
+      tiles.push(<rect key={`b${i}`} x={x + g} y={y + g} width={cell - 2 * g} height={cell - 2 * g} rx={rx} fill="var(--wl-open)" />);
     }
     if (marks.hl.has(i)) over.push(<rect key={`h${i}`} className="hl" x={x + 2} y={y + 2} width={cell - 4} height={cell - 4} rx={cell * 0.16} fill="none" stroke="var(--accent)" strokeWidth={3} />);
     else if (marks.focus.has(i)) over.push(<rect key={`f${i}`} x={x + 2} y={y + 2} width={cell - 4} height={cell - 4} rx={cell * 0.16} fill="var(--accent)" fillOpacity={0.14} />);
@@ -74,16 +90,16 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<Wa
 
   return (
     <>
-      <div className="pz-board" style={{ width: W, padding: 0 }}>
+      <div className="pz-board" style={{ width: W, padding: 0, background: 'var(--wl-board)' }}>
         <svg ref={svg} className="pz-svg" width={W} height={W} viewBox={`0 0 ${W} ${W}`} {...handlers}
           role="group" aria-label={`${N} by ${N} wall puzzle`} style={{ touchAction: 'none' }}>
-          {tiles}{bricks}<g pointerEvents="none">{mortar}</g>{over}<g pointerEvents="none">{nums}</g>
+          <rect width={W} height={W} fill="var(--wl-board)" />{tiles}{bricks}{over}<g pointerEvents="none">{nums}</g>
         </svg>
       </div>
       {!readOnly && (
         <PaintToggle width={W} mode={mode} setMode={setMode} shaded={SHADED} empty={EMPTY}
           shadeIcon={<svg width="18" height="16" viewBox="0 0 18 16" aria-hidden="true"><rect x="1" y="2" width="16" height="12" rx="3" fill="var(--wl-brick)" /><path d="M1.5 8h15M9 2.5v5.5M5 8v5.5M13 8v5.5" stroke="var(--wl-mortar)" strokeWidth="1.2" /></svg>}
-          emptyIcon={<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="1.5" width="13" height="13" rx="4" fill="var(--wl-tile)" stroke="var(--faint)" /><circle cx="8" cy="8" r="1.8" fill="currentColor" /></svg>} />
+          emptyIcon={<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="1.5" width="13" height="13" rx="4" fill="var(--wl-grass)" /><path d={tuftPath(6, 12, 0.32) + tuftPath(11, 8.5, 0.22)} fill="var(--wl-blade)" /></svg>} />
       )}
     </>
   );
@@ -119,7 +135,7 @@ function Art() {
   const clues: Record<string, number[]> = { '0,2': [3, 1], '1,0': [3], '1,5': [5], '3,1': [3], '3,3': [8], '4,1': [4], '5,5': [3] };
   return (
     <svg viewBox="0 0 366 300" preserveAspectRatio="xMidYMin slice" aria-hidden="true">
-      <rect width="366" height="300" fill="var(--wall-sky)" />
+      <rect width="366" height="300" fill="var(--wl-board)" />
       {rows.flatMap((row, r) => [...row].map((ch, c) => {
         const cl = clues[`${r},${c}`];
         return (

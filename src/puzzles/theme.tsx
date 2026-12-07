@@ -35,3 +35,23 @@ export function Palm({ x, y, s }: { x: number; y: number; s: number }) {
     </g>
   );
 }
+
+/**
+ * Like joinedCell, but also clean at inside corners: where two joined sides meet and the
+ * diagonal cell is not part of the shape, the corner is notched by the inset, so the
+ * outline steps neatly round the bend instead of poking out.
+ */
+export function blobCell(x: number, y: number, s: number, j: { l: boolean; r: boolean; t: boolean; b: boolean }, diag: { tl: boolean; tr: boolean; br: boolean; bl: boolean }, inset: number, rad: number) {
+  const e = 0.5;
+  const x0 = x + (j.l ? -e : inset), x1 = x + s - (j.r ? -e : inset);
+  const y0 = y + (j.t ? -e : inset), y1 = y + s - (j.b ? -e : inset);
+  const tl = !j.l && !j.t ? rad : 0, tr = !j.r && !j.t ? rad : 0, br = !j.r && !j.b ? rad : 0, bl = !j.l && !j.b ? rad : 0;
+  const nTL = j.l && j.t && !diag.tl, nTR = j.r && j.t && !diag.tr, nBR = j.r && j.b && !diag.br, nBL = j.l && j.b && !diag.bl;
+  const xi0 = x + inset, xi1 = x + s - inset, yi0 = y + inset, yi1 = y + s - inset;
+  let d = nTL ? `M${x0} ${yi0}H${xi0}V${y0}` : `M${x0 + tl} ${y0}`;
+  d += nTR ? `H${xi1}V${yi0}H${x1}` : `H${x1 - tr}${tr ? `Q${x1} ${y0} ${x1} ${y0 + tr}` : ''}`;
+  d += nBR ? `V${yi1}H${xi1}V${y1}` : `V${y1 - br}${br ? `Q${x1} ${y1} ${x1 - br} ${y1}` : ''}`;
+  d += nBL ? `H${xi0}V${yi1}H${x0}` : `H${x0 + bl}${bl ? `Q${x0} ${y1} ${x0} ${y1 - bl}` : ''}`;
+  d += nTL ? 'Z' : `V${y0 + tl}${tl ? `Q${x0} ${y0} ${x0 + tl} ${y0}` : ''}Z`;
+  return d;
+}

@@ -54,20 +54,21 @@ function Board({ p, st, commit, marks, width, readOnly }: BoardProps<Shade>) {
     const x = pad + (i % N) * cell, y = pad + Math.floor(i / N) * cell;
     const v = st.v[i];
     const wrong = marks.wrong.has(i);
-    const r = cell * 0.18;
-    els.push(<rect key={`b${i}`} x={x + 1.5} y={y + 1.5} width={cell - 3} height={cell - 3} rx={r} fill={v === SHADED ? (wrong ? 'var(--error)' : 'var(--hush-ink)') : 'var(--card)'} className={v === SHADED ? 'shade-in' : undefined} />);
-    if (marks.focus.has(i) && !marks.hl.has(i)) els.push(<rect key={`f${i}`} x={x + 3} y={y + 3} width={cell - 6} height={cell - 6} rx={r * 0.8} fill="none" stroke="var(--accent)" strokeOpacity={0.55} strokeWidth={2} strokeDasharray="4 4" />);
+    const r = cell * 0.15, ins = 2.5;
+    const fill = v === SHADED ? (wrong ? 'var(--error)' : 'var(--sd-off)') : v === KEPT ? 'var(--sd-on)' : 'var(--sd-open)';
+    els.push(<rect key={`b${i}`} x={x + ins} y={y + ins} width={cell - 2 * ins} height={cell - 2 * ins} rx={r} fill={fill} className={v === SHADED ? 'shade-in' : undefined}
+      stroke={v === KEPT ? (wrong ? 'var(--error)' : 'var(--sd-on-edge)') : 'none'} strokeWidth={wrong ? 2.5 : 1.4} style={{ transition: 'fill 220ms ease' }} />);
+    if (marks.focus.has(i) && !marks.hl.has(i)) els.push(<rect key={`f${i}`} x={x + 4} y={y + 4} width={cell - 8} height={cell - 8} rx={r * 0.8} fill="none" stroke="var(--accent)" strokeOpacity={0.55} strokeWidth={2} strokeDasharray="4 4" />);
     if (marks.hl.has(i)) els.push(<rect key={`h${i}`} className="hl" x={x + 3} y={y + 3} width={cell - 6} height={cell - 6} rx={r * 0.8} fill="none" stroke="var(--accent)" strokeWidth={3} />);
-    if (v === KEPT) els.push(<circle key={`k${i}`} cx={x + cell / 2} cy={y + cell / 2} r={cell * 0.33} fill="var(--accent-tint)" stroke={wrong ? 'var(--error)' : 'var(--accent)'} strokeWidth={2} />);
-    els.push(<text key={`n${i}`} x={x + cell / 2} y={y + cell / 2 + 1} textAnchor="middle" dominantBaseline="central" fontSize={cell * 0.46} fontWeight={v === KEPT ? 650 : 500}
-      fill={v === SHADED ? 'var(--hush-on-ink)' : v === KEPT ? 'var(--accent-ink)' : 'var(--ink)'} className="num" pointerEvents="none">{p.n[i]}</text>);
+    els.push(<text key={`n${i}`} x={x + cell / 2} y={y + cell / 2 + 1} textAnchor="middle" dominantBaseline="central" fontSize={cell * 0.46} fontWeight={v === SHADED ? 600 : 700}
+      fill={v === SHADED ? 'var(--sd-off-ink)' : v === KEPT ? 'var(--sd-on-ink)' : 'var(--sd-open-ink)'} className="num" pointerEvents="none">{p.n[i]}</text>);
   }
 
   return (
-    <div className="pz-board" style={{ width: W, padding: 0 }}>
+    <div className="pz-board" style={{ width: W, padding: 0, background: 'var(--sd-card)' }}>
       <svg ref={svg} className="pz-svg" width={W} height={W} viewBox={`0 0 ${W} ${W}`} onPointerDown={down} onPointerUp={up}
         onPointerCancel={() => { if (g.current) clearTimeout(g.current.timer); g.current = null; }} role="group" aria-label={`${N} by ${N} shade puzzle`} style={{ touchAction: 'none' }}>
-        <rect x={pad} y={pad} width={N * cell} height={N * cell} rx={cell * 0.2} fill="var(--line)" opacity={0.45} />
+        <rect width={W} height={W} rx={cell * 0.24} fill="var(--sd-card)" />
         {els}
       </svg>
     </div>

@@ -46,20 +46,25 @@ function Board({ p, st, commit, marks, width, readOnly }: BoardProps<Thermo>) {
     commit(next, mode === 1 ? 'place' : 'soft');
   };
 
-  const tube = cell * 0.44, merc = cell * 0.24, bulb = cell * 0.34, bulbIn = cell * 0.25;
+  const tube = cell * 0.44, rim = Math.max(2, cell * 0.048), merc = cell * 0.24, bulb = cell * 0.34, bulbIn = cell * 0.25;
   const els: React.ReactElement[] = [];
-  els.push(<rect key="bg" x={ox - 2} y={oy - 2} width={N * cell + 4} height={N * cell + 4} rx={cell * 0.2} fill="var(--th-bed)" />);
+  els.push(<rect key="bg" x={0} y={0} width={W} height={W} rx={cell * 0.3} fill="var(--th-board)" />);
   for (let i = 0; i < N * N; i++) {
     const x = ox + (i % N) * cell, y = oy + Math.floor(i / N) * cell;
-    els.push(<rect key={`c${i}`} x={x + 1.5} y={y + 1.5} width={cell - 3} height={cell - 3} rx={cell * 0.16} fill={p.givens[i] ? 'var(--sunk)' : 'var(--card)'} onPointerDown={() => tap(i)} style={{ cursor: readOnly ? 'default' : 'pointer' }} />);
+    els.push(<rect key={`c${i}`} x={x + 1.5} y={y + 1.5} width={cell - 3} height={cell - 3} rx={cell * 0.16} fill={p.givens[i] ? 'var(--sunk)' : 'var(--th-cell)'} onPointerDown={() => tap(i)} style={{ cursor: readOnly ? 'default' : 'pointer' }} />);
   }
   p.therms.forEach((t, j) => {
     const pts = t.map((i) => `${cx(i)},${cy(i)}`).join(' ');
     els.push(<g key={`t${j}`} pointerEvents="none">
-      {t.length > 1 && <polyline points={pts} fill="none" stroke="var(--th-glass-edge)" strokeWidth={tube + 2.5} strokeLinecap="round" strokeLinejoin="round" />}
-      <circle cx={cx(t[0])} cy={cy(t[0])} r={bulb + 1.25} fill="var(--th-glass-edge)" />
+      {t.length > 1 && <polyline points={pts} fill="none" stroke="var(--th-glass-edge)" strokeWidth={tube + 2 * rim} strokeLinecap="round" strokeLinejoin="round" />}
+      <circle cx={cx(t[0])} cy={cy(t[0])} r={bulb + rim} fill="var(--th-glass-edge)" />
       {t.length > 1 && <polyline points={pts} fill="none" stroke="var(--th-glass)" strokeWidth={tube} strokeLinecap="round" strokeLinejoin="round" />}
       <circle cx={cx(t[0])} cy={cy(t[0])} r={bulb} fill="var(--th-glass)" />
+      {t.slice(1).map((i, k) => {
+        // A fine tick across the tube at each cell.
+        const dx = cx(i) - cx(t[k]), dy = cy(i) - cy(t[k]), L = Math.hypot(dx, dy), nx = (-dy / L) * tube * 0.22, ny = (dx / L) * tube * 0.22;
+        return <line key={i} x1={cx(i) + nx} y1={cy(i) + ny} x2={cx(i) - nx} y2={cy(i) - ny} stroke="var(--th-tick)" strokeWidth={1.4} strokeLinecap="round" />;
+      })}
     </g>);
     // Mercury from the bulb up to the last filled cell in a row.
     let top = -1;
@@ -69,7 +74,6 @@ function Board({ p, st, commit, marks, width, readOnly }: BoardProps<Thermo>) {
       els.push(<g key={`m${j}`} pointerEvents="none" className="th-merc">
         <circle cx={cx(t[0])} cy={cy(t[0])} r={bulbIn} fill="var(--th-merc)" />
         {top > 0 && <polyline points={mp} fill="none" stroke="var(--th-merc)" strokeWidth={merc} strokeLinecap="round" strokeLinejoin="round" />}
-        <circle cx={cx(t[0]) - bulbIn * 0.35} cy={cy(t[0]) - bulbIn * 0.35} r={bulbIn * 0.28} fill="#fff" opacity={0.45} />
       </g>);
     }
     // Filled cells past a gap (allowed while working) still show as drops.
@@ -84,8 +88,8 @@ function Board({ p, st, commit, marks, width, readOnly }: BoardProps<Thermo>) {
   }
   const clue = (n: number, cells: number[], x: number, y: number, key: string) => {
     const f = cells.filter((i) => val(i) === FILL).length;
-    const col = f > n ? 'var(--error)' : f === n ? 'var(--done)' : 'var(--ink)';
-    els.push(<text key={key} x={x} y={y + 1} textAnchor="middle" dominantBaseline="central" fontSize={cell * 0.4} fontWeight={600} fill={col} className="num">{n}</text>);
+    const col = f > n ? 'var(--th-over)' : 'var(--th-ink)';
+    els.push(<text key={key} x={x} y={y + 1} textAnchor="middle" dominantBaseline="central" fontSize={cell * 0.42} fontWeight={700} fill={col} opacity={f === n ? 0.35 : 1} style={{ transition: 'opacity .25s' }} className="num">{n}</text>);
   };
   for (let r = 0; r < N; r++) clue(p.rows[r], Array.from({ length: N }, (_, c) => r * N + c), pad + band / 2, oy + (r + 0.5) * cell, `r${r}`);
   for (let c = 0; c < N; c++) clue(p.cols[c], Array.from({ length: N }, (_, r) => r * N + c), ox + (c + 0.5) * cell, pad + band / 2, `k${c}`);

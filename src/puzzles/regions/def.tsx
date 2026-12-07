@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { NoteMarks, NumPad, eraseCell, useDigitKeys, writeDigit } from '../digits';
 import { BoardProps, cloneSt, PuzzleDef, St } from '../kit';
 import { lazyPack } from '../lazyPack';
@@ -11,31 +11,10 @@ const pack = lazyPack<RegionsData>('regions', () => import('../../packs/regions.
 /** A writing digit clears itself from its region and from the eight cells around it. */
 const peersOf = (p: Regions, i: number) => [...new Set([...p.cells[p.region[i]], ...p.touch[i]])].filter((j) => j !== i);
 
-/** Four soft tints, so that no two regions side by side share one. */
-function paint(p: Regions): number[] {
-  const out: number[] = new Array(p.cells.length).fill(-1);
-  const nb = p.cells.map(() => new Set<number>());
-  for (let i = 0; i < p.region.length; i++) {
-    const r = Math.floor(i / p.cols), c = i % p.cols;
-    for (const j of [c < p.cols - 1 ? i + 1 : -1, r < p.rows - 1 ? i + p.cols : -1]) {
-      if (j >= 0 && p.region[j] !== p.region[i]) { nb[p.region[i]].add(p.region[j]); nb[p.region[j]].add(p.region[i]); }
-    }
-  }
-  const order = p.cells.map((_, k) => k).sort((a, b) => nb[b].size - nb[a].size);
-  for (const g of order) {
-    const used = new Set([...nb[g]].map((h) => out[h]));
-    let k = (g * 7) % 4;
-    for (let t = 0; t < 4 && used.has(k); t++) k = (k + 1) % 4;
-    out[g] = k;
-  }
-  return out;
-}
-
 function Board({ p, st, commit, marks, width, readOnly, opts }: BoardProps<Regions>) {
   const R = p.rows, C = p.cols;
   const [sel, setSel] = useState<number | null>(null);
   const [notes, setNotes] = useState(false);
-  const tint = useMemo(() => paint(p), [p]);
   const pad = 5;
   const cell = Math.min(58 * useBig(), (width - pad * 2) / C);
   const W = C * cell + pad * 2, H = R * cell + pad * 2;
@@ -69,36 +48,31 @@ function Board({ p, st, commit, marks, width, readOnly, opts }: BoardProps<Regio
   const near = new Set(sel !== null && !readOnly ? p.touch[sel] : []);
   const same = (a: number, b: number) => p.region[a] === p.region[b];
   const maxSize = Math.max(...p.cells.map((c) => c.length));
-  // A region full of different digits settles: its tint deepens a touch.
-  const full = p.cells.map((cs) => cs.every((i) => st.v[i]) && new Set(cs.map((i) => st.v[i])).size === cs.length);
 
-  const els = [];
-  els.push(<rect key="bg" x={pad - 2} y={pad - 2} width={C * cell + 4} height={R * cell + 4} rx={cell * 0.16} fill="var(--rg-wall)" />);
+  const els: React.ReactNode[] = [], fine: React.ReactNode[] = [], lines: React.ReactNode[] = [];
+  els.push(<rect key="bg" width={W} height={H} rx={cell * 0.2} fill="var(--rg-paper)" />);
+  const lw = Math.max(2.2, cell * 0.052);
   for (let i = 0; i < R * C; i++) {
     const { x, y } = at(i);
     const r = Math.floor(i / C), c = i % C;
-    const L = c > 0 && same(i, i - 1), Rt = c < C - 1 && same(i, i + 1), T = r > 0 && same(i, i - C), B = r < R - 1 && same(i, i + C);
-    const g = 1.8;
     const v = st.v[i];
     const isSel = !readOnly && sel === i;
     const sameD = !readOnly && selV && v === selV;
     const wrong = marks.wrong.has(i);
-    const base = `var(--rg-${tint[p.region[i]] + 1})`;
-    let fill = given(i) ? `color-mix(in srgb, var(--ink) 6%, ${base})` : base;
-    if (full[p.region[i]]) fill = `color-mix(in srgb, var(--accent) 10%, ${fill})`;
-    if (p.region[i] === selRegion || near.has(i)) fill = `color-mix(in srgb, var(--accent) 12%, ${fill})`;
-    if (sameD || isSel) fill = 'var(--accent-tint)';
-    if (wrong) fill = 'color-mix(in srgb, var(--error) 14%, var(--card))';
-    const joined = L || Rt || T || B;
+    // Every digit has its own colour. Givens sit on a tinted chip in a deeper shade; yours are the plain colour.
+    const col = `var(--rg-d${Math.min(v, 9)})`;
+    let bg: string | null = null;
+    if (p.region[i] === selRegion || near.has(i)) bg = 'color-mix(in srgb, var(--accent) 9%, var(--rg-paper))';
+    if (sameD || isSel) bg = 'var(--accent-tint)';
     els.push(
       <g key={i} onPointerDown={readOnly ? undefined : () => setSel(i)} style={{ cursor: readOnly ? 'default' : 'pointer' }}>
-        <rect x={x + (L ? 0 : g)} y={y + (T ? 0 : g)} width={cell - (L ? 0 : g) - (Rt ? 0 : g)} height={cell - (T ? 0 : g) - (B ? 0 : g)} rx={joined ? cell * 0.07 : cell * 0.16} fill={fill} style={{ transition: 'fill 220ms ease' }} />
-        {Rt && <line x1={x + cell} y1={y + (T ? 0 : g + 5)} x2={x + cell} y2={y + cell - (B ? 0 : g + 5)} stroke="var(--rg-hair)" strokeWidth={1} />}
-        {B && <line x1={x + (L ? 0 : g + 5)} y1={y + cell} x2={x + cell - (Rt ? 0 : g + 5)} y2={y + cell} stroke="var(--rg-hair)" strokeWidth={1} />}
+        <rect x={x} y={y} width={cell} height={cell} fill={bg ?? 'transparent'} style={{ transition: 'fill 220ms ease' }} />
+        {v && given(i) ? <rect x={x + cell * 0.12} y={y + cell * 0.12} width={cell * 0.76} height={cell * 0.76} rx={cell * 0.16} fill={`color-mix(in srgb, ${col} 18%, var(--rg-chip))`} /> : null}
         {isSel && <rect x={x + 3} y={y + 3} width={cell - 6} height={cell - 6} rx={cell * 0.14} fill="none" stroke="var(--accent)" strokeWidth={2.5} />}
+        {wrong && <circle cx={x + cell / 2} cy={y + cell / 2} r={cell * 0.36} fill="none" stroke="var(--error)" strokeWidth={2.4} />}
         {v ? (
-          <text key={`${v}`} x={x + cell / 2} y={y + cell / 2 + cell * 0.04} textAnchor="middle" dominantBaseline="central" fontSize={cell * 0.5}
-            fontWeight={given(i) ? 650 : 450} fill={wrong ? 'var(--error)' : given(i) ? 'var(--ink)' : 'var(--pen)'} className={given(i) ? 'num' : 'num rg-pop'}>{v}</text>
+          <text key={`${v}`} x={x + cell / 2} y={y + cell / 2 + cell * 0.03} textAnchor="middle" dominantBaseline="central" fontSize={cell * 0.5}
+            fontWeight={given(i) ? 700 : 500} fill={given(i) ? `color-mix(in srgb, ${col} 80%, var(--rg-deep))` : col} className={given(i) ? 'num' : 'num rg-pop'}>{v}</text>
         ) : (
           <NoteMarks x={x} y={y + cell * 0.04} size={cell * 0.92} mask={st.notes?.[i] ?? 0} max={sizeAt(i)} color="var(--muted)" />
         )}
@@ -106,12 +80,16 @@ function Board({ p, st, commit, marks, width, readOnly, opts }: BoardProps<Regio
         {marks.focus.has(i) && !marks.hl.has(i) && <rect x={x + 2.5} y={y + 2.5} width={cell - 5} height={cell - 5} rx={cell * 0.14} fill="none" stroke="var(--accent)" strokeOpacity={0.5} strokeWidth={2} strokeDasharray="4 4" />}
       </g>,
     );
+    if (c + 1 < C) (same(i, i + 1) ? fine : lines).push(<path key={`v${i}`} d={`M${x + cell} ${y}V${y + cell}`} stroke={same(i, i + 1) ? 'var(--rg-fine)' : 'var(--rg-line)'} strokeWidth={same(i, i + 1) ? 1 : lw} strokeLinecap="square" />);
+    if (r + 1 < R) (same(i, i + C) ? fine : lines).push(<path key={`h${i}`} d={`M${x} ${y + cell}H${x + cell}`} stroke={same(i, i + C) ? 'var(--rg-fine)' : 'var(--rg-line)'} strokeWidth={same(i, i + C) ? 1 : lw} strokeLinecap="square" />);
   }
+  const { x: bx, y: by } = at(0);
+  els.push(<g key="lines" pointerEvents="none">{fine}{lines}<rect x={bx} y={by} width={C * cell} height={R * cell} rx={cell * 0.08} fill="none" stroke="var(--rg-line)" strokeWidth={lw} /></g>);
 
   const room = sel !== null ? sizeAt(sel) : maxSize;
   return (
     <>
-      <div className="pz-board" style={{ width: W, padding: 0 }}>
+      <div className="pz-board" style={{ width: W, padding: 0, background: 'var(--rg-paper)' }}>
         <svg className="pz-svg" width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="group" aria-label={`${R} by ${C} regions`}>{els}</svg>
       </div>
       {!readOnly && (

@@ -44,30 +44,32 @@ function Board({ p, st, commit, marks, width, readOnly }: BoardProps<NumPath>) {
 
   const x0 = (i: number) => pad + (i % C) * cell, y0 = (i: number) => pad + Math.floor(i / C) * cell;
   const cx = (i: number) => x0(i) + cell / 2, cy = (i: number) => y0(i) + cell / 2;
-  const els = [];
-  els.push(<rect key="bg" x={pad - 2} y={pad - 2} width={C * cell + 4} height={R * cell + 4} rx={cell * 0.2} fill="var(--np-wall)" />);
+  const els: React.ReactNode[] = [];
+  els.push(<rect key="bg" width={W} height={H} rx={cell * 0.24} fill="var(--np-bg)" />);
+  for (let k = 0; k <= C; k++) els.push(<line key={`gv${k}`} x1={pad + k * cell} y1={pad} x2={pad + k * cell} y2={pad + R * cell} stroke="var(--np-grid)" strokeWidth={1} />);
+  for (let k = 0; k <= R; k++) els.push(<line key={`gh${k}`} x1={pad} y1={pad + k * cell} x2={pad + C * cell} y2={pad + k * cell} stroke="var(--np-grid)" strokeWidth={1} />);
   for (let i = 0; i < R * C; i++) {
     const near = curAt >= 0 && !st.v[i] && nextOk && dist(p, i, curAt) === 1;
-    const wrong = marks.wrong.has(i);
-    const fill = wrong ? 'color-mix(in srgb, var(--error) 14%, var(--card))' : near ? 'var(--np-near)' : st.v[i] ? 'var(--np-cell-on)' : 'var(--card)';
-    els.push(<rect key={`c${i}`} x={x0(i) + 1.5} y={y0(i) + 1.5} width={cell - 3} height={cell - 3} rx={cell * 0.18} fill={fill} style={{ transition: 'fill 200ms ease' }} />);
+    if (near) els.push(<rect key={`c${i}`} x={x0(i) + 2} y={y0(i) + 2} width={cell - 4} height={cell - 4} rx={cell * 0.16} fill="var(--np-near)" />);
+    if (!st.v[i]) els.push(<circle key={`e${i}`} cx={cx(i)} cy={cy(i)} r={cell * 0.11} fill="none" stroke={marks.wrong.has(i) ? 'var(--error)' : 'var(--np-empty)'} strokeWidth={2} />);
   }
-  // The path so far: a line joins each number to the next where they touch.
+  // The line so far: a stretch of track joins each number to the next where they touch.
   for (const [k, i] of where) {
     const j = where.get(k + 1);
     if (j === undefined || dist(p, i, j) !== 1) continue;
-    els.push(<line key={`l${k}`} className="np-link" x1={cx(i)} y1={cy(i)} x2={cx(j)} y2={cy(j)} stroke="var(--np-path)" strokeWidth={cell * 0.16} strokeLinecap="round" />);
+    els.push(<line key={`l${k}`} className="np-link" x1={cx(i)} y1={cy(i)} x2={cx(j)} y2={cy(j)} stroke="var(--np-line)" strokeWidth={Math.max(5, cell * 0.185)} strokeLinecap="round" />);
   }
   for (let i = 0; i < R * C; i++) {
     const v = st.v[i];
     if (!v) continue;
     const isCur = !readOnly && i === curAt;
-    const end = v === 1 || v === p.n;
+    // Stations: given ones ringed in white, yours in amber. The one you are counting from is filled.
+    const ring = marks.wrong.has(i) ? 'var(--error)' : given(i) ? 'var(--np-ink)' : 'var(--np-line)';
     els.push(
       <g key={`n${i}`} pointerEvents="none">
-        <circle cx={cx(i)} cy={cy(i)} r={cell * 0.3} fill={isCur ? 'var(--accent)' : end ? 'var(--np-end)' : given(i) ? 'var(--np-given)' : 'var(--np-dot)'} className={given(i) ? undefined : 'np-pop'} />
-        <text x={cx(i)} y={cy(i) + cell * 0.02} textAnchor="middle" dominantBaseline="central" fontSize={cell * (v > 9 ? 0.33 : 0.38)} fontWeight={given(i) ? 700 : 500}
-          fill={isCur ? '#fff' : marks.wrong.has(i) ? 'var(--error)' : given(i) || end ? 'var(--np-given-ink)' : 'var(--pen)'} className="num">{v}</text>
+        <circle cx={cx(i)} cy={cy(i)} r={cell * 0.35} fill={isCur ? ring : 'var(--np-bg)'} stroke={ring} strokeWidth={Math.max(3, cell * 0.083)} className={given(i) ? undefined : 'np-pop'} />
+        <text x={cx(i)} y={cy(i) + cell * 0.01} textAnchor="middle" dominantBaseline="central" fontSize={cell * (v > 99 ? 0.3 : 0.38)} fontWeight={700}
+          fill={isCur ? 'var(--np-bg)' : ring} className="num">{v}</text>
       </g>,
     );
   }
@@ -86,7 +88,7 @@ function Board({ p, st, commit, marks, width, readOnly }: BoardProps<NumPath>) {
   }
   return (
     <>
-      <div className="pz-board" style={{ width: W, padding: 0 }}>
+      <div className="pz-board" style={{ width: W, padding: 0, background: 'var(--np-bg)' }}>
         <svg className="pz-svg" width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="group" aria-label={`${R} by ${C} number path`} style={{ touchAction: 'manipulation' }}>{els}{hits}</svg>
       </div>
       {!readOnly && (
