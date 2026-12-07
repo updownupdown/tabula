@@ -1,5 +1,6 @@
 import { useId, useRef } from 'react';
 import { BoardProps, cloneSt, PuzzleDef, cyc3 } from '../kit';
+import { holdMark } from '../marks';
 import { lazyPack } from '../lazyPack';
 import { BOAT, deductions, LH, LHData, load, TECHNIQUES, WATER } from './engine';
 import { useBig, useViewport, WIDE } from '../../app/layout';
@@ -102,7 +103,7 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<LH
   const W = C * cell + pad * 2, H = R * cell + pad * 2;
   const svg = useRef<SVGSVGElement>(null);
   const gid = `lh${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
-  const gesture = useRef<{ start: number; drag: boolean; mode: 0 | 2; cur: typeof st } | null>(null);
+  const gesture = useRef<{ start: number; drag: boolean; mode: 0 | 2; cur: typeof st; long?: boolean; timer?: ReturnType<typeof setTimeout> } | null>(null);
 
   // Rock cells can't take a boat; they only answer a tap if an old save left one there.
   const playable = (i: number) => p.light[i] < 0 && (!p.shore[i] || st.v[i] === BOAT);
@@ -119,7 +120,15 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<LH
     const i = cellAt(e);
     if (i < 0) return;
     (e.target as Element).setPointerCapture?.(e.pointerId);
-    gesture.current = { start: i, drag: false, mode: st.v[i] === WATER ? 0 : 2, cur: cloneSt(st) };
+    const g: NonNullable<typeof gesture.current> = { start: i, drag: false, mode: st.v[i] === WATER ? 0 : 2, cur: cloneSt(st) };
+    // Holding marks water (or clears it), like Tents.
+    g.timer = holdMark(() => gesture.current === g && !g.drag, () => {
+      g.long = true;
+      const next = cloneSt(st);
+      next.v[i] = p.shore[i] || st.v[i] === WATER ? 0 : WATER;
+      commit(next, 'soft');
+    });
+    gesture.current = g;
   };
   const paint = (g: NonNullable<typeof gesture.current>, i: number) => {
     if (p.shore[i]) return;
@@ -128,11 +137,11 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<LH
   };
   const move = (e: React.PointerEvent) => {
     const g = gesture.current;
-    if (!g) return;
+    if (!g || g.long) return;
     const i = cellAt(e);
     if (i < 0 || (i === g.start && !g.drag)) return;
     // Dragging marks water (or clears it if the drag started on water).
-    if (!g.drag) { g.drag = true; paint(g, g.start); }
+    if (!g.drag) { g.drag = true; clearTimeout(g.timer); paint(g, g.start); }
     paint(g, i);
     preview(cloneSt(g.cur));
   };
@@ -140,6 +149,8 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<LH
     const g = gesture.current;
     gesture.current = null;
     if (!g) return;
+    clearTimeout(g.timer);
+    if (g.long) return;
     if (g.drag) { commit(g.cur, 'soft'); return; }
     preview(null);
     const next = cloneSt(st);
@@ -276,5 +287,5 @@ export const lighthouses: PuzzleDef<LHData, LH> = {
   theme: { accent: 'var(--lighthouses)', tint: 'var(--lighthouses-tint)', ink: 'var(--lighthouses-ink)', sky: 'var(--lighthouses-sky)', fade: 'var(--lighthouses-fade)' },
   kicker: 'Puzzle contests · 2000s',
   intro: 'Moor single-cell boats so each lighthouse sees its number across its row and column. Boats never touch.',
-  howTo: 'Tap for a boat, again for water. Drag to mark water.',
+  howTo: 'Tap for a boat, again for water. Hold or drag for water.',
 };
