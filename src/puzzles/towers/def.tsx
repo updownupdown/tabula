@@ -93,7 +93,7 @@ function Board({ p, st, commit, marks, width, readOnly, opts }: BoardProps<Tower
         {v > 0 && opts.bars && <rect x={x + 5} y={y + cell - 6} width={bar} height={2.5} rx={1.25} fill="var(--accent)" opacity={0.45} />}
         {v ? (
           <text x={x + cell / 2} y={y + cell / 2 + 1} textAnchor="middle" dominantBaseline="central" fontSize={cell * 0.5}
-            fontWeight={given(i) ? 650 : 450} fill={wrong ? 'var(--error)' : given(i) ? 'var(--ink)' : 'var(--accent-ink)'} className="num">{v}</text>
+            fontWeight={given(i) ? 650 : 450} fill={wrong ? 'var(--error)' : given(i) ? 'var(--ink)' : 'var(--pen)'} className="num">{v}</text>
         ) : (
           <NoteMarks x={x} y={y} size={cell} mask={st.notes?.[i] ?? 0} max={N} color="var(--muted)" />
         )}

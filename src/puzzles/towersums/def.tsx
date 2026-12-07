@@ -63,7 +63,7 @@ function Board({ p, st, commit, marks, width, readOnly, opts }: BoardProps<Tower
     if (inLine) fill = 'color-mix(in srgb, var(--accent) 7%, var(--card))';
     if (isSel) fill = 'var(--accent-tint)';
     if (wrong) fill = 'color-mix(in srgb, var(--error) 14%, var(--card))';
-    const ink = wrong ? 'var(--error)' : given(i) ? 'var(--ink)' : 'var(--accent-ink)';
+    const ink = wrong ? 'var(--error)' : given(i) ? 'var(--ink)' : 'var(--pen)';
     cells.push(
       <g key={i} onPointerDown={readOnly ? undefined : () => setSel(i)} style={{ cursor: readOnly ? 'default' : 'pointer' }}>
         <rect x={x + 1.5} y={y + 1.5} width={cell - 3} height={cell - 3} rx={cell * 0.18} fill={fill}

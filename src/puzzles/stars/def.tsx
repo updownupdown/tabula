@@ -1,5 +1,6 @@
 import { useMemo, useRef } from 'react';
-import { BoardProps, cloneSt, PuzzleDef, St, cyc3 } from '../kit';
+import { BoardProps, PuzzleDef } from '../kit';
+import { useMarkGesture } from '../marks';
 import { lazyPack } from '../lazyPack';
 import { deductions, DOT, load, STAR, Stars, StarsData, TECHNIQUES } from './engine';
 import { useBig } from '../../app/layout';
@@ -43,7 +44,6 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<St
   const cell = Math.min(54 * useBig(), (width - pad * 2) / N);
   const W = N * cell + pad * 2;
   const svg = useRef<SVGSVGElement>(null);
-  const g = useRef<{ start: number; painting: boolean; next: St } | null>(null);
   const tint = useMemo(() => tints(p), [p]);
 
   const cellAt = (e: React.PointerEvent) => {
@@ -52,32 +52,7 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<St
     const c = Math.floor(x / cell), rr = Math.floor(y / cell);
     return c < 0 || rr < 0 || c >= N || rr >= N ? -1 : rr * N + c;
   };
-  const down = (e: React.PointerEvent) => {
-    if (readOnly) return;
-    const i = cellAt(e);
-    if (i < 0) return;
-    (e.target as Element).setPointerCapture?.(e.pointerId);
-    g.current = { start: i, painting: false, next: cloneSt(st) };
-  };
-  const move = (e: React.PointerEvent) => {
-    const cur = g.current;
-    if (!cur) return;
-    const i = cellAt(e);
-    if (i < 0 || (i === cur.start && !cur.painting)) return;
-    // Dragging across cells rules them out.
-    if (!cur.painting) { cur.painting = true; if (cur.next.v[cur.start] === 0) cur.next.v[cur.start] = DOT; }
-    if (cur.next.v[i] === 0) { cur.next.v[i] = DOT; preview(cloneSt(cur.next)); }
-  };
-  const up = () => {
-    const cur = g.current;
-    g.current = null;
-    if (!cur) return;
-    if (cur.painting) return commit(cur.next, 'soft');
-    const next = cloneSt(st);
-    const v = st.v[cur.start];
-    next.v[cur.start] = cyc3(v, STAR, DOT); // a right-click dots straight away
-    commit(next, next.v[cur.start] === STAR ? 'place' : 'soft');
-  };
+  const gesture = useMarkGesture({ st, commit, preview, readOnly, cellAt, editable: () => true, thing: STAR, out: DOT });
 
   const els = [];
   const lines = [];
@@ -103,8 +78,7 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<St
 
   return (
     <div className="pz-board" style={{ width: W, padding: 0 }}>
-      <svg ref={svg} className="pz-svg" width={W} height={W} viewBox={`0 0 ${W} ${W}`} onPointerDown={down} onPointerMove={move} onPointerUp={up}
-        onPointerCancel={() => { g.current = null; preview(null); }} role="group" aria-label={`${N} by ${N} star puzzle, ${p.k} per line`} style={{ touchAction: 'none' }}>
+      <svg ref={svg} className="pz-svg" width={W} height={W} viewBox={`0 0 ${W} ${W}`} {...gesture} role="group" aria-label={`${N} by ${N} star puzzle, ${p.k} per line`} style={{ touchAction: 'none' }}>
         <defs><clipPath id="stars-clip"><rect x={pad} y={pad} width={N * cell} height={N * cell} rx={cell * 0.16} /></clipPath></defs>
         <g clipPath="url(#stars-clip)">{els}{lines}</g>
         <rect x={pad} y={pad} width={N * cell} height={N * cell} rx={cell * 0.16} fill="none" stroke="var(--stars-wall)" strokeWidth={2.6} />
@@ -188,5 +162,5 @@ export const stars: PuzzleDef<StarsData, Stars> = {
   theme: { accent: 'var(--stars)', tint: 'var(--stars-tint)', ink: 'var(--stars-ink)', sky: 'var(--stars-sky)', fade: 'var(--stars-fade)' },
   kicker: 'Netherlands · 2003',
   intro: 'One star in every row, column and region (two on the big boards), and no two stars touching. Simple to say, satisfying to crack.',
-  howTo: 'Tap for a star, again to rule it out. Drag to rule out several.',
+  howTo: 'Tap for a star, again to rule it out. Hold or drag to rule out.',
 };

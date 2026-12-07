@@ -93,7 +93,8 @@ export interface PuzzleDef<D, P> {
   Art: ComponentType;
   /** Per-puzzle settings: key, label, description, default. */
   options?: { key: string; label: string; sub: string; def: boolean }[];
-  theme: { accent: string; tint: string; ink: string; sky: string; fade: string };
+  /** pen: the colour of digits the player writes (the accent unless set), kept clearly apart from the black givens. */
+  theme: { accent: string; tint: string; ink: string; sky: string; fade: string; pen?: string };
   kicker: string;
   intro: string;
   howTo: string;

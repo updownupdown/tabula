@@ -66,7 +66,7 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<Mo
         </svg>
       </div>
       {!readOnly && (
-        <PaintToggle mode={mode} setMode={setMode} shaded={SHADED} empty={EMPTY}
+        <PaintToggle width={W} mode={mode} setMode={setMode} shaded={SHADED} empty={EMPTY}
           shadeIcon={<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="2" width="12" height="12" rx="3.5" fill="var(--mz-ink)" transform="rotate(-6 8 8)" /><rect x="4.5" y="3.8" width="4.5" height="1.3" rx=".6" fill="#fff" opacity=".35" transform="rotate(-6 8 8)" /></svg>}
           emptyIcon={<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="1.5" width="13" height="13" rx="4" fill="var(--mz-tile)" stroke="var(--faint)" /><circle cx="8" cy="8" r="1.8" fill="currentColor" /></svg>} />
       )}

@@ -73,12 +73,14 @@ export function usePaintMode(opts: {
 }
 
 /** The toggle under the board. */
-export function PaintToggle({ mode, setMode, shaded, empty, shadeIcon, emptyIcon }: {
+export function PaintToggle({ mode, setMode, shaded, empty, shadeIcon, emptyIcon, width }: {
   mode: number; setMode: (m: number) => void; shaded: number; empty: number; shadeIcon: ReactNode; emptyIcon: ReactNode;
+  /** The board's width: the switch matches it. */
+  width?: number;
 }) {
   const btn = { display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8 } as const;
   return (
-    <div className="seg" role="group" aria-label="What a tap does" style={{ width: 220, marginTop: 26 }}>
+    <div className="seg mode-seg" role="group" aria-label="What a tap does" style={{ width: width ?? 260, marginTop: 22 }}>
       <button aria-pressed={mode === shaded} onClick={() => setMode(shaded)} style={btn}>{shadeIcon}Shade</button>
       <button aria-pressed={mode === empty} onClick={() => setMode(empty)} style={btn}>{emptyIcon}Empty</button>
     </div>

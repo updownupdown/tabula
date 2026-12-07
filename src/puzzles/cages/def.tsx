@@ -78,7 +78,7 @@ function Board({ p, st, commit, marks, width, readOnly, opts }: BoardProps<Cages
         {isSel && <rect x={x + 3} y={y + 3} width={cell - 6} height={cell - 6} rx={cell * 0.14} fill="none" stroke="var(--accent)" strokeWidth={2.5} />}
         {v ? (
           <text x={x + cell / 2} y={y + cell / 2 + cell * 0.07} textAnchor="middle" dominantBaseline="central" fontSize={cell * 0.48}
-            fontWeight={450} fill={wrong ? 'var(--error)' : 'var(--accent-ink)'} className="num">{v}</text>
+            fontWeight={450} fill={wrong ? 'var(--error)' : 'var(--pen)'} className="num">{v}</text>
         ) : (
           <NoteMarks x={x} y={y + cell * 0.08} size={cell * 0.92} mask={st.notes?.[i] ?? 0} max={N} color="var(--muted)" />
         )}

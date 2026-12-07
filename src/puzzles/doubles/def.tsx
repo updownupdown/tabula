@@ -1,5 +1,6 @@
 import { useRef, type ReactElement } from 'react';
 import { BoardProps, cloneSt, PuzzleDef, St, cyc3 } from '../kit';
+import { holdMark } from '../marks';
 import { lazyPack } from '../lazyPack';
 import { deductions, Doubles, DoublesData, EMPTY, load, SHADED, TECHNIQUES } from './engine';
 import { useBig } from '../../app/layout';
@@ -24,7 +25,7 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<Do
   const cell = Math.min(52 * useBig(), (width - pad * 2) / N);
   const W = N * cell + pad * 2;
   const svg = useRef<SVGSVGElement>(null);
-  const g = useRef<{ start: number; val: number; painting: boolean; next: St } | null>(null);
+  const g = useRef<{ start: number; val: number; painting: boolean; long: boolean; timer?: ReturnType<typeof setTimeout>; next: St } | null>(null);
 
   const cellAt = (e: React.PointerEvent) => {
     const r = svg.current!.getBoundingClientRect();
@@ -38,20 +39,25 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<Do
     const i = cellAt(e);
     if (i < 0) return;
     (e.target as Element).setPointerCapture?.(e.pointerId);
-    g.current = { start: i, val: cycle(st.v[i]), painting: false, next: cloneSt(st) };
+    const cur = { start: i, val: cycle(st.v[i]), painting: false, long: false, timer: undefined as ReturnType<typeof setTimeout> | undefined, next: cloneSt(st) };
+    // Holding puts the second mark at once (or clears it), like Tents.
+    cur.timer = holdMark(() => g.current === cur && !cur.painting, () => { cur.long = true; const nx = cloneSt(st); nx.v[i] = st.v[i] === EMPTY ? 0 : EMPTY; commit(nx, 'soft'); });
+    g.current = cur;
   };
   const move = (e: React.PointerEvent) => {
     const cur = g.current;
-    if (!cur) return;
+    if (!cur || cur.long) return;
     const i = cellAt(e);
     if (i < 0 || (i === cur.start && !cur.painting)) return;
-    if (!cur.painting) { cur.painting = true; cur.next.v[cur.start] = cur.val; }
+    if (!cur.painting) { cur.painting = true; clearTimeout(cur.timer); cur.next.v[cur.start] = cur.val; }
     if (cur.next.v[i] !== cur.val) { cur.next.v[i] = cur.val; preview(cloneSt(cur.next)); }
   };
   const up = () => {
     const cur = g.current;
     g.current = null;
     if (!cur) return;
+    clearTimeout(cur.timer);
+    if (cur.long) return;
     if (!cur.painting) cur.next.v[cur.start] = cur.val;
     commit(cur.next, cur.val === SHADED ? 'place' : 'soft');
   };
@@ -176,5 +182,5 @@ export const doubles: PuzzleDef<DoublesData, Doubles> = {
   theme: { accent: 'var(--doubles)', tint: 'var(--doubles-tint)', ink: 'var(--doubles-ink)', sky: 'var(--doubles-sky)', fade: 'var(--doubles-fade)' },
   kicker: 'Japanese puzzle magazines · 2000s',
   intro: 'Shade two cells in every region. Shaded cells pair up into dominoes that never touch each other.',
-  howTo: 'Tap to shade, again for a dot. Drag to paint several cells.',
+  howTo: 'Tap to shade, again for a dot. Hold for a dot, drag to paint.',
 };

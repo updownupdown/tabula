@@ -42,9 +42,11 @@ function Board({ p, st, commit, marks, width, readOnly }: BoardProps<Arrows>) {
     const { x, y } = pos(Math.floor(i / N), i % N);
     const over = counts[i] > p.n[i], done = counts[i] === p.n[i];
     const focus = marks.focus.has(A + i);
-    els.push(<rect key={`c${i}`} x={x + 2} y={y + 2} width={cell - 4} height={cell - 4} rx={cell * 0.18} fill={focus ? 'color-mix(in srgb, var(--accent) 16%, var(--ar-tile))' : 'var(--ar-tile)'} />);
+    // A finished number turns green on a pale green tile; one with too many arrows, red on pale red.
+    const tile = focus ? 'color-mix(in srgb, var(--accent) 16%, var(--ar-tile))' : over ? 'color-mix(in srgb, var(--error) 13%, var(--ar-tile))' : done ? 'color-mix(in srgb, var(--ok) 15%, var(--ar-tile))' : 'var(--ar-tile)';
+    els.push(<rect key={`c${i}`} x={x + 2} y={y + 2} width={cell - 4} height={cell - 4} rx={cell * 0.18} fill={tile} style={{ transition: 'fill .25s' }} />);
     els.push(<text key={`n${i}`} x={x + cell / 2} y={y + cell / 2 + 1} textAnchor="middle" dominantBaseline="central" fontSize={cell * 0.44} fontWeight={600} className="num"
-      fill={over ? 'var(--error)' : 'var(--arrows-ink)'} opacity={done && !over ? 0.5 : 1} style={{ transition: 'opacity .25s' }}>{p.n[i]}</text>);
+      fill={over ? 'var(--error)' : done ? 'var(--ok)' : 'var(--arrows-ink)'} style={{ transition: 'fill .25s' }}>{p.n[i]}</text>);
   }
   es.forEach((e, a) => {
     const { x, y } = pos(e.r, e.c);

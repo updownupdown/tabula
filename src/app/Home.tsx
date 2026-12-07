@@ -93,13 +93,13 @@ function DailyCard() {
   return <ItemCard id={type} label="Puzzle of the day" meta={`No. ${n} · ${gradeOf(type, n)} · ${status}`} href={`#/${type}/${n}`} right={<GoButton />} />;
 }
 
-function EntryRow({ c, d, detail }: { c: CatalogEntry; d: Data; detail?: string }) {
+function EntryRow({ c, d, detail, brief }: { c: CatalogEntry; d: Data; detail?: string; brief?: boolean }) {
   const fav = d.favourites.includes(c.id);
   const ok = c.ready && !!PLAYABLE[c.id];
   const solved = ok ? Object.values(d.puzzles[c.id] ?? {}).filter((r) => r.solved).length : 0;
   const next = ok ? nextUnsolved(d, c.id) : 0;
   let meta: string;
-  if (ok) meta = `Next: No. ${next} · ${gradeOf(c.id, next)}${solved ? ` · ${solved} solved` : ''}`;
+  if (ok) meta = brief ? `Next: No. ${next}` : `Next: No. ${next} · ${gradeOf(c.id, next)}${solved ? ` · ${solved} solved` : ''}`;
   else if (c.kind === 'game') {
     const beaten = Object.values(d.games?.[c.id]?.results ?? {}).filter((r) => r.w > 0).length;
     meta = d.games?.[c.id]?.current ? 'Game in progress' : beaten ? `${beaten} of 4 opponents beaten` : c.tagline;
@@ -134,7 +134,7 @@ function Listing({ kind }: { kind: 'puzzle' | 'game' }) {
       {favs.length > 0 && (
         <section className="group">
           <h2 className="group-title">Favourites</h2>
-          {favs.map((c) => <EntryRow key={c.id} c={c} d={d} detail={g.detail?.(c)} />)}
+          {favs.map((c) => <EntryRow key={c.id} c={c} d={d} detail={g.detail?.(c)} brief />)}
         </section>
       )}
       {names.map((name) => (
@@ -196,7 +196,7 @@ function JumpBackIn() {
   }
   open.sort((a, b) => (a.type === last?.type && a.n === last?.n ? -1 : b.type === last?.type && b.n === last?.n ? 1 : 0));
   for (const o of open.slice(0, 6)) {
-    items.push({ key: `p${o.type}${o.n}`, label: 'Continue', id: o.type, sub: `No. ${o.n} · ${fmtTime(record(d, o.type, o.n).elapsed)}`, href: `#/${o.type}/${o.n}` });
+    items.push({ key: `p${o.type}${o.n}`, label: 'Continue', id: o.type, sub: `No. ${o.n}`, href: `#/${o.type}/${o.n}` });
   }
   for (const [id, g] of Object.entries(d.games ?? {})) {
     if (!g.current || !GAMES[id]) continue;
@@ -290,7 +290,7 @@ function Today() {
       {favs.length > 0 && (
         <section className="group">
           <h2 className="group-title">Favourites</h2>
-          {favs.map((c) => <EntryRow key={c.id} c={c} d={d} />)}
+          {favs.map((c) => <EntryRow key={c.id} c={c} d={d} brief />)}
         </section>
       )}
       <TrySomethingNew />

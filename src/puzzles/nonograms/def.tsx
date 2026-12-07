@@ -173,7 +173,7 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<No
         </svg>
       </div>
       {!readOnly && (
-        <div className="seg" role="group" aria-label="What a tap does" style={{ width: 220, marginTop: 26 }}>
+        <div className="seg mode-seg" role="group" aria-label="What a tap does" style={{ width: W, marginTop: 22 }}>
           <button aria-pressed={mode === 1} onClick={() => setMode(1)} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
             <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="1" y="1" width="14" height="14" rx="5" fill={`var(--nink-${inkIx})`} /></svg>Shade
           </button>

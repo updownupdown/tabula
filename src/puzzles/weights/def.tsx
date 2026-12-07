@@ -1,5 +1,6 @@
 import { useRef } from 'react';
 import { BoardProps, cloneSt, PuzzleDef, St, cyc3 } from '../kit';
+import { holdMark } from '../marks';
 import { lazyPack } from '../lazyPack';
 import { deductions, EMPTY, lines, lineSum, load, SHADED, TECHNIQUES, Weights, WeightsData } from './engine';
 import { useBig } from '../../app/layout';
@@ -14,7 +15,7 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<We
   const ox = pad + lab, oy = pad + lab;
   const W = ox + N * cell + tot + pad, H = oy + N * cell + tot + pad;
   const svg = useRef<SVGSVGElement>(null);
-  const g = useRef<{ start: number; val: number; painting: boolean; next: St } | null>(null);
+  const g = useRef<{ start: number; val: number; painting: boolean; long: boolean; timer?: ReturnType<typeof setTimeout>; next: St } | null>(null);
 
   const cellAt = (e: React.PointerEvent) => {
     const r = svg.current!.getBoundingClientRect();
@@ -28,21 +29,26 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<We
     const i = cellAt(e);
     if (i < 0) return;
     (e.target as Element).setPointerCapture?.(e.pointerId);
-    g.current = { start: i, val: cycle(st.v[i]), painting: false, next: cloneSt(st) };
+    const cur = { start: i, val: cycle(st.v[i]), painting: false, long: false, timer: undefined as ReturnType<typeof setTimeout> | undefined, next: cloneSt(st) };
+    // Holding puts the second mark at once (or clears it), like Tents.
+    cur.timer = holdMark(() => g.current === cur && !cur.painting, () => { cur.long = true; const nx = cloneSt(st); nx.v[i] = st.v[i] === EMPTY ? 0 : EMPTY; commit(nx, 'soft'); });
+    g.current = cur;
   };
   const move = (e: React.PointerEvent) => {
     const cur = g.current;
-    if (!cur) return;
+    if (!cur || cur.long) return;
     const i = cellAt(e);
     if (i < 0 || (i === cur.start && !cur.painting)) return;
     // Dragging paints every cell crossed the way the first one went.
-    if (!cur.painting) { cur.painting = true; cur.next.v[cur.start] = cur.val; }
+    if (!cur.painting) { cur.painting = true; clearTimeout(cur.timer); cur.next.v[cur.start] = cur.val; }
     if (cur.next.v[i] !== cur.val) { cur.next.v[i] = cur.val; preview(cloneSt(cur.next)); }
   };
   const up = () => {
     const cur = g.current;
     g.current = null;
     if (!cur) return;
+    clearTimeout(cur.timer);
+    if (cur.long) return;
     if (cur.painting) return commit(cur.next, cur.val === SHADED ? 'place' : 'soft');
     const next = cloneSt(st);
     next.v[cur.start] = cur.val;
@@ -154,5 +160,5 @@ export const weights: PuzzleDef<WeightsData, Weights> = {
   theme: { accent: 'var(--weights)', tint: 'var(--weights-tint)', ink: 'var(--weights-ink)', sky: 'var(--wg-sky)', fade: 'var(--weights-fade)' },
   kicker: 'Japan · modern',
   intro: 'Shade cells so every row and column adds up. Each cell is worth its column number to its row, and its row number to its column.',
-  howTo: 'Tap to shade, again to dot as empty. Drag to paint several cells.',
+  howTo: 'Tap to shade, again to dot as empty. Hold to dot, drag to paint.',
 };

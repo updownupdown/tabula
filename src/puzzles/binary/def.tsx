@@ -1,5 +1,6 @@
 import { useRef } from 'react';
 import { BoardProps, cloneSt, PuzzleDef, cyc3 } from '../kit';
+import { holdMark } from '../marks';
 import { lazyPack } from '../lazyPack';
 import { Binary, BinaryData, deductions, load, TECHNIQUES } from './engine';
 import { useBig } from '../../app/layout';
@@ -8,14 +9,15 @@ const pack = lazyPack<BinaryData>('binary', () => import('../../packs/binary.jso
 
 const FILL = ['', 'var(--bin-zero)', 'var(--bin-one)'];
 const INK = ['', 'var(--bin-zero-ink)', 'var(--bin-one-ink)'];
+const GIVEN = ['', 'var(--bin-zero-given)', 'var(--bin-one-given)'];
 
 /** The digit drawn as a shape too, so the two never rely on colour alone. */
-function Glyph({ x, y, s, v, faint }: { x: number; y: number; s: number; v: number; faint?: boolean }) {
+function Glyph({ x, y, s, v, heavy }: { x: number; y: number; s: number; v: number; heavy?: boolean }) {
   const cx = x + s / 2, cy = y + s / 2;
-  const col = INK[v];
+  const col = INK[v], w = s * (heavy ? 0.1 : 0.08);
   return v === 1
-    ? <ellipse cx={cx} cy={cy} rx={s * 0.17} ry={s * 0.22} fill="none" stroke={col} strokeWidth={s * 0.085} opacity={faint ? 0.6 : 1} />
-    : <path d={`M${cx - s * 0.08} ${cy - s * 0.14}L${cx + s * 0.02} ${cy - s * 0.22}V${cy + s * 0.22}`} fill="none" stroke={col} strokeWidth={s * 0.085} strokeLinecap="round" strokeLinejoin="round" opacity={faint ? 0.6 : 1} />;
+    ? <ellipse cx={cx} cy={cy} rx={s * 0.17} ry={s * 0.22} fill="none" stroke={col} strokeWidth={w} />
+    : <path d={`M${cx - s * 0.08} ${cy - s * 0.14}L${cx + s * 0.02} ${cy - s * 0.22}V${cy + s * 0.22}`} fill="none" stroke={col} strokeWidth={w} strokeLinecap="round" strokeLinejoin="round" />;
 }
 
 function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<Binary>) {
@@ -24,7 +26,7 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<Bi
   const cell = Math.min(54 * useBig(), (width - pad * 2) / N);
   const W = N * cell + pad * 2;
   const svg = useRef<SVGSVGElement>(null);
-  const g = useRef<{ start: number; val: number; painting: boolean; next: typeof st } | null>(null);
+  const g = useRef<{ start: number; val: number; painting: boolean; long: boolean; timer?: ReturnType<typeof setTimeout>; next: typeof st } | null>(null);
   const given = (i: number) => p.givens[i] > 0;
 
   const cellAt = (e: React.PointerEvent) => {
@@ -41,22 +43,27 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<Bi
     const next = cloneSt(st);
     const val = cyc3(st.v[i], 1, 2);
     next.v[i] = val;
-    g.current = { start: i, val, painting: false, next };
+    const cur = { start: i, val, painting: false, long: false, timer: undefined as ReturnType<typeof setTimeout> | undefined, next };
+    // Holding puts the second mark at once (or clears it), like Tents.
+    cur.timer = holdMark(() => g.current === cur && !cur.painting, () => { cur.long = true; const nx = cloneSt(st); nx.v[i] = st.v[i] === 2 ? 0 : 2; commit(nx, 'soft'); });
+    g.current = cur;
     preview(cloneSt(next));
   };
   const move = (e: React.PointerEvent) => {
     const cur = g.current;
-    if (!cur) return;
+    if (!cur || cur.long) return;
     const i = cellAt(e);
     if (i < 0 || given(i) || i === cur.start && !cur.painting) return;
     // Dragging paints the same digit along the way.
-    cur.painting = true;
+    cur.painting = true; clearTimeout(cur.timer);
     if (cur.next.v[i] !== cur.val) { cur.next.v[i] = cur.val; preview(cloneSt(cur.next)); }
   };
   const up = () => {
     const cur = g.current;
     g.current = null;
     if (!cur) return;
+    clearTimeout(cur.timer);
+    if (cur.long) return;
     commit(cur.next, cur.val ? 'place' : 'soft');
   };
 
@@ -65,9 +72,12 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<Bi
     const x = pad + (i % N) * cell, y = pad + Math.floor(i / N) * cell;
     const v = st.v[i];
     const wrong = marks.wrong.has(i);
-    els.push(<rect key={`c${i}`} x={x + 1.5} y={y + 1.5} width={cell - 3} height={cell - 3} rx={cell * 0.2} fill={v ? FILL[v] : 'var(--card)'} className={v && !given(i) ? 'bin-in' : undefined} />);
-    if (given(i)) els.push(<rect key={`g${i}`} x={x + 1.5} y={y + 1.5} width={cell - 3} height={cell - 3} rx={cell * 0.2} fill="none" stroke={INK[v]} strokeOpacity={0.35} strokeWidth={1.5} />);
-    if (v) els.push(<g key={`t${i}`} pointerEvents="none"><Glyph x={x} y={y} s={cell} v={v} faint={!given(i)} /></g>);
+    // Given digits are printed: square tiles in a deeper shade. Yours are round, lighter and bright.
+    const fixed = given(i);
+    els.push(<rect key={`c${i}`} x={x + 1.5} y={y + 1.5} width={cell - 3} height={cell - 3} rx={fixed ? cell * 0.05 : cell * 0.28}
+      fill={v ? (fixed ? GIVEN[v] : FILL[v]) : 'var(--card)'} className={v && !fixed ? 'bin-in' : undefined} />);
+    if (v && !fixed) els.push(<rect key={`r${i}`} x={x + 3} y={y + 3} width={cell - 6} height={cell - 6} rx={cell * 0.25} fill="none" stroke={INK[v]} strokeOpacity={0.22} strokeWidth={1.4} pointerEvents="none" />);
+    if (v) els.push(<g key={`t${i}`} pointerEvents="none"><Glyph x={x} y={y} s={cell} v={v} heavy={fixed} /></g>);
     if (wrong) els.push(<rect key={`w${i}`} x={x + 3} y={y + 3} width={cell - 6} height={cell - 6} rx={cell * 0.16} fill="none" stroke="var(--error)" strokeWidth={2.5} />);
     if (marks.focus.has(i) && !marks.hl.has(i)) els.push(<rect key={`f${i}`} x={x + 3} y={y + 3} width={cell - 6} height={cell - 6} rx={cell * 0.16} fill="var(--accent)" fillOpacity={0.12} pointerEvents="none" />);
     if (marks.hl.has(i)) els.push(<rect key={`h${i}`} className="hl" x={x + 2.5} y={y + 2.5} width={cell - 5} height={cell - 5} rx={cell * 0.16} fill="none" stroke="var(--accent)" strokeWidth={3} pointerEvents="none" />);
@@ -165,5 +175,5 @@ export const binary: PuzzleDef<BinaryData, Binary> = {
   theme: { accent: 'var(--bin)', tint: 'var(--bin-tint)', ink: 'var(--bin-ink)', sky: 'var(--bin-sky)', fade: 'var(--bin-fade)' },
   kicker: 'Netherlands · 2000s',
   intro: 'Zeros and ones, half and half in every line, never three alike in a row. Simple rules, and the bigger grids get deep.',
-  howTo: 'Tap for 0, again for 1. Drag to paint the same digit.',
+  howTo: 'Tap for 0, again for 1. Hold for 1, drag to paint.',
 };
