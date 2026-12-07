@@ -16,7 +16,7 @@ const Lamp = ({ x, y, s, wrong }: { x: number; y: number; s: number; wrong?: boo
   </g>
 );
 
-function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<Lights>) {
+function Board({ p, st, commit, preview, marks, width, readOnly, solved }: BoardProps<Lights>) {
   const { rows: R, cols: C } = p;
   const pad = 8;
   const cell = Math.min(52 * useBig(), (width - pad * 2) / C);
@@ -34,12 +34,32 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<Li
   const gesture = useMarkGesture({ st, commit, preview, readOnly, cellAt, editable: () => true, thing: LAMP, out: DOT });
 
   const lit = litMap(p, st.v);
+  // Light spreads out from a lamp just switched on: newly lit cells fade up in order of distance.
+  const prev = useRef<{ v: Uint8Array; lit: ArrayLike<number | boolean> } | null>(null);
+  const spread = useRef<Map<number, number>>(new Map());
+  const on = useRef<Set<number>>(new Set());
+  if (!prev.current || prev.current.v !== st.v) {
+    spread.current = new Map(); on.current = new Set();
+    if (prev.current) {
+      const was = prev.current;
+      const newLamps: number[] = [];
+      st.v.forEach((v, i) => { if (v === LAMP && was.v[i] !== LAMP) newLamps.push(i); });
+      newLamps.forEach((i) => on.current.add(i));
+      for (let i = 0; i < R * C; i++) {
+        if (!lit[i] || was.lit[i] || p.w[i] !== WHITE) continue;
+        const d = Math.min(...newLamps.map((k) => Math.abs((k % C) - (i % C)) + Math.abs(Math.floor(k / C) - Math.floor(i / C))), 6);
+        spread.current.set(i, d * 45);
+      }
+    }
+    prev.current = { v: st.v, lit };
+  }
   const els = [];
   for (let i = 0; i < R * C; i++) {
     const x = pad + (i % C) * cell, y = pad + Math.floor(i / C) * cell;
     const w = p.w[i];
     if (w !== WHITE) {
       els.push(<rect key={i} x={x + 0.5} y={y + 0.5} width={cell - 1} height={cell - 1} rx={cell * 0.12} fill="var(--lights-wall)" />);
+      els.push(<path key={`b${i}`} d={`M${x + cell * 0.16} ${y + 2}H${x + cell * 0.84}`} stroke="var(--lights-wall-hi)" strokeWidth={Math.max(1.2, cell * 0.035)} strokeLinecap="round" />);
       if (w <= 4) {
         const lamps = p.adj[i].filter((j) => st.v[j] === LAMP).length;
         const col = lamps > w ? 'var(--error)' : lamps === w ? 'var(--lights-num-done)' : 'var(--lights-num)';
@@ -50,16 +70,24 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<Li
     }
     const v = st.v[i];
     const wrong = marks.wrong.has(i);
-    els.push(<rect key={i} x={x + 0.5} y={y + 0.5} width={cell - 1} height={cell - 1} rx={cell * 0.12} fill={lit[i] ? 'var(--lights-lit)' : 'var(--card)'} stroke="var(--line)" strokeWidth={0.8} />);
+    els.push(<rect key={i} x={x + 0.5} y={y + 0.5} width={cell - 1} height={cell - 1} rx={cell * 0.12} fill="var(--lights-dusk)" />);
+    if (lit[i]) {
+      const d = spread.current.get(i);
+      els.push(<rect key={`lit${i}-${d ?? ''}`} x={x + 0.5} y={y + 0.5} width={cell - 1} height={cell - 1} rx={cell * 0.12} fill="url(#lt-glow)" className={d !== undefined ? 'lt-on' : undefined} style={d !== undefined ? { animationDelay: `${d}ms` } : undefined} />);
+    }
     if (marks.focus.has(i) && !marks.hl.has(i)) els.push(<rect key={`f${i}`} x={x + 2} y={y + 2} width={cell - 4} height={cell - 4} rx={cell * 0.1} fill="var(--accent)" fillOpacity={0.08} stroke="var(--accent)" strokeOpacity={0.5} strokeWidth={1.6} strokeDasharray="4 4" />);
     if (marks.hl.has(i)) els.push(<rect key={`h${i}`} className="hl" x={x + 2} y={y + 2} width={cell - 4} height={cell - 4} rx={cell * 0.1} fill="none" stroke="var(--accent)" strokeWidth={3} />);
-    if (v === LAMP) els.push(<Lamp key={`l${i}`} x={x + cell / 2} y={y + cell / 2} s={cell} wrong={wrong} />);
+    if (v === LAMP) {
+      const fresh = on.current.has(i);
+      els.push(<g key={`l${i}${fresh ? 'n' : ''}${solved ? 's' : ''}`} className={`th-piece${solved ? ' lt-glow' : fresh ? ' th-pop' : ''}`} style={solved ? { animationDelay: `${(Math.floor(i / C) + (i % C)) * 70}ms` } : undefined}><Lamp x={x + cell / 2} y={y + cell / 2} s={cell} wrong={wrong} /></g>);
+    }
     else if (v === DOT) els.push(<circle key={`d${i}`} cx={x + cell / 2} cy={y + cell / 2} r={Math.max(2, cell * 0.07)} fill={wrong ? 'var(--error)' : 'var(--muted)'} pointerEvents="none" />);
   }
 
   return (
     <div className="pz-board" style={{ width: W, padding: 0 }}>
       <svg ref={svg} className="pz-svg" width={W} height={H} viewBox={`0 0 ${W} ${H}`} {...gesture} role="group" aria-label={`${C} by ${R} lights puzzle`} style={{ touchAction: 'none' }}>
+        <defs><radialGradient id="lt-glow" cx="50%" cy="40%" r="75%"><stop offset="0" stopColor="var(--lights-lit-hi)" /><stop offset="1" stopColor="var(--lights-lit)" /></radialGradient></defs>
         {els}
       </svg>
     </div>

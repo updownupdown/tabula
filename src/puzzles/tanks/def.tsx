@@ -7,7 +7,7 @@ import { useBig } from '../../app/layout';
 
 const pack = lazyPack<TanksData>('tanks', () => import('../../packs/tanks.json'));
 
-function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<Tanks>) {
+function Board({ p, st, commit, preview, marks, width, readOnly, solved }: BoardProps<Tanks>) {
   const R = p.rows, C = p.cols;
   const pad = 6;
   const cell = Math.min(48 * useBig(), (width - pad * 2) / (C + 0.8));
@@ -55,7 +55,16 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<Ta
     commit(next, cur.val === WATER ? 'place' : 'soft');
   };
 
-  const els = [], lines = [], clues = [];
+  // Cells that just filled, so only they pour in.
+  const prev = useRef<Uint8Array | null>(null);
+  const fresh = useRef<Set<number>>(new Set());
+  if (prev.current !== st.v) {
+    if (prev.current) { const was = prev.current; fresh.current = new Set(); st.v.forEach((v, i) => { if (v === WATER && was[i] !== WATER) fresh.current.add(i); }); }
+    prev.current = st.v;
+  }
+  const firstOf = new Map<number, number>();
+  p.region.forEach((g, i) => { if (!firstOf.has(g)) firstOf.set(g, i); });
+  const els = [], lines = [], clues = [], glass = [];
   for (let i = 0; i < R * C; i++) {
     const c = i % C, r = Math.floor(i / C);
     const x = ox + c * cell, y = oy + r * cell;
@@ -65,9 +74,19 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<Ta
     if (v === WATER) {
       // Water meets the cell above with a soft surface line when the cell above is dry or another tank.
       const surface = r === 0 || p.region[i - C] !== p.region[i] || st.v[i - C] !== WATER;
-      els.push(<rect key={`w${i}`} x={x} y={y + (surface ? cell * 0.12 : 0)} width={cell} height={cell - (surface ? cell * 0.12 : 0)} fill={wrong ? 'var(--error)' : 'var(--wt-water)'} className="shade-in" />);
-      if (surface && !wrong) els.push(<path key={`s${i}`} d={`M${x} ${y + cell * 0.14}q${cell / 4} ${-cell * 0.06} ${cell / 2} 0t${cell / 2} 0`} fill="none" stroke="var(--wt-surface)" strokeWidth={1.6} />);
+      const top = surface ? cell * 0.12 : 0;
+      els.push(
+        <g key={`w${i}`} className={fresh.current.has(i) ? 'tk-fill' : undefined}>
+          <rect x={x - 0.3} y={y + top} width={cell + 0.6} height={cell - top + 0.3} fill={wrong ? 'var(--error)' : 'url(#tk-water)'} />
+          {surface && !wrong && <path d={`M${x} ${y + cell * 0.14}q${cell / 4} ${-cell * 0.06} ${cell / 2} 0t${cell / 2} 0`} fill="none" stroke="var(--wt-surface)" strokeWidth={Math.max(1.6, cell * 0.04)} />}
+          {!wrong && (r * 3 + c * 5) % 4 === 1 && <>
+            <circle cx={x + cell * 0.3} cy={y + cell * 0.7} r={cell * 0.045} fill="none" stroke="var(--wt-bubble)" strokeWidth={1.2} className={solved ? 'tk-bubble' : undefined} style={solved ? { animationDelay: `${(r + c) * 70}ms` } : undefined} />
+            <circle cx={x + cell * 0.42} cy={y + cell * 0.52} r={cell * 0.03} fill="none" stroke="var(--wt-bubble)" strokeWidth={1} className={solved ? 'tk-bubble' : undefined} style={solved ? { animationDelay: `${(r + c) * 70 + 150}ms` } : undefined} />
+          </>}
+        </g>,
+      );
     }
+    if (firstOf.get(p.region[i]) === i) glass.push(<path key={`g${i}`} d={`M${x + cell * 0.18} ${y + cell * 0.5}L${x + cell * 0.5} ${y + cell * 0.18}M${x + cell * 0.2} ${y + cell * 0.72}L${x + cell * 0.72} ${y + cell * 0.2}`} stroke="var(--wt-glare)" strokeWidth={Math.max(2, cell * 0.07)} strokeLinecap="round" pointerEvents="none" />);
     if (v === DRY) els.push(<circle key={`d${i}`} cx={x + cell / 2} cy={y + cell / 2} r={Math.max(2.4, cell * 0.07)} fill={wrong ? 'var(--error)' : 'var(--wt-dot)'} />);
     if (marks.focus.has(i) && !marks.hl.has(i)) els.push(<rect key={`f${i}`} x={x + 3} y={y + 3} width={cell - 6} height={cell - 6} rx={6} fill="var(--accent)" fillOpacity={0.14} />);
     if (marks.hl.has(i)) els.push(<rect key={`h${i}`} className="hl" x={x + 2.5} y={y + 2.5} width={cell - 5} height={cell - 5} rx={6} fill="none" stroke="var(--accent)" strokeWidth={3} />);
@@ -99,9 +118,11 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<Ta
     <div className="pz-board" style={{ width: W, padding: 0 }}>
       <svg ref={svg} className="pz-svg" width={W} height={H} viewBox={`0 0 ${W} ${H}`} onPointerDown={down} onPointerMove={move} onPointerUp={up}
         onPointerCancel={() => { g.current = null; preview(null); }} role="group" aria-label={`${R} by ${C} water tanks puzzle`} style={{ touchAction: 'none' }}>
-        <defs><clipPath id="tk-clip"><rect x={ox} y={oy} width={C * cell} height={R * cell} rx={cell * 0.16} /></clipPath></defs>
+        <defs>
+          <linearGradient id="tk-water" gradientUnits="userSpaceOnUse" x1="0" y1={oy} x2="0" y2={oy + R * cell}><stop offset="0" stopColor="var(--wt-water-hi)" /><stop offset="1" stopColor="var(--wt-water)" /></linearGradient>
+          <clipPath id="tk-clip"><rect x={ox} y={oy} width={C * cell} height={R * cell} rx={cell * 0.16} /></clipPath></defs>
         {clues}
-        <g clipPath="url(#tk-clip)">{els}{lines}</g>
+        <g clipPath="url(#tk-clip)">{els}{glass}{lines}</g>
         <rect x={ox} y={oy} width={C * cell} height={R * cell} rx={cell * 0.16} fill="none" stroke="var(--wt-wall)" strokeWidth={2.6} />
       </svg>
     </div>
