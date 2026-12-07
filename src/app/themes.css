@@ -40,3 +40,36 @@
 @media (prefers-reduced-motion: reduce) {
   .th-pop, .th-bump, .th-wave, .br-build-h, .br-build-v, .br-ripple, .br-drift { animation: none !important; }
 }
+
+/* Shared pieces */
+:root { --palm-trunk: #a2774a; --palm-leaf: #4f9a5a; --isl-sand-2: #dcc597; --isl-grass: #7fb26e; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme='light']) { --palm-trunk: #b08452; --palm-leaf: #6cb576; --isl-sand-2: #43392a; --isl-grass: #7fb26e; } }
+:root[data-theme='dark'] { --palm-trunk: #b08452; --palm-leaf: #6cb576; --isl-sand-2: #43392a; --isl-grass: #7fb26e; }
+
+/* Mines: a meadow of turf over sandy soil */
+:root { --mines-bed: #cdbd9a; --mines-open: #f3ead6; --mines-cover: #a6c98f; --mines-cover-edge: #8fb57a; --mines-cover-hi: rgba(255, 255, 255, 0.4); --mines-blade: #7fae69; --mines-boom-bg: #f1cfc3; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme='light']) { --mines-bed: #17150f; --mines-open: #2d2a23; --mines-cover: #3f5b3b; --mines-cover-edge: #344d31; --mines-cover-hi: rgba(255, 255, 255, 0.12); --mines-blade: #557a4f; } }
+:root[data-theme='dark'] { --mines-bed: #17150f; --mines-open: #2d2a23; --mines-cover: #3f5b3b; --mines-cover-edge: #344d31; --mines-cover-hi: rgba(255, 255, 255, 0.12); --mines-blade: #557a4f; }
+.mines-wave { animation: mines-wave 900ms ease-in-out both; transform-box: fill-box; transform-origin: 30% 100%; }
+@keyframes mines-wave { 25% { transform: rotate(-9deg); } 60% { transform: rotate(5deg); } 85% { transform: rotate(-2deg); } }
+@media (prefers-reduced-motion: reduce) { .mines-wave { animation: none !important; } }
+
+/* Water tanks: glass with a glare, water that pours in from below */
+:root { --wt-water-hi: #9ccdee; --wt-bubble: rgba(255, 255, 255, 0.75); --wt-glare: rgba(150, 190, 215, 0.22); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme='light']) { --wt-water-hi: #3b84b5; --wt-bubble: rgba(200, 230, 250, 0.45); --wt-glare: rgba(170, 210, 235, 0.08); } }
+:root[data-theme='dark'] { --wt-water-hi: #3b84b5; --wt-bubble: rgba(200, 230, 250, 0.45); --wt-glare: rgba(170, 210, 235, 0.08); }
+.tk-fill { animation: tk-fill 380ms cubic-bezier(.3, .8, .3, 1) both; transform-box: fill-box; transform-origin: 50% 100%; }
+@keyframes tk-fill { from { transform: scaleY(0); } }
+.tk-bubble { animation: tk-bubble 1400ms ease-in both; transform-box: fill-box; transform-origin: center; }
+@keyframes tk-bubble { 0% { transform: translateY(0); opacity: 1; } 100% { transform: translateY(-220%); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .tk-fill, .tk-bubble { animation: none !important; } }
+
+/* Lights: a dusky room that warms up as lamps go on */
+:root { --lights-dusk: #e6e1d8; --lights-lit-hi: #fff5cf; --lights-lit: #fbe6a4; --lights-wall-hi: rgba(255, 255, 255, 0.14); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme='light']) { --lights-dusk: #2b2925; --lights-lit-hi: #6b5726; --lights-lit: #4a3d1f; --lights-wall-hi: rgba(255, 255, 255, 0.07); } }
+:root[data-theme='dark'] { --lights-dusk: #2b2925; --lights-lit-hi: #6b5726; --lights-lit: #4a3d1f; --lights-wall-hi: rgba(255, 255, 255, 0.07); }
+.lt-on { animation: lt-on 260ms ease-out both; }
+@keyframes lt-on { from { opacity: 0; } }
+.lt-glow { animation: lt-glow 900ms ease-in-out both; }
+@keyframes lt-glow { 40% { transform: scale(1.18); filter: brightness(1.15); } }
+@media (prefers-reduced-motion: reduce) { .lt-on, .lt-glow { animation: none !important; } }

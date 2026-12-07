@@ -4,13 +4,14 @@ import { BoardProps, cloneSt, PuzzleDef, holdMs } from '../kit';
 import { lazyPack } from '../lazyPack';
 import { allOpen, applyStep, BOOM, deductions, dig, FLAG, load, MINE, Mines, MinesData, OPEN, startState, TECHNIQUES } from './engine';
 import { useBig } from '../../app/layout';
+import { tuftPath } from '../theme';
 
 const pack = lazyPack<MinesData>('mines', () => import('../../packs/mines.json'));
 
-const Flag = ({ x, y, s, plant }: { x: number; y: number; s: number; plant?: boolean }) => (
+const Flag = ({ x, y, s, plant, wave }: { x: number; y: number; s: number; plant?: boolean; wave?: number }) => (
   // The animation lives on an inner group so it doesn't replace the placement transform.
   <g transform={`translate(${x} ${y}) scale(${s / 24})`} pointerEvents="none">
-    <g className={plant ? 'mines-flag' : undefined}>
+    <g className={plant ? 'mines-flag' : wave !== undefined ? 'mines-wave' : undefined} style={wave !== undefined ? { animationDelay: `${wave}ms` } : undefined}>
       <path d="M11 4.5v15" stroke="var(--mines-pole)" strokeWidth="1.8" strokeLinecap="round" />
       <path d="M11.5 4.6l8 3.4-8 3.6z" fill="var(--mines-flag)" strokeLinejoin="round" stroke="var(--mines-flag)" strokeWidth="1" />
       <path d="M8 19.5h6" stroke="var(--mines-pole)" strokeWidth="1.8" strokeLinecap="round" />
@@ -27,7 +28,7 @@ const Mine = ({ x, y, s, burst }: { x: number; y: number; s: number; burst?: boo
   </g>
 );
 
-function Board({ p, st, commit, marks, width, readOnly, opts }: BoardProps<Mines>) {
+function Board({ p, st, commit, marks, width, readOnly, opts, solved }: BoardProps<Mines>) {
   const { rows, cols } = p;
   const pad = 8;
   const cell = Math.min(46 * useBig(), (width - pad * 2) / cols);
@@ -115,11 +116,13 @@ function Board({ p, st, commit, marks, width, readOnly, opts }: BoardProps<Mines
           <rect x={x + 1.5} y={y + 1.5} width={cell - 3} height={cell - 3} rx={rr} fill="var(--mines-cover)" />
           <rect x={x + 1.5} y={y + 1.5} width={cell - 3} height={cell - 3} rx={rr} fill="none" stroke="var(--mines-cover-edge)" strokeWidth={1} />
           <path d={`M${x + 1.5 + rr} ${y + 2.4}H${x + cell - 1.5 - rr}`} stroke="var(--mines-cover-hi)" strokeWidth={1.4} strokeLinecap="round" />
+          {/* Turf: a few blades on some of the covered squares, so the field reads as a meadow. */}
+          {v === 0 && (r * 5 + c * 3) % 4 === 0 && <path d={tuftPath(x + cell * (0.3 + ((r + c) % 3) * 0.2), y + cell * 0.8, cell * 0.017)} fill="var(--mines-blade)" pointerEvents="none" />}
         </g>,
       );
       if (v === FLAG) {
         const fresh = was[i] !== FLAG && was.length === st.v.length && !readOnly;
-        els.push(<Flag key={`f${i}`} x={x + cell * 0.14} y={y + cell * 0.15} s={cell * 0.68} plant={fresh} />);
+        els.push(<Flag key={`f${i}`} x={x + cell * 0.14} y={y + cell * 0.15} s={cell * 0.68} plant={fresh} wave={solved ? (r + c) * 60 : undefined} />);
         // A soft ring spreads from the cell, so a flag planted under your thumb is still felt.
         if (fresh) els.push(<circle key={`r${i}`} cx={x + cell / 2} cy={y + cell / 2} r={cell * 0.5} fill="none" stroke="var(--mines-flag)" strokeWidth={2} className="mines-ring" pointerEvents="none" />);
       }
