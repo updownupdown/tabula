@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState } from 'react';
+import { createContext, useContext, useEffect, useLayoutEffect, useState } from 'react';
 
 /** Screens at least this wide put the board beside a side column. */
 export const WIDE = 900;
@@ -32,3 +32,50 @@ export function playLayout(v: { w: number; h: number }, phone: number) {
 /** Scale for a board's cell or size caps: 1 on a phone, larger on a wide screen. */
 export const BigCtx = createContext(1);
 export const useBig = () => useContext(BigCtx);
+
+/** On a phone, small boards may grow past their usual cell cap until they fill the width (or the height). */
+export const PHONE_GROW = 1.4;
+
+/**
+ * The height a board may take: from the top of the board area down to the
+ * toolbar (or the bottom of the screen when the tools sit beside it). It is
+ * worked out from the screen, not from the board, so it never chases itself.
+ */
+export function useBoardRoom(wrap: React.RefObject<HTMLElement | null>, v: { w: number; h: number }, wide: boolean) {
+  const [room, setRoom] = useState(() => v.h - 260);
+  useLayoutEffect(() => {
+    const el = wrap.current;
+    const screen = el?.parentElement;
+    if (!el || !screen) return;
+    const cs = getComputedStyle(screen);
+    const top = el.getBoundingClientRect().top + window.scrollY;
+    const padB = parseFloat(cs.paddingBottom) || 20;
+    const gap = parseFloat(cs.rowGap) || 14;
+    const tools = wide ? 0 : gap + TOOLBAR;
+    const r = Math.round(v.h - top - padB - tools);
+    if (Math.abs(r - room) > 1) setRoom(r);
+  });
+  return room;
+}
+/** The toolbar's height under a phone board. */
+export const TOOLBAR = 56;
+
+/**
+ * Shrink a board to the room it has: renders at full size, measures, and
+ * scales down (or back up) until the board and what sits with it fit.
+ */
+export function useFit(board: React.RefObject<HTMLElement | null>, want: number, off: boolean) {
+  const [fit, setFit] = useState(1);
+  useLayoutEffect(() => {
+    const el = board.current;
+    if (!el || off) return;
+    const h = el.getBoundingClientRect().height;
+    if (!h) return;
+    let f = fit;
+    if (h > want + 1) f = (fit * want) / h;
+    else if (fit < 1 && h < want - 6) f = Math.min(1, (fit * want) / h);
+    f = Math.max(0.45, f);
+    if (Math.abs(f - fit) > 0.004) setFit(f);
+  });
+  return fit;
+}

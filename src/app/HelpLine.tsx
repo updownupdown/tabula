@@ -6,6 +6,9 @@ import { Bulb, Close } from './icons';
  * the player already knows the controls, fades out the moment they show
  * that they do, and can be closed or swiped away.
  */
+/** Height kept free for the card above a phone's toolbar (card plus its gap). */
+export const HELP_ROOM = 66;
+
 export function HelpLine({ text, known }: { text: string; known: boolean }) {
   // Known when the screen opened: never show it.
   const [knownAtStart] = useState(known);

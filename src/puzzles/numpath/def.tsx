@@ -66,7 +66,7 @@ function Board({ p, st, commit, marks, width, readOnly }: BoardProps<NumPath>) {
       <g key={`n${i}`} pointerEvents="none">
         <circle cx={cx(i)} cy={cy(i)} r={cell * 0.3} fill={isCur ? 'var(--accent)' : end ? 'var(--np-end)' : given(i) ? 'var(--np-given)' : 'var(--np-dot)'} className={given(i) ? undefined : 'np-pop'} />
         <text x={cx(i)} y={cy(i) + cell * 0.02} textAnchor="middle" dominantBaseline="central" fontSize={cell * (v > 9 ? 0.33 : 0.38)} fontWeight={given(i) ? 700 : 500}
-          fill={isCur ? '#fff' : marks.wrong.has(i) ? 'var(--error)' : given(i) || end ? 'var(--np-given-ink)' : 'var(--accent-ink)'} className="num">{v}</text>
+          fill={isCur ? '#fff' : marks.wrong.has(i) ? 'var(--error)' : given(i) || end ? 'var(--np-given-ink)' : 'var(--pen)'} className="num">{v}</text>
       </g>,
     );
   }

@@ -85,7 +85,7 @@ function Board({ p, st, commit, marks, width, readOnly, opts }: BoardProps<Cross
     els.push(
       <g key={i} onPointerDown={readOnly ? undefined : () => setSel(i)} style={{ cursor: readOnly ? 'default' : 'pointer' }}>
         <rect x={x + 0.5} y={y + 0.5} width={cell - 1} height={cell - 1} rx={Math.min(6, cell * 0.14)} fill={fill} stroke={isSel ? 'var(--accent)' : 'var(--line)'} strokeWidth={isSel ? 2.4 : 1} />
-        {v ? <text x={x + cell / 2} y={y + cell / 2 + 1} textAnchor="middle" dominantBaseline="central" fontSize={cell * 0.54} fontWeight={500} fill={wrong ? 'var(--error)' : 'var(--accent-ink)'} className="num">{v}</text>
+        {v ? <text x={x + cell / 2} y={y + cell / 2 + 1} textAnchor="middle" dominantBaseline="central" fontSize={cell * 0.54} fontWeight={500} fill={wrong ? 'var(--error)' : 'var(--pen)'} className="num">{v}</text>
           : <NoteMarks x={x} y={y} size={cell} mask={st.notes?.[i] ?? 0} max={9} color="var(--muted)" />}
         {marks.hl.has(i) && <rect className="hl" x={x + 2} y={y + 2} width={cell - 4} height={cell - 4} rx={5} fill="none" stroke="var(--accent)" strokeWidth={3} />}
       </g>,

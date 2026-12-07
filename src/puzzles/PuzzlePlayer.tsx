@@ -9,7 +9,8 @@ import { Confirm, Modal } from '../app/Settings';
 import { haptic, sound } from '../app/sound';
 import { cloneSt, dec, Deduction, deferAltUp, enc, Marks, optsFor, press, PuzzleDef, sameSt, St } from './kit';
 import { cellPx, makeHover } from '../app/hover';
-import { BigCtx, playLayout, useViewport } from '../app/layout';
+import { BigCtx, PHONE_GROW, playLayout, useBoardRoom, useFit, useViewport } from '../app/layout';
+import { HELP_ROOM } from '../app/HelpLine';
 import { useShortcuts } from '../app/keys';
 import { ComputerTips } from '../app/ComputerTips';
 
@@ -219,7 +220,14 @@ function Game({ def, n }: { def: PuzzleDef<any, any>; n: number }) {
     help: () => setModal('rules'),
   });
 
-  const lay = playLayout(useViewport(), 32);
+  const vp = useViewport();
+  const lay = playLayout(vp, 32);
+  // The board takes the room between the header and the toolbar, centred in it. The controls
+  // card floats just above the toolbar, so room for it is kept on both sides from the start.
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const groupRef = useRef<HTMLDivElement>(null);
+  const [helpAtStart] = useState(() => !knows(getData(), def.id, { move: 12 }));
+  const room = useBoardRoom(wrapRef, vp, lay.wide) - (helpAtStart && !lay.wide ? 2 * HELP_ROOM : 0);
   const marks: Marks = { hl: new Set(), focus: new Set(), wrong };
   if (hint?.kind === 'mistake') hint.cells.forEach((i) => marks.hl.add(i));
   if (hint?.kind === 'step') {
@@ -237,7 +245,9 @@ function Game({ def, n }: { def: PuzzleDef<any, any>; n: number }) {
     setSmall(px !== null && px < 30);
   });
   const ZOOM = 2;
-  const avail = zoom ? lay.width * ZOOM : lay.width;
+  const fit = useFit(groupRef, room, zoom || solved);
+  const avail = zoom ? lay.width * ZOOM : lay.width * fit;
+  const big = lay.big * PHONE_GROW * fit;
   const pan = (dx: number, dy: number) => {
     const el = port.current;
     if (el) el.scrollBy({ left: dx * el.clientWidth * 0.5, top: dy * el.clientHeight * 0.5, behavior: 'smooth' });
@@ -258,14 +268,15 @@ function Game({ def, n }: { def: PuzzleDef<any, any>; n: number }) {
 
 
   return (
-    <main className={`screen play${lay.wide ? ' wide' : ''}`} style={{ gap: 14, minHeight: '100dvh', ['--accent' as string]: def.theme.accent, ['--accent-tint' as string]: def.theme.tint, ['--accent-ink' as string]: def.theme.ink }}>
+    <main className={`screen play${lay.wide ? ' wide' : ''}`} style={{ gap: 14, minHeight: '100dvh', ['--accent' as string]: def.theme.accent, ['--accent-tint' as string]: def.theme.tint, ['--accent-ink' as string]: def.theme.ink, ['--pen' as string]: def.theme.pen ?? def.theme.accent }}>
       <PlayHeader back={`#/${def.id}`} backLabel={`Back to ${def.name}`} name={def.name} title={<PuzzleTitle n={n} grade={e.grade} />}
         right={<>
           {timer && <span className="timer">{fmt(elapsed)}</span>}
           <button className="round-btn" aria-label="How to play" onClick={() => setModal('rules')}><Help /></button>
         </>} />
 
-      <div className="board-wrap" style={{ flexDirection: 'column' }}>
+      <div className="board-wrap fit" ref={wrapRef} style={{ flexDirection: 'column' }}>
+        <div ref={groupRef} className="board-group">
         {!solved && count && <div className="pz-count num">{count}</div>}
         <div ref={boardRef} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', position: 'relative' }}
           onPointerMove={(ev) => { if (ev.pointerType === 'mouse') { if (hint || solved) hover.current?.hide(); else hover.current?.move(ev); } }}
@@ -283,10 +294,11 @@ function Game({ def, n }: { def: PuzzleDef<any, any>; n: number }) {
               </BigCtx.Provider>
             </div>
           ) : (
-            <BigCtx.Provider value={lay.big}>
+            <BigCtx.Provider value={big}>
               <Board p={p} st={shown} commit={commit} preview={setPreview} marks={marks} width={avail} readOnly={!!hint || solved} solved={solved} opts={opts} />
             </BigCtx.Provider>
           )}
+        </div>
         </div>
       </div>
 
@@ -300,7 +312,7 @@ function Game({ def, n }: { def: PuzzleDef<any, any>; n: number }) {
       )}
 
       {!hint && !solved && (
-        <>
+        <div className="dock">
           <HelpLine text={def.howTo} known={knows(data, def.id, { move: 12 })} />
           {zoom && (
             <div className="zoom-pad" role="group" aria-label="Move around the board">
@@ -318,7 +330,7 @@ function Game({ def, n }: { def: PuzzleDef<any, any>; n: number }) {
             {(small || zoom) && <button className="tool" aria-pressed={zoom} onClick={() => setZoom(!zoom)}><ZoomIcon out={zoom} />{zoom ? 'Zoom out' : 'Zoom'}</button>}
             <button className="tool" onClick={() => setModal('reset')} disabled={sameSt(st, fresh)}><Reset />Reset</button>
           </div>
-        </>
+        </div>
       )}
 
       {hint && <HintPanel def={def} hint={hint} setStage={(s) => setHint({ ...hint, stage: s })} onApply={applyHint} onClose={() => setHint(null)} />}

@@ -99,7 +99,7 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<Bl
     if (!readOnly && selV && v === selV && !shape.done[i]) fill = 'var(--accent-tint)';
     if (wrong) fill = 'color-mix(in srgb, var(--error) 14%, var(--card))';
     const joined = L || Rt || T || B;
-    const ink = shape.over[i] || wrong ? 'var(--error)' : given(i) ? 'var(--ink)' : 'var(--accent-ink)';
+    const ink = shape.over[i] || wrong ? 'var(--error)' : given(i) ? 'var(--ink)' : 'var(--pen)';
     els.push(
       <g key={i}>
         <rect x={x + (L ? 0 : g)} y={y + (T ? 0 : g)} width={cell - (L ? 0 : g) - (Rt ? 0 : g)} height={cell - (T ? 0 : g) - (B ? 0 : g)}

@@ -51,3 +51,5 @@ export const Book = () => (<svg width="22" height="22" viewBox="0 0 24 24" {...s
 export const Play = () => (<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" /></svg>);
 export const Chevron = ({ open }: { open: boolean }) => (<svg width="20" height="20" viewBox="0 0 24 24" {...s} strokeWidth={2} aria-hidden="true" style={{ transition: 'transform 200ms', transform: open ? 'rotate(180deg)' : 'none' }}><path d="M6 9l6 6 6-6" /></svg>);
 export const Reset = () => (<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3" /><path d="M4.5 4.5v3.6h3.6" /></svg>);
+/** A bare "i", for About buttons. */
+export const InfoI = () => (<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M12 10.5v7.5" /><circle cx="12" cy="6.4" r="1.1" fill="currentColor" stroke="none" /></svg>);

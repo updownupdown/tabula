@@ -15,7 +15,8 @@ import { getPuzzle, PACK, solutionBoard, toPuzzle } from './pack';
 import { TentsRules } from './Rules';
 import { deferAltUp, holdMs, press } from '../../puzzles/kit';
 import { makeHover } from '../hover';
-import { playLayout, useViewport } from '../layout';
+import { playLayout, useBoardRoom, useViewport } from '../layout';
+import { HELP_ROOM } from '../HelpLine';
 import { useShortcuts } from '../keys';
 import { ComputerTips } from '../ComputerTips';
 
@@ -330,8 +331,12 @@ function Game({ n }: { n: number }) {
   const lay = playLayout(vp, 32);
   // Screen gutters (2 × 16, same as the header), board padding (6 + 8), clue column (24).
   const avail = lay.width - 14 - 24;
-  // Leave room above and below for the header, toolbar and hint panel (beside the board when wide).
-  const tall = Math.floor((vp.h - (lay.wide ? 250 : 330)) / (p.rows + 0.7));
+  // The board fills the room between the header and the toolbar (less the count line, the clue
+  // row and the board's padding), keeping clear of the controls card while it may show.
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const [helpAtStart] = useState(() => !knows(getData(), 'tents', { tap: 4, grass: 2 }));
+  const room = useBoardRoom(wrapRef, vp, lay.wide) - (helpAtStart && !lay.wide ? 2 * HELP_ROOM : 0);
+  const tall = Math.floor((room - 30 - 28 - 10) / p.rows);
   const cell = Math.max(22, Math.min(60 * lay.big, Math.floor(avail / p.cols), tall));
   const clueSize = cell >= 34 ? 15 : 13;
   const boardRef = useRef<HTMLDivElement>(null);
@@ -383,7 +388,7 @@ function Game({ n }: { n: number }) {
           <button className="round-btn" aria-label="How to play" onClick={() => setRules(true)}><Help /></button>
         </>} />
 
-      <div className="board-wrap" style={{ flexDirection: 'column' }} onPointerDown={onDown} onPointerMove={onMove} onPointerUpCapture={(e) => deferAltUp(e)} onPointerUp={() => { onUp(); press.alt = false; }} onPointerCancel={() => { onUp(); press.alt = false; }} onContextMenu={(e) => e.preventDefault()}>
+      <div className="board-wrap fit" ref={wrapRef} style={{ flexDirection: 'column' }} onPointerDown={onDown} onPointerMove={onMove} onPointerUpCapture={(e) => deferAltUp(e)} onPointerUp={() => { onUp(); press.alt = false; }} onPointerCancel={() => { onUp(); press.alt = false; }} onContextMenu={(e) => e.preventDefault()}>
         {!solved && <div className="pz-count num">{shown.filter((x) => x === TENT).length} of {shown.filter((x) => x === TREE).length} tents</div>}
         <div ref={boardRef} className="board" style={{ padding: '2px 8px 8px 2px', position: 'relative' }}
           onPointerMove={(ev) => { if (ev.pointerType === 'mouse') { if (hint || solved) hover.current?.hide(); else hover.current?.move(ev); } }}
@@ -441,7 +446,7 @@ function Game({ n }: { n: number }) {
       )}
 
       {!hint && !solved && (
-        <>
+        <div className="dock">
           <HelpLine text="Tap to cycle. Hold or drag for grass." known={knows(data, 'tents', { tap: 4, grass: 2 })} />
           <div className="toolbar">
             <button className="tool" onClick={undo} disabled={!past.length}><Undo />Undo</button>
@@ -450,7 +455,7 @@ function Game({ n }: { n: number }) {
             <button className="tool" onClick={check}><Check />Check</button>
             <button className="tool" onClick={() => setConfirmReset(true)} disabled={board.every((v, i) => v === emptyB[i])}><Reset />Reset</button>
           </div>
-        </>
+        </div>
       )}
 
       {hint && <HintPanel hint={hint} setStage={(s) => setHint({ ...hint, stage: s })} onApply={applyHint} onClose={() => setHint(null)} />}

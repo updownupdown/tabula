@@ -81,7 +81,7 @@ function Board({ p, st, commit, marks, width, readOnly, opts }: BoardProps<KS>) 
         <rect x={x} y={y} width={cell} height={cell} fill={fill} />
         {v ? (
           <text x={x + cell / 2} y={y + cell / 2 + cell * 0.06} textAnchor="middle" dominantBaseline="central" fontSize={cell * 0.5}
-            fontWeight={given(i) ? 650 : 450} fill={wrong ? 'var(--error)' : given(i) ? 'var(--ink)' : 'var(--accent-ink)'} className="num">{v}</text>
+            fontWeight={given(i) ? 650 : 450} fill={wrong ? 'var(--error)' : given(i) ? 'var(--ink)' : 'var(--pen)'} className="num">{v}</text>
         ) : (
           <NoteMarks x={x + cell * 0.04} y={y + cell * 0.1} size={cell * 0.9} mask={st.notes?.[i] ?? 0} max={N} color="var(--muted)" />
         )}

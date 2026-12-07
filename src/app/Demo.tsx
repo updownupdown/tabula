@@ -15,8 +15,8 @@ function useFrames(n: number, step: number, hold: number) {
   return k;
 }
 
-const Frame = ({ children, caption, theme }: { children: React.ReactNode; caption: string; theme: { accent: string; tint: string; ink: string } }) => (
-  <figure className="demo" style={{ ['--accent' as string]: theme.accent, ['--accent-tint' as string]: theme.tint, ['--accent-ink' as string]: theme.ink }}>
+const Frame = ({ children, caption, theme }: { children: React.ReactNode; caption: string; theme: { accent: string; tint: string; ink: string; pen?: string } }) => (
+  <figure className="demo" style={{ ['--accent' as string]: theme.accent, ['--accent-tint' as string]: theme.tint, ['--accent-ink' as string]: theme.ink, ['--pen' as string]: theme.pen ?? theme.accent }}>
     <div className="demo-stage">{children}</div>
     <figcaption>{caption}</figcaption>
   </figure>

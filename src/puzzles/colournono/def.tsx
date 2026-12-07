@@ -169,7 +169,7 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<Co
         </svg>
       </div>
       {!readOnly && (
-        <div className="seg" role="group" aria-label="What a tap does" style={{ width: Math.min(width, 64 * modes.length + 24), marginTop: 26 }}>
+        <div className="seg mode-seg" role="group" aria-label="What a tap does" style={{ width: W, marginTop: 22 }}>
           {modes.map((m) => (
             <button key={m} aria-pressed={mode === m} onClick={() => setMode(m)} aria-label={m === X ? 'Cross' : `Colour ${m}`}
               style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6 }}>
