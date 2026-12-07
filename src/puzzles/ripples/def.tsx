@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { NoteMarks, NumPad, eraseCell, useDigitKeys, writeDigit } from '../digits';
 import { BoardProps, cloneSt, PuzzleDef, St } from '../kit';
 import { lazyPack } from '../lazyPack';
@@ -30,7 +30,16 @@ function paint(p: Ripples): number[] {
   return out;
 }
 
-function Board({ p, st, commit, marks, width, readOnly, opts }: BoardProps<Ripples>) {
+function Board({ p, st, commit, marks, width, readOnly, opts, solved }: BoardProps<Ripples>) {
+  // A digit just written sends out rings as far as it reaches, the rule made visible.
+  const prevV = useRef<Uint8Array | null>(null);
+  const rings = useRef<{ i: number; v: number; id: number }[]>([]);
+  const ringId = useRef(0);
+  if (prevV.current !== st.v) {
+    const was = prevV.current;
+    if (was) { rings.current = []; st.v.forEach((v, i) => { if (v && v !== was[i]) rings.current.push({ i, v, id: ++ringId.current }); }); }
+    prevV.current = st.v;
+  }
   const R = p.rows, C = p.cols;
   const [sel, setSel] = useState<number | null>(null);
   const [notes, setNotes] = useState(false);
@@ -111,7 +120,16 @@ function Board({ p, st, commit, marks, width, readOnly, opts }: BoardProps<Rippl
   return (
     <>
       <div className="pz-board" style={{ width: W, padding: 0 }}>
-        <svg className="pz-svg" data-grid={`${pad},${pad},${cell},${C},${R}`} width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="group" aria-label={`${R} by ${C} ripples puzzle`}>{els}</svg>
+        <svg className="pz-svg" data-grid={`${pad},${pad},${cell},${C},${R}`} width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="group" aria-label={`${R} by ${C} ripples puzzle`}>
+          {els}
+          <g pointerEvents="none">
+            {(solved ? Array.from(st.v, (v, i) => ({ i, v, id: -1 - i })).filter((r) => r.v) : rings.current.slice(0, 3)).map(({ i, v, id }) =>
+              (solved ? [0] : [0, 1]).map((k) => (
+                <circle key={`${id}-${k}`} className="rp-ring" cx={pad + (i % C + 0.5) * cell} cy={pad + (Math.floor(i / C) + 0.5) * cell} r={solved ? cell * 0.48 : (v + 0.5) * cell * (k ? 0.6 : 1)}
+                  fill="none" stroke="var(--rp-ring)" strokeWidth={Math.max(1.5, cell * 0.05)} style={{ animationDelay: `${(solved ? ((i % C) + Math.floor(i / C)) * 60 : 0) + k * 140}ms` }} />
+              )))}
+          </g>
+        </svg>
       </div>
       {!readOnly && (
         <NumPad digits={Array.from({ length: maxSize }, (_, k) => k + 1)} onDigit={write} onErase={erase} notes={notes}

@@ -90,18 +90,19 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<Lo
   // Inside the finished loop, cells fill with a soft wash: the shape you drew.
   const done = isSolved(p, st.v);
   const fill: React.ReactNode[] = [];
+  const pasture: number[] = [];
   if (done) {
     for (let c = 0; c < C; c++) {
       let inside = false;
       for (let r = 0; r < R; r++) {
         if (st.v[p.cellEdges[r * C + c][0]] === 1) inside = !inside;
-        if (inside) fill.push(<rect key={`in${r}-${c}`} x={pad + c * cell - 0.5} y={pad + r * cell - 0.5} width={cell + 1} height={cell + 1} fill="var(--loop)" />);
+        if (inside) { fill.push(<rect key={`in${r}-${c}`} x={pad + c * cell - 0.5} y={pad + r * cell - 0.5} width={cell + 1} height={cell + 1} fill="var(--loop-pasture)" />); if (p.clues[r * C + c] < 0) pasture.push(r * C + c); }
       }
     }
   }
-  if (fill.length) els.unshift(<g key="fill" className="loop-fill">{fill}</g>);
+  if (fill.length) els.unshift(<g key="fill" className="loop-pasture">{fill}</g>);
   const lw = Math.max(3.5, cell * 0.13);
-  const lines: React.ReactNode[] = [], shadows: React.ReactNode[] = [];
+  const lines: React.ReactNode[] = [], shadows: React.ReactNode[] = [], rails: React.ReactNode[] = [];
   const lit = new Set<number>();
   for (let e = 0; e < p.nE; e++) {
     const [a, b] = p.edgeVerts[e];
@@ -112,12 +113,30 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<Lo
       lit.add(a); lit.add(b);
       shadows.push(<line key={`s${e}`} x1={x1} y1={y1 + 1.5} x2={x2} y2={y2 + 1.5} stroke="var(--loop-shadow)" strokeWidth={lw} strokeLinecap="round" />);
       lines.push(<line key={e} className="loop-seg" pathLength={1} x1={x1} y1={y1} x2={x2} y2={y2} stroke={wrong ? 'var(--error)' : 'var(--loop-line)'} strokeWidth={lw} strokeLinecap="round" />);
+      // The top rail of the fence catches the light.
+      if (!wrong) rails.push(<line key={`r${e}`} x1={x1} y1={y1 - lw * 0.18} x2={x2} y2={y2 - lw * 0.18} stroke="var(--loop-rail)" strokeWidth={lw * 0.22} strokeLinecap="round" />);
     } else if (st.v[e] === 2) {
       const mx = (x1 + x2) / 2, my = (y1 + y2) / 2, s = Math.max(2.5, cell * 0.07);
       els.push(<path key={e} d={`M${mx - s} ${my - s}L${mx + s} ${my + s}M${mx + s} ${my - s}L${mx - s} ${my + s}`} stroke={wrong ? 'var(--error)' : 'var(--faint)'} strokeWidth={1.6} strokeLinecap="round" />);
     }
   }
-  els.push(<g key="sh">{shadows}</g>, <g key="ln">{lines}</g>);
+  els.push(<g key="sh">{shadows}</g>, <g key="ln">{lines}</g>, <g key="rl">{rails}</g>);
+  // Fence posts wherever the line turns or passes a corner.
+  lit.forEach((v) => els.push(<rect key={`p${v}`} x={vx(v) - lw * 0.55} y={vy(v) - lw * 0.75} width={lw * 1.1} height={lw * 1.4} rx={lw * 0.25} fill="var(--loop-post)" pointerEvents="none" />));
+  // A few sheep wander into the finished pasture.
+  if (done) pasture.filter((_, k) => k % Math.max(1, Math.floor(pasture.length / 3)) === 0).slice(0, 3).forEach((i, k) => {
+    const x = pad + (i % C + 0.5) * cell, y = pad + (Math.floor(i / C) + 0.55) * cell, u = cell * 0.13;
+    els.push(
+      <g key={`sheep${i}`} className="th-piece th-pop" style={{ animationDelay: `${500 + k * 180}ms` }} pointerEvents="none">
+        <ellipse cx={x} cy={y + u * 1.25} rx={u * 1.5} ry={u * 0.35} fill="var(--loop-shadow)" />
+        <rect x={x - u * 0.9} y={y + u * 0.3} width={u * 0.3} height={u * 0.9} rx={u * 0.12} fill="var(--loop-sheep-face)" />
+        <rect x={x + u * 0.5} y={y + u * 0.3} width={u * 0.3} height={u * 0.9} rx={u * 0.12} fill="var(--loop-sheep-face)" />
+        {[[-0.7, -0.1], [0, -0.45], [0.7, -0.1], [-0.35, 0.3], [0.35, 0.3]].map(([a, b], j) => <circle key={j} cx={x + a * u} cy={y + b * u} r={u * 0.62} fill="var(--loop-wool)" stroke="var(--loop-wool-edge)" strokeWidth={Math.max(0.6, u * 0.08)} />)}
+        <circle cx={x} cy={y} r={u * 0.62} fill="var(--loop-wool)" />
+        <ellipse cx={x + u * 1.25} cy={y - u * 0.15} rx={u * 0.45} ry={u * 0.55} fill="var(--loop-sheep-face)" />
+      </g>,
+    );
+  });
   for (let v = 0; v < (R + 1) * (C + 1); v++) {
     if (lit.has(v)) continue;
     els.push(<circle key={`v${v}`} cx={vx(v)} cy={vy(v)} r={Math.max(2, cell * 0.05)} fill="var(--loop-dot)" />);

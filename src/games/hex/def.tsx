@@ -50,6 +50,8 @@ function Board({ s, moves: legal, onMove, last, width }: GameBoardProps<HexState
   return (
     <div style={{ width: W, borderRadius: 22, background: 'var(--hex-bed)', boxShadow: 'var(--lift), inset 0 0 0 1px rgba(0,0,0,.06)' }}>
       <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} onPointerUp={tap} role="group" aria-label="Hex board" style={{ touchAction: 'manipulation' }}>
+        {/* The walnut board: a rhombus under the cells, rounded by a thick stroke of the same colour. */}
+        {(() => { const q = [at(0), at(N - 1), at(N * N - 1), at((N - 1) * N)]; const d = `M${q[0][0]} ${q[0][1]}L${q[1][0]} ${q[1][1]}L${q[2][0]} ${q[2][1]}L${q[3][0]} ${q[3][1]}Z`; return <path d={d} fill="var(--hex-board)" stroke="var(--hex-board)" strokeWidth={R * 2.3} strokeLinejoin="round" />; })()}
         <path d={edge(top, 0, -R * 1.25)} stroke={COL[0]} strokeWidth={5} strokeLinecap="round" fill="none" />
         <path d={edge(bottom, 0, R * 1.25)} stroke={COL[0]} strokeWidth={5} strokeLinecap="round" fill="none" />
         <path d={edge(left, -w * 0.62, R * 0.1)} stroke={COL[1]} strokeWidth={5} strokeLinecap="round" fill="none" />
