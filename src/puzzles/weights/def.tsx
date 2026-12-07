@@ -2,6 +2,7 @@ import { useRef } from 'react';
 import { BoardProps, cloneSt, PuzzleDef, St, cyc3 } from '../kit';
 import { holdMark } from '../marks';
 import { lazyPack } from '../lazyPack';
+import { HowTo, Scene, std, SHADE_CONTROLS } from '../../app/HowTo';
 import { deductions, EMPTY, lines, lineSum, load, SHADED, TECHNIQUES, Weights, WeightsData } from './engine';
 import { useBig } from '../../app/layout';
 
@@ -92,17 +93,15 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<We
 }
 
 function Rules() {
+  const { draw, fill } = std({ shade: 'var(--wg-shade)' });
   return (
-    <div className="rules">
-      <ul>
-        <li><span className="ic num" style={{ fontWeight: 600, color: 'var(--muted)' }}>1 2 3</span>Small numbers along the top and left give each cell its worth: its column number counts towards its row, and its row number counts towards its column.</li>
-        <li><span className="ic"><svg width="30" height="22" viewBox="0 0 30 22" aria-hidden="true"><rect x="2" y="3" width="12" height="12" rx="3" fill="var(--wg-shade)" /><rect x="16" y="3" width="12" height="12" rx="3" fill="var(--wg-tile)" /></svg></span>Shade cells so that each row and each column adds up to the bold number at its end.</li>
-      </ul>
-      <h3>Good to know</h3>
-      <p>A total turns red if its line already adds up to more, and fades once its line is finished. Every puzzle has one answer, reached by logic alone.</p>
-      <h3>Controls</h3>
-      <p>Tap a cell to shade it, again to dot it as empty, once more to clear it. Drag to paint several cells the same way.</p>
-    </div>
+    <HowTo
+      rules={[
+        { show: <Scene draw={draw} fill={fill} cell={36} top={[1, 2, 3, 4]} right={[5]} clue={(side, _k, f) => (side === 'r' && f === 2 ? 'var(--done)' : side === 't' ? 'var(--muted)' : undefined)} frames={['....', '#...', '#..#']} />, text: 'Each cell is worth the small number above it. Shade cells so the row adds up to the bold number: 1 + 4 = 5.' },
+        { show: <Scene draw={draw} fill={fill} cell={36} left={[1, 2, 3]} bottom={[4]} clue={(side, _k, f) => (side === 'b' && f === 2 ? 'var(--done)' : side === 'l' ? 'var(--muted)' : undefined)} frames={['./././', '#/./.', '#/./#']} />, text: 'Columns work the same way, with each cell worth the small number beside its row: 1 + 3 = 4.' },
+      ]}
+      controls={SHADE_CONTROLS('shade', 'a dot')}
+    />
   );
 }
 

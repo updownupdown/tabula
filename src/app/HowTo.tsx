@@ -209,7 +209,7 @@ export const DIGIT_CONTROLS: Control[] = [
   ['notes', 'Notes: pencil in what a cell could be.'],
 ];
 export const SHADE_CONTROLS = (a: string, b: string): Control[] => [
-  ['tap', `${a}, then ${b}, then clear`],
+  ['tap', `${a[0].toUpperCase()}${a.slice(1)}, then ${b}, then clear`],
   ['hold', `${b[0].toUpperCase()}${b.slice(1)} straight away`],
   ['drag', 'Paint the same along the way'],
 ];
@@ -243,3 +243,11 @@ export const along = (pts: [number, number][], s: number, close = false) =>
 /** A small label in a cell's top-left corner (cage totals and the like). */
 export const Corner = ({ r, c, s, t, color = 'var(--ink)' }: { r: number; c: number; s: number; t: string | number; color?: string }) =>
   <text x={c * s + s * 0.17} y={r * s + s * 0.25} fontSize={s * 0.24} fontWeight={650} fill={color} dominantBaseline="central" className="num">{t}</text>;
+
+/** For puzzles with a mark switch under the board. */
+export const PAINT_CONTROLS: Control[] = [
+  ['switch', 'Pick the mark under the board'],
+  ['tap', 'Put that mark. Tap again to clear.'],
+  ['hold', 'The other mark'],
+  ['drag', 'Paint along the way'],
+];

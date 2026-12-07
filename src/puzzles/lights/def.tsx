@@ -2,6 +2,7 @@ import { useRef } from 'react';
 import { BoardProps, PuzzleDef } from '../kit';
 import { useMarkGesture } from '../marks';
 import { lazyPack } from '../lazyPack';
+import { HowTo, Scene, Pair, std } from '../../app/HowTo';
 import { deductions, DOT, LAMP, Lights, LightsData, litMap, load, TECHNIQUES, WHITE } from './engine';
 import { useBig } from '../../app/layout';
 
@@ -95,17 +96,24 @@ function Board({ p, st, commit, preview, marks, width, readOnly, solved }: Board
 }
 
 function Rules() {
+  // "W" a wall, "0"–"4" a numbered wall, "L" a lamp, "l" a lit cell.
+  const lamp = (ch: string, s: number) => {
+    if (ch === 'L') return <g><circle cx={s / 2} cy={s * 0.46} r={s * 0.22} fill="#f2c14e" stroke="#b8860b" strokeWidth={1.2} /><rect x={s * 0.4} y={s * 0.66} width={s * 0.2} height={s * 0.1} rx={1.5} fill="#8a6a2a" /></g>;
+    if (ch >= '0' && ch <= '4') return <text x={s / 2} y={s / 2 + 1} textAnchor="middle" dominantBaseline="central" fontSize={s * 0.48} fontWeight={650} fill="var(--lights-num)" className="num">{ch}</text>;
+    if (ch === 'W' || ch === 'l') return null;
+    return undefined;
+  };
+  const { draw, fill } = std({ extra: lamp, fillExtra: (ch) => (ch === 'W' || (ch >= '0' && ch <= '4') ? 'var(--lights-wall)' : ch === 'l' || ch === 'L' ? 'var(--lights-lit)' : undefined) });
+  const sc = (g: string, m?: string) => <Scene draw={draw} fill={fill} cell={28} frames={[{ g, m }]} />;
   return (
-    <div className="rules">
-      <ul>
-        <li><span className="ic"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect x="1" y="9" width="28" height="12" rx="3" fill="var(--lights-lit)" /><Lamp x={8} y={15} s={18} /></svg></span>Place lamps in the white cells. A lamp lights its row and column until a wall gets in the way. Light every white cell.</li>
-        <li><span className="ic"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><Lamp x={7} y={15} s={14} /><Lamp x={23} y={15} s={14} /><path d="M12 15H18" stroke="var(--error)" strokeWidth="2" strokeLinecap="round" /></svg></span>No lamp may shine on another lamp.</li>
-        <li><span className="ic"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><rect x="2" y="2" width="22" height="22" rx="4" fill="var(--lights-wall)" /><text x="13" y="14" textAnchor="middle" dominantBaseline="central" fontSize="13" fontWeight="600" fill="var(--lights-num)">2</text></svg></span>A number on a wall says how many lamps sit right next to it (above, below, left and right). Every puzzle has one answer.</li>
-      </ul>
-      <h3>Controls</h3>
-      <p>Tap a cell for a lamp, again for a dot that means “no lamp here”, and once more to clear it. Drag across cells to dot several at once, or start on a dot to rub them out.</p>
-      <p>A number fades when it has all its lamps, and turns red if it has too many.</p>
-    </div>
+    <HowTo
+      rules={[
+        { show: <Scene draw={draw} fill={fill} cell={34} frames={['..W./..../....', '.lW./lLll/.l..']} />, text: 'Place lamps in the white cells. A lamp lights its row and column until a wall gets in the way. Light every white cell.' },
+        { show: <Pair good={sc('Ll./.lL')} bad={sc('LlL/...', 'r.r/...')} />, text: 'No lamp may shine on another lamp.' },
+        { show: <Scene draw={draw} fill={fill} cell={34} frames={['.../.2./...', '.L./.2./...', '.L./L2./...']} />, text: 'A number on a wall says how many lamps sit right next to it: above, below, left and right.' },
+      ]}
+      controls={[['tap', 'Lamp, then dot (no lamp), then clear'], ['hold', 'Dot straight away'], ['drag', 'Dot several. Start on a dot to clear.']]}
+    />
   );
 }
 

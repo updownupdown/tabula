@@ -1,6 +1,7 @@
 import { useId, useRef, useState } from 'react';
 import { BoardProps, cloneSt, PuzzleDef, St, holdMs, press } from '../kit';
 import { lazyPack } from '../lazyPack';
+import { HowTo, Scene, Pair, std } from '../../app/HowTo';
 import { haptic } from '../../app/sound';
 import { clueOf, cluesOf, deductions, lineIdx, Nonogram, NonogramData, TECHNIQUES } from './engine';
 import { useBig } from '../../app/layout';
@@ -187,17 +188,17 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<No
 }
 
 function Rules() {
+  const { draw, fill } = std({ shade: 'var(--nonograms)' });
+  const sc = (g: string, m?: string) => <Scene draw={draw} fill={fill} cell={26} left={['2 1']} frames={[{ g, m }]} />;
   return (
-    <div className="rules">
-      <ul>
-        <li><span className="ic num" style={{ fontWeight: 600, color: 'var(--nonograms-ink)', fontSize: 14 }}>3 1</span>Each number is a run of shaded cells in that row or column, in order from left to right or top to bottom.</li>
-        <li><span className="ic"><svg width="30" height="12" viewBox="0 0 30 12" aria-hidden="true"><rect x="0" y="0" width="12" height="12" rx="2" fill="var(--nonograms-ink)" /><rect x="18" y="0" width="12" height="12" rx="2" fill="var(--nonograms-ink)" /></svg></span>Runs are separated by at least one empty cell.</li>
-        <li><span className="ic"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M5 5l12 12M17 5L5 17" stroke="var(--muted)" strokeWidth="2.2" strokeLinecap="round" /></svg></span>Cross out cells you know are empty. Every puzzle has one answer, and it is a picture.</li>
-      </ul>
-      <h3>Controls</h3>
-      <p>Choose Shade or Cross below the board, then tap a cell. Tap it again to clear it. Drag along a row or column to paint several cells at once; start a drag on a painted cell to erase.</p>
-      <p>A clue fades when its line matches it, and turns red if the line has too many shaded cells.</p>
-    </div>
+    <HowTo
+      rules={[
+        { show: <Scene draw={draw} fill={fill} cell={34} left={['2 1']} frames={['......', '##....', '##..#.']} />, text: 'Each number is a run of shaded cells in that row or column, in order from left to right or top to bottom.' },
+        { show: <Pair good={sc('.##.#.')} bad={sc('.###..', '.rrr..')} />, text: 'Runs are separated by at least one empty cell.' },
+        { show: <Scene draw={draw} fill={fill} cell={34} left={['2 1']} step={800} frames={['##..#.', '##x.#.', '##xx#.', '##xx#x']} />, text: 'Cross out cells you know are empty. Every picture has one answer.' },
+      ]}
+      controls={[['switch', 'Pick Shade or Cross under the board'], ['tap', 'Put that mark. Tap again to clear.'], ['hold', 'The other mark'], ['drag', 'Paint along a row or column']]}
+    />
   );
 }
 

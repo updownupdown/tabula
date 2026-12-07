@@ -2,6 +2,7 @@ import { useRef } from 'react';
 import { haptic } from '../../app/sound';
 import { BoardProps, cloneSt, PuzzleDef, holdMs } from '../kit';
 import { lazyPack } from '../lazyPack';
+import { HowTo, Scene, Pair, std } from '../../app/HowTo';
 import { deductions, load, SHADED, Sight, SightData, TECHNIQUES, WHITE } from './engine';
 import { useBig } from '../../app/layout';
 
@@ -83,30 +84,18 @@ function Board({ p, st, commit, marks, width, readOnly }: BoardProps<Sight>) {
   );
 }
 
-const Strip = () => {
-  const cells = ['', '', 'n', '', 's', ''];
-  return (
-    <svg width="84" height="20" viewBox="0 0 84 20" aria-hidden="true">
-      {cells.map((k, j) => <rect key={j} x={1 + j * 14} y={2} width={12} height={16} rx={3} fill={k === 's' ? 'var(--sg-shade)' : k === 'n' ? 'var(--sg-clue)' : 'var(--card)'} stroke="var(--line)" strokeWidth={0.8} />)}
-      <text x={1 + 2 * 14 + 6} y={10.5} textAnchor="middle" dominantBaseline="central" fontSize="9" fontWeight="700" fill="var(--sight-ink)">4</text>
-      <path d="M4 10h20M40 10h10" stroke="var(--accent)" strokeWidth="1.2" strokeDasharray="2 2" />
-    </svg>
-  );
-};
-
 function Rules() {
+  const { draw, fill } = std({ shade: 'var(--sg-shade)' });
+  const sc = (g: string, m?: string) => <Scene draw={draw} fill={fill} cell={30} frames={[{ g, m }]} />;
   return (
-    <div className="rules">
-      <ul>
-        <li><span className="ic"><Strip /></span>Shade some cells. Each number counts the white cells it can see in straight lines up, down, left and right, itself included. A shaded cell or the edge blocks the view.</li>
-        <li><span className="ic num" style={{ fontWeight: 700, color: 'var(--sight-ink)' }}>□</span>Numbered cells are never shaded, and shaded cells never touch side by side (corners are fine).</li>
-        <li><span className="ic num" style={{ fontWeight: 700, color: 'var(--sight-ink)' }}>∞</span>All the white cells stay joined in one piece. Every puzzle has one answer, reached by logic alone.</li>
-      </ul>
-      <h3>Good to know</h3>
-      <p>A number turns red if it already sees more cells than it should.</p>
-      <h3>Controls</h3>
-      <p>Tap a cell to shade it, again to dot it as white, and once more to clear it. Press and hold to dot it straight away.</p>
-    </div>
+    <HowTo
+      rules={[
+        { show: <Scene draw={draw} fill={fill} cell={38} step={1000} frames={[{ g: '.#./.4./...', m: '.../.a./...' }, { g: '.#./.4./...', m: '.../gag/.g.' }]} />, text: 'A number counts the white cells it sees up, down, left and right, itself included. Shaded cells and the edge block the view.' },
+        { show: <Pair good={sc('#.#/.#.')} bad={sc('##./...', 'rr./...')} />, text: 'Shaded cells never touch side by side, and numbered cells are never shaded.' },
+        { show: <Pair good={sc('#../..#')} bad={sc('.#./#..', 'r../...')} />, text: 'All the white cells stay joined in one piece.' },
+      ]}
+      controls={[['tap', 'Shade, then dot (white), then clear'], ['hold', 'Dot straight away']]}
+    />
   );
 }
 

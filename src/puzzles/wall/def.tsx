@@ -2,6 +2,7 @@ import { useRef, type ReactElement } from 'react';
 import { BoardProps, PuzzleDef } from '../kit';
 import { PaintToggle, usePaintMode } from '../paintMode';
 import { lazyPack } from '../lazyPack';
+import { HowTo, Scene, Pair, std, PAINT_CONTROLS } from '../../app/HowTo';
 import { deductions, EMPTY, load, runs, SHADED, TECHNIQUES, Wall, WallData } from './engine';
 import { useBig } from '../../app/layout';
 
@@ -88,29 +89,17 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<Wa
   );
 }
 
-/** A 3×3 block around a clue, for the rules. */
-function Ring({ cells, nums }: { cells: string; nums: number[] }) {
-  return (
-    <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true">
-      {[...cells].map((ch, k) => <rect key={k} x={(k % 3) * 9 + 0.5} y={Math.floor(k / 3) * 9 + 0.5} width="8" height="8" rx="2" fill={k === 4 ? 'var(--wl-clue)' : ch === '#' ? 'var(--wl-brick)' : 'var(--wl-tile)'} />)}
-      <text x="14" y="14.5" textAnchor="middle" dominantBaseline="central" fontSize={nums.length > 1 ? 5 : 7.5} fontWeight="700" fill="var(--wall-ink)">{nums.join(' ')}</text>
-    </svg>
-  );
-}
-
 function Rules() {
+  const { draw, fill } = std({ shade: 'var(--wl-brick)', fillExtra: (ch) => (ch >= '0' && ch <= '9' ? 'var(--wl-clue)' : undefined) });
   return (
-    <div className="rules">
-      <ul>
-        <li><span className="ic"><Ring cells="##..#..##" nums={[3, 1]} /></span>A clue's numbers are the lengths of the unbroken runs of shaded cells in the eight cells around it, in any order. Different runs are separated by at least one unshaded cell.</li>
-        <li><span className="ic"><Ring cells="###...###" nums={[3, 3]} /></span>All shaded cells join into one wall, side by side. Clue cells are never shaded.</li>
-        <li><span className="ic"><Ring cells="##.##...." nums={[4]} /></span>No 2×2 block is fully shaded.</li>
-      </ul>
-      <h3>Good to know</h3>
-      <p>A 0 means nothing around the clue is shaded. A clue fades once the cells around it are decided and match. Every puzzle has one answer, reached by logic alone.</p>
-      <h3>Controls</h3>
-      <p>Pick Shade or Empty under the board, then tap a cell to set that mark, or tap again to clear it. Drag to paint several cells. Hold a cell (or right-click) to put down the other mark.</p>
-    </div>
+    <HowTo
+      rules={[
+        { show: <Scene draw={draw} fill={fill} cell={38} frames={[{ g: '.../.3./...', m: 'aaa/a.a/aaa' }, '#../.3./...', '##./.3./...', '###/.3./...']} />, text: 'A clue gives the lengths of the runs of shaded cells in the eight cells around it. Here one run of 3.' },
+        { show: <Pair good={<Scene draw={draw} fill={fill} cell={30} frames={['###/#2./#..']} />} bad={<Scene draw={draw} fill={fill} cell={30} frames={[{ g: '##./##./...', m: 'rr./rr./...' }]} />} />, text: 'All shaded cells join into one wall, and no 2×2 block is fully shaded. Clue cells are never shaded.' },
+      ]}
+      controls={PAINT_CONTROLS}
+      notes={['A 0 means nothing around the clue is shaded. Runs are separated by at least one unshaded cell.']}
+    />
   );
 }
 

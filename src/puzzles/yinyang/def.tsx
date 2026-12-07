@@ -2,6 +2,7 @@ import { useRef, type ReactElement } from 'react';
 import { BoardProps, cloneSt, PuzzleDef, St, cyc3 } from '../kit';
 import { holdMark } from '../marks';
 import { lazyPack } from '../lazyPack';
+import { HowTo, Scene, Pair, std } from '../../app/HowTo';
 import { BLACK, deductions, load, TECHNIQUES, WHITE, YinYang, YinYangData } from './engine';
 import { useBig } from '../../app/layout';
 
@@ -78,25 +79,19 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<Yi
   );
 }
 
-const sq = (cols: number[]) => (
-  <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true">
-    {cols.map((c, k) => <Stone key={k} cx={7 + (k % 2) * 12} cy={7 + Math.floor(k / 2) * 12} r={5} colour={c} />)}
-  </svg>
-);
-
 function Rules() {
+  const stone = (ch: string, s: number) => (ch === 'B' || ch === 'W' ? <circle cx={s / 2} cy={s / 2} r={s * 0.36} fill={ch === 'B' ? 'var(--yy-black)' : 'var(--yy-white)'} stroke="var(--yy-rim)" strokeWidth={1.2} /> : undefined);
+  const { draw } = std({ extra: stone });
+  const sc = (g: string, m?: string) => <Scene draw={draw} cell={30} frames={[{ g, m }]} />;
   return (
-    <div className="rules">
-      <ul>
-        <li><span className="ic">{sq([BLACK, WHITE, BLACK, BLACK])}</span>Fill every cell with a black or a white stone.</li>
-        <li><span className="ic"><svg width="30" height="20" viewBox="0 0 30 20" aria-hidden="true"><Stone cx={5} cy={10} r={4} colour={BLACK} /><Stone cx={15} cy={10} r={4} colour={BLACK} /><Stone cx={25} cy={10} r={4} colour={BLACK} /></svg></span>All the black stones form one group joined side by side, and so do all the white ones.</li>
-        <li><span className="ic">{sq([WHITE, WHITE, WHITE, WHITE])}</span>No 2×2 square is all one colour.</li>
-      </ul>
-      <h3>Good to know</h3>
-      <p>Stones on darker squares are given. Every puzzle has one answer, reached by logic alone.</p>
-      <h3>Controls</h3>
-      <p>Tap a cell for black, again for white, once more to clear. Drag to paint several cells the same way.</p>
-    </div>
+    <HowTo
+      rules={[
+        { show: <Scene draw={draw} cell={34} frames={['B.W/.../B.W', 'BBW/.../B.W', 'BBW/B.W/B.W', 'BBW/BWW/BBW']} />, text: 'Fill every cell with a black or a white stone. All the black stones join up side by side, and so do all the white ones.' },
+        { show: <Pair good={sc('BW/WW')} bad={sc('WW/WW', 'rr/rr')} />, text: 'No 2×2 square is all one colour.' },
+      ]}
+      controls={[['tap', 'Black, then white, then clear'], ['hold', 'White straight away'], ['drag', 'Paint the same along the way']]}
+      notes={['Stones on darker squares are given.']}
+    />
   );
 }
 

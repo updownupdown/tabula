@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import { haptic } from '../../app/sound';
 import { BoardProps, cloneSt, PuzzleDef, holdMs } from '../kit';
 import { lazyPack } from '../lazyPack';
+import { HowTo, Scene, std } from '../../app/HowTo';
 import { allOpen, applyStep, BOOM, deductions, dig, FLAG, load, MINE, Mines, MinesData, OPEN, startState, TECHNIQUES } from './engine';
 import { useBig } from '../../app/layout';
 import { tuftPath } from '../theme';
@@ -144,25 +145,25 @@ function Board({ p, st, commit, marks, width, readOnly, opts, solved }: BoardPro
   );
 }
 
-const Tile = ({ x, y, kind, n }: { x: number; y: number; kind: 'cover' | 'open' | 'flag'; n?: number }) => (
-  <g>
-    <rect x={x} y={y} width={20} height={20} rx={4} fill={kind === 'open' ? 'var(--mines-open)' : 'var(--mines-cover)'} stroke="var(--mines-cover-edge)" />
-    {kind === 'flag' && <Flag x={x + 2} y={y + 3} s={15} />}
-    {n ? <text x={x + 10} y={y + 10.5} textAnchor="middle" dominantBaseline="central" fontSize={12} fontWeight={700} fill={`var(--mn-${n})`}>{n}</text> : null}
-  </g>
-);
-
 function Rules() {
+  // "#" covered, "F" a flag on a covered square, "M" a mine dug up, digits and "." open.
+  const art = (ch: string, s: number) => {
+    if (ch === 'F') return <g><path d={`M${s * 0.42} ${s * 0.22}v${s * 0.56}`} stroke="var(--mines-pole)" strokeWidth={2} strokeLinecap="round" /><path d={`M${s * 0.44} ${s * 0.22}l${s * 0.28} ${s * 0.11}l${-s * 0.28} ${s * 0.11}z`} fill="var(--mines-flag)" /></g>;
+    if (ch === 'M') return <circle cx={s / 2} cy={s / 2} r={s * 0.2} fill="var(--mines-mine)" />;
+    if (ch === 'o') return null;
+    return undefined;
+  };
+  const { draw, fill } = std({ extra: art, fillExtra: (ch) => (ch === '#' || ch === 'F' ? 'var(--mines-cover)' : 'var(--mines-open)') });
   return (
-    <div className="rules">
-      <ul>
-        <li><span className="ic"><svg width="66" height="44" viewBox="0 0 66 44" aria-hidden="true"><Tile x={1} y={1} kind="flag" /><Tile x={22} y={1} kind="open" n={2} /><Tile x={43} y={1} kind="flag" /><Tile x={1} y={22} kind="open" n={1} /><Tile x={22} y={22} kind="open" n={1} /><Tile x={43} y={22} kind="open" n={1} /></svg></span>Each number says how many mines touch it, sideways or diagonally.</li>
-        <li><span className="ic"><svg width="44" height="44" viewBox="0 0 24 24" aria-hidden="true"><Mine x={1} y={1} s={22} burst /></svg></span>Open every square that has no mine. Dig up a mine and it counts as a mistake, but you carry on.</li>
-        <li><span className="ic"><svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true"><rect x="2" y="2" width="40" height="40" rx="9" fill="var(--mines-open)" stroke="var(--mines-cover-edge)" /><path d="M14 23l6 6 11-13" fill="none" stroke="var(--mines)" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" /></svg></span>No guessing, ever. Every board can be cleared by reasoning from where it opens.</li>
-      </ul>
-      <h3>Controls</h3>
-      <p>Tap a covered square to open it. Press and hold to plant a flag where you know a mine is (or to take one away). Tap a number whose mines are all flagged to open everything else around it. In settings you can swap tap and hold.</p>
-    </div>
+    <HowTo
+      rules={[
+        { show: <Scene draw={draw} fill={fill} cell={34} frames={[{ g: '###/#2#/###', m: 'aaa/a.a/aaa' }, '#F#/#2#/##F']} />, text: 'A number says how many mines touch it, sideways or diagonally.' },
+        { show: <Scene draw={draw} fill={fill} cell={34} step={900} frames={['#F#/#2#/##F', '1F#/#2#/##F', '1F2/#2#/##F', '1F2/12#/##F', '1F2/122/##F']} />, text: 'Open every square without a mine. Digging up a mine counts as a mistake, but you carry on.' },
+      ]}
+      controls={[['tap', 'Open a square'], ['hold', 'Plant a flag (or take it away)'], ['tap', 'Tap a finished number to open everything else around it']]}
+      notes={['No guessing, ever: every board can be cleared by reasoning from where it opens.', 'In settings you can swap tap and hold.']}
+      puzzle={false}
+    />
   );
 }
 

@@ -2,6 +2,7 @@ import { useMemo, useRef } from 'react';
 import { haptic } from '../../app/sound';
 import { BoardProps, cloneSt, PuzzleDef, holdMs } from '../kit';
 import { lazyPack } from '../lazyPack';
+import { HowTo, Scene, Pair, std, Walls } from '../../app/HowTo';
 import { deductions, load, Rooms, RoomsData, SHADED, TECHNIQUES, WHITE } from './engine';
 import { useBig } from '../../app/layout';
 
@@ -90,29 +91,20 @@ function Board({ p, st, commit, marks, width, readOnly }: BoardProps<Rooms>) {
   );
 }
 
-/** A run of white cells crossing two walls: not allowed. */
-const RunIcon = () => (
-  <svg width="58" height="20" viewBox="0 0 58 20" aria-hidden="true">
-    {[0, 1, 2, 3].map((j) => <rect key={j} x={1 + j * 14} y={3} width={14} height={14} fill="var(--card)" stroke="var(--rm-grid)" strokeWidth={0.8} />)}
-    <path d="M15 1v18M43 1v18" stroke="var(--rm-wall)" strokeWidth={2} strokeLinecap="round" />
-    <path d="M6 10h46" stroke="var(--error)" strokeWidth={1.6} strokeDasharray="3 2" />
-  </svg>
-);
-
 function Rules() {
+  const { draw, fill } = std({ shade: 'var(--rm-shade)' });
+  const walls = (map: string) => (_: number, s: number) => <Walls map={map} s={s} color="var(--rm-wall)" />;
+  const sc = (g: string, map: string, m?: string, cell = 30) => <Scene draw={draw} fill={fill} cell={cell} over={walls(map)} frames={[{ g, m }]} />;
   return (
-    <div className="rules">
-      <ul>
-        <li><span className="ic num" style={{ fontWeight: 700, color: 'var(--rooms-ink)' }}>2</span>The grid is split into rooms. Shade some cells. A number in a room says exactly how many of its cells are shaded; rooms without a number can have any amount.</li>
-        <li><span className="ic"><svg width="30" height="20" viewBox="0 0 30 20" aria-hidden="true"><rect x="1" y="3" width="13" height="13" rx="3" fill="var(--rm-shade)" /><rect x="16" y="3" width="13" height="13" rx="3" fill="var(--rm-shade)" opacity="0.35" /></svg></span>Shaded cells never touch side by side (corners are fine).</li>
-        <li><span className="ic num" style={{ fontWeight: 700, color: 'var(--rooms-ink)' }}>∞</span>All the white cells stay joined in one piece.</li>
-        <li><span className="ic"><RunIcon /></span>A straight line of white cells, across or down, never passes through more than two rooms: it may cross one wall, but not two.</li>
-      </ul>
-      <h3>Good to know</h3>
-      <p>A room’s number turns red if it has more shaded cells than it says. Every puzzle has one answer, reached by logic alone.</p>
-      <h3>Controls</h3>
-      <p>Tap a cell to shade it, again to dot it as white, and once more to clear it. Press and hold to dot it straight away.</p>
-    </div>
+    <HowTo
+      rules={[
+        { show: <Scene draw={draw} fill={fill} cell={36} over={walls('aab/aab/ccc')} frames={['2../.../...', '2#./.../...', '2#./#../...']} />, text: 'Shade some cells. A number in a room says how many of its cells are shaded.' },
+        { show: <Pair good={sc('#.#/.#.', 'aaa/aaa')} bad={sc('##./...', 'aaa/aaa', 'rr./...')} />, text: 'Shaded cells never touch side by side. Corners are fine.' },
+        { show: <Pair good={sc('#../..#', 'aaa/aaa')} bad={sc('.#./#..', 'aaa/aaa', 'r../...')} />, text: 'All the white cells stay joined in one piece.' },
+        { show: <Pair good={sc('..#.', 'abbc')} bad={sc('....', 'abbc', 'rrrr')} />, text: 'A straight run of white cells never crosses two walls.' },
+      ]}
+      controls={[['tap', 'Shade, then dot (white), then clear'], ['hold', 'Dot straight away']]}
+    />
   );
 }
 

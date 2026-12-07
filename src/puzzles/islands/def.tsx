@@ -2,6 +2,7 @@ import { useRef } from 'react';
 import { BoardProps, cloneSt, PuzzleDef, St, cyc3 } from '../kit';
 import { holdMark } from '../marks';
 import { lazyPack } from '../lazyPack';
+import { HowTo, Scene, Pair, std } from '../../app/HowTo';
 import { deductions, Islands, IslandsData, LAND, load, SEA, TECHNIQUES } from './engine';
 import { useBig } from '../../app/layout';
 import { joinedCell, Palm, tuftPath } from '../theme';
@@ -101,34 +102,18 @@ function Board({ p, st, commit, preview, marks, width, readOnly, solved }: Board
   );
 }
 
-const Mini = ({ n, cells }: { n: number; cells: string }) => {
-  const s = 13;
-  return (
-    <svg width={n * s + 2} height={Math.ceil(cells.length / n) * s + 2} viewBox={`0 0 ${n * s + 2} ${Math.ceil(cells.length / n) * s + 2}`} aria-hidden="true">
-      {[...cells].map((ch, k) => {
-        const x = 1 + (k % n) * s, y = 1 + Math.floor(k / n) * s;
-        return (
-          <g key={k}>
-            <rect x={x + 0.5} y={y + 0.5} width={s - 1} height={s - 1} rx={2.5} fill={ch === '~' ? 'var(--isl-sea)' : ch === '.' ? 'var(--card)' : 'var(--isl-sand)'} stroke="var(--line)" strokeWidth={0.5} />
-            {/\d/.test(ch) && <text x={x + s / 2} y={y + s / 2 + 0.5} textAnchor="middle" dominantBaseline="central" fontSize={8.5} fontWeight={700} fill="var(--isl-ink)">{ch}</text>}
-          </g>
-        );
-      })}
-    </svg>
-  );
-};
-
 function Rules() {
+  const { draw, fill } = std({ shade: 'var(--isl-sea)', fillExtra: (ch) => (ch === '+' || (ch >= '1' && ch <= '9') ? 'var(--isl-sand)' : undefined) });
+  const sc = (g: string, m?: string) => <Scene draw={draw} fill={fill} cell={32} frames={[{ g, m }]} />;
   return (
-    <div className="rules">
-      <ul>
-        <li><span className="ic"><Mini n={4} cells={'3o~2~o~o~~~~1~~~'} /></span>Each number sits on an island of exactly that many cells. Every island has one number. Everything else is sea.</li>
-        <li><span className="ic"><Mini n={3} cells={'2~1o~~~~~'} /></span>Islands never touch side by side (corners are fine), and all the sea joins up into one piece.</li>
-        <li><span className="ic"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect x="2" y="2" width="14" height="14" rx="3" fill="var(--isl-sea)" /><rect x="18" y="2" width="14" height="14" rx="3" fill="var(--isl-sea)" /><rect x="2" y="18" width="14" height="14" rx="3" fill="var(--isl-sea)" /><rect x="18" y="18" width="14" height="14" rx="3" fill="var(--isl-sea)" opacity="0.35" /><path d="M21 21l8 8M29 21l-8 8" stroke="var(--error)" strokeWidth="2" strokeLinecap="round" /></svg></span>The sea never forms a 2×2 pool. Every puzzle has one answer.</li>
-      </ul>
-      <h3>Controls</h3>
-      <p>Tap a cell for sea, again for a dot (land), and once more to clear it. Drag from a cell to paint the same thing across several.</p>
-    </div>
+    <HowTo
+      rules={[
+        { show: <Scene draw={draw} fill={fill} cell={38} frames={['3../.../..1', '3+./+../..1', '3+#/+##/##1']} />, text: 'Each number sits on an island of exactly that many cells. Everything else is sea.' },
+        { show: <Pair good={sc('2+#1')} bad={sc('2+1#', '.rr.')} />, text: 'Islands never touch side by side (corners are fine), and all the sea joins up.' },
+        { show: <Pair good={sc('##/#1')} bad={sc('##/##', 'rr/rr')} />, text: 'The sea never forms a 2×2 pool.' },
+      ]}
+      controls={[['tap', 'Sea, then land (a dot), then clear'], ['hold', 'Land straight away'], ['drag', 'Paint the same along the way']]}
+    />
   );
 }
 

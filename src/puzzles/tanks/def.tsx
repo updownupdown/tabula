@@ -2,6 +2,7 @@ import { useRef } from 'react';
 import { BoardProps, cloneSt, PuzzleDef, St, cyc3 } from '../kit';
 import { holdMark } from '../marks';
 import { lazyPack } from '../lazyPack';
+import { HowTo, Scene, Pair, std, Walls } from '../../app/HowTo';
 import { deductions, DRY, load, Tanks, TanksData, TECHNIQUES, WATER } from './engine';
 import { useBig } from '../../app/layout';
 
@@ -129,28 +130,18 @@ function Board({ p, st, commit, preview, marks, width, readOnly, solved }: Board
   );
 }
 
-/** A small tank, half full. */
-const TankIcon = ({ level = 0.5 }: { level?: number }) => (
-  <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true">
-    <rect x="4" y="4" width="22" height="22" rx="4" fill="var(--card)" />
-    <rect x="4" y={4 + 22 * (1 - level)} width="22" height={22 * level} fill="var(--wt-water)" />
-    <rect x="4" y="4" width="22" height="22" rx="4" fill="none" stroke="var(--wt-wall)" strokeWidth="2" />
-  </svg>
-);
-
 function Rules() {
+  const { draw, fill } = std({ shade: 'var(--wt-water)' });
+  const walls = (map: string) => (_: number, s: number) => <Walls map={map} s={s} color="var(--wt-wall)" />;
   return (
-    <div className="rules">
-      <ul>
-        <li><span className="ic"><TankIcon /></span>The grid is split into tanks. Fill some cells with water.</li>
-        <li><span className="ic"><TankIcon level={0.75} /></span>Water settles flat: in each tank, a row is either all water or all dry, and water always fills a tank from the bottom up. A tank can be empty, full, or anything in between.</li>
-        <li><span className="ic num" style={{ fontWeight: 700, color: 'var(--tanks-ink)' }}>3</span>The numbers along the top and left say how many water cells are in that column or row.</li>
-      </ul>
-      <h3>Good to know</h3>
-      <p>A number turns red if its line holds more water than it says. Some harder puzzles leave a number out. Every puzzle has one answer, reached by logic alone.</p>
-      <h3>Controls</h3>
-      <p>Tap a cell to fill it, again to dot it as dry, once more to clear it. Drag to paint several cells the same way.</p>
-    </div>
+    <HowTo
+      rules={[
+        { show: <Scene draw={draw} fill={fill} cell={34} over={walls('aa/aa/aa')} step={900} frames={['../../..', '../../##', '../##/##']} />, text: 'Water fills a tank from the bottom up and settles flat. A tank can be empty, full, or anything in between.' },
+        { show: <Pair good={<Scene draw={draw} fill={fill} cell={30} over={walls('aa/aa')} frames={['../##']} />} bad={<Scene draw={draw} fill={fill} cell={30} over={walls('aa/aa')} frames={[{ g: '##/.#', m: 'rr/r.' }]} />} />, text: 'In each tank, a row is either all water or all dry.' },
+        { show: <Scene draw={draw} fill={fill} cell={34} over={walls('aab/aab')} top={[1, 1, 2]} left={[1, 3]} frames={['.../...', '.../##.', '..#/##.', '..#/###']} />, text: 'The numbers along the top and left count the water cells in that column or row.' },
+      ]}
+      controls={[['tap', 'Water, then dot (dry), then clear'], ['hold', 'Dot straight away'], ['drag', 'Paint the same along the way']]}
+    />
   );
 }
 

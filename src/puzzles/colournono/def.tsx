@@ -1,6 +1,7 @@
 import { useId, useRef, useState } from 'react';
 import { BoardProps, cloneSt, PuzzleDef, St, holdMs, press } from '../kit';
 import { lazyPack } from '../lazyPack';
+import { HowTo, Scene, Pair, std } from '../../app/HowTo';
 import { haptic } from '../../app/sound';
 import { clueOf, cluesOf, ColourNono, ColourNonoData, deductions, lineIdx, Run, TECHNIQUES, X } from './engine';
 import { useBig } from '../../app/layout';
@@ -184,25 +185,17 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<Co
   );
 }
 
-const Chip = ({ n, c, pal = 0 }: { n: number; c: number; pal?: number }) => (
-  <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">
-    <rect x="1" y="1" width="16" height="16" rx="5" fill={ink(pal, c)} />
-    <text x="9" y="9.5" fontSize="10.5" textAnchor="middle" dominantBaseline="central" fill="var(--cnn-on)" fontWeight="700">{n}</text>
-  </svg>
-);
-
 function Rules() {
+  const { draw, fill } = std({ fillExtra: (ch) => (ch === 'R' ? '#d0573f' : ch === 'B' ? '#2f7fb5' : undefined) });
+  const sc = (g: string, m?: string) => <Scene draw={draw} fill={fill} cell={26} frames={[{ g, m }]} />;
   return (
-    <div className="rules">
-      <ul>
-        <li><span className="ic" style={{ display: 'flex', gap: 2 }}><Chip n={3} c={1} /><Chip n={2} c={2} /></span>Each clue is a run of cells in its colour, in order from left to right or top to bottom.</li>
-        <li><span className="ic"><svg width="30" height="12" viewBox="0 0 30 12" aria-hidden="true"><rect x="0" y="0" width="14" height="12" rx="2" fill={ink(0, 1)} /><rect x="15" y="0" width="14" height="12" rx="2" fill={ink(0, 2)} /></svg></span>Runs of different colours may touch. Runs of the same colour need at least one empty cell between them.</li>
-        <li><span className="ic"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M5 5l12 12M17 5L5 17" stroke="var(--muted)" strokeWidth="2.2" strokeLinecap="round" /></svg></span>Cross out cells you know are empty. Every puzzle has one answer, and none needs guessing.</li>
-      </ul>
-      <h3>Controls</h3>
-      <p>Pick a colour or Cross below the board, then tap a cell. Tap it again to clear it. Drag along a row or column to paint several cells at once. Hold a cell to cross it.</p>
-      <p>A line’s clues fade when it matches them.</p>
-    </div>
+    <HowTo
+      rules={[
+        { show: <Scene draw={draw} fill={fill} cell={34} frames={['......', 'RR....', 'RRB...', 'RRB.R.']} />, text: 'Each clue is a run of cells in its colour, in order. Here: 2 red, 1 blue, 1 red.' },
+        { show: <Pair good={sc('RRB.R.')} bad={sc('RRR...', 'rrr...')} goodLabel="Colours may touch" badLabel="Same colour needs a gap" />, text: 'Runs of different colours may touch. Runs of the same colour need at least one empty cell between them.' },
+      ]}
+      controls={[['switch', 'Pick a colour or Cross under the board'], ['tap', 'Put it. Tap again to clear.'], ['hold', 'Cross'], ['drag', 'Paint along a row or column']]}
+    />
   );
 }
 

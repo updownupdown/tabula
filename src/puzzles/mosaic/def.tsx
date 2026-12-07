@@ -2,6 +2,7 @@ import { useRef, type ReactElement } from 'react';
 import { BoardProps, PuzzleDef } from '../kit';
 import { jitter, PaintToggle, usePaintMode } from '../paintMode';
 import { lazyPack } from '../lazyPack';
+import { HowTo, Scene, std, PAINT_CONTROLS } from '../../app/HowTo';
 import { deductions, EMPTY, load, Mosaic, MosaicData, SHADED, TECHNIQUES } from './engine';
 import { useBig } from '../../app/layout';
 
@@ -74,28 +75,16 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<Mo
   );
 }
 
-/** A 3×3 block with its centre number, for the rules. */
-function Block({ cells, n }: { cells: string; n: number }) {
-  return (
-    <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true">
-      {[...cells].map((ch, k) => <rect key={k} x={(k % 3) * 9 + 0.5} y={Math.floor(k / 3) * 9 + 0.5} width="8" height="8" rx="2" fill={ch === '#' ? 'var(--mz-ink)' : 'var(--mz-tile)'} />)}
-      <text x="14" y="14.5" textAnchor="middle" dominantBaseline="central" fontSize="7.5" fontWeight="700" fill={cells[4] === '#' ? 'var(--mz-on-ink)' : 'var(--mosaic-ink)'}>{n}</text>
-    </svg>
-  );
-}
-
 function Rules() {
+  const { draw, fill } = std({ shade: 'var(--mosaic)' });
   return (
-    <div className="rules">
-      <ul>
-        <li><span className="ic"><Block cells="##..#.##." n={5} /></span>Shade cells to reveal a picture. A number counts the shaded cells in the 3×3 block around it, its own cell included.</li>
-        <li><span className="ic"><Block cells="........." n={0} /></span>A 0 means nothing around it is shaded. Along the edges the block is smaller, so a 4 in a corner is full.</li>
-      </ul>
-      <h3>Good to know</h3>
-      <p>A number fades once its block is finished and correct, and turns red if it has too many shaded cells. Every puzzle has one answer, reached by logic alone.</p>
-      <h3>Controls</h3>
-      <p>Pick Shade or Empty under the board, then tap a cell to set that mark, or tap again to clear it. Drag to paint several cells. Hold a cell (or right-click) to put down the other mark.</p>
-    </div>
+    <HowTo
+      rules={[
+        { show: <Scene draw={draw} fill={fill} cell={38} frames={[{ g: '.../.4./...', m: 'aaa/aaa/aaa' }, '#../.4./...', '#.#/.4./...', '#.#/.4./#..', '#.#/.4./#.#']} />, text: 'Shade cells to reveal a picture. A number counts the shaded cells in the 3×3 block around it, its own cell included.' },
+        { show: <Scene draw={draw} fill={fill} cell={38} frames={['0../.../...', '0+./++./...']} />, text: 'A 0 means nothing around it is shaded. At the edges the block is smaller.' },
+      ]}
+      controls={PAINT_CONTROLS}
+    />
   );
 }
 
