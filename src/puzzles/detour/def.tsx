@@ -31,20 +31,18 @@ function step(p: Detour, v: Uint8Array, a: number, b: number, keep: number) {
 const ARROW = [[0, -1], [1, 0], [0, 1], [-1, 0]];
 
 /** A clue: its count, with a small arrow beside it pointing the way it looks. */
+/** A signpost: number and arrow on a board. Green once it sees exactly its number, red if it sees too many. */
 function Clue({ cx, cy, s, dir, n, faded, over }: { cx: number; cy: number; s: number; dir: number; n: number; faded: boolean; over: boolean }) {
   const [dx, dy] = ARROW[dir];
-  // Up/down arrows sit to the left of the number; left/right arrows sit above it.
-  const ax = dx ? cx + dx * s * 0.1 : cx - s * 0.22, ay = dx ? cy - s * 0.24 : cy + dy * s * 0.06;
-  const nx = dx ? cx : cx + s * 0.1, ny = dx ? cy + s * 0.1 : cy;
-  const L = s * 0.13, w = s * 0.08;
-  const tip = [ax + dx * L, ay + dy * L], tail = [ax - dx * L, ay - dy * L];
-  const px = -dy, py = dx;
-  const colour = over ? 'var(--error)' : 'var(--detour-ink)';
+  const u = s / 54, st = over ? 'over' : faded ? 'done' : '';
+  const face = `var(--de-sign${st ? '-' + st : ''})`, post = `var(--de-post${st ? '-' + st : ''})`, ink = st ? '#fff' : 'var(--de-sign-ink)';
+  const ang = (Math.atan2(dy, dx) * 180) / Math.PI;
   return (
-    <g opacity={faded ? 0.35 : 1} style={{ transition: 'opacity .25s' }}>
-      <line x1={tail[0]} y1={tail[1]} x2={tip[0] - dx * w * 0.8} y2={tip[1] - dy * w * 0.8} stroke={colour} strokeWidth={Math.max(1.6, s * 0.05)} strokeLinecap="round" />
-      <path d={`M${tip[0]} ${tip[1]}L${tip[0] - dx * w * 1.6 + px * w} ${tip[1] - dy * w * 1.6 + py * w}L${tip[0] - dx * w * 1.6 - px * w} ${tip[1] - dy * w * 1.6 - py * w}Z`} fill={colour} />
-      <text x={nx} y={ny + 1} textAnchor="middle" dominantBaseline="central" fontSize={s * 0.42} fontWeight={650} fill={colour} className="num">{n}</text>
+    <g style={{ transition: 'opacity .25s' }}>
+      <rect x={cx - 2 * u} y={cy + 6 * u} width={4 * u} height={15 * u} fill={post} />
+      <rect x={cx - 22 * u} y={cy - 17 * u} width={44 * u} height={28 * u} rx={6 * u} fill={face} stroke={post} strokeWidth={1.4} style={{ transition: 'fill .25s' }} />
+      <text x={cx - 7 * u} y={cy - 3 * u + 0.5} textAnchor="middle" dominantBaseline="central" fontSize={20 * u} fontWeight={700} fill={ink} className="num">{n}</text>
+      <path d={`M${-7 * u} 0H${5 * u}M${1 * u} ${-4.5 * u}L${6 * u} 0L${1 * u} ${4.5 * u}`} transform={`translate(${cx + 11 * u} ${cy - 3 * u}) rotate(${ang})`} stroke={ink} strokeWidth={2.4 * u} fill="none" strokeLinecap="round" strokeLinejoin="round" />
     </g>
   );
 }
@@ -104,34 +102,51 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<De
   };
 
   const centre = (i: number) => ({ x: pad + (i % N) * cell + cell / 2, y: pad + Math.floor(i / N) * cell + cell / 2 });
-  const tiles: ReactElement[] = [], lines: ReactElement[] = [], over: ReactElement[] = [], clues: ReactElement[] = [];
+  const tiles: ReactElement[] = [], banks: ReactElement[] = [], lines: ReactElement[] = [], houses: ReactElement[] = [], over: ReactElement[] = [], clues: ReactElement[] = [];
+  const u = cell / 54;
+  let nh = 0;
   for (let i = 0; i < N * N; i++) {
     const x = pad + (i % N) * cell, y = pad + Math.floor(i / N) * cell, c = centre(i);
     const v = st.v[E + i], cl = p.clues[i], wrong = marks.wrong.has(E + i);
     const hasLine = p.around[i].some((k) => st.v[k]);
     const shaded = v === SHADE && !hasLine && !cl;
-    tiles.push(<rect key={`b${i}`} className={shaded ? 'shade-in' : undefined} x={x + 1.5} y={y + 1.5} width={cell - 3} height={cell - 3} rx={cell * 0.16}
-      fill={cl ? 'var(--de-clue)' : shaded ? (wrong ? 'var(--error)' : 'var(--de-shade)') : 'var(--de-tile)'} />);
+    tiles.push(<rect key={`b${i}`} x={x + 1} y={y + 1} width={cell - 2} height={cell - 2} rx={cell * 0.08} fill={wrong ? 'color-mix(in srgb, var(--error) 30%, var(--de-cell))' : 'var(--de-cell)'} />);
+    if (shaded) {
+      // A cottage stands where the stream can't go.
+      const roof = `var(--de-r${nh++ % 4})`, X = c.x, Y = c.y;
+      houses.push(<g key={`s${i}`} className="shade-in">
+        <ellipse cx={X} cy={Y + 17 * u} rx={17 * u} ry={3.5 * u} fill="#000" opacity={0.15} />
+        <rect x={X - 13 * u} y={Y - 3 * u} width={26 * u} height={19 * u} rx={2 * u} fill="var(--de-wall)" />
+        <path d={`M${X - 17 * u} ${Y - u}L${X} ${Y - 17 * u}L${X + 17 * u} ${Y - u}Z`} fill={roof} stroke={`color-mix(in srgb, ${roof} 75%, #000)`} strokeWidth={1.5} strokeLinejoin="round" />
+        <rect x={X - 9 * u} y={Y + 3 * u} width={6 * u} height={6 * u} rx={u} fill="var(--de-win)" />
+        <rect x={X + 3 * u} y={Y + 3 * u} width={6 * u} height={6 * u} rx={u} fill="var(--de-win)" />
+      </g>);
+    }
     if (cl) {
       const k = seen(p, st.v, i);
       clues.push(<Clue key={`c${i}`} cx={c.x} cy={c.y} s={cell} dir={cl[0]} n={cl[1]} faded={k === cl[1]} over={k > cl[1]} />);
     } else if (v === DOT && !hasLine) {
-      tiles.push(<circle key={`d${i}`} cx={c.x} cy={c.y} r={Math.max(2, cell * 0.07)} fill={wrong ? 'var(--error)' : 'var(--muted)'} opacity={0.7} />);
+      tiles.push(<circle key={`d${i}`} cx={c.x} cy={c.y} r={Math.max(2, cell * 0.07)} fill={wrong ? 'var(--error)' : 'var(--de-dot)'} />);
     }
     if (marks.hl.has(E + i)) over.push(<rect key={`h${i}`} className="hl" x={x + 2} y={y + 2} width={cell - 4} height={cell - 4} rx={cell * 0.14} fill="none" stroke="var(--accent)" strokeWidth={3} />);
     else if (marks.focus.has(E + i)) over.push(<rect key={`f${i}`} x={x + 2.5} y={y + 2.5} width={cell - 5} height={cell - 5} rx={cell * 0.14} fill="none" stroke="var(--accent)" strokeOpacity={0.55} strokeWidth={2} strokeDasharray="4 4" />);
   }
   p.edge.forEach(([a, b], k) => {
     const A = centre(a), B = centre(b);
-    if (st.v[k]) lines.push(<line key={`l${k}`} x1={A.x} y1={A.y} x2={B.x} y2={B.y} stroke={marks.wrong.has(k) ? 'var(--error)' : 'var(--detour)'} strokeWidth={Math.max(4, cell * 0.16)} strokeLinecap="round" />);
+    // The stream: a grassy bank under running water.
+    if (st.v[k]) {
+      banks.push(<line key={`k${k}`} x1={A.x} y1={A.y} x2={B.x} y2={B.y} stroke="var(--de-bank)" strokeWidth={cell * 0.56} strokeLinecap="round" />);
+      lines.push(<line key={`l${k}`} x1={A.x} y1={A.y} x2={B.x} y2={B.y} stroke={marks.wrong.has(k) ? 'var(--error)' : 'var(--de-water)'} strokeWidth={cell * 0.41} strokeLinecap="round" />);
+    }
     if (marks.hl.has(k)) over.push(<line key={`h${k}`} className="hl" x1={A.x} y1={A.y} x2={B.x} y2={B.y} stroke="var(--accent)" strokeWidth={cell * 0.14} strokeLinecap="round" strokeDasharray={`${cell * 0.1} ${cell * 0.16}`} />);
   });
 
   return (
-    <div className="pz-board" style={{ width: W, padding: 0 }}>
+    <div className="pz-board" style={{ width: W, padding: 0, background: 'var(--de-grass)' }}>
       <svg ref={svg} className="pz-svg" width={W} height={W} viewBox={`0 0 ${W} ${W}`} onPointerDown={down} onPointerMove={move} onPointerUp={up}
         onPointerCancel={() => { g.current = null; preview(null); }} role="group" aria-label={`${N} by ${N} detour puzzle`} style={{ touchAction: 'none' }}>
-        {tiles}{lines}<g pointerEvents="none">{over}{clues}</g>
+        <rect width={W} height={W} rx={cell * 0.24} fill="var(--de-grass)" />
+        {tiles}{banks}{lines}{houses}<g pointerEvents="none">{over}{clues}</g>
       </svg>
     </div>
   );
