@@ -32,7 +32,23 @@ function clueState(N: number, v: ArrayLike<number>, k: number, clue: number): 'o
 }
 
 
-function Board({ p, st, commit, marks, width, readOnly, opts }: BoardProps<Towers>) {
+/** A building standing in a cell, as tall as its number: the grid reads as a skyline. */
+function Building({ x, y, s, h, N, lit, delay }: { x: number; y: number; s: number; h: number; N: number; lit?: boolean; delay?: number }) {
+  const bh = (s - 6) * (0.22 + (0.78 * h) / N), bw = s * 0.64, bx = x + (s - bw) / 2, by = y + s - 3 - bh;
+  const rows = Math.max(1, Math.floor((bh - s * 0.1) / (s * 0.12)));
+  return (
+    <g className="tw-rise" pointerEvents="none">
+      <rect x={bx} y={by} width={bw} height={bh} rx={s * 0.04} fill="var(--tw-bldg)" />
+      {/* Windows run up the two sides, clear of the number in the middle. */}
+      {Array.from({ length: rows }, (_, r) => [0.09, 0.79].map((k) => (
+        <rect key={`${r}-${k}`} x={bx + bw * k} y={by + s * 0.07 + r * s * 0.12} width={bw * 0.12} height={s * 0.055} rx={0.8}
+          fill={lit ? 'var(--tw-window-on)' : 'var(--tw-window)'} className={lit ? 'tw-light' : undefined} style={lit ? { animationDelay: `${(delay ?? 0) + (rows - r) * 40}ms` } : undefined} />
+      )))}
+    </g>
+  );
+}
+
+function Board({ p, st, commit, marks, width, readOnly, opts, solved }: BoardProps<Towers>) {
   const N = p.size;
   const [sel, setSel] = useState<number | null>(null);
   const [notes, setNotes] = useState(false);
@@ -91,6 +107,7 @@ function Board({ p, st, commit, marks, width, readOnly, opts }: BoardProps<Tower
     els.push(
       <g key={i} onPointerDown={readOnly ? undefined : () => setSel(i)} style={{ cursor: readOnly ? 'default' : 'pointer' }}>
         <rect x={x + 1} y={y + 1} width={cell - 2} height={cell - 2} rx={cell * 0.16} fill={fill} stroke={isSel ? 'var(--accent)' : 'transparent'} strokeWidth={2.5} />
+        {v > 0 && <Building key={`b${v}`} x={x} y={y} s={cell} h={v} N={N} lit={solved} delay={((i % N) + Math.floor(i / N)) * 50} />}
         {v > 0 && opts.bars && <rect x={x + 5} y={y + cell - 6} width={bar} height={2.5} rx={1.25} fill="var(--accent)" opacity={0.45} />}
         {v ? (
           <text x={x + cell / 2} y={y + cell / 2 + 1} textAnchor="middle" dominantBaseline="central" fontSize={cell * 0.5}

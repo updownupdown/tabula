@@ -19,7 +19,18 @@ function edgeOf(p: Dominoes, a: number, b: number) {
 
 const placedCount = (st: St) => st.v.reduce((a, x) => a + (x === DOMINO ? 1 : 0), 0);
 
-function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<Dominoes>) {
+/** Pip positions on a 3×3 grid (0..2 each way) for 0 to 9. */
+const PIPS: [number, number][][] = [
+  [], [[1, 1]], [[0, 0], [2, 2]], [[0, 0], [1, 1], [2, 2]], [[0, 0], [2, 0], [0, 2], [2, 2]],
+  [[0, 0], [2, 0], [1, 1], [0, 2], [2, 2]], [[0, 0], [2, 0], [0, 1], [2, 1], [0, 2], [2, 2]],
+  [[0, 0], [2, 0], [0, 1], [1, 1], [2, 1], [0, 2], [2, 2]], [[0, 0], [1, 0], [2, 0], [0, 1], [2, 1], [0, 2], [1, 2], [2, 2]],
+  [[0, 0], [1, 0], [2, 0], [0, 1], [1, 1], [2, 1], [0, 2], [1, 2], [2, 2]],
+];
+const Pips = ({ x, y, s, n }: { x: number; y: number; s: number; n: number }) => (
+  <>{(PIPS[n] ?? []).map(([a, b], k) => <circle key={k} cx={x + s * (0.27 + a * 0.23)} cy={y + s * (0.27 + b * 0.23)} r={s * 0.075} fill="var(--dm-pip)" />)}</>
+);
+
+function Board({ p, st, commit, preview, marks, width, readOnly, solved }: BoardProps<Dominoes>) {
   const R = p.rows, C = p.cols;
   const pad = 6;
   const cell = Math.min(50 * useBig(), (width - pad * 2) / C);
@@ -104,21 +115,27 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<Do
   for (let i = 0; i < R * C; i++) {
     const { x, y } = xy(i);
     base.push(<rect key={`b${i}`} x={x + 2} y={y + 2} width={cell - 4} height={cell - 4} rx={cell * 0.2} fill="var(--dm-cell)" />);
+    // Once a domino covers a cell its number turns into pips, like the real tile.
     const inTile = p.around[i].some((e) => st.v[e] === DOMINO);
-    nums.push(<text key={`n${i}`} x={x + cell / 2} y={y + cell / 2} textAnchor="middle" dominantBaseline="central" fontSize={cell * 0.44} fontWeight={inTile ? 650 : 500}
-      fill={inTile ? 'var(--dm-ink)' : 'var(--text)'} className="num" style={{ pointerEvents: 'none' }}>{p.n[i]}</text>);
+    if (!inTile) nums.push(<text key={`n${i}`} x={x + cell / 2} y={y + cell / 2} textAnchor="middle" dominantBaseline="central" fontSize={cell * 0.44} fontWeight={550}
+      fill="var(--dm-num)" className="num" style={{ pointerEvents: 'none' }}>{p.n[i]}</text>);
   }
   p.ends.forEach(([a, b], e) => {
     const v = st.v[e], wrong = marks.wrong.has(e);
     if (v === DOMINO) {
       const s = span(e, 3);
       const A = xy(a), across = b === a + 1;
+      const B = xy(b);
       tiles.push(
-        <g key={`t${e}`} className="shade-in">
-          <rect x={s.x} y={s.y} width={s.w} height={s.h} rx={cell * 0.22} fill={wrong ? 'var(--error-tint, var(--dm-tile))' : 'var(--dm-tile)'} stroke={wrong ? 'var(--error)' : 'var(--dm-edge)'} strokeWidth={2} />
+        <g key={`t${e}${solved ? 's' : ''}`} className={`th-piece ${solved ? 'th-wave' : 'dm-drop'}`} style={solved ? { animationDelay: `${(Math.floor(a / C) + (a % C)) * 50}ms` } : undefined}>
+          <rect x={s.x} y={s.y + cell * 0.06} width={s.w} height={s.h} rx={cell * 0.2} fill="var(--dm-side)" />
+          <rect x={s.x} y={s.y} width={s.w} height={s.h} rx={cell * 0.2} fill={wrong ? 'var(--error-tint, var(--dm-tile))' : 'url(#dm-ivory)'} stroke={wrong ? 'var(--error)' : 'var(--dm-rim)'} strokeWidth={wrong ? 2 : 1} />
           {across
-            ? <line x1={A.x + cell} y1={s.y + cell * 0.22} x2={A.x + cell} y2={s.y + s.h - cell * 0.22} stroke="var(--dm-edge)" strokeOpacity={0.45} strokeWidth={1.5} />
-            : <line x1={s.x + cell * 0.22} y1={A.y + cell} x2={s.x + s.w - cell * 0.22} y2={A.y + cell} stroke="var(--dm-edge)" strokeOpacity={0.45} strokeWidth={1.5} />}
+            ? <line x1={A.x + cell} y1={s.y + cell * 0.16} x2={A.x + cell} y2={s.y + s.h - cell * 0.16} stroke="var(--dm-pip)" strokeOpacity={0.5} strokeWidth={Math.max(1.2, cell * 0.03)} strokeLinecap="round" />
+            : <line x1={s.x + cell * 0.16} y1={A.y + cell} x2={s.x + s.w - cell * 0.16} y2={A.y + cell} stroke="var(--dm-pip)" strokeOpacity={0.5} strokeWidth={Math.max(1.2, cell * 0.03)} strokeLinecap="round" />}
+          <circle cx={across ? A.x + cell : A.x + cell / 2} cy={across ? A.y + cell / 2 : A.y + cell} r={cell * 0.05} fill="var(--dm-brass)" />
+          <Pips x={A.x} y={A.y} s={cell} n={p.n[a]} />
+          <Pips x={B.x} y={B.y} s={cell} n={p.n[b]} />
         </g>,
       );
     }
@@ -145,7 +162,8 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<Do
     const done = found.has(k);
     chips.push(
       <g key={`c${k}`} opacity={done ? 0.28 : 1} style={{ transition: 'opacity .25s' }}>
-        <rect x={x} y={y} width={chipW} height={chipH} rx={chipH * 0.28} fill="var(--dm-tile)" stroke="var(--dm-edge)" strokeWidth={1.2} />
+        <rect x={x} y={y + 1.5} width={chipW} height={chipH} rx={chipH * 0.28} fill="var(--dm-side)" />
+        <rect x={x} y={y} width={chipW} height={chipH} rx={chipH * 0.28} fill="var(--dm-tile)" stroke="var(--dm-rim)" strokeWidth={1} />
         <line x1={x + chipW / 2} y1={y + 4} x2={x + chipW / 2} y2={y + chipH - 4} stroke="var(--dm-edge)" strokeOpacity={0.5} />
         <text x={x + chipW / 4} y={y + chipH / 2} textAnchor="middle" dominantBaseline="central" fontSize={chipH * 0.58} fill="var(--dm-ink)" className="num">{a}</text>
         <text x={x + (chipW * 3) / 4} y={y + chipH / 2} textAnchor="middle" dominantBaseline="central" fontSize={chipH * 0.58} fill="var(--dm-ink)" className="num">{b}</text>
@@ -157,6 +175,8 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<Do
     <div className="pz-board" style={{ width: W, padding: 0 }}>
       <svg ref={svg} className="pz-svg" width={W} height={H} viewBox={`0 0 ${W} ${H}`} onPointerDown={down} onPointerMove={move} onPointerUp={up}
         onPointerCancel={() => { g.current = null; preview(null); }} role="group" aria-label={`${R} by ${C} dominoes puzzle`} style={{ touchAction: 'none' }}>
+        <defs><linearGradient id="dm-ivory" x1="0" y1="0" x2="0.4" y2="1"><stop offset="0" stopColor="var(--dm-tile-hi)" /><stop offset="1" stopColor="var(--dm-tile)" /></linearGradient></defs>
+        <rect x={pad - 3} y={pad - 3} width={gw + 6} height={gh + 6} rx={cell * 0.26} fill="var(--dm-felt)" />
         {base}{tiles}{walls}{over}{nums}{chips}
       </svg>
     </div>

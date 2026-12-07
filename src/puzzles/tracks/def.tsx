@@ -1,4 +1,4 @@
-import { useId, useRef, type ReactElement } from 'react';
+import { useEffect, useId, useRef, type ReactElement } from 'react';
 import { BoardProps, cloneSt, holdMs, PuzzleDef, St } from '../kit';
 import { haptic } from '../../app/sound';
 import { lazyPack } from '../lazyPack';
@@ -118,7 +118,66 @@ function Ground({ id, s }: { id: string; s: number }) {
   );
 }
 
-function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<Tracks>) {
+/** The route from the entrance to the exit as an SVG path through cell centres, for the train. */
+function routePath(p: Tracks, v: ArrayLike<number>, centre: (i: number) => { x: number; y: number }, cell: number, inX: number, outY: number) {
+  const D = [[0, -1], [1, 0], [0, 1], [-1, 0]];
+  const S = centre(p.start);
+  let d = `M${inX} ${S.y}L${S.x - cell / 2} ${S.y}`;
+  let i = p.start, from = 3;
+  for (let guard = 0; guard < p.size * p.size + 2; guard++) {
+    const ends = endsAt(p, v, i);
+    const out = ends.find((e) => e !== from);
+    if (out === undefined) return null;
+    const c = centre(i);
+    d += `Q${c.x} ${c.y} ${c.x + (D[out][0] * cell) / 2} ${c.y + (D[out][1] * cell) / 2}`;
+    if (i === p.end && out === 2) return `${d}L${c.x} ${outY}`;
+    const k = p.dirs[i][out];
+    if (k < 0) return null;
+    const [a, b] = p.edge[k];
+    i = a === i ? b : a;
+    from = (out + 2) % 4;
+  }
+  return null;
+}
+
+/** A little steam engine and two carriages that run the finished line once. */
+function Train({ path, s, cells }: { path: string; s: number; cells: number }) {
+  const line = useRef<SVGPathElement>(null);
+  const cars = useRef<(SVGGElement | null)[]>([]);
+  useEffect(() => {
+    const el = line.current;
+    if (!el || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const L = el.getTotalLength(), dur = Math.max(2400, cells * 220), gap = s * 0.46;
+    const ease = (t: number) => (t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2);
+    let raf = 0, t0 = 0;
+    const frame = (now: number) => {
+      if (!t0) t0 = now + 450;
+      const t = Math.min(1, Math.max(0, (now - t0) / dur));
+      cars.current.forEach((g, k) => {
+        if (!g) return;
+        const at = Math.max(0, Math.min(L, ease(t) * (L + gap * 2) - gap * k));
+        const p = el.getPointAtLength(at), q = el.getPointAtLength(Math.min(L, at + 1)), o = el.getPointAtLength(Math.max(0, at - 1));
+        const ang = (Math.atan2(q.y - o.y, q.x - o.x) * 180) / Math.PI;
+        g.setAttribute('transform', `translate(${p.x} ${p.y}) rotate(${ang})`);
+        g.style.opacity = t > 0 && at > 0 && at < L ? '1' : '0';
+      });
+      if (t < 1) raf = requestAnimationFrame(frame);
+    };
+    raf = requestAnimationFrame(frame);
+    return () => cancelAnimationFrame(raf);
+  }, [path, s, cells]);
+  const car = (k: number, engine: boolean) => (
+    <g key={k} ref={(g) => { cars.current[k] = g; }} style={{ opacity: 0 }}>
+      <rect x={-s * 0.2} y={-s * 0.13} width={s * 0.4} height={s * 0.26} rx={s * 0.06} fill={engine ? 'var(--tr-engine)' : 'var(--tr-car)'} stroke="var(--tr-train-edge)" strokeWidth={1} />
+      {engine
+        ? <><rect x={-s * 0.2} y={-s * 0.11} width={s * 0.14} height={s * 0.22} rx={s * 0.03} fill="var(--tr-cab)" /><circle cx={s * 0.1} cy={0} r={s * 0.055} fill="var(--tr-train-edge)" /></>
+        : <rect x={-s * 0.13} y={-s * 0.06} width={s * 0.26} height={s * 0.12} rx={s * 0.03} fill="var(--tr-window)" />}
+    </g>
+  );
+  return <g pointerEvents="none"><path ref={line} d={path} fill="none" stroke="none" />{car(2, false)}{car(1, false)}{car(0, true)}</g>;
+}
+
+function Board({ p, st, commit, preview, marks, width, readOnly, solved }: BoardProps<Tracks>) {
   const N = p.size, E = p.edge.length;
   const pad = 4;
   const cell = Math.min(50 * useBig(), (width - pad * 2) / (N + 0.8));
@@ -251,6 +310,7 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<Tr
         onPointerCancel={() => { if (g.current) clearTimeout(g.current.timer); g.current = null; preview(null); }} role="group" aria-label={`${N} by ${N} tracks puzzle`} style={{ touchAction: 'none' }}>
         <Ground id={uid} s={cell} />
         {tiles}{rails}<g pointerEvents="none">{over}{clues}</g>
+        {solved && (() => { const d = routePath(p, st.v, centre, cell, ox - edge * 0.2 - cell, H + cell); return d ? <Train path={d} s={cell} cells={cells.reduce((a, x) => a + x, 0)} /> : null; })()}
       </svg>
     </div>
   );

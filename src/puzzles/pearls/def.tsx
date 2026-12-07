@@ -83,7 +83,7 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<Pe
   for (let v = 0; v < (R + 1) * (C + 1); v++) els.unshift(<rect key={`t${v}`} x={vx(v) - cell / 2 + 1.5} y={vy(v) - cell / 2 + 1.5} width={cell - 3} height={cell - 3} rx={cell * 0.18} fill="var(--pe-tile)" />);
   const done = isSolved(p, st.v);
   const lw = Math.max(3.5, cell * 0.13);
-  const lines: React.ReactNode[] = [], shadows: React.ReactNode[] = [];
+  const lines: React.ReactNode[] = [], shadows: React.ReactNode[] = [], links: React.ReactNode[] = [];
   const lit = new Set<number>();
   for (let e = 0; e < p.nE; e++) {
     const [a, b] = p.edgeVerts[e];
@@ -94,27 +94,33 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<Pe
       lit.add(a); lit.add(b);
       shadows.push(<line key={`s${e}`} x1={x1} y1={y1 + 1.5} x2={x2} y2={y2 + 1.5} stroke="var(--pe-shadow)" strokeWidth={lw} strokeLinecap="round" />);
       lines.push(<line key={e} className="loop-seg" pathLength={1} x1={x1} y1={y1} x2={x2} y2={y2} stroke={wrong ? 'var(--error)' : 'var(--pe-line)'} strokeWidth={lw} strokeLinecap="round" />);
+      // Chain links catch the light along the thread.
+      if (!wrong) links.push(<line key={`k${e}`} x1={x1} y1={y1} x2={x2} y2={y2} stroke="var(--pe-link)" strokeWidth={lw * 0.42} strokeDasharray={`${lw * 0.7} ${lw * 0.55}`} strokeLinecap="round" />);
     } else if (st.v[e] === 2) {
       const mx = (x1 + x2) / 2, my = (y1 + y2) / 2, s = Math.max(2.5, cell * 0.07);
       els.push(<path key={e} d={`M${mx - s} ${my - s}L${mx + s} ${my + s}M${mx + s} ${my - s}L${mx - s} ${my + s}`} stroke={wrong ? 'var(--error)' : 'var(--faint)'} strokeWidth={1.6} strokeLinecap="round" />);
     }
   }
-  els.push(<g key="sh">{shadows}</g>, <g key="ln">{lines}</g>);
+  els.push(<g key="sh">{shadows}</g>, <g key="ln">{lines}</g>, <g key="lk" className="pe-links">{links}</g>);
   for (let v = 0; v < (R + 1) * (C + 1); v++) {
     const t = p.pearls[v];
     if (!t) { if (!lit.has(v)) els.push(<circle key={`v${v}`} cx={vx(v)} cy={vy(v)} r={Math.max(1.6, cell * 0.04)} fill="var(--pe-dot)" />); continue; }
     const r = cell * 0.27;
     els.push(<g key={`p${v}`} className={done ? 'pe-shine' : undefined} style={{ animationDelay: `${(v % (C + 1) + Math.floor(v / (C + 1))) * 35}ms` }}>
       <circle cx={vx(v)} cy={vy(v) + 1.5} r={r} fill="rgba(0,0,0,.16)" />
-      <circle cx={vx(v)} cy={vy(v)} r={r} fill={t === BLACK ? 'var(--pe-black)' : 'var(--pe-white)'} stroke={t === BLACK ? 'var(--pe-black-edge)' : 'var(--pe-white-edge)'} strokeWidth={1.6} />
+      <circle cx={vx(v)} cy={vy(v)} r={r} fill={t === BLACK ? 'url(#pe-black)' : 'url(#pe-white)'} stroke={t === BLACK ? 'var(--pe-black-edge)' : 'var(--pe-white-edge)'} strokeWidth={1.2} />
       <ellipse cx={vx(v) - r * 0.32} cy={vy(v) - r * 0.36} rx={r * 0.34} ry={r * 0.22} transform={`rotate(-30 ${vx(v) - r * 0.32} ${vy(v) - r * 0.36})`} fill="#fff" opacity={t === BLACK ? 0.28 : 0.85} />
     </g>);
   }
 
   return (
-    <div className="pz-board" style={{ width: W }}>
+    <div className="pz-board" style={{ width: W, background: 'radial-gradient(120% 90% at 30% 20%, var(--pe-velvet-hi), var(--pe-velvet))' }}>
       <svg ref={svg} className="pz-svg" width={W} height={Hh} viewBox={`0 0 ${W} ${Hh}`} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={() => { gesture.current = null; preview(null); }}
         role="group" aria-label={`${C + 1} by ${R + 1} pearls puzzle`}>
+        <defs>
+          <radialGradient id="pe-white" cx="38%" cy="34%" r="70%"><stop offset="0" stopColor="#ffffff" /><stop offset="0.55" stopColor="var(--pe-white)" /><stop offset="0.8" stopColor="var(--pe-nacre)" /><stop offset="1" stopColor="var(--pe-white-rim)" /></radialGradient>
+          <radialGradient id="pe-black" cx="38%" cy="34%" r="70%"><stop offset="0" stopColor="var(--pe-black-hi)" /><stop offset="0.6" stopColor="var(--pe-black)" /><stop offset="1" stopColor="var(--pe-black-rim)" /></radialGradient>
+        </defs>
         {els}
       </svg>
     </div>

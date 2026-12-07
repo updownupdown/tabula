@@ -73,3 +73,103 @@
 .lt-glow { animation: lt-glow 900ms ease-in-out both; }
 @keyframes lt-glow { 40% { transform: scale(1.18); filter: brightness(1.15); } }
 @media (prefers-reduced-motion: reduce) { .lt-on, .lt-glow { animation: none !important; } }
+
+/* Galaxies: a night sky; each galaxy a soft nebula, each centre a star */
+:root {
+  --gx-cell: #1f2347; --gx-grid: rgba(255, 255, 255, 0.07); --gx-wall: #d8d1f3; --gx-dot: #ffffff; --gx-dot-on: #ffd86b; --gx-halo: #b9b2ff; --gx-star: rgba(255, 255, 255, 0.55); --gx-shade: rgba(0, 0, 0, 0.35);
+  --gx-1: #4d3d86; --gx-2: #275e5a; --gx-3: #7a4a45; --gx-4: #2f4f8c; --gx-5: #6d5f2c; --gx-6: #74385f;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme='light']) { --gx-cell: #171a36; --gx-grid: rgba(255, 255, 255, 0.06); --gx-wall: #cfc7ee; --gx-dot: #ffffff; --gx-shade: rgba(0, 0, 0, 0.4); --gx-1: #3f3270; --gx-2: #214f4b; --gx-3: #653d39; --gx-4: #284376; --gx-5: #5a4f25; --gx-6: #612f4f; } }
+:root[data-theme='dark'] { --gx-cell: #171a36; --gx-grid: rgba(255, 255, 255, 0.06); --gx-wall: #cfc7ee; --gx-dot: #ffffff; --gx-shade: rgba(0, 0, 0, 0.4); --gx-1: #3f3270; --gx-2: #214f4b; --gx-3: #653d39; --gx-4: #284376; --gx-5: #5a4f25; --gx-6: #612f4f; }
+.gx-twinkle { animation: gx-twinkle 1200ms ease-in-out 2 both; transform-box: fill-box; transform-origin: center; }
+@keyframes gx-twinkle { 50% { transform: scale(2.4); opacity: 1; } }
+.gx-flare { animation: gx-flare 900ms ease-in-out both; }
+@keyframes gx-flare { 40% { transform: scale(1.35) rotate(45deg); } }
+@media (prefers-reduced-motion: reduce) { .gx-twinkle, .gx-flare { animation: none !important; } }
+
+/* Pearls: a necklace on a velvet tray */
+:root { --pe-velvet: #e3d6ea; --pe-velvet-hi: #f1e9f4; --pe-tile: rgba(255, 255, 255, 0.38); --pe-dot: #b9a6c4; --pe-line: #b98d38; --pe-link: #f3dc96; --pe-shadow: rgba(70, 40, 80, 0.22);
+  --pe-nacre: #f1e3ec; --pe-white-rim: #cdbfd8; --pe-black-hi: #786a83; --pe-black-rim: #0f0c12; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme='light']) { --pe-velvet: #1f1726; --pe-velvet-hi: #2c2134; --pe-tile: rgba(255, 255, 255, 0.04); --pe-dot: #4f4258; --pe-line: #c49a45; --pe-link: #f0d78e; --pe-nacre: #e3d4df; --pe-white-rim: #a597b0; --pe-black-hi: #5d5066; --pe-black-rim: #050406; } }
+:root[data-theme='dark'] { --pe-velvet: #1f1726; --pe-velvet-hi: #2c2134; --pe-tile: rgba(255, 255, 255, 0.04); --pe-dot: #4f4258; --pe-line: #c49a45; --pe-link: #f0d78e; --pe-nacre: #e3d4df; --pe-white-rim: #a597b0; --pe-black-hi: #5d5066; --pe-black-rim: #050406; }
+.pe-links { animation: fade 400ms ease-out both; }
+
+/* Dominoes: ivory tiles with pips and a brass pin, on a green baize table */
+:root { --dm-felt: #2f6a52; --dm-cell: #3a7a60; --dm-num: #f4efe1; --dm-tile: #f3ecdc; --dm-tile-hi: #fffdf6; --dm-side: #cdbf9e; --dm-rim: #bfae8a; --dm-pip: #26231f; --dm-brass: #c3953e; --dm-wall: #f1d98c; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme='light']) { --dm-felt: #183a2d; --dm-cell: #21493a; --dm-num: #e7e1d2; --dm-tile: #e6dcc6; --dm-tile-hi: #f6efe0; --dm-side: #9a8c6c; --dm-rim: #a8987a; --dm-pip: #1d1b18; --dm-brass: #c3953e; --dm-wall: #e3c977; } }
+:root[data-theme='dark'] { --dm-felt: #183a2d; --dm-cell: #21493a; --dm-num: #e7e1d2; --dm-tile: #e6dcc6; --dm-tile-hi: #f6efe0; --dm-side: #9a8c6c; --dm-rim: #a8987a; --dm-pip: #1d1b18; --dm-brass: #c3953e; --dm-wall: #e3c977; }
+.dm-drop { animation: dm-drop 260ms cubic-bezier(.3, 1.3, .5, 1) both; }
+@keyframes dm-drop { from { transform: translateY(-8%) scale(1.06); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .dm-drop { animation: none !important; } }
+
+/* Network: metal water pipes from a pump; houses light up when water arrives */
+:root { --nw-tile: #ece6da; --nw-locked: #ddd5c4; --nw-wall: #5d6670; --nw-pipe: #c3c8cd; --nw-water: #3f8fd6; --nw-ripple: rgba(255, 255, 255, 0.7); --nw-pump: #c8493a; --nw-pump-hi: #f6d9d3;
+  --nw-house: #f8f4ea; --nw-roof: #b4553f; --nw-window: #8d939a; --nw-window-on: #ffd25e; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme='light']) { --nw-tile: #26292e; --nw-locked: #31353b; --nw-wall: #0f1114; --nw-pipe: #5d6570; --nw-water: #4f9fe6; --nw-ripple: rgba(255, 255, 255, 0.45); --nw-house: #d9d3c6; --nw-roof: #a24b38; --nw-window: #50555c; } }
+:root[data-theme='dark'] { --nw-tile: #26292e; --nw-locked: #31353b; --nw-wall: #0f1114; --nw-pipe: #5d6570; --nw-water: #4f9fe6; --nw-ripple: rgba(255, 255, 255, 0.45); --nw-house: #d9d3c6; --nw-roof: #a24b38; --nw-window: #50555c; }
+.nw-flow { animation: nw-flow 1.4s linear infinite; }
+@keyframes nw-flow { to { stroke-dashoffset: -20; } }
+@media (prefers-reduced-motion: reduce) { .nw-flow { animation: none !important; } }
+
+/* Towers: each number stands as a building, so the grid reads as a skyline */
+:root { --tw-bldg: rgba(70, 124, 153, 0.15); --tw-window: rgba(255, 255, 255, 0.7); --tw-window-on: #f6c94f; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme='light']) { --tw-bldg: rgba(120, 170, 200, 0.16); --tw-window: rgba(255, 255, 255, 0.08); } }
+:root[data-theme='dark'] { --tw-bldg: rgba(120, 170, 200, 0.16); --tw-window: rgba(255, 255, 255, 0.08); }
+.tw-rise { animation: tw-rise 320ms cubic-bezier(.3, 1.2, .5, 1) both; transform-box: fill-box; transform-origin: 50% 100%; }
+@keyframes tw-rise { from { transform: scaleY(0.2); opacity: 0; } }
+.tw-light { animation: fade 300ms ease-out both; }
+@media (prefers-reduced-motion: reduce) { .tw-rise, .tw-light { animation: none !important; } }
+
+/* Yin and Yang: polished stones on a wooden board */
+:root { --yy-board: #c99a5e; --yy-tile: #e2bd84; --yy-given: #d3a96c; --yy-grain: rgba(140, 90, 40, 0.16); --yy-shadow: rgba(60, 35, 10, 0.28); --yy-black: #262422; --yy-white: #fbfaf6; --yy-white-shade: rgba(150, 140, 120, 0.18); --yy-rim: #b9ad98; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme='light']) { --yy-board: #3c2c1b; --yy-tile: #5a4329; --yy-given: #4b3721; --yy-grain: rgba(0, 0, 0, 0.18); --yy-shadow: rgba(0, 0, 0, 0.45); --yy-black: #121110; --yy-white: #ece8df; --yy-rim: #a59c8c; } }
+:root[data-theme='dark'] { --yy-board: #3c2c1b; --yy-tile: #5a4329; --yy-given: #4b3721; --yy-grain: rgba(0, 0, 0, 0.18); --yy-shadow: rgba(0, 0, 0, 0.45); --yy-black: #121110; --yy-white: #ece8df; --yy-rim: #a59c8c; }
+
+/* Statues: stone pieces on a mown lawn; open cells get a flower */
+:root { --su-lawn: #cfe2b0; --su-lawn-2: #c4daa3; --su-tile: #cfe2b0; --su-stone: #8e9187; --su-shadow: rgba(40, 60, 20, 0.28); --su-petal: #ffffff; --su-heart: #f1c232; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme='light']) { --su-lawn: #2b3a22; --su-lawn-2: #27351f; --su-tile: #2b3a22; --su-stone: #9a9d91; --su-shadow: rgba(0, 0, 0, 0.45); --su-petal: #e8e6df; --su-heart: #d9aa2a; } }
+:root[data-theme='dark'] { --su-lawn: #2b3a22; --su-lawn-2: #27351f; --su-tile: #2b3a22; --su-stone: #9a9d91; --su-shadow: rgba(0, 0, 0, 0.45); --su-petal: #e8e6df; --su-heart: #d9aa2a; }
+
+/* Arrows: fletched arrows that fly in, numbers on little targets */
+:root { --ar-shaft: #a87b4c; --ar-head: #59606b; --ar-feather: #5552b8; --ar-ring: rgba(85, 82, 184, 0.16); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme='light']) { --ar-shaft: #c39363; --ar-head: #c7ccd4; --ar-feather: #9a97ee; --ar-ring: rgba(154, 151, 238, 0.18); } }
+:root[data-theme='dark'] { --ar-shaft: #c39363; --ar-head: #c7ccd4; --ar-feather: #9a97ee; --ar-ring: rgba(154, 151, 238, 0.18); }
+.ar-fly { animation: ar-fly 260ms cubic-bezier(.2, .9, .3, 1.15) both; }
+@keyframes ar-fly { from { transform: translateX(-40%); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .ar-fly { animation: none !important; } }
+
+/* Links: threads of yarn running between balls of wool */
+:root { --lk-strand: rgba(255, 255, 255, 0.28); --lk-shadow: rgba(0, 0, 0, 0.14); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme='light']) { --lk-strand: rgba(255, 255, 255, 0.2); --lk-shadow: rgba(0, 0, 0, 0.4); } }
+:root[data-theme='dark'] { --lk-strand: rgba(255, 255, 255, 0.2); --lk-shadow: rgba(0, 0, 0, 0.4); }
+
+/* Signpost: wooden finger-posts, and a footpath of steps between them */
+:root { --sp-board: #d9a96a; --sp-board-edge: #8d5f2c; --sp-board-done: #e8dccb; --sp-grain: rgba(120, 75, 30, 0.35); --sp-trail: #9c7a4e; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme='light']) { --sp-board: #b8864a; --sp-board-edge: #5e3d1a; --sp-board-done: #3f3a33; --sp-grain: rgba(60, 35, 10, 0.45); --sp-trail: #c7a172; } }
+:root[data-theme='dark'] { --sp-board: #b8864a; --sp-board-edge: #5e3d1a; --sp-board-done: #3f3a33; --sp-grain: rgba(60, 35, 10, 0.45); --sp-trail: #c7a172; }
+
+/* Tracks: a train runs the finished line */
+:root { --tr-engine: #b8463a; --tr-cab: #6b2a22; --tr-car: #2f6a8f; --tr-window: #f3e7c4; --tr-train-edge: #2b2522; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme='light']) { --tr-engine: #d05a4c; --tr-cab: #7a3328; --tr-car: #4a8db8; --tr-window: #f3e7c4; --tr-train-edge: #0f0d0c; } }
+:root[data-theme='dark'] { --tr-engine: #d05a4c; --tr-cab: #7a3328; --tr-car: #4a8db8; --tr-window: #f3e7c4; --tr-train-edge: #0f0d0c; }
+
+/* Loop: a wooden fence with posts; the finished field becomes a pasture with sheep */
+:root { --loop-line: #9b6a3c; --loop-rail: #d2a874; --loop-post: #6c4524; --loop-pasture: #cfe3b5; --loop-wool: #fbf8f1; --loop-sheep-face: #3b3430; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme='light']) { --loop-line: #b07c4a; --loop-rail: #d7ae7c; --loop-post: #4a2f18; --loop-pasture: #2c3d25; --loop-wool: #ece7dc; --loop-sheep-face: #1a1715; } }
+:root[data-theme='dark'] { --loop-line: #b07c4a; --loop-rail: #d7ae7c; --loop-post: #4a2f18; --loop-pasture: #2c3d25; --loop-wool: #ece7dc; --loop-sheep-face: #1a1715; }
+:root { --loop-wool-edge: rgba(90, 80, 70, 0.35); }
+.loop-pasture { animation: loopfill 700ms ease both; }
+@media (prefers-reduced-motion: reduce) { .loop-pasture { animation: none; } }
+
+/* Ripples: a digit sends out rings as far as its rule reaches */
+:root { --rp-ring: rgba(47, 128, 160, 0.5); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme='light']) { --rp-ring: rgba(120, 190, 220, 0.45); } }
+:root[data-theme='dark'] { --rp-ring: rgba(120, 190, 220, 0.45); }
+.rp-ring { animation: rp-ring 900ms ease-out both; transform-box: fill-box; transform-origin: center; opacity: 0; }
+@keyframes rp-ring { 0% { transform: scale(0.15); opacity: 0.8; } 100% { transform: scale(1); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .rp-ring { display: none; } }
+
+/* Hex: a honeycomb of maple tiles set in a walnut board */
+:root { --hex-board: #7a5434; --hex-cell: #e4c99c; --hex-gap: #6a482b; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme='light']) { --hex-board: #3a2818; --hex-cell: #7b6244; --hex-gap: #2f2013; } }
+:root[data-theme='dark'] { --hex-board: #3a2818; --hex-cell: #7b6244; --hex-gap: #2f2013; }
