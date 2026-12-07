@@ -6,25 +6,47 @@ import { useBig } from '../../app/layout';
 
 const pack = lazyPack<NetworkData>('network', () => import('../../packs/network.json'));
 
-/** Pipes for one mask, drawn in a tile of size s centred at (0, 0). */
+/** Pipes for one mask, drawn in a tile of size s centred at (0, 0): metal pipe with flanges, water inside once joined. */
 function Pipes({ mask, s, on, source }: { mask: number; s: number; on: boolean; source?: boolean }) {
-  const colour = on ? 'var(--network)' : 'var(--nw-pipe)';
   const arms = [0, 1, 2, 3].filter((d) => mask & (1 << d));
   const w = Math.max(3, s * 0.16);
+  const dirs = [[0, -1], [1, 0], [0, 1], [-1, 0]];
+  const end = arms.length === 1 ? 0 : 1;
   return (
     <g>
+      {arms.map((d) => { const [dx, dy] = dirs[d]; return <line key={`o${d}`} x1={0} y1={0} x2={(dx * s) / 2} y2={(dy * s) / 2} stroke="var(--nw-wall)" strokeWidth={w * 1.3} />; })}
       {arms.map((d) => {
-        const [dx, dy] = [[0, -1], [1, 0], [0, 1], [-1, 0]][d];
-        return <line key={d} x1={0} y1={0} x2={(dx * s) / 2} y2={(dy * s) / 2} stroke={colour} strokeWidth={w} strokeLinecap={arms.length === 1 ? 'round' : 'butt'} style={{ transition: 'stroke .2s' }} />;
+        const [dx, dy] = dirs[d];
+        const fx = dx * s * 0.4, fy = dy * s * 0.4;
+        return <rect key={`f${d}`} x={fx - (dx ? w * 0.22 : w * 0.85)} y={fy - (dy ? w * 0.22 : w * 0.85)} width={dx ? w * 0.44 : w * 1.7} height={dy ? w * 0.44 : w * 1.7} rx={w * 0.12} fill="var(--nw-wall)" />;
       })}
-      <circle r={w / 2} fill={colour} />
-      {source && <circle r={s * 0.2} fill="var(--network)" stroke="var(--nw-tile)" strokeWidth={2} />}
-      {!source && arms.length === 1 && <rect x={-s * 0.15} y={-s * 0.15} width={s * 0.3} height={s * 0.3} rx={s * 0.06} fill={on ? 'var(--network)' : 'var(--nw-tile)'} stroke={colour} strokeWidth={2} style={{ transition: 'fill .2s' }} />}
+      <circle r={w * 0.72} fill="var(--nw-wall)" />
+      {arms.map((d) => { const [dx, dy] = dirs[d]; return <line key={`i${d}`} x1={0} y1={0} x2={(dx * s) / 2} y2={(dy * s) / 2} stroke={on ? 'var(--nw-water)' : 'var(--nw-pipe)'} strokeWidth={w * 0.62} style={{ transition: 'stroke .25s' }} />; })}
+      <circle r={w * 0.31 * end + 0.01} fill={on ? 'var(--nw-water)' : 'var(--nw-pipe)'} style={{ transition: 'fill .25s' }} />
+      {on && arms.map((d) => { const [dx, dy] = dirs[d]; return <line key={`w${d}`} className="nw-flow" x1={0} y1={0} x2={(dx * s) / 2} y2={(dy * s) / 2} stroke="var(--nw-ripple)" strokeWidth={w * 0.22} strokeDasharray={`${w * 0.5} ${w * 0.9}`} strokeLinecap="round" />; })}
+      {source && <g>
+        <circle r={s * 0.24} fill="var(--nw-pump)" stroke="var(--nw-wall)" strokeWidth={2} />
+        {[0, 60, 120].map((a) => <line key={a} x1={-s * 0.17} y1={0} x2={s * 0.17} y2={0} transform={`rotate(${a})`} stroke="var(--nw-pump-hi)" strokeWidth={Math.max(1.5, s * 0.035)} strokeLinecap="round" />)}
+        <circle r={s * 0.06} fill="var(--nw-pump-hi)" />
+      </g>}
     </g>
   );
 }
 
-function Board({ p, st, commit, marks, width, readOnly }: BoardProps<Network>) {
+/** A dead end is a little house; its windows light once water reaches it. Drawn upright, outside the turning tile. */
+function House({ s, on }: { s: number; on: boolean }) {
+  const k = s / 100;
+  return (
+    <g>
+      <rect x={-17 * k} y={-6 * k} width={34 * k} height={24 * k} rx={2 * k} fill="var(--nw-house)" stroke="var(--nw-wall)" strokeWidth={Math.max(1.2, 2.2 * k)} />
+      <path d={`M${-23 * k} ${-4 * k}L0 ${-24 * k}L${23 * k} ${-4 * k}Z`} fill="var(--nw-roof)" stroke="var(--nw-wall)" strokeWidth={Math.max(1.2, 2.2 * k)} strokeLinejoin="round" />
+      <rect x={-10 * k} y={0} width={8 * k} height={8 * k} rx={1 * k} fill={on ? 'var(--nw-window-on)' : 'var(--nw-window)'} style={{ transition: 'fill .3s' }} />
+      <rect x={3 * k} y={0} width={8 * k} height={8 * k} rx={1 * k} fill={on ? 'var(--nw-window-on)' : 'var(--nw-window)'} style={{ transition: 'fill .3s' }} />
+    </g>
+  );
+}
+
+function Board({ p, st, commit, marks, width, readOnly, solved }: BoardProps<Network>) {
   const N = p.size;
   const pad = 5;
   const cell = Math.min(54 * useBig(), (width - pad * 2) / N);
@@ -57,6 +79,7 @@ function Board({ p, st, commit, marks, width, readOnly }: BoardProps<Network>) {
           <g style={{ transform: `rotate(${ang}deg)`, transition: 'transform .18s ease-out' }}>
             <Pipes mask={p.tiles[i]} s={cell} on={!!on[i]} source={i === src} />
           </g>
+          {i !== src && [1, 2, 4, 8].includes(p.tiles[i]) && <g className={solved ? 'th-piece th-wave' : undefined} style={solved ? { animationDelay: `${(Math.floor(i / N) + (i % N)) * 60}ms` } : undefined}><House s={cell} on={!!on[i]} /></g>}
         </g>
         {marks.hl.has(i) && <rect className="hl" x={x + 2.5} y={y + 2.5} width={cell - 5} height={cell - 5} rx={cell * 0.14} fill="none" stroke="var(--accent)" strokeWidth={3} />}
         {marks.focus.has(i) && !marks.hl.has(i) && <rect x={x + 2.5} y={y + 2.5} width={cell - 5} height={cell - 5} rx={cell * 0.14} fill="none" stroke="var(--accent)" strokeOpacity={0.5} strokeWidth={2} strokeDasharray="4 4" />}
@@ -75,6 +98,7 @@ const icon = (mask: number, on = true, source = false) => (
   <svg width="26" height="26" viewBox="-13 -13 26 26" aria-hidden="true">
     <rect x={-12} y={-12} width={24} height={24} rx={5} fill="var(--nw-tile)" />
     <Pipes mask={mask} s={24} on={on} source={source} />
+    {!source && [1, 2, 4, 8].includes(mask) && <House s={24} on={on} />}
   </svg>
 );
 
@@ -83,11 +107,11 @@ function Rules() {
     <div className="rules">
       <ul>
         <li><span className="ic">{icon(0b1011, true, true)}</span>Turn the tiles so every pipe joins into one network, spreading out from the source in the middle.</li>
-        <li><span className="ic">{icon(0b0100, false)}</span>No pipe end may be left open or point off the board. Small boxes are dead ends, joined by exactly one pipe.</li>
+        <li><span className="ic">{icon(0b0100, false)}</span>No pipe end may be left open or point off the board. Houses are dead ends, joined by exactly one pipe.</li>
         <li><span className="ic">{icon(0b0101)}</span>No loops: there is exactly one way between any two tiles.</li>
       </ul>
       <h3>Good to know</h3>
-      <p>Pipes joined to the source light up. Darker tiles are already turned the right way. Every puzzle has one answer, reached by logic alone.</p>
+      <p>Water runs through pipes joined to the source, and a house lights up once it is reached. Darker tiles are already turned the right way. Every puzzle has one answer, reached by logic alone.</p>
       <h3>Controls</h3>
       <p>Tap a tile to turn it a quarter turn clockwise.</p>
     </div>

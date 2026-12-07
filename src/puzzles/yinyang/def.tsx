@@ -8,12 +8,19 @@ import { useBig } from '../../app/layout';
 const pack = lazyPack<YinYangData>('yinyang', () => import('../../packs/yinyang.json'));
 
 function Stone({ cx, cy, r, colour, wrong, cls }: { cx: number; cy: number; r: number; colour: number; wrong?: boolean; cls?: string }) {
-  return colour === BLACK
-    ? <circle className={cls} cx={cx} cy={cy} r={r} fill={wrong ? 'var(--error)' : 'var(--yy-black)'} />
-    : <circle className={cls} cx={cx} cy={cy} r={r - 1} fill="var(--yy-white)" stroke={wrong ? 'var(--error)' : 'var(--yy-rim)'} strokeWidth={2} />;
+  // Polished stones on a wooden board: a soft shadow, the stone, and a gleam up and to the left.
+  const black = colour === BLACK;
+  return (
+    <g className={cls}>
+      <circle cx={cx + r * 0.06} cy={cy + r * 0.14} r={r} fill="var(--yy-shadow)" />
+      <circle cx={cx} cy={cy} r={r} fill={wrong ? 'var(--error)' : black ? 'var(--yy-black)' : 'var(--yy-white)'} stroke={wrong ? 'var(--error)' : black ? 'none' : 'var(--yy-rim)'} strokeWidth={black ? 0 : 1} />
+      {!black && <circle cx={cx} cy={cy + r * 0.08} r={r * 0.9} fill="none" stroke="var(--yy-white-shade)" strokeWidth={r * 0.16} />}
+      <ellipse cx={cx - r * 0.34} cy={cy - r * 0.38} rx={r * 0.36} ry={r * 0.22} transform={`rotate(-35 ${cx - r * 0.34} ${cy - r * 0.38})`} fill="#fff" opacity={black ? 0.22 : 0.9} />
+    </g>
+  );
 }
 
-function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<YinYang>) {
+function Board({ p, st, commit, preview, marks, width, readOnly, solved }: BoardProps<YinYang>) {
   const N = p.size;
   const pad = 6;
   const cell = Math.min(52 * useBig(), (width - pad * 2) / N);
@@ -61,15 +68,17 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<Yi
   const els: ReactElement[] = [];
   for (let i = 0; i < N * N; i++) {
     const x = pad + (i % N) * cell, y = pad + Math.floor(i / N) * cell;
-    els.push(<rect key={`b${i}`} x={x + 1.5} y={y + 1.5} width={cell - 3} height={cell - 3} rx={cell * 0.18} fill={given(i) ? 'var(--yy-given)' : 'var(--yy-tile)'} />);
+    els.push(<rect key={`b${i}`} x={x + 1} y={y + 1} width={cell - 2} height={cell - 2} rx={cell * 0.12} fill={given(i) ? 'var(--yy-given)' : 'var(--yy-tile)'} />);
+    // Grain: two faint strokes per square so the wood never looks flat.
+    els.push(<path key={`g${i}`} d={`M${x + cell * 0.1} ${y + cell * (0.3 + (i % 3) * 0.12)}q${cell * 0.4} ${-cell * 0.05} ${cell * 0.8} 0M${x + cell * 0.15} ${y + cell * (0.72 + (i % 2) * 0.08)}q${cell * 0.35} ${cell * 0.04} ${cell * 0.7} 0`} fill="none" stroke="var(--yy-grain)" strokeWidth={1} pointerEvents="none" />);
     const v = st.v[i];
-    if (v) els.push(<Stone key={`s${i}`} cls={given(i) ? undefined : 'shade-in'} cx={x + cell / 2} cy={y + cell / 2} r={cell * (given(i) ? 0.36 : 0.33)} colour={v} wrong={marks.wrong.has(i)} />);
+    if (v) els.push(<Stone key={`s${i}${solved ? 'w' : ''}`} cls={solved ? 'th-piece th-wave' : given(i) ? undefined : 'shade-in'} cx={x + cell / 2} cy={y + cell / 2} r={cell * (given(i) ? 0.36 : 0.33)} colour={v} wrong={marks.wrong.has(i)} />);
     if (marks.focus.has(i) && !marks.hl.has(i)) els.push(<rect key={`f${i}`} x={x + 2} y={y + 2} width={cell - 4} height={cell - 4} rx={6} fill="var(--accent)" fillOpacity={0.16} />);
     if (marks.hl.has(i)) els.push(<rect key={`h${i}`} className="hl" x={x + 2} y={y + 2} width={cell - 4} height={cell - 4} rx={6} fill="none" stroke="var(--accent)" strokeWidth={3} />);
   }
 
   return (
-    <div className="pz-board" style={{ width: W, padding: 0 }}>
+    <div className="pz-board" style={{ width: W, padding: 0, background: 'var(--yy-board)' }}>
       <svg ref={svg} className="pz-svg" width={W} height={W} viewBox={`0 0 ${W} ${W}`} onPointerDown={down} onPointerMove={move} onPointerUp={up}
         onPointerCancel={() => { g.current = null; preview(null); }} role="group" aria-label={`${N} by ${N} yin and yang puzzle`} style={{ touchAction: 'none' }}>
         {els}
