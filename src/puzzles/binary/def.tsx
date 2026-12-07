@@ -10,7 +10,6 @@ const pack = lazyPack<BinaryData>('binary', () => import('../../packs/binary.jso
 
 const FILL = ['', 'var(--bin-zero)', 'var(--bin-one)'];
 const INK = ['', 'var(--bin-zero-ink)', 'var(--bin-one-ink)'];
-const GIVEN = ['', 'var(--bin-zero-given)', 'var(--bin-one-given)'];
 
 /** The digit drawn as a shape too, so the two never rely on colour alone. */
 function Glyph({ x, y, s, v, heavy }: { x: number; y: number; s: number; v: number; heavy?: boolean }) {
@@ -19,6 +18,30 @@ function Glyph({ x, y, s, v, heavy }: { x: number; y: number; s: number; v: numb
   return v === 1
     ? <ellipse cx={cx} cy={cy} rx={s * 0.17} ry={s * 0.22} fill="none" stroke={col} strokeWidth={w} />
     : <path d={`M${cx - s * 0.08} ${cy - s * 0.14}L${cx + s * 0.02} ${cy - s * 0.22}V${cy + s * 0.22}`} fill="none" stroke={col} strokeWidth={w} strokeLinecap="round" strokeLinejoin="round" />;
+}
+
+function starPts(cx: number, cy: number, ro: number, ri: number) {
+  return Array.from({ length: 10 }, (_, k) => { const a = -Math.PI / 2 + (k * Math.PI) / 5, r = k % 2 ? ri : ro; return `${cx + r * Math.cos(a)},${cy + r * Math.sin(a)}`; }).join(' ');
+}
+
+/** A copper 1 (star) or silver 0 (ring). Given coins are square-cut. */
+function Coin({ cx, cy, s, v, square }: { cx: number; cy: number; s: number; v: number; square: boolean }) {
+  const m = v === 1 ? 'cu' : 'ag', edge = `var(--bn-${m}-edge)`, face = `var(--bn-${m})`, deco = `var(--bn-${m}-deco)`;
+  const R = s * 0.35, d = s * 0.046;
+  return (
+    <>
+      {square ? <>
+        <rect x={cx - R - s * 0.035} y={cy - R - s * 0.035 + d} width={2 * R + s * 0.07} height={2 * R + s * 0.07} rx={s * 0.16} fill={edge} />
+        <rect x={cx - R - s * 0.035} y={cy - R - s * 0.035} width={2 * R + s * 0.07} height={2 * R + s * 0.07} rx={s * 0.16} fill={face} />
+        <rect x={cx - R + s * 0.04} y={cy - R + s * 0.04} width={2 * R - s * 0.08} height={2 * R - s * 0.08} rx={s * 0.1} fill="none" stroke={deco} strokeWidth={Math.max(1.2, s * 0.03)} />
+      </> : <>
+        <circle cx={cx} cy={cy + d} r={R} fill={edge} />
+        <circle cx={cx} cy={cy} r={R} fill={face} />
+        <circle cx={cx} cy={cy} r={R - s * 0.074} fill="none" stroke={deco} strokeWidth={Math.max(1.2, s * 0.028)} />
+      </>}
+      {v === 1 ? <polygon points={starPts(cx, cy, s * 0.157, s * 0.07)} fill={deco} /> : <circle cx={cx} cy={cy} r={s * 0.115} fill="none" stroke={deco} strokeWidth={Math.max(2, s * 0.048)} />}
+    </>
+  );
 }
 
 function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<Binary>) {
@@ -68,27 +91,24 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<Bi
     commit(cur.next, cur.val ? 'place' : 'soft');
   };
 
-  const els = [];
+  const els: React.ReactNode[] = [];
   for (let i = 0; i < N * N; i++) {
     const x = pad + (i % N) * cell, y = pad + Math.floor(i / N) * cell;
     const v = st.v[i];
     const wrong = marks.wrong.has(i);
-    // Given digits are printed: square tiles in a deeper shade. Yours are round, lighter and bright.
-    const fixed = given(i);
-    els.push(<rect key={`c${i}`} x={x + 1.5} y={y + 1.5} width={cell - 3} height={cell - 3} rx={fixed ? cell * 0.05 : cell * 0.28}
-      fill={v ? (fixed ? GIVEN[v] : FILL[v]) : 'var(--card)'} className={v && !fixed ? 'bin-in' : undefined} />);
-    if (v && !fixed) els.push(<rect key={`r${i}`} x={x + 3} y={y + 3} width={cell - 6} height={cell - 6} rx={cell * 0.25} fill="none" stroke={INK[v]} strokeOpacity={0.22} strokeWidth={1.4} pointerEvents="none" />);
-    if (v) els.push(<g key={`t${i}`} pointerEvents="none"><Glyph x={x} y={y} s={cell} v={v} heavy={fixed} /></g>);
+    els.push(<rect key={`c${i}`} x={x + 3} y={y + 3} width={cell - 6} height={cell - 6} rx={cell * 0.13} fill="var(--bn-cell)" />);
+    // Copper 1s carry a star, silver 0s a ring. Givens are square-cut, yours are round.
+    if (v) els.push(<g key={`t${i}-${v}`} pointerEvents="none" className={given(i) ? undefined : 'bn-in'}><Coin cx={x + cell / 2} cy={y + cell / 2} s={cell} v={v} square={given(i)} /></g>);
     if (wrong) els.push(<rect key={`w${i}`} x={x + 3} y={y + 3} width={cell - 6} height={cell - 6} rx={cell * 0.16} fill="none" stroke="var(--error)" strokeWidth={2.5} />);
-    if (marks.focus.has(i) && !marks.hl.has(i)) els.push(<rect key={`f${i}`} x={x + 3} y={y + 3} width={cell - 6} height={cell - 6} rx={cell * 0.16} fill="var(--accent)" fillOpacity={0.12} pointerEvents="none" />);
+    if (marks.focus.has(i) && !marks.hl.has(i)) els.push(<rect key={`f${i}`} x={x + 3} y={y + 3} width={cell - 6} height={cell - 6} rx={cell * 0.16} fill="var(--accent)" fillOpacity={0.16} pointerEvents="none" />);
     if (marks.hl.has(i)) els.push(<rect key={`h${i}`} className="hl" x={x + 2.5} y={y + 2.5} width={cell - 5} height={cell - 5} rx={cell * 0.16} fill="none" stroke="var(--accent)" strokeWidth={3} pointerEvents="none" />);
   }
 
   return (
-    <div className="pz-board" style={{ width: W, padding: 0 }}>
+    <div className="pz-board" style={{ width: W, padding: 0, background: 'var(--bn-bg)' }}>
       <svg ref={svg} className="pz-svg" width={W} height={W} viewBox={`0 0 ${W} ${W}`} onPointerDown={down} onPointerMove={move} onPointerUp={up}
         onPointerCancel={() => { g.current = null; preview(null); }} role="group" aria-label={`${N} by ${N} binary puzzle`} style={{ touchAction: 'none' }}>
-        <rect x={pad} y={pad} width={N * cell} height={N * cell} rx={cell * 0.22} fill="var(--line)" opacity={0.4} />
+        <rect width={W} height={W} rx={cell * 0.28} fill="var(--bn-bg)" />
         {els}
       </svg>
     </div>
