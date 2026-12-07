@@ -63,6 +63,8 @@ export interface BoardProps<P> {
   /** Width available for the board, in CSS pixels. */
   width: number;
   readOnly?: boolean;
+  /** True once the puzzle is solved, for the board's own finishing flourish. */
+  solved?: boolean;
   /** Per-puzzle settings, as stored. */
   opts: Record<string, boolean>;
 }

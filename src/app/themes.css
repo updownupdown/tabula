@@ -1,0 +1,42 @@
+/* ---- Themed boards: each puzzle drawn in its own world, after Tents ----
+   Colours sit in :root with dark twins below; animations respect reduced motion. */
+:root {
+  --bridges-water-2: #d3e9e8; --bridges-wave: rgba(25, 128, 138, 0.3); --bridges-foam: #f8fcfb;
+  --bridges-sand: #ecd8ad; --bridges-sand-2: #d6bb85; --bridges-grass: #cbe4b4; --bridges-grass-done: #5d9c63;
+  --bridges-wood: #bd8a56; --bridges-wood-2: #80562f; --bridges-shadow: rgba(19, 95, 103, 0.2);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --bridges-water-2: #15252a; --bridges-wave: rgba(143, 211, 216, 0.22); --bridges-foam: rgba(220, 245, 245, 0.14);
+    --bridges-sand: #8c7954; --bridges-sand-2: #6c5c3e; --bridges-grass: #3e5a40; --bridges-grass-done: #6fb077;
+    --bridges-wood: #a0703f; --bridges-wood-2: #5c3d20; --bridges-shadow: rgba(0, 0, 0, 0.4);
+  }
+}
+:root[data-theme='dark'] {
+  --bridges-water-2: #15252a; --bridges-wave: rgba(143, 211, 216, 0.22); --bridges-foam: rgba(220, 245, 245, 0.14);
+  --bridges-sand: #8c7954; --bridges-sand-2: #6c5c3e; --bridges-grass: #3e5a40; --bridges-grass-done: #6fb077;
+  --bridges-wood: #a0703f; --bridges-wood-2: #5c3d20; --bridges-shadow: rgba(0, 0, 0, 0.4);
+}
+
+/* Shared motion for themed pieces. transform-box keeps SVG origins local to each piece. */
+.th-piece { transform-box: fill-box; transform-origin: 50% 50%; }
+.th-pop { animation: th-pop 300ms cubic-bezier(.3, 1.4, .5, 1) both; }
+@keyframes th-pop { 0% { transform: scale(0.4); opacity: 0; } 60% { opacity: 1; } }
+.th-bump { animation: th-bump 420ms cubic-bezier(.3, 1.5, .5, 1); }
+@keyframes th-bump { 35% { transform: scale(1.12); } }
+.th-wave { animation: th-wave 760ms ease-in-out both; }
+@keyframes th-wave { 30% { transform: translateY(-9%) scale(1.06); } 60% { transform: translateY(3%); } }
+
+/* Bridges */
+.br-build-h { animation: br-build-h 320ms cubic-bezier(.25, .9, .35, 1) both; transform-box: view-box; }
+.br-build-v { animation: br-build-v 320ms cubic-bezier(.25, .9, .35, 1) both; transform-box: view-box; }
+@keyframes br-build-h { from { transform: scaleX(0); } }
+@keyframes br-build-v { from { transform: scaleY(0); } }
+.br-ripple { animation: br-ripple 900ms ease-out both; transform-box: fill-box; transform-origin: 50% 50%; fill: none; }
+@keyframes br-ripple { from { transform: scale(0.85); opacity: 0.7; } to { transform: scale(1.5); opacity: 0; } }
+.br-drift { animation: br-drift 6s ease-in-out infinite alternate; }
+@keyframes br-drift { to { transform: translateX(3px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .th-pop, .th-bump, .th-wave, .br-build-h, .br-build-v, .br-ripple, .br-drift { animation: none !important; }
+}
