@@ -32,7 +32,7 @@ export interface StatuesData {
 export interface Statues extends StatuesData {
   nb: number[][];
   /** For each piece, every placement on the board: its cells and the cells around it. */
-  places: { cells: number[]; ring: number[] }[][];
+  places: Place[][];
   /** Canonical shape key of each piece. */
   keys: string[];
   circle: Uint8Array;
@@ -64,6 +64,9 @@ export function shapeKey(cells: [number, number][]) {
   return k;
 }
 
+/** A piece at one spot: its cells, the cells round it, and its cells as a lookup (has[i] is 1 for its cells). */
+export interface Place { cells: number[]; ring: number[]; has: Uint8Array }
+
 export function load(d: StatuesData): Statues {
   const N = d.size;
   const nb = Array.from({ length: N * N }, (_, i) => {
@@ -75,14 +78,16 @@ export function load(d: StatuesData): Statues {
     return out;
   });
   const places = d.pieces.map((id) => {
-    const out: { cells: number[]; ring: number[] }[] = [];
+    const out: Place[] = [];
     for (const o of orientations(SHAPES[id])) {
       const h = Math.max(...o.map((x) => x[0])) + 1, w = Math.max(...o.map((x) => x[1])) + 1;
       for (let r = 0; r + h <= N; r++) for (let c = 0; c + w <= N; c++) {
         const cells = o.map(([a, b]) => (r + a) * N + c + b);
         const set = new Set(cells), ring = new Set<number>();
         for (const i of cells) for (const j of nb[i]) if (!set.has(j)) ring.add(j);
-        out.push({ cells, ring: [...ring] });
+        const has = new Uint8Array(N * N);
+        for (const i of cells) has[i] = 1;
+        out.push({ cells, ring: [...ring], has });
       }
     }
     return out;
@@ -115,7 +120,18 @@ function groups(p: Statues, v: Uint8Array) {
   return { gid, list };
 }
 
-const keyOf = (N: number, cells: number[]) => shapeKey(cells.map((i) => [Math.floor(i / N), i % N]));
+const GROUP_KEYS = new Map<string, string>();
+/** shapeKey of a group of cells, remembered by the cells themselves. */
+function keyOf(N: number, cells: number[]) {
+  const at = N + ':' + cells.slice().sort((a, b) => a - b).join(',');
+  let k = GROUP_KEYS.get(at);
+  if (k === undefined) {
+    k = shapeKey(cells.map((i) => [Math.floor(i / N), i % N]));
+    if (GROUP_KEYS.size > 50000) GROUP_KEYS.clear();
+    GROUP_KEYS.set(at, k);
+  }
+  return k;
+}
 
 interface View { ok: boolean; free: number[]; groups: number[][]; gid: Int32Array; closed: boolean[] }
 
@@ -135,8 +151,17 @@ function view(p: Statues, v: Uint8Array): View {
   return { ok, free, groups: list, gid, closed };
 }
 
-/** A placement fits if it avoids empty cells and touches no shaded cell outside itself. */
-const fits = (v: Uint8Array, pl: { cells: number[]; ring: number[] }) => pl.cells.every((i) => v[i] !== EMPTY) && pl.ring.every((j) => v[j] !== SHADED);
+/** A placement fits if it avoids empty cells and touches no shaded cell outside itself. Plain loops: this is the solver's innermost test. */
+function fits(v: Uint8Array, pl: Place) {
+  for (const i of pl.cells) if (v[i] === EMPTY) return false;
+  for (const j of pl.ring) if (v[j] === SHADED) return false;
+  return true;
+}
+/** The placement covers every one of these cells. */
+function covers(pl: Place, cells: number[]) {
+  for (const i of cells) if (!pl.has[i]) return false;
+  return true;
+}
 
 function bad(p: Statues, v: Uint8Array): boolean {
   for (let i = 0; i < v.length; i++) if (p.circle[i] && v[i] && v[i] !== p.circle[i]) return true;
@@ -147,7 +172,7 @@ function bad(p: Statues, v: Uint8Array): boolean {
   for (let g = 0; g < w.groups.length; g++) {
     if (w.closed[g]) continue;
     const cells = w.groups[g];
-    if (!w.free.some((k) => p.places[k].some((pl) => fits(v, pl) && cells.every((i) => pl.cells.includes(i))))) return true;
+    if (!w.free.some((k) => p.places[k].some((pl) => fits(v, pl) && covers(pl, cells)))) return true;
   }
   return false;
 }
@@ -163,7 +188,7 @@ function room(p: Statues, v: Uint8Array): boolean {
   let changed = false;
   // Rings of finished pieces.
   w.groups.forEach((cells, g) => {
-    if (!w.closed[g] && w.free.some((k) => p.places[k].some((pl) => fits(v, pl) && cells.every((i) => pl.cells.includes(i)) && pl.cells.length > cells.length))) return;
+    if (!w.closed[g] && w.free.some((k) => p.places[k].some((pl) => fits(v, pl) && covers(pl, cells) && pl.cells.length > cells.length))) return;
     if (w.closed[g]) return;
     // An open group that no bigger placement could extend is a finished piece.
     for (const i of cells) for (const j of p.nb[i]) if (!v[j]) { v[j] = EMPTY; changed = true; }
@@ -180,7 +205,7 @@ function whichPiece(p: Statues, v: Uint8Array): boolean {
   for (let g = 0; g < w.groups.length; g++) {
     if (w.closed[g]) continue;
     const cells = w.groups[g];
-    const opts = w.free.flatMap((k) => p.places[k].filter((pl) => fits(v, pl) && cells.every((i) => pl.cells.includes(i))));
+    const opts = w.free.flatMap((k) => p.places[k].filter((pl) => fits(v, pl) && covers(pl, cells)));
     if (!opts.length) continue;
     let changed = false;
     const all = opts[0].cells.filter((i) => opts.every((o) => o.cells.includes(i)));

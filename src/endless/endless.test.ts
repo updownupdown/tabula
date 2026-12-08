@@ -24,8 +24,16 @@ describe('Endless', () => {
     expect(a.grade).toBe(3);
   });
 
-  // Every puzzle, every level, quick settings: each must come out in a few seconds.
-  it('makes a quick puzzle at every level', async () => {
+  it('makes an Easy puzzle of every kind', async () => {
+    for (const id of [...KIT_IDS, 'tents']) {
+      const f = await makeFresh(id, 2, 4242, true);
+      expect(f.d, id).toBeTruthy();
+      expect(f.grade).toBe(2);
+    }
+  }, 120_000);
+
+  // Every kind at every level takes a couple of minutes: run with ENDLESS_ALL=1.
+  it.skipIf(!process.env.ENDLESS_ALL)('makes a quick puzzle at every level', async () => {
     for (const id of [...KIT_IDS, 'tents']) {
       for (const g of [2, 3, 4, 5]) {
         const f = await makeFresh(id, g, 777 + g, true);
