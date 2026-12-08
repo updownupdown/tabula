@@ -48,6 +48,7 @@
   --c-tracks: #66755a; --c-tracks-sky: #ebf0e7; --c-tracks-tint: #dee6d8; --c-tracks-ink: #3a472e;
   --c-wall: #ae5a31; --c-wall-sky: #ffeae1; --c-wall-tint: #ffdaca; --c-wall-ink: #663118;
   --c-weights: #7a4a6a; --c-weights-sky: #fae9f3; --c-weights-tint: #f4daea; --c-weights-ink: #5e304f;
+  --c-runs: #44536b; --c-runs-sky: #e9eff8; --c-runs-tint: #dbe4f0; --c-runs-ink: #34435a;
   --c-yinyang: #8a6a4a; --c-yinyang-sky: #f7ece2; --c-yinyang-tint: #f0e0d0; --c-yinyang-ink: #593b1c;
   --c-achi: #8a4a2a; --c-achi-sky: #feeae1; --c-achi-tint: #fddbcb; --c-achi-ink: #663216;
   --c-alquerque: #3d5a9a; --c-alquerque-sky: #e7effe; --c-alquerque-tint: #d6e3fe; --c-alquerque-ink: #2b406f;
@@ -135,6 +136,7 @@
   --c-tracks: #808f73; --c-tracks-sky: #242820; --c-tracks-tint: #2f352a; --c-tracks-ink: #c3cfba;
   --c-wall: #c56f47; --c-wall-sky: #352118; --c-wall-tint: #482a1d; --c-wall-ink: #f8bba0;
   --c-weights: #9f6c8d; --c-weights-sky: #30212b; --c-weights-tint: #412b39; --c-weights-ink: #e4bdd6;
+  --c-runs: #65758f; --c-runs-sky: #22272e; --c-runs-tint: #2c333e; --c-runs-ink: #bfcbdf;
   --c-yinyang: #a38261; --c-yinyang-sky: #2e241b; --c-yinyang-tint: #3e3022; --c-yinyang-ink: #dfc6ae;
   --c-achi: #b06d4c; --c-achi-sky: #352118; --c-achi-tint: #472b1d; --c-achi-ink: #f1bda5;
   --c-alquerque: #5e7ec1; --c-alquerque-sky: #1e2638; --c-alquerque-tint: #26324c; --c-alquerque-ink: #b2cbfd;
@@ -222,6 +224,7 @@
   --c-tracks: #808f73; --c-tracks-sky: #242820; --c-tracks-tint: #2f352a; --c-tracks-ink: #c3cfba;
   --c-wall: #c56f47; --c-wall-sky: #352118; --c-wall-tint: #482a1d; --c-wall-ink: #f8bba0;
   --c-weights: #9f6c8d; --c-weights-sky: #30212b; --c-weights-tint: #412b39; --c-weights-ink: #e4bdd6;
+  --c-runs: #65758f; --c-runs-sky: #22272e; --c-runs-tint: #2c333e; --c-runs-ink: #bfcbdf;
   --c-yinyang: #a38261; --c-yinyang-sky: #2e241b; --c-yinyang-tint: #3e3022; --c-yinyang-ink: #dfc6ae;
   --c-achi: #b06d4c; --c-achi-sky: #352118; --c-achi-tint: #472b1d; --c-achi-ink: #f1bda5;
   --c-alquerque: #5e7ec1; --c-alquerque-sky: #1e2638; --c-alquerque-tint: #26324c; --c-alquerque-ink: #b2cbfd;
