@@ -874,6 +874,15 @@ export const CATALOG: CatalogEntry[] = [
       </svg>
     ),
   },
+  {
+    id: 'triangles', origin: { place: 'Japan', region: 'Asia', year: 2008 }, family: 'Shading', name: "Triangles", kind: 'puzzle', tagline: "Shade half-cells so every white space left is a rectangle.",
+    color: 'var(--triangles)', tint: 'var(--triangles-tint)', inkColor: 'var(--triangles-ink)', ready: true,
+    icon: (
+      <svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true">
+        <rect x="5" y="5" width="30" height="30" rx="5" fill="currentColor" opacity="0.18" /><path d="M5 5h15L5 20zM35 5v15L20 5zM35 35H20l15-15zM5 35V20l15 15z" fill="currentColor" />
+      </svg>
+    ),
+  },
 ];
 
 export const PUZZLE_FAMILIES = ['Placement', 'Shading', 'Deduction', 'Loops and lines', 'Numbers', 'Regions'];
