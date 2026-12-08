@@ -19,6 +19,12 @@ export function useLoop(n: number, step: number, hold: number) {
 
 export type Gesture = 'tap' | 'hold' | 'drag' | 'pick' | 'notes' | 'turn' | 'switch' | 'line' | 'erase' | 'move' | 'roll' | 'button';
 export type Control = [Gesture, ReactNode];
+
+/** The name shown above each control's words, so the gesture is named as well as drawn. */
+const GESTURE_LABEL: Record<Gesture, string> = {
+  tap: 'Tap', hold: 'Hold', drag: 'Drag', pick: 'Pick', notes: 'Notes', turn: 'Turn', switch: 'Mode',
+  line: 'Lines', erase: 'Erase', move: 'Move', roll: 'Roll', button: 'Buttons',
+};
 export interface Rule { show?: ReactNode; text: ReactNode }
 
 export function HowTo({ rules, controls, notes, puzzle = true, style }: { rules: Rule[]; controls: Control[]; notes?: ReactNode[]; puzzle?: boolean; style?: React.CSSProperties }) {
@@ -38,7 +44,10 @@ export function HowTo({ rules, controls, notes, puzzle = true, style }: { rules:
       <h3>Controls</h3>
       <ul className="ht-controls">
         {controls.map(([g, t], k) => (
-          <li key={k}><span className="ht-gesture" aria-hidden="true"><GestureIcon g={g} /></span><span>{t}</span></li>
+          <li key={k}>
+            <span className="ht-gesture" aria-hidden="true"><GestureIcon g={g} /></span>
+            <span className="ht-control-text"><b>{GESTURE_LABEL[g]}</b><span>{typeof t === 'string' ? t.replace(new RegExp(`^${GESTURE_LABEL[g]}: `), '') : t}</span></span>
+          </li>
         ))}
       </ul>
       {all.length > 0 && (
