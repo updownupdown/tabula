@@ -61,8 +61,7 @@ function Board({ p, st, commit, marks, width, readOnly }: BoardProps<Mirrors>) {
     const state = got > n ? 'over' : got === n && full ? 'done' : 'open';
     return (
       <g key={`c${k}`} pointerEvents="none">
-        <circle cx={x} cy={y} r={r} fill={`var(--mi-lamp${state === 'open' ? '' : '-' + state})`} style={{ transition: 'fill 250ms ease' }} />
-        <text x={x} y={y + 0.5} textAnchor="middle" dominantBaseline="central" fontSize={r * 1.3} fontWeight={650} fill={`var(--mi-lamp${state === 'open' ? '' : '-' + state}-ink)`} className="num">{n}</text>
+        <text x={x} y={y + 0.5} textAnchor="middle" dominantBaseline="central" fontSize={r * 1.6} fontWeight={700} fill={`var(--mi-num${state === 'open' ? '' : '-' + state})`} style={{ transition: 'fill 250ms ease' }} className="num">{n}</text>
       </g>
     );
   });

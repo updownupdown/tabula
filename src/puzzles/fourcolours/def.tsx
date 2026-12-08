@@ -10,7 +10,7 @@ const pack = lazyPack<FourColoursData>('fourcolours', () => import('../../packs/
 const INK = ['', 'var(--fc-1)', 'var(--fc-2)', 'var(--fc-3)', 'var(--fc-4)'];
 const NAMES = ['', 'Terracotta', 'Sage', 'Ochre', 'Blue'];
 
-/** The cell nearest each region's middle, for its pin. */
+/** The cell nearest each region's middle, for its dot. */
 function centres(p: FourColours): number[] {
   return p.cells.map((cs) => {
     const r = cs.reduce((a, i) => a + Math.floor(i / p.cols), 0) / cs.length, c = cs.reduce((a, i) => a + (i % p.cols), 0) / cs.length;
@@ -65,9 +65,9 @@ function Board({ p, st, commit, marks, width, readOnly }: BoardProps<FourColours
   for (let i = 0; i < R * C; i++) {
     const k = p.region[i], v = col(k), x = pad + (i % C) * cell, y = pad + Math.floor(i / C) * cell;
     const fill = marks.wrong.has(k) ? 'var(--error)' : v ? INK[v] : 'var(--fc-paper)';
-    els.push(<rect key={`c${i}`} x={x} y={y} width={cell + 0.5} height={cell + 0.5} fill={fill} style={{ transition: 'fill 200ms ease' }} />);
+    els.push(<rect key={`c${i}`} x={x} y={y} width={cell + 1} height={cell + 1} fill={fill} stroke={fill} strokeWidth={0.6} style={{ transition: 'fill 200ms ease' }} />);
   }
-  const ew = Math.max(1.6, cell * 0.055);
+  const ew = Math.max(2.2, cell * 0.08);
   for (let i = 0; i < R * C; i++) {
     const r = Math.floor(i / C), c = i % C, x = pad + c * cell, y = pad + r * cell;
     if (c + 1 < C && p.region[i] !== p.region[i + 1]) els.push(<path key={`er${i}`} d={`M${x + cell} ${y}v${cell}`} stroke="var(--fc-edge)" strokeWidth={ew} strokeLinecap="round" />);
@@ -76,8 +76,8 @@ function Board({ p, st, commit, marks, width, readOnly }: BoardProps<FourColours
   els.push(<rect key="out" x={pad} y={pad} width={C * cell} height={R * cell} fill="none" stroke="var(--fc-edge)" strokeWidth={ew + 0.5} />);
   for (let k = 0; k < p.n; k++) {
     const i = mid[k], cx = pad + (i % C) * cell + cell / 2, cy = pad + Math.floor(i / C) * cell + cell / 2;
-    if (p.givens[k]) els.push(<g key={`p${k}`} pointerEvents="none"><circle cx={cx} cy={cy} r={Math.max(3.5, cell * 0.12)} fill="var(--fc-pin)" /><circle cx={cx} cy={cy} r={Math.max(1.4, cell * 0.05)} fill="var(--fc-paper)" /></g>);
-    else if (clash.has(k)) els.push(<circle key={`x${k}`} cx={cx} cy={cy} r={Math.max(4, cell * 0.14)} fill="none" stroke="var(--fc-clash)" strokeWidth={2.2} pointerEvents="none" />);
+    if (p.givens[k]) els.push(<g key={`p${k}`} pointerEvents="none"><circle cx={cx} cy={cy} r={Math.max(3.5, cell * 0.11)} fill="var(--fc-pin)" stroke="var(--fc-edge)" strokeWidth={Math.max(1.2, cell * 0.035)} /></g>);
+    else if (clash.has(k)) els.push(<g key={`x${k}`} pointerEvents="none"><circle cx={cx} cy={cy} r={Math.max(4, cell * 0.14)} fill="none" stroke="var(--fc-paper)" strokeWidth={4.6} /><circle cx={cx} cy={cy} r={Math.max(4, cell * 0.14)} fill="none" stroke="var(--fc-clash)" strokeWidth={2.4} /></g>);
     const focus = marks.focus.has(k), hl = marks.hl.has(k);
     if (focus || hl) for (const j of p.cells[k]) {
       const x = pad + (j % C) * cell, y = pad + Math.floor(j / C) * cell;
@@ -111,15 +111,15 @@ function Rules() {
     const v = ch === '0' ? 0 : '1234'.includes(ch) ? +ch : 'ABCD'.indexOf(ch) + 1;
     return (
       <>
-        <rect width={s} height={s} fill={v ? INK[v] : 'var(--fc-paper)'} stroke="var(--fc-edge)" strokeWidth={2} />
-        {'ABCD'.includes(ch) && <><circle cx={s / 2} cy={s / 2} r={s * 0.12} fill="var(--fc-pin)" /><circle cx={s / 2} cy={s / 2} r={s * 0.05} fill="var(--fc-paper)" /></>}
+        <rect width={s} height={s} fill={v ? INK[v] : 'var(--fc-paper)'} stroke="var(--fc-edge)" strokeWidth={3} />
+        {'ABCD'.includes(ch) && <><circle cx={s / 2} cy={s / 2} r={s * 0.11} fill="var(--fc-pin)" stroke="var(--fc-edge)" strokeWidth={1.3} /></>}
       </>
     );
   };
   return (
     <HowTo
       rules={[
-        { show: <Scene bare draw={draw} cell={40} gap={0} frames={['A00/0B0/00C', 'A30/0B0/00C', 'A30/4B0/00C', 'A32/4B1/24C']} />, text: 'Colour every region with one of the four colours. Regions with a pin start coloured.' },
+        { show: <Scene bare draw={draw} cell={40} gap={0} frames={['A00/0B0/00C', 'A30/0B0/00C', 'A30/4B0/00C', 'A32/4B1/24C']} />, text: 'Colour every region with one of the four colours. Regions with a white dot start coloured.' },
         { show: <Scene bare draw={draw} cell={40} gap={0} frames={['A0/0B', 'A3/0B', 'A3/3B']} />, text: 'Two regions that share a border must be different colours. Touching only at a corner is fine.' },
       ]}
       controls={[['tap', 'Pick a colour below the map, then tap a region to paint it; tap again to clear'], ['hold', 'Clear a region']]}
