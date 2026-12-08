@@ -28,9 +28,9 @@
 :root[data-theme='dark'] { --th-board: #24211e; --th-cell: #2f2b27; --th-glass-edge: #cfc6b6; --th-glass: #3a3530; --th-merc: #e0563f; --th-tick: #57504a; --th-cross: #7c746a; --th-ink: #ece6dc; --th-over: #ff7a66; --th-bed: #24211e; }
 
 /* Stars: a celestial chart, one deep blue with pale-blue region lines (always dark) */
-:root { --st-sky: #13213f; --st-cell: #1a2b50; --st-grid: rgba(255,255,255,0.07); --st-edge: #8fa3e6; --st-star: #f4e3b5; --st-core: #ffffff; --st-glow: #f4e3b5; --st-no: #5a6d9c; --st-clash: #ff7a6b; --st-dust: #ffffff; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme='light']) { --st-sky: #13213f; --st-cell: #1a2b50; --st-grid: rgba(255,255,255,0.07); --st-edge: #8fa3e6; --st-star: #f4e3b5; --st-core: #ffffff; --st-glow: #f4e3b5; --st-no: #5a6d9c; --st-clash: #ff7a6b; --st-dust: #ffffff; } }
-:root[data-theme='dark'] { --st-sky: #13213f; --st-cell: #1a2b50; --st-grid: rgba(255,255,255,0.07); --st-edge: #8fa3e6; --st-star: #f4e3b5; --st-core: #ffffff; --st-glow: #f4e3b5; --st-no: #5a6d9c; --st-clash: #ff7a6b; --st-dust: #ffffff; }
+:root { --st-sky: #13213f; --st-cell: #1a2b50; --st-grid: rgba(255,255,255,0.07); --st-edge: #8fa3e6; --st-star: #f4e3b5; --st-core: #ffffff; --st-glow: #f4e3b5; --st-no: #8496c4; --st-clash: #ff7a6b; --st-dust: #ffffff; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme='light']) { --st-sky: #13213f; --st-cell: #1a2b50; --st-grid: rgba(255,255,255,0.07); --st-edge: #8fa3e6; --st-star: #f4e3b5; --st-core: #ffffff; --st-glow: #f4e3b5; --st-no: #8496c4; --st-clash: #ff7a6b; --st-dust: #ffffff; } }
+:root[data-theme='dark'] { --st-sky: #13213f; --st-cell: #1a2b50; --st-grid: rgba(255,255,255,0.07); --st-edge: #8fa3e6; --st-star: #f4e3b5; --st-core: #ffffff; --st-glow: #f4e3b5; --st-no: #8496c4; --st-clash: #ff7a6b; --st-dust: #ffffff; }
 
 /* Tetrominoes: painted beech blocks in a light tray */
 :root { --tt-board: #efe7d8; --tt-cell: #f7f2e8; --tt-wall: #bba987; --tt-grid: rgba(120,100,70,0.12); --tt-x: #c8b898; --tt-l: #d49a5a; --tt-i: #6e9c97; --tt-t: #9b7bb0; --tt-s: #8daa6a; --tt-shade: #d6ccba; --tt-grain: rgba(60,40,20,0.1); --tt-dot: #c8b898; }

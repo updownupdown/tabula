@@ -227,7 +227,7 @@ function Board({ p, st, commit, preview, marks, width, readOnly, solved }: Board
     if (!ends.length) continue;
     if (ends.length > 2) ends.length = 2;
     const c = centre(i);
-    rails.push(<Piece key={`p${i}`} cx={c.x} cy={c.y} s={cell} ends={ends} given={!!p.given[i]} wrong={wrong} open={i === p.start || i === p.end} />);
+    rails.push(<Piece key={`p${i}`} cx={c.x} cy={c.y} s={cell} ends={ends} given={fixedCell(i)} wrong={wrong} open={i === p.start || i === p.end} />);
   }
   p.edge.forEach(([a, b], k) => {
     if (!marks.hl.has(k)) return;

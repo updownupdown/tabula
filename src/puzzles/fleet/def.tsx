@@ -31,32 +31,38 @@ function sunk(N: number, ship: (i: number) => boolean, water: (i: number) => boo
 }
 
 /**
- * One cell of a ship. A round side means the ship stops there; a square or
- * joined side means it carries on. Your ships are wooden, planked along
- * their length; given pieces are painted dark, with a rivet.
+ * One cell of a ship, as plain shapes. There are only two looks for a side:
+ * round where the ship stops, square and running to the cell's edge where it
+ * carries on. A given middle piece carries on both ways, so before its
+ * direction is known it fills its cell as a square; once a neighbour joins,
+ * it runs straight through.
  */
-function Hull({ x, y, s, links, mid, given }: { x: number; y: number; s: number; links: boolean[]; mid: boolean; given: boolean }) {
+function hullShape(x: number, y: number, s: number, links: boolean[], mid: boolean, r: number, ext: number) {
   const cx = x + s / 2, cy = y + s / 2;
-  // The hull outline, then a lighter deck inset inside it. Given pieces are brass, yours white.
-  const shape = (r: number, ext: number) => {
-    const parts: React.ReactElement[] = [];
-    // A given middle piece always stays square, whatever is placed beside it, so it
-    // never reads as a rounded end (a round side means the ship stops there).
-    if (mid) parts.push(<rect key="m" x={cx - r} y={cy - r} width={2 * r} height={2 * r} rx={r * 0.12} />);
-    else parts.push(<circle key="c" cx={cx} cy={cy} r={r} />);
-    // down, left, up, right
-    if (links[0]) parts.push(<rect key="d" x={cx - r} y={cy} width={2 * r} height={s / 2 + ext} />);
-    if (links[1]) parts.push(<rect key="l" x={x - ext} y={cy - r} width={s / 2 + ext} height={2 * r} />);
-    if (links[2]) parts.push(<rect key="u" x={cx - r} y={y - ext} width={2 * r} height={s / 2 + ext} />);
-    if (links[3]) parts.push(<rect key="r" x={cx} y={cy - r} width={s / 2 + ext} height={2 * r} />);
+  const parts: React.ReactElement[] = [];
+  if (mid && !links.some(Boolean)) {
+    const m = s * 0.07 - (s * 0.3 - r);
+    parts.push(<rect key="m" x={x + m} y={y + m} width={s - 2 * m} height={s - 2 * m} rx={s * 0.05} />);
     return parts;
-  };
+  }
+  if (mid) parts.push(<rect key="m" x={cx - r} y={cy - r} width={2 * r} height={2 * r} />);
+  else parts.push(<circle key="c" cx={cx} cy={cy} r={r} />);
+  // down, left, up, right
+  if (links[0]) parts.push(<rect key="d" x={cx - r} y={cy} width={2 * r} height={s / 2 + ext} />);
+  if (links[1]) parts.push(<rect key="l" x={x - ext} y={cy - r} width={s / 2 + ext} height={2 * r} />);
+  if (links[2]) parts.push(<rect key="u" x={cx - r} y={y - ext} width={2 * r} height={s / 2 + ext} />);
+  if (links[3]) parts.push(<rect key="r" x={cx} y={cy - r} width={s / 2 + ext} height={2 * r} />);
+  return parts;
+}
+
+/** One ship cell on its own, for the How to play pictures. */
+function Hull({ x, y, s, links, mid, given }: { x: number; y: number; s: number; links: boolean[]; mid: boolean; given: boolean }) {
   const r = s * 0.3, k = Math.max(2, s * 0.06);
   return (
     <g>
-      <g fill="rgba(0,0,0,0.28)" transform={`translate(0 ${Math.max(1.5, s * 0.05)})`}>{shape(r, 0.5)}</g>
-      <g fill={given ? 'var(--fl-brass)' : 'var(--fl-ship)'}>{shape(r, 0.5)}</g>
-      <g fill={given ? 'var(--fl-brass-hi)' : 'var(--fl-ship-hi)'}>{shape(r - k, 0.5)}</g>
+      <g fill="rgba(0,0,0,0.28)" transform={`translate(0 ${Math.max(1.5, s * 0.05)})`}>{hullShape(x, y, s, links, mid, r, 0.5)}</g>
+      <g fill={given ? 'var(--fl-brass)' : 'var(--fl-ship)'}>{hullShape(x, y, s, links, mid, r, 0.5)}</g>
+      <g fill={given ? 'var(--fl-brass-hi)' : 'var(--fl-ship-hi)'}>{hullShape(x, y, s, links, mid, r - k, 0.5)}</g>
     </g>
   );
 }
@@ -98,6 +104,9 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<Fl
       else els.push(wave(0, `w${i}`));
     }
   }
+  // Ships in three passes (shadow, hull, deck) so joined cells meet without seams.
+  const shade: React.ReactElement[] = [], hull: React.ReactElement[] = [], deck: React.ReactElement[] = [];
+  const hr = cell * 0.3, rim = Math.max(2, cell * 0.06);
   for (let i = 0; i < N * N; i++) {
     if (!isShip(i)) continue;
     const x = ox + (i % N) * cell, y = oy + Math.floor(i / N) * cell, g = p.givens[i];
@@ -105,8 +114,19 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<Fl
     let links = [0, 1, 2, 3].map((k) => { const j = nb(i, k); return j >= 0 && isShip(j) && (!p.givens[j] || opens(j, (k + 2) % 4)); });
     if (g >= 4) links = [0, 1, 2, 3].map((k) => k === g - 4);
     if (g === G_SINGLE) links = [false, false, false, false];
-    els.push(<g key={`s${i}`} pointerEvents="none" className={g ? undefined : 'fl-hull'}><Hull x={x} y={y} s={cell} links={links} mid={g === G_MID} given={!!g} /></g>);
+    // A given middle carries on both ways: once one side joins, the other side runs on too.
+    if (g === G_MID) links = links.map((l, k) => l || links[(k + 2) % 4]);
+    const mid = g === G_MID, cls = g ? undefined : 'fl-hull';
+    shade.push(<g key={`a${i}`} className={cls}>{hullShape(x, y, cell, links, mid, hr, 0.5)}</g>);
+    hull.push(<g key={`b${i}`} className={cls} fill={g ? 'var(--fl-brass)' : 'var(--fl-ship)'}>{hullShape(x, y, cell, links, mid, hr, 0.5)}</g>);
+    deck.push(<g key={`c${i}`} className={cls} fill={g ? 'var(--fl-brass-hi)' : 'var(--fl-ship-hi)'}>{hullShape(x, y, cell, links, mid, hr - rim, 0.5)}</g>);
   }
+  els.push(
+    <g key="ships" pointerEvents="none">
+      <g fill="rgba(0,0,0,0.28)" transform={`translate(0 ${Math.max(1.5, cell * 0.05)})`}>{shade}</g>
+      {hull}{deck}
+    </g>,
+  );
   for (let i = 0; i < N * N; i++) {
     const x = ox + (i % N) * cell, y = oy + Math.floor(i / N) * cell;
     if (marks.wrong.has(i)) els.push(<rect key={`x${i}`} x={x + 3} y={y + 3} width={cell - 6} height={cell - 6} rx={cell * 0.14} fill="none" stroke="var(--error)" strokeWidth={2.5} pointerEvents="none" />);

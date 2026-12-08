@@ -79,7 +79,7 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<St
         </g>,
       );
     }
-    if (v === DOT) { const d = Math.max(3, cell * 0.075); els.push(<path key={`d${i}`} d={`M${x + cell / 2 - d} ${y + cell / 2}h${2 * d}M${x + cell / 2} ${y + cell / 2 - d}v${2 * d}`} stroke="var(--st-no)" strokeWidth={1.8} strokeLinecap="round" />); }
+    if (v === DOT) { const d = Math.max(4, cell * 0.1); els.push(<path key={`d${i}`} d={`M${x + cell / 2 - d} ${y + cell / 2}h${2 * d}M${x + cell / 2} ${y + cell / 2 - d}v${2 * d}`} stroke="var(--st-no)" strokeWidth={Math.max(2, cell * 0.04)} strokeLinecap="round" />); }
     if (marks.hl.has(i)) els.push(<rect key={`h${i}`} className="hl" x={x + 2.5} y={y + 2.5} width={cell - 5} height={cell - 5} rx={6} fill="none" stroke="var(--accent)" strokeWidth={3} />);
     // A faint chart grid inside a region, pale-blue lines between regions.
     if (c + 1 < N) {
@@ -93,7 +93,7 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<St
   }
 
   return (
-    <div className="pz-board" style={{ width: W, padding: 0, background: 'var(--st-sky)' }}>
+    <div className="pz-board" style={{ width: W, padding: 0, background: 'var(--st-sky)', overflow: 'hidden' }}>
       <svg ref={svg} className="pz-svg" width={W} height={W} viewBox={`0 0 ${W} ${W}`} {...gesture} role="group" aria-label={`${N} by ${N} star puzzle, ${p.k} per line`} style={{ touchAction: 'none' }}>
         <defs>
           <clipPath id={`${uid}c`}><rect x={pad} y={pad} width={N * cell} height={N * cell} rx={cell * 0.16} /></clipPath>
@@ -118,7 +118,7 @@ function Rules() {
         { show: <Scene draw={draw} cell={34} over={walls} frames={['..../..../..../....', '.*../..../..../....', '.*../...*/..../....', '.*../...*/*.../....', '.*../...*/*.../..*.']} />, text: 'Every row, every column and every outlined region holds the same number of stars: one, or two on the biggest boards.' },
         { show: <Pair good={<Scene draw={draw} cell={30} frames={['*../..*/...']} />} bad={<Scene draw={draw} cell={30} frames={[{ g: '*../.*./...', m: 'r../.r./...' }]} />} />, text: 'Stars never touch, not even at a corner.' },
       ]}
-      controls={[['tap', 'Star, then dot (no star), then clear'], ['hold', 'Dot straight away'], ['drag', 'Dot several. Start on a dot to clear.']]}
+      controls={[['tap', 'Star, then a plus (no star), then clear'], ['hold', 'A plus straight away'], ['drag', 'Plus several cells. Start on a plus to clear.']]}
     />
   );
 }
@@ -158,7 +158,6 @@ export const stars: PuzzleDef<StarsData, Stars> = {
   pack,
   load: (e) => load(e.d),
   sizeLabel: (p) => `${p.size}×${p.size} · ${p.k === 1 ? 'one' : 'two'} per line`,
-  count: (p, st) => `${st.v.filter((x) => x === STAR).length} of ${p.size * p.k} stars · ${p.k === 1 ? 'one' : 'two'} per line`,
   empty: (p) => ({ v: new Uint8Array(p.size * p.size) }),
   wrong: (_p, st, sol) => { const w: number[] = []; st.v.forEach((x, i) => { if (x && x !== sol[i]) w.push(i); }); return w; },
   solved: (_p, st, sol) => st.v.every((x, i) => (x === STAR) === (sol[i] === STAR)),
