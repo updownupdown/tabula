@@ -18,6 +18,7 @@ const BASE = {
   thermo: '#c2412f', towers: '#a8714f', towersums: '#a8714f', tracks: '#66755a', wall: '#c06a42', weights: '#7a4a6a',
   'runs': '#26344a',
   'mirrors': '#2b3466',
+  'triangles': '#2f5f6a',
   yinyang: '#8a6a4a',
   // Games
   achi: '#8a4a2a', alquerque: '#3d5a9a', backgammon: '#2f5d4a', bao: '#9b6a3a', brandubh: '#7a5a38', dara: '#9a5b1e',
