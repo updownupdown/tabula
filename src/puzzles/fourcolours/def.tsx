@@ -1,0 +1,161 @@
+import { useRef, useState } from 'react';
+import { BoardProps, cloneSt, holdMs, PuzzleDef } from '../kit';
+import { lazyPack } from '../lazyPack';
+import { HowTo, Scene } from '../../app/HowTo';
+import { haptic } from '../../app/sound';
+import { deductions, FourColours, FourColoursData, load, TECHNIQUES } from './engine';
+import { useBig } from '../../app/layout';
+
+const pack = lazyPack<FourColoursData>('fourcolours', () => import('../../packs/fourcolours.json'));
+const INK = ['', 'var(--fc-1)', 'var(--fc-2)', 'var(--fc-3)', 'var(--fc-4)'];
+const NAMES = ['', 'Terracotta', 'Sage', 'Ochre', 'Blue'];
+
+/** The cell nearest each region's middle, for its pin. */
+function centres(p: FourColours): number[] {
+  return p.cells.map((cs) => {
+    const r = cs.reduce((a, i) => a + Math.floor(i / p.cols), 0) / cs.length, c = cs.reduce((a, i) => a + (i % p.cols), 0) / cs.length;
+    return cs.reduce((b, i) => ((Math.floor(i / p.cols) - r) ** 2 + ((i % p.cols) - c) ** 2 < (Math.floor(b / p.cols) - r) ** 2 + ((b % p.cols) - c) ** 2 ? i : b), cs[0]);
+  });
+}
+
+function Board({ p, st, commit, marks, width, readOnly }: BoardProps<FourColours>) {
+  const R = p.rows, C = p.cols;
+  const pad = 6;
+  const cell = Math.min(56 * useBig(), (width - pad * 2) / C);
+  const W = C * cell + pad * 2, H = R * cell + pad * 2;
+  const svg = useRef<SVGSVGElement>(null);
+  const [pen, setPen] = useState(1);
+  const g = useRef<{ k: number; long: boolean; timer?: ReturnType<typeof setTimeout> } | null>(null);
+  const col = (k: number) => p.givens[k] || st.v[k];
+
+  const regionAt = (e: React.PointerEvent) => {
+    const r = svg.current!.getBoundingClientRect();
+    const x = ((e.clientX - r.left) * W) / r.width - pad, y = ((e.clientY - r.top) * H) / r.height - pad;
+    const c = Math.floor(x / cell), rr = Math.floor(y / cell);
+    return c < 0 || rr < 0 || c >= C || rr >= R ? -1 : p.region[rr * C + c];
+  };
+  const set = (k: number, v: number) => {
+    if (st.v[k] === v) return;
+    const next = cloneSt(st);
+    next.v[k] = v;
+    commit(next, v ? 'place' : 'soft');
+  };
+  const down = (e: React.PointerEvent) => {
+    if (readOnly) return;
+    const k = regionAt(e);
+    if (k < 0 || p.givens[k]) return;
+    const cur = { k, long: false, timer: undefined as ReturnType<typeof setTimeout> | undefined };
+    cur.timer = setTimeout(() => { if (g.current !== cur) return; cur.long = true; haptic(15); set(k, 0); }, holdMs(400));
+    g.current = cur;
+  };
+  const up = (e: React.PointerEvent) => {
+    const cur = g.current;
+    g.current = null;
+    if (!cur) return;
+    clearTimeout(cur.timer);
+    if (cur.long || regionAt(e) !== cur.k) return;
+    // Tap paints with the chosen colour; tapping a region already that colour clears it.
+    set(cur.k, st.v[cur.k] === pen ? 0 : pen);
+  };
+
+  const mid = centres(p);
+  const clash = new Set<number>();
+  for (let k = 0; k < p.n; k++) if (col(k)) for (const h of p.adj[k]) if (col(h) === col(k)) clash.add(k);
+  const els: React.ReactNode[] = [];
+  for (let i = 0; i < R * C; i++) {
+    const k = p.region[i], v = col(k), x = pad + (i % C) * cell, y = pad + Math.floor(i / C) * cell;
+    const fill = marks.wrong.has(k) ? 'var(--error)' : v ? INK[v] : 'var(--fc-paper)';
+    els.push(<rect key={`c${i}`} x={x} y={y} width={cell + 0.5} height={cell + 0.5} fill={fill} style={{ transition: 'fill 200ms ease' }} />);
+  }
+  const ew = Math.max(1.6, cell * 0.055);
+  for (let i = 0; i < R * C; i++) {
+    const r = Math.floor(i / C), c = i % C, x = pad + c * cell, y = pad + r * cell;
+    if (c + 1 < C && p.region[i] !== p.region[i + 1]) els.push(<path key={`er${i}`} d={`M${x + cell} ${y}v${cell}`} stroke="var(--fc-edge)" strokeWidth={ew} strokeLinecap="round" />);
+    if (r + 1 < R && p.region[i] !== p.region[i + C]) els.push(<path key={`eb${i}`} d={`M${x} ${y + cell}h${cell}`} stroke="var(--fc-edge)" strokeWidth={ew} strokeLinecap="round" />);
+  }
+  els.push(<rect key="out" x={pad} y={pad} width={C * cell} height={R * cell} fill="none" stroke="var(--fc-edge)" strokeWidth={ew + 0.5} />);
+  for (let k = 0; k < p.n; k++) {
+    const i = mid[k], cx = pad + (i % C) * cell + cell / 2, cy = pad + Math.floor(i / C) * cell + cell / 2;
+    if (p.givens[k]) els.push(<g key={`p${k}`} pointerEvents="none"><circle cx={cx} cy={cy} r={Math.max(3.5, cell * 0.12)} fill="var(--fc-pin)" /><circle cx={cx} cy={cy} r={Math.max(1.4, cell * 0.05)} fill="var(--fc-paper)" /></g>);
+    else if (clash.has(k)) els.push(<circle key={`x${k}`} cx={cx} cy={cy} r={Math.max(4, cell * 0.14)} fill="none" stroke="var(--fc-clash)" strokeWidth={2.2} pointerEvents="none" />);
+    const focus = marks.focus.has(k), hl = marks.hl.has(k);
+    if (focus || hl) for (const j of p.cells[k]) {
+      const x = pad + (j % C) * cell, y = pad + Math.floor(j / C) * cell;
+      els.push(<rect key={`f${j}`} className={hl ? 'hl' : undefined} x={x + 1} y={y + 1} width={cell - 2} height={cell - 2} fill="var(--accent)" opacity={hl ? 0.32 : 0.16} pointerEvents="none" />);
+    }
+  }
+
+  const sw = Math.min(54, (W - 30) / 4);
+  return (
+    <div className="pz-board" style={{ width: W, padding: 0 }}>
+      <svg ref={svg} className="pz-svg" width={W} height={H} viewBox={`0 0 ${W} ${H}`} onPointerDown={down} onPointerUp={up} onPointerCancel={() => { g.current = null; }}
+        role="group" aria-label={`map of ${p.n} regions`} style={{ touchAction: 'none' }}>
+        <rect width={W} height={H} rx={10} fill="var(--fc-edge)" />
+        {els}
+      </svg>
+      {!readOnly && (
+        <div role="radiogroup" aria-label="Colour" style={{ display: 'flex', justifyContent: 'center', gap: 10, padding: '12px 0 2px' }}>
+          {[1, 2, 3, 4].map((k) => (
+            <button key={k} type="button" role="radio" aria-checked={pen === k} aria-label={NAMES[k]} onClick={() => setPen(k)}
+              style={{ width: sw, height: sw * 0.72, borderRadius: 12, border: 'none', background: INK[k], cursor: 'pointer', outline: pen === k ? '3px solid var(--fc-pick)' : '1px solid rgba(0,0,0,0.12)', outlineOffset: pen === k ? 2 : -1, transform: pen === k ? 'translateY(-2px)' : 'none', transition: 'transform 150ms ease' }} />
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** Scenes: "0" blank, "1"–"4" a colour, capitals for a starting colour; each character is a whole region. */
+function Rules() {
+  const draw = (ch: string, s: number) => {
+    const v = ch === '0' ? 0 : '1234'.includes(ch) ? +ch : 'ABCD'.indexOf(ch) + 1;
+    return (
+      <>
+        <rect width={s} height={s} fill={v ? INK[v] : 'var(--fc-paper)'} stroke="var(--fc-edge)" strokeWidth={2} />
+        {'ABCD'.includes(ch) && <><circle cx={s / 2} cy={s / 2} r={s * 0.12} fill="var(--fc-pin)" /><circle cx={s / 2} cy={s / 2} r={s * 0.05} fill="var(--fc-paper)" /></>}
+      </>
+    );
+  };
+  return (
+    <HowTo
+      rules={[
+        { show: <Scene bare draw={draw} cell={40} gap={0} frames={['A00/0B0/00C', 'A30/0B0/00C', 'A30/4B0/00C', 'A32/4B1/24C']} />, text: 'Colour every region with one of the four colours. Regions with a pin start coloured.' },
+        { show: <Scene bare draw={draw} cell={40} gap={0} frames={['A0/0B', 'A3/0B', 'A3/3B']} />, text: 'Two regions that share a border must be different colours. Touching only at a corner is fine.' },
+      ]}
+      controls={[['tap', 'Pick a colour below the map, then tap a region to paint it; tap again to clear'], ['hold', 'Clear a region']]}
+      notes={['A region that matches a neighbour gets a ring at its centre.']}
+    />
+  );
+}
+
+function About() {
+  return (
+    <>
+      <p>Any map can be coloured with four colours so that neighbours differ. Mapmakers knew it for centuries, but it took until 1976, and a computer, to prove it.</p>
+      <p>As a puzzle, a few regions start coloured and there is only one way to finish. Look for regions surrounded by three different colours: they can only take the fourth.</p>
+    </>
+  );
+}
+
+export const fourcolours: PuzzleDef<FourColoursData, FourColours> = {
+  id: 'fourcolours',
+  name: 'Four Colours',
+  pack,
+  load: (e) => load(e.d),
+  sizeLabel: (p) => `${p.rows}×${p.cols}`,
+  count: (p, st) => `Regions ${p.givens.filter((x, k) => x || st.v[k]).length} of ${p.n}`,
+  empty: (p) => ({ v: new Uint8Array(p.n) }),
+  wrong: (p, st, sol) => [...Array(p.n).keys()].filter((k) => !p.givens[k] && st.v[k] && st.v[k] !== sol[k]),
+  solved: (p, st, sol) => sol.every((x, k) => (p.givens[k] || st.v[k]) === x),
+  finish: (_p, _st, sol) => ({ v: Uint8Array.from(sol) }),
+  deductions: (p, st) => deductions(p, st.v),
+  techniques: TECHNIQUES,
+  Board,
+  Rules,
+  About,
+  Art: () => null,
+  theme: { accent: 'var(--fourcolours)', tint: 'var(--fourcolours-tint)', ink: 'var(--fourcolours-ink)', sky: 'var(--fourcolours-sky)', fade: 'var(--fourcolours-fade)' },
+  kicker: 'Mapmaking · 1852',
+  intro: 'Colour the map with four colours so that no two neighbouring regions match. A few regions start coloured, and only one way finishes.',
+  howTo: 'Pick a colour, then tap regions to paint them.',
+};

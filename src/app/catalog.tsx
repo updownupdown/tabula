@@ -910,6 +910,15 @@ export const CATALOG: CatalogEntry[] = [
       </svg>
     ),
   },
+  {
+    id: 'fourcolours', origin: { place: 'Britain', region: 'Europe', year: 1852 }, family: 'Regions', name: "Four Colours", kind: 'puzzle', tagline: "Colour the map with four colours; neighbours never match.",
+    color: 'var(--fourcolours)', tint: 'var(--fourcolours-tint)', inkColor: 'var(--fourcolours-ink)', ready: true,
+    icon: (
+      <svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true">
+        <path d="M5 5h14v12H5z" fill="currentColor" opacity="0.9" /><path d="M21 5h14v20H21z" fill="currentColor" opacity="0.5" /><path d="M5 19h14v16H5z" fill="currentColor" opacity="0.35" /><path d="M21 27h14v8H21z" fill="currentColor" opacity="0.7" />
+      </svg>
+    ),
+  },
 ];
 
 export const PUZZLE_FAMILIES = ['Placement', 'Shading', 'Deduction', 'Loops and lines', 'Numbers', 'Regions'];
