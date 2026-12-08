@@ -209,8 +209,8 @@ function consistent(p: Pearls, s: S): boolean {
       if (len < total) return false;
       // A closed loop holding every line: every pearl must be on it.
       for (let v = 0; v < p.pearls.length; v++) if (p.pearls[v] && !p.vertEdges[v].some((x) => s[x] === 1)) return false;
+      return true;
     }
-    break;
   }
   return true;
 }

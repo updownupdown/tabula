@@ -58,9 +58,10 @@ function Game({ n }: { n: number }) {
   const rec0 = useMemo(() => record(getData(), 'tents', n), [n]);
 
   const [state, setState] = useState<St>(() => {
-    const b = rec0.board && !rec0.solved ? decode(rec0.board) : emptyBoard(p);
+    // A board in progress is restored, a replay of a solved puzzle included (solving clears the board).
+    const b = rec0.board ? decode(rec0.board) : emptyBoard(p);
     const mask: Mask = new Uint8Array(b.length);
-    if (rec0.board && !rec0.solved) for (const i of rec0.auto ?? []) if (b[i] === GRASS) mask[i] = AUTO;
+    if (rec0.board) for (const i of rec0.auto ?? []) if (b[i] === GRASS) mask[i] = AUTO;
     return { b, mask };
   });
   const board = state.b;
@@ -85,7 +86,7 @@ function Game({ n }: { n: number }) {
   const [preview, setPreview] = useState<Board | null>(null);
   const [past, setPast] = useState<St[]>([]);
   const [future, setFuture] = useState<St[]>([]);
-  const [elapsed, setElapsed] = useState(rec0.solved ? 0 : rec0.elapsed);
+  const [elapsed, setElapsed] = useState(rec0.board ? rec0.elapsed : 0);
   const [solved, setSolved] = useState(false);
   const [hint, setHint] = useState<Hint | null>(null);
   const [wrong, setWrong] = useState<Set<number>>(new Set());
@@ -94,8 +95,8 @@ function Game({ n }: { n: number }) {
   const [confirmReset, setConfirmReset] = useState(false);
   const emptyB = useMemo(() => emptyBoard(p), [p]);
   const [newTechs, setNewTechs] = useState<string[]>([]);
-  const hintsRef = useRef(rec0.solved ? 0 : rec0.hints);
-  const mistakesRef = useRef(rec0.solved ? 0 : rec0.mistakes);
+  const hintsRef = useRef(rec0.board ? rec0.hints : 0);
+  const mistakesRef = useRef(rec0.board ? rec0.mistakes : 0);
 
   const shown = preview ?? board;
 
