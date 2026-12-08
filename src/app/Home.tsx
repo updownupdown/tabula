@@ -72,10 +72,11 @@ export function ItemCard({ id, label, title, meta, href, right, fav, disabled }:
     <Tag className="item-card" href={href && !disabled ? href : undefined} aria-disabled={disabled || undefined} style={{ ['--a' as string]: f.accent, ['--a-ink' as string]: f.ink }}>
       <Thumb id={id} />
       <span className="body">
-        <span className="kicker">{label ?? f.kicker}</span>
-        <span className="name">{title ?? f.c.name}{fav && <span className="star-on" aria-label="Favourite"><Star filled size={14} /></span>}</span>
+        {label && <span className="kicker">{label}</span>}
+        <span className="name">{title ?? f.c.name}</span>
         {meta && <span className="meta num">{meta}</span>}
       </span>
+      {fav && <span className="star-on fav-star" aria-label="Favourite"><Star filled size={20} /></span>}
       {right}
     </Tag>
   );
@@ -93,7 +94,7 @@ function DailyCard() {
   return <ItemCard id={type} label="Puzzle of the day" meta={`No. ${n} · ${gradeOf(type, n)} · ${status}`} href={`#/${type}/${n}`} right={<GoButton />} />;
 }
 
-function EntryRow({ c, d, detail, brief }: { c: CatalogEntry; d: Data; detail?: string; brief?: boolean }) {
+function EntryRow({ c, d, brief }: { c: CatalogEntry; d: Data; brief?: boolean }) {
   const fav = d.favourites.includes(c.id);
   const ok = c.ready && !!PLAYABLE[c.id];
   const solved = ok ? Object.values(d.puzzles[c.id] ?? {}).filter((r) => r.solved).length : 0;
@@ -104,16 +105,16 @@ function EntryRow({ c, d, detail, brief }: { c: CatalogEntry; d: Data; detail?: 
     const beaten = Object.values(d.games?.[c.id]?.results ?? {}).filter((r) => r.w > 0).length;
     meta = d.games?.[c.id]?.current ? 'Game in progress' : beaten ? `${beaten} of 4 opponents beaten` : c.tagline;
   } else meta = 'Coming soon';
-  return <ItemCard id={c.id} label={detail} meta={meta} href={`#/${c.id}`} fav={fav} disabled={!c.ready} />;
+  return <ItemCard id={c.id} meta={meta} href={`#/${c.id}`} fav={fav} disabled={!c.ready} />;
 }
 
-type Grouping = { id: string; label: string; group: (c: CatalogEntry) => string; order: string[]; detail?: (c: CatalogEntry) => string; sort?: (a: CatalogEntry, b: CatalogEntry) => number };
+type Grouping = { id: string; label: string; group: (c: CatalogEntry) => string; order: string[]; sort?: (a: CatalogEntry, b: CatalogEntry) => number };
 const AZ: Grouping = { id: 'az', label: 'A to Z', group: (c) => c.name[0].toUpperCase(), order: [], sort: (a, b) => a.name.localeCompare(b.name) };
-const REGION: Grouping = { id: 'region', label: 'Region', group: (c) => c.origin.region, order: REGIONS, detail: (c) => c.origin.place };
-const ERA: Grouping = { id: 'era', label: 'Era', group: (c) => eraOf(c.origin.year), order: ERAS.map((e) => e.name), detail: (c) => c.origin.place, sort: (a, b) => a.origin.year - b.origin.year };
+const REGION: Grouping = { id: 'region', label: 'Region', group: (c) => c.origin.region, order: REGIONS };
+const ERA: Grouping = { id: 'era', label: 'Era', group: (c) => eraOf(c.origin.year), order: ERAS.map((e) => e.name), sort: (a, b) => a.origin.year - b.origin.year };
 const GROUPINGS: Record<'puzzle' | 'game', Grouping[]> = {
-  puzzle: [{ id: 'type', label: 'Type', group: (c) => c.family, order: PUZZLE_FAMILIES }, REGION, ERA, AZ],
-  game: [{ id: 'type', label: 'Type', group: (c) => c.family, order: GAME_FAMILIES }, REGION, ERA, AZ],
+  puzzle: [AZ, { id: 'type', label: 'Type', group: (c) => c.family, order: PUZZLE_FAMILIES }, REGION, ERA],
+  game: [AZ, { id: 'type', label: 'Type', group: (c) => c.family, order: GAME_FAMILIES }, REGION, ERA],
 };
 
 function Listing({ kind }: { kind: 'puzzle' | 'game' }) {
@@ -134,13 +135,13 @@ function Listing({ kind }: { kind: 'puzzle' | 'game' }) {
       {favs.length > 0 && (
         <section className="group">
           <h2 className="group-title">Favourites</h2>
-          {favs.map((c) => <EntryRow key={c.id} c={c} d={d} detail={g.detail?.(c)} brief />)}
+          {favs.map((c) => <EntryRow key={c.id} c={c} d={d} brief />)}
         </section>
       )}
       {names.map((name) => (
         <section className="group" key={name}>
           <h2 className="group-title">{name}</h2>
-          {rest.filter((c) => g.group(c) === name).map((c) => <EntryRow key={c.id} c={c} d={d} detail={g.detail?.(c)} />)}
+          {rest.filter((c) => g.group(c) === name).map((c) => <EntryRow key={c.id} c={c} d={d} />)}
         </section>
       ))}
     </>
@@ -196,7 +197,7 @@ function JumpBackIn() {
   }
   open.sort((a, b) => (a.type === last?.type && a.n === last?.n ? -1 : b.type === last?.type && b.n === last?.n ? 1 : 0));
   for (const o of open.slice(0, 6)) {
-    items.push({ key: `p${o.type}${o.n}`, label: 'Continue', id: o.type, sub: `No. ${o.n}`, href: `#/${o.type}/${o.n}` });
+    items.push({ key: `p${o.type}${o.n}`, label: '', id: o.type, sub: `No. ${o.n}`, href: `#/${o.type}/${o.n}` });
   }
   for (const [id, g] of Object.entries(d.games ?? {})) {
     if (!g.current || !GAMES[id]) continue;
