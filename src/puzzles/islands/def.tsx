@@ -92,10 +92,10 @@ function Board({ p, st, commit, preview, marks, width, readOnly, solved }: Board
   }
 
   return (
-    <div className="pz-board" style={{ width: W, padding: 0 }}>
+    <div className="pz-board" style={{ width: W, padding: 0, overflow: 'hidden', background: 'var(--isl-board)' }}>
       <svg ref={svg} className="pz-svg" width={W} height={H} viewBox={`0 0 ${W} ${H}`} onPointerDown={down} onPointerMove={move} onPointerUp={up}
         onPointerCancel={() => { g.current = null; preview(null); }} role="group" aria-label={`${cols} by ${rows} islands puzzle`} style={{ touchAction: 'none' }}>
-        <rect x={pad - 3} y={pad - 3} width={cols * cell + 6} height={rows * cell + 6} rx={cell * 0.24} fill="var(--isl-board)" />
+        <rect width={W} height={H} fill="var(--isl-board)" />
         {water}{lip}{sand}{top}
       </svg>
     </div>
