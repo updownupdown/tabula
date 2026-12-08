@@ -53,6 +53,7 @@
   --c-triangles: #2f5f6a; --c-triangles-sky: #e3f2f5; --c-triangles-tint: #d1e8ed; --c-triangles-ink: #184a54;
   --c-balloons: #405569; --c-balloons-sky: #e8eff7; --c-balloons-tint: #d9e4ef; --c-balloons-ink: #304558;
   --c-countryroad: #4c6b45; --c-countryroad-sky: #e7f2e5; --c-countryroad-tint: #d9e8d5; --c-countryroad-ink: #2e4b27;
+  --c-golf: #325e3d; --c-golf-sky: #e5f3e7; --c-golf-tint: #d4ead8; --c-golf-ink: #214d2d;
   --c-yinyang: #8a6a4a; --c-yinyang-sky: #f7ece2; --c-yinyang-tint: #f0e0d0; --c-yinyang-ink: #593b1c;
   --c-achi: #8a4a2a; --c-achi-sky: #feeae1; --c-achi-tint: #fddbcb; --c-achi-ink: #663216;
   --c-alquerque: #3d5a9a; --c-alquerque-sky: #e7effe; --c-alquerque-tint: #d6e3fe; --c-alquerque-ink: #2b406f;
@@ -145,6 +146,7 @@
   --c-triangles: #52828d; --c-triangles-sky: #1c292c; --c-triangles-tint: #22373c; --c-triangles-ink: #afd2da;
   --c-balloons: #61778c; --c-balloons-sky: #21272d; --c-balloons-tint: #2a343d; --c-balloons-ink: #bccddd;
   --c-countryroad: #6e8f67; --c-countryroad-sky: #20291e; --c-countryroad-tint: #2a3726; --c-countryroad-ink: #bbd3b5;
+  --c-golf: #54815e; --c-golf-sky: #1d2a20; --c-golf-tint: #253829; --c-golf-ink: #b3d5b9;
   --c-yinyang: #a38261; --c-yinyang-sky: #2e241b; --c-yinyang-tint: #3e3022; --c-yinyang-ink: #dfc6ae;
   --c-achi: #b06d4c; --c-achi-sky: #352118; --c-achi-tint: #472b1d; --c-achi-ink: #f1bda5;
   --c-alquerque: #5e7ec1; --c-alquerque-sky: #1e2638; --c-alquerque-tint: #26324c; --c-alquerque-ink: #b2cbfd;
@@ -237,6 +239,7 @@
   --c-triangles: #52828d; --c-triangles-sky: #1c292c; --c-triangles-tint: #22373c; --c-triangles-ink: #afd2da;
   --c-balloons: #61778c; --c-balloons-sky: #21272d; --c-balloons-tint: #2a343d; --c-balloons-ink: #bccddd;
   --c-countryroad: #6e8f67; --c-countryroad-sky: #20291e; --c-countryroad-tint: #2a3726; --c-countryroad-ink: #bbd3b5;
+  --c-golf: #54815e; --c-golf-sky: #1d2a20; --c-golf-tint: #253829; --c-golf-ink: #b3d5b9;
   --c-yinyang: #a38261; --c-yinyang-sky: #2e241b; --c-yinyang-tint: #3e3022; --c-yinyang-ink: #dfc6ae;
   --c-achi: #b06d4c; --c-achi-sky: #352118; --c-achi-tint: #472b1d; --c-achi-ink: #f1bda5;
   --c-alquerque: #5e7ec1; --c-alquerque-sky: #1e2638; --c-alquerque-tint: #26324c; --c-alquerque-ink: #b2cbfd;
