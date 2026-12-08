@@ -63,31 +63,28 @@ function Board({ p, st, commit, preview, marks, width, readOnly, solved }: Board
     if (prev.current) { const was = prev.current; fresh.current = new Set(); st.v.forEach((v, i) => { if (v === WATER && was[i] !== WATER) fresh.current.add(i); }); }
     prev.current = st.v;
   }
-  const firstOf = new Map<number, number>();
-  p.region.forEach((g, i) => { if (!firstOf.has(g)) firstOf.set(g, i); });
-  const els = [], lines = [], clues = [], glass = [];
+  const els = [], lines = [], clues = [];
   for (let i = 0; i < R * C; i++) {
     const c = i % C, r = Math.floor(i / C);
     const x = ox + c * cell, y = oy + r * cell;
     const v = st.v[i];
     const wrong = marks.wrong.has(i);
-    els.push(<rect key={`t${i}`} x={x} y={y} width={cell} height={cell} fill="var(--card)" />);
+    els.push(<rect key={`t${i}`} x={x} y={y} width={cell} height={cell} fill="var(--wt-cell)" />);
     if (v === WATER) {
       // Water meets the cell above with a soft surface line when the cell above is dry or another tank.
       const surface = r === 0 || p.region[i - C] !== p.region[i] || st.v[i - C] !== WATER;
       const top = surface ? cell * 0.12 : 0;
       els.push(
         <g key={`w${i}`} className={fresh.current.has(i) ? 'tk-fill' : undefined}>
-          <rect x={x - 0.3} y={y + top} width={cell + 0.6} height={cell - top + 0.3} fill={wrong ? 'var(--error)' : 'url(#tk-water)'} />
-          {surface && !wrong && <path d={`M${x} ${y + cell * 0.14}q${cell / 4} ${-cell * 0.06} ${cell / 2} 0t${cell / 2} 0`} fill="none" stroke="var(--wt-surface)" strokeWidth={Math.max(1.6, cell * 0.04)} />}
-          {!wrong && (r * 3 + c * 5) % 4 === 1 && <>
+          <rect x={x - 0.3} y={y + top} width={cell + 0.6} height={cell - top + 0.3} fill={wrong ? 'var(--error)' : 'var(--wt-water)'} />
+          {surface && !wrong && <rect x={x - 0.3} y={y + top} width={cell + 0.6} height={Math.max(2.5, cell * 0.07)} fill="var(--wt-surface)" />}
+          {solved && !wrong && (r * 3 + c * 5) % 4 === 1 && <>
             <circle cx={x + cell * 0.3} cy={y + cell * 0.7} r={cell * 0.045} fill="none" stroke="var(--wt-bubble)" strokeWidth={1.2} className={solved ? 'tk-bubble' : undefined} style={solved ? { animationDelay: `${(r + c) * 70}ms` } : undefined} />
             <circle cx={x + cell * 0.42} cy={y + cell * 0.52} r={cell * 0.03} fill="none" stroke="var(--wt-bubble)" strokeWidth={1} className={solved ? 'tk-bubble' : undefined} style={solved ? { animationDelay: `${(r + c) * 70 + 150}ms` } : undefined} />
           </>}
         </g>,
       );
     }
-    if (firstOf.get(p.region[i]) === i) glass.push(<path key={`g${i}`} d={`M${x + cell * 0.18} ${y + cell * 0.5}L${x + cell * 0.5} ${y + cell * 0.18}M${x + cell * 0.2} ${y + cell * 0.72}L${x + cell * 0.72} ${y + cell * 0.2}`} stroke="var(--wt-glare)" strokeWidth={Math.max(2, cell * 0.07)} strokeLinecap="round" pointerEvents="none" />);
     if (v === DRY) els.push(<circle key={`d${i}`} cx={x + cell / 2} cy={y + cell / 2} r={Math.max(2.4, cell * 0.07)} fill={wrong ? 'var(--error)' : 'var(--wt-dot)'} />);
     if (marks.focus.has(i) && !marks.hl.has(i)) els.push(<rect key={`f${i}`} x={x + 3} y={y + 3} width={cell - 6} height={cell - 6} rx={6} fill="var(--accent)" fillOpacity={0.14} />);
     if (marks.hl.has(i)) els.push(<rect key={`h${i}`} className="hl" x={x + 2.5} y={y + 2.5} width={cell - 5} height={cell - 5} rx={6} fill="none" stroke="var(--accent)" strokeWidth={3} />);
@@ -105,14 +102,14 @@ function Board({ p, st, commit, preview, marks, width, readOnly, solved }: Board
   for (let r = 0; r < R; r++) {
     const k = p.rowClues[r];
     if (k < 0) continue;
-    const over = count(Array.from({ length: C }, (_, c) => r * C + c)) > k;
-    clues.push(<text key={`r${r}`} x={pad + lw / 2} y={oy + r * cell + cell / 2 + 1} textAnchor="middle" dominantBaseline="central" fontSize={cell * 0.4} fontWeight={650} fill={over ? 'var(--error)' : 'var(--tanks-ink)'} className="num">{k}</text>);
+    const n = count(Array.from({ length: C }, (_, c) => r * C + c));
+    clues.push(<text key={`r${r}`} x={pad + lw / 2} y={oy + r * cell + cell / 2 + 1} textAnchor="middle" dominantBaseline="central" fontSize={cell * 0.44} fontWeight={650} fill={n > k ? 'var(--error)' : n === k ? 'var(--wt-done)' : 'var(--wt-clue)'} className="num">{k}</text>);
   }
   for (let c = 0; c < C; c++) {
     const k = p.colClues[c];
     if (k < 0) continue;
-    const over = count(Array.from({ length: R }, (_, r) => r * C + c)) > k;
-    clues.push(<text key={`c${c}`} x={ox + c * cell + cell / 2} y={pad + th / 2 + 1} textAnchor="middle" dominantBaseline="central" fontSize={cell * 0.4} fontWeight={650} fill={over ? 'var(--error)' : 'var(--tanks-ink)'} className="num">{k}</text>);
+    const n = count(Array.from({ length: R }, (_, r) => r * C + c));
+    clues.push(<text key={`c${c}`} x={ox + c * cell + cell / 2} y={pad + th / 2 + 1} textAnchor="middle" dominantBaseline="central" fontSize={cell * 0.44} fontWeight={650} fill={n > k ? 'var(--error)' : n === k ? 'var(--wt-done)' : 'var(--wt-clue)'} className="num">{k}</text>);
   }
 
   return (
@@ -120,10 +117,10 @@ function Board({ p, st, commit, preview, marks, width, readOnly, solved }: Board
       <svg ref={svg} className="pz-svg" width={W} height={H} viewBox={`0 0 ${W} ${H}`} onPointerDown={down} onPointerMove={move} onPointerUp={up}
         onPointerCancel={() => { g.current = null; preview(null); }} role="group" aria-label={`${R} by ${C} water tanks puzzle`} style={{ touchAction: 'none' }}>
         <defs>
-          <linearGradient id="tk-water" gradientUnits="userSpaceOnUse" x1="0" y1={oy} x2="0" y2={oy + R * cell}><stop offset="0" stopColor="var(--wt-water-hi)" /><stop offset="1" stopColor="var(--wt-water)" /></linearGradient>
           <clipPath id="tk-clip"><rect x={ox} y={oy} width={C * cell} height={R * cell} rx={cell * 0.16} /></clipPath></defs>
+        <rect width={W} height={H} rx={cell * 0.24} fill="var(--wt-board)" />
         {clues}
-        <g clipPath="url(#tk-clip)">{els}{glass}{lines}</g>
+        <g clipPath="url(#tk-clip)">{els}{lines}</g>
         <rect x={ox} y={oy} width={C * cell} height={R * cell} rx={cell * 0.16} fill="none" stroke="var(--wt-wall)" strokeWidth={2.6} />
       </svg>
     </div>

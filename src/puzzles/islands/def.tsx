@@ -85,7 +85,7 @@ function Board({ p, st, commit, preview, marks, width, readOnly, solved }: Board
       else if (solved && (r * 7 + c * 11) % 3 === 0) top.push(<g key={`palm${i}`} className="th-piece th-pop" style={{ animationDelay: `${200 + (r + c) * 60}ms`, transformOrigin: '50% 100%' }}><Palm x={x + cell / 2} y={y + cell * 0.5} s={cell * 0.8} /></g>);
       else top.push(<path key={`t${i}`} className={`th-piece${anim}`} style={{ transformOrigin: '50% 100%' }} d={tuftPath(x + cell / 2, y + cell * 0.64, cell * 0.014)} fill={wrong ? 'var(--error)' : 'var(--isl-grass)'} pointerEvents="none" />);
     } else {
-      water.push(<rect key={`u${i}`} x={x + 1.5} y={y + 1.5} width={cell - 3} height={cell - 3} rx={cell * 0.2} fill="var(--card)" />);
+      water.push(<rect key={`u${i}`} x={x + 1.5} y={y + 1.5} width={cell - 3} height={cell - 3} rx={cell * 0.2} fill="var(--isl-open)" />);
     }
     if (marks.focus.has(i) && !marks.hl.has(i)) top.push(<rect key={`f${i}`} x={x + 3} y={y + 3} width={cell - 6} height={cell - 6} rx={cell * 0.16} fill="var(--accent)" fillOpacity={0.14} pointerEvents="none" />);
     if (marks.hl.has(i)) top.push(<rect key={`h${i}`} className="hl" x={x + 2.5} y={y + 2.5} width={cell - 5} height={cell - 5} rx={cell * 0.16} fill="none" stroke="var(--accent)" strokeWidth={3} pointerEvents="none" />);
@@ -95,7 +95,7 @@ function Board({ p, st, commit, preview, marks, width, readOnly, solved }: Board
     <div className="pz-board" style={{ width: W, padding: 0 }}>
       <svg ref={svg} className="pz-svg" width={W} height={H} viewBox={`0 0 ${W} ${H}`} onPointerDown={down} onPointerMove={move} onPointerUp={up}
         onPointerCancel={() => { g.current = null; preview(null); }} role="group" aria-label={`${cols} by ${rows} islands puzzle`} style={{ touchAction: 'none' }}>
-        <rect x={pad} y={pad} width={cols * cell} height={rows * cell} rx={cell * 0.22} fill="var(--line)" opacity={0.4} />
+        <rect x={pad - 3} y={pad - 3} width={cols * cell + 6} height={rows * cell + 6} rx={cell * 0.24} fill="var(--isl-board)" />
         {water}{lip}{sand}{top}
       </svg>
     </div>

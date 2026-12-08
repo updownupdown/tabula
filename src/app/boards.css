@@ -109,3 +109,93 @@
 :root { --rg-paper: #fbf8f1; --rg-line: #2a241c; --rg-fine: #e3dccb; --rg-d1: #c8473b; --rg-d2: #c07a12; --rg-d3: #2e8a57; --rg-d4: #2f6fb5; --rg-d5: #7a4fa8; --rg-d6: #a8476e; --rg-d7: #4f7a8a; --rg-d8: #8a6a2e; --rg-d9: #5a5a5a; --rg-chip: #fff; --rg-deep: #000; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme='light']) { --rg-paper: #211e1a; --rg-line: #b8ad9a; --rg-fine: #353029; --rg-d1: #ee7a6c; --rg-d2: #e7a64a; --rg-d3: #5cc08a; --rg-d4: #6fa3e6; --rg-d5: #b08ade; --rg-d6: #e07aa3; --rg-d7: #84b5c6; --rg-d8: #c9a25e; --rg-d9: #a8a8a8; --rg-chip: #211e1a; --rg-deep: #fff; } }
 :root[data-theme='dark'] { --rg-paper: #211e1a; --rg-line: #b8ad9a; --rg-fine: #353029; --rg-d1: #ee7a6c; --rg-d2: #e7a64a; --rg-d3: #5cc08a; --rg-d4: #6fa3e6; --rg-d5: #b08ade; --rg-d6: #e07aa3; --rg-d7: #84b5c6; --rg-d8: #c9a25e; --rg-d9: #a8a8a8; --rg-chip: #211e1a; --rg-deep: #fff; }
+
+/* Number Place: graph paper, teal pen */
+:root { --ps-paper: #fbf8f1; --ps-alt: #f2ece0; --ps-fine: #dcd3c2; --ps-edge: #2a241c; --ps-ink: #1d1b17; --ps-pen: #1f7a78; --ps-same: #dcefec; --ps-note: #8a8272; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme='light']) { --ps-paper: #23211e; --ps-alt: #2b2824; --ps-fine: #3b3732; --ps-edge: #cfc6b6; --ps-ink: #f1ece2; --ps-pen: #5cc4bd; --ps-same: #20403d; --ps-note: #8f877b; } }
+:root[data-theme='dark'] { --ps-paper: #23211e; --ps-alt: #2b2824; --ps-fine: #3b3732; --ps-edge: #cfc6b6; --ps-ink: #f1ece2; --ps-pen: #5cc4bd; --ps-same: #20403d; --ps-note: #8f877b; }
+
+/* Killer Sums: graphite cages on cream paper */
+:root { --ks-paper: #fbf8f1; --ks-given: #f1ebdf; --ks-cage: #7d7466; --ks-grid: #e4dccd; --ks-box: #2a241c; --ks-label: #2a241c; --ks-done: #c9bfae; --ks-pen: #2f5fa7; --ks-same: #e3ecf8; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme='light']) { --ks-paper: #23211e; --ks-given: #2c2925; --ks-cage: #a39a8b; --ks-grid: #3b3732; --ks-box: #cfc6b6; --ks-label: #ece6da; --ks-done: #625b51; --ks-pen: #8fb2ec; --ks-same: #26334a; } }
+:root[data-theme='dark'] { --ks-paper: #23211e; --ks-given: #2c2925; --ks-cage: #a39a8b; --ks-grid: #3b3732; --ks-box: #cfc6b6; --ks-label: #ece6da; --ks-done: #625b51; --ks-pen: #8fb2ec; --ks-same: #26334a; }
+
+/* Cages: blueprint, white walls and warm yellow digits (always dark) */
+:root { --cg-sheet: #1f3a5f; --cg-cell: #244470; --cg-fine: #3a5a86; --cg-wall: #e6eef8; --cg-label: #cfe0f5; --cg-done: #6f8bb3; --cg-wrong: #ff8a78; --cg-pen: #ffd27a; --cg-note: #9fb4d3; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme='light']) { --cg-sheet: #182f4e; --cg-cell: #1d3a60; --cg-fine: #2f4e78; --cg-wall: #e6eef8; --cg-label: #cfe0f5; --cg-done: #6f8bb3; --cg-wrong: #ff8a78; --cg-pen: #ffd27a; --cg-note: #9fb4d3; } }
+:root[data-theme='dark'] { --cg-sheet: #182f4e; --cg-cell: #1d3a60; --cg-fine: #2f4e78; --cg-wall: #e6eef8; --cg-label: #cfe0f5; --cg-done: #6f8bb3; --cg-wrong: #ff8a78; --cg-pen: #ffd27a; --cg-note: #9fb4d3; }
+
+/* Futoshiki: chalk on a green-black board (always dark) */
+:root { --ft-board: #2f3b35; --ft-cell: #36443d; --ft-ink: #f3f1ea; --ft-pen: #f2d27a; --ft-note: #93a39a; --ft-sign: #e9e6dc; --ft-wrong: #ff8a78; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme='light']) { --ft-board: #26302b; --ft-cell: #2e3a34; --ft-ink: #f3f1ea; --ft-pen: #f2d27a; --ft-note: #93a39a; --ft-sign: #e9e6dc; --ft-wrong: #ff8a78; } }
+:root[data-theme='dark'] { --ft-board: #26302b; --ft-cell: #2e3a34; --ft-ink: #f3f1ea; --ft-pen: #f2d27a; --ft-note: #93a39a; --ft-sign: #e9e6dc; --ft-wrong: #ff8a78; }
+
+/* Dot Pairs: pearls on linen */
+:root { --dt-linen: #ede6da; --dt-cell: #fbf8f2; --dt-given: #e9e1d2; --dt-pen: #2e6b8a; --dt-note: #8a8272; --dt-white: #ffffff; --dt-rim: #b7ad9c; --dt-black: #2b2724; --dt-brim: #2b2724; --dt-shadow: rgba(60,45,25,0.18); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme='light']) { --dt-linen: #26231f; --dt-cell: #312d28; --dt-given: #3a3630; --dt-pen: #7fc0de; --dt-note: #8f877b; --dt-white: #efe9dd; --dt-rim: #a59c8c; --dt-black: #0f0e0c; --dt-brim: #6b645a; --dt-shadow: rgba(0,0,0,0.35); } }
+:root[data-theme='dark'] { --dt-linen: #26231f; --dt-cell: #312d28; --dt-given: #3a3630; --dt-pen: #7fc0de; --dt-note: #8f877b; --dt-white: #efe9dd; --dt-rim: #a59c8c; --dt-black: #0f0e0c; --dt-brim: #6b645a; --dt-shadow: rgba(0,0,0,0.35); }
+
+/* Letters: one colour per letter, on pale washes */
+:root { --lt-board: #fbf8f1; --lt-cell: #ffffff; --lt-blank: #cfc6b6; --lt-done: #d6cec0; --lt-1: #b8483a; --lt-2: #2f62a8; --lt-3: #2e7d50; --lt-4: #7a4fa0; --lt-5: #a0721e; --lt-bg1: #f8e3de; --lt-bg2: #e1eaf6; --lt-bg3: #ddeee2; --lt-bg4: #ece2f3; --lt-bg5: #f4ead4; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme='light']) { --lt-board: #22201d; --lt-cell: #2e2b27; --lt-blank: #5f584e; --lt-done: #4f4a42; --lt-1: #f08f7f; --lt-2: #8fb6ee; --lt-3: #7fc79a; --lt-4: #c3a2e6; --lt-5: #e2bd6e; --lt-bg1: #45292a; --lt-bg2: #253349; --lt-bg3: #243a2d; --lt-bg4: #362b44; --lt-bg5: #3d3221; } }
+:root[data-theme='dark'] { --lt-board: #22201d; --lt-cell: #2e2b27; --lt-blank: #5f584e; --lt-done: #4f4a42; --lt-1: #f08f7f; --lt-2: #8fb6ee; --lt-3: #7fc79a; --lt-4: #c3a2e6; --lt-5: #e2bd6e; --lt-bg1: #45292a; --lt-bg2: #253349; --lt-bg3: #243a2d; --lt-bg4: #362b44; --lt-bg5: #3d3221; }
+
+/* Cross Sums: dark walnut-charcoal clue blocks on warm cream */
+:root { --crosssums-board: #f5efe4; --crosssums-cell: #fdf9f1; --crosssums-fine: #e6dccb; --crosssums-block: #4c3a2c; --crosssums-block-hot: #64503f; --crosssums-clue: #f8f0e3; --crosssums-clue-done: #9a8875; --crosssums-diag: #6e5c4c; --crosssums-pen: #2d6688; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme='light']) { --crosssums-board: #22201d; --crosssums-cell: #2e2a25; --crosssums-fine: #3d3831; --crosssums-block: #16130f; --crosssums-block-hot: #3a2e24; --crosssums-clue: #f1e4d2; --crosssums-clue-done: #6e6254; --crosssums-diag: #3e352c; --crosssums-pen: #86bfe0; } }
+:root[data-theme='dark'] { --crosssums-board: #22201d; --crosssums-cell: #2e2a25; --crosssums-fine: #3d3831; --crosssums-block: #16130f; --crosssums-block-hot: #3a2e24; --crosssums-clue: #f1e4d2; --crosssums-clue-done: #6e6254; --crosssums-diag: #3e352c; --crosssums-pen: #86bfe0; }
+
+/* Ripples: a pond with stone kerbs; your digits in pond green */
+:root { --rp-pond: #cfe3e6; --rp-cell: #e7f2f3; --rp-given: #dcebed; --rp-fine: #cfe1e4; --rp-kerb: #4f7f8f; --rp-halo: #a9cdd4; --rp-ink: #14262c; --rp-pen: #2e7d5b; --rp-note: #7d959b; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme='light']) { --rp-pond: #13222a; --rp-cell: #1b2d35; --rp-given: #21363f; --rp-fine: #22363f; --rp-kerb: #7fa9b6; --rp-halo: #335862; --rp-ink: #e9f2f3; --rp-pen: #6fcf9f; --rp-note: #6d8890; } }
+:root[data-theme='dark'] { --rp-pond: #13222a; --rp-cell: #1b2d35; --rp-given: #21363f; --rp-fine: #22363f; --rp-kerb: #7fa9b6; --rp-halo: #335862; --rp-ink: #e9f2f3; --rp-pen: #6fcf9f; --rp-note: #6d8890; }
+
+/* Islands: atoll, turquoise sea and pale sand; open water close to the sea colour */
+:root { --isl-board: #bfe0e0; --isl-open: #a5d3d8; --isl-sea: #3e9db0; --isl-wave: rgba(255,255,255,0.5); --isl-sand: #f1e2c0; --isl-sand-2: #d9c49a; --isl-ink: #3d2a16; --isl-grass: #6fa25e; --isl-dot: #b48a4a; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme='light']) { --isl-board: #0f2a30; --isl-open: #1d474f; --isl-sea: #2d7e8f; --isl-wave: rgba(255,255,255,0.3); --isl-sand: #5a4c33; --isl-sand-2: #43392a; --isl-ink: #f4e6c4; --isl-grass: #7fb26e; --isl-dot: #e0c48c; } }
+:root[data-theme='dark'] { --isl-board: #0f2a30; --isl-open: #1d474f; --isl-sea: #2d7e8f; --isl-wave: rgba(255,255,255,0.3); --isl-sand: #5a4c33; --isl-sand-2: #43392a; --isl-ink: #f4e6c4; --isl-grass: #7fb26e; --isl-dot: #e0c48c; }
+
+/* Nonograms: navy ink squares on aged graph paper */
+:root { --ng-linen: #efe8da; --ng-strip: #e6dcc8; --nonograms-paper: #fbf7ee; --ng-fine: #e2d8c4; --ng-five: #9a8c74; --ng-ink: #2f4a6b; --ng-dot: #b9ae9a; --ng-clue: #2b2620; --ng-done: #b5aa96; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme='light']) { --ng-linen: #24211d; --ng-strip: #2f2b26; --nonograms-paper: #2a2722; --ng-fine: #3a352e; --ng-five: #8a7e6a; --ng-ink: #9fb6dc; --ng-dot: #6a6256; --ng-clue: #ece4d4; --ng-done: #6a6256; } }
+:root[data-theme='dark'] { --ng-linen: #24211d; --ng-strip: #2f2b26; --nonograms-paper: #2a2722; --ng-fine: #3a352e; --ng-five: #8a7e6a; --ng-ink: #9fb6dc; --ng-dot: #6a6256; --ng-clue: #ece4d4; --ng-done: #6a6256; }
+
+/* Colour Nonograms: watercolour washes, clues as plain coloured numbers */
+:root { --cnn-paper: #ffffff; --cnn-wash: 78%; --cnn-fine: #ece6da; --cnn-five: #bdb4a4; --cnn-dot: #cfc6b6; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme='light']) { --cnn-paper: #26282a; --cnn-wash: 82%; --cnn-fine: #33363a; --cnn-five: #5b5f66; --cnn-dot: #5b5f66; } }
+:root[data-theme='dark'] { --cnn-paper: #26282a; --cnn-wash: 82%; --cnn-fine: #33363a; --cnn-five: #5b5f66; --cnn-dot: #5b5f66; }
+
+/* Yin and Yang: go stones on a kaya-wood board, given stones ringed */
+:root { --yy-board: #d9b47a; --yy-line: rgba(90,60,25,0.42); --yy-black: #26231f; --yy-black-rim: #1a1815; --yy-white: #f4f1ea; --yy-rim: #cfc7b8; --yy-shadow: rgba(70,45,15,0.28); --yy-ring-b: #8a837a; --yy-ring-w: #a89e8c; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme='light']) { --yy-board: #8a6a3e; --yy-line: rgba(30,18,5,0.45); --yy-black: #1c1a17; --yy-black-rim: #0f0e0c; --yy-white: #e6e1d6; --yy-rim: #b2a996; --yy-shadow: rgba(0,0,0,0.35); --yy-ring-b: #7c766d; --yy-ring-w: #968c79; } }
+:root[data-theme='dark'] { --yy-board: #8a6a3e; --yy-line: rgba(30,18,5,0.45); --yy-black: #1c1a17; --yy-black-rim: #0f0e0c; --yy-white: #e6e1d6; --yy-rim: #b2a996; --yy-shadow: rgba(0,0,0,0.35); --yy-ring-b: #7c766d; --yy-ring-w: #968c79; }
+
+/* Statues: white marble on a lawn, grass tufts for open ground */
+:root { --su-board: #7fa36a; --su-lawn: #9dc08a; --su-lawn-2: #9dc08a; --su-tile: #9dc08a; --su-stone: #ece8e0; --su-shadow: rgba(40,60,20,0.32); --su-icon: #8e9187; --su-tuft: #5f8a4c; --su-ink: #2e3a1a; --su-on-stone: #3a3a36; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme='light']) { --su-board: #1f2b19; --su-lawn: #2f4126; --su-lawn-2: #2f4126; --su-tile: #2f4126; --su-stone: #d9d4ca; --su-shadow: rgba(0,0,0,0.45); --su-icon: #9a9d91; --su-tuft: #6f9a5a; --su-ink: #e3ecd6; --su-on-stone: #2b2b28; } }
+:root[data-theme='dark'] { --su-board: #1f2b19; --su-lawn: #2f4126; --su-lawn-2: #2f4126; --su-tile: #2f4126; --su-stone: #d9d4ca; --su-shadow: rgba(0,0,0,0.45); --su-icon: #9a9d91; --su-tuft: #6f9a5a; --su-ink: #e3ecd6; --su-on-stone: #2b2b28; }
+
+/* Water Tanks: glass tanks with dark frames and flat clear water */
+:root { --wt-board: #e3eaec; --wt-cell: #f4f8f8; --wt-water: #5da9c9; --wt-surface: #8cc6dd; --wt-wall: #4a6470; --wt-grid: #d5e0e3; --wt-dot: #b5c4ca; --wt-clue: #1f3540; --wt-done: #a9bac1; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme='light']) { --wt-board: #151d21; --wt-cell: #1e282d; --wt-water: #3f86a6; --wt-surface: #6aaecb; --wt-wall: #9fb7c2; --wt-grid: #2a363c; --wt-dot: #4f6169; --wt-clue: #e3edf0; --wt-done: #55666e; } }
+:root[data-theme='dark'] { --wt-board: #151d21; --wt-cell: #1e282d; --wt-water: #3f86a6; --wt-surface: #6aaecb; --wt-wall: #9fb7c2; --wt-grid: #2a363c; --wt-dot: #4f6169; --wt-clue: #e3edf0; --wt-done: #55666e; }
+
+/* Loop: pale paddock, faint guide lines between every pair of posts */
+:root { --loop-board: #c9ddb3; --loop-guide: #dceacb; --loop-dot: #8a6d4c; --loop-line: #a07a52; --loop-rail: #cfae84; --loop-post: #6f5032; --loop-pasture: #d9e9c6; --loop-shadow: rgba(60,70,30,0.18); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme='light']) { --loop-board: #26331f; --loop-guide: #34452b; --loop-dot: #a08562; --loop-line: #b38a5c; --loop-rail: #d4b083; --loop-post: #4a3220; --loop-pasture: #2f4127; --loop-shadow: rgba(0,0,0,0.3); } }
+:root[data-theme='dark'] { --loop-board: #26331f; --loop-guide: #34452b; --loop-dot: #a08562; --loop-line: #b38a5c; --loop-rail: #d4b083; --loop-post: #4a3220; --loop-pasture: #2f4127; --loop-shadow: rgba(0,0,0,0.3); }
+
+/* Pearls: ink on paper, plain black and white circles */
+:root { --pe-velvet: #fbf8f1; --pe-tile: #ffffff; --pe-line: #1d1b17; --pe-black: #1d1b17; --pe-black-ring: #1d1b17; --pe-white: #ffffff; --pe-dot: #d6cebd; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme='light']) { --pe-velvet: #1f1d1a; --pe-tile: #2a2723; --pe-line: #ece6da; --pe-black: #0e0d0c; --pe-black-ring: #ece6da; --pe-white: #ece6da; --pe-dot: #4f4a42; } }
+:root[data-theme='dark'] { --pe-velvet: #1f1d1a; --pe-tile: #2a2723; --pe-line: #ece6da; --pe-black: #0e0d0c; --pe-black-ring: #ece6da; --pe-white: #ece6da; --pe-dot: #4f4a42; }
+
+/* Links: metro map, flat bold lines, solid termini with white numbers */
+:root { --lk-board: #f3eee4; --lk-tile: #ffffff; --lk-on: #ffffff; --lk-loose: #9a958c; --lk-1: #d2463a; --lk-2: #2f6fb5; --lk-3: #2e8a57; --lk-4: #c98612; --lk-5: #7a4fa8; --lk-6: #1e8c9a; --lk-7: #c23f7a; --lk-8: #8a5a35; --lk-9: #4a5cc8; --lk-10: #5f8f22; --lk-11: #d06a1e; --lk-12: #56636f; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme='light']) { --lk-board: #1f1d1a; --lk-tile: #2a2723; --lk-on: #ffffff; --lk-loose: #6b665e; --lk-1: #d9584b; --lk-2: #3f7fc6; --lk-3: #35965f; --lk-4: #c98a1a; --lk-5: #8a5fbb; --lk-6: #25969f; --lk-7: #c84d86; --lk-8: #9a6a42; --lk-9: #5a6bd4; --lk-10: #6a9a2a; --lk-11: #d6762a; --lk-12: #66737f; } }
+:root[data-theme='dark'] { --lk-board: #1f1d1a; --lk-tile: #2a2723; --lk-on: #ffffff; --lk-loose: #6b665e; --lk-1: #d9584b; --lk-2: #3f7fc6; --lk-3: #35965f; --lk-4: #c98a1a; --lk-5: #8a5fbb; --lk-6: #25969f; --lk-7: #c84d86; --lk-8: #9a6a42; --lk-9: #5a6bd4; --lk-10: #6a9a2a; --lk-11: #d6762a; --lk-12: #66737f; }
+
+/* Dominoes: matte ivory tiles on green baize */
+:root { --dm-felt: #2f5a46; --dm-cell: #3a6a53; --dm-num: #e9f0ea; --dm-tile: #f3ede0; --dm-rim: #c9bfa8; --dm-pip: #2a241c; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme='light']) { --dm-felt: #1e3a2d; --dm-cell: #294a3a; --dm-num: #dfe8e1; --dm-tile: #e6dfd0; --dm-rim: #b3a88f; --dm-pip: #221d17; } }
+:root[data-theme='dark'] { --dm-felt: #1e3a2d; --dm-cell: #294a3a; --dm-num: #dfe8e1; --dm-tile: #e6dfd0; --dm-rim: #b3a88f; --dm-pip: #221d17; }

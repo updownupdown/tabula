@@ -20,9 +20,11 @@ function peersOf(N: number, i: number) {
 /** A chevron whose point faces the smaller cell. */
 function Sign({ cx, cy, dx, dy, s, color }: { cx: number; cy: number; dx: number; dy: number; s: number; color: string }) {
   const px = -dy, py = dx;
-  const tip = [cx + dx * s * 0.34, cy + dy * s * 0.34];
-  const a = [cx - dx * s * 0.34 + px * s * 0.6, cy - dy * s * 0.34 + py * s * 0.6];
-  const b = [cx - dx * s * 0.34 - px * s * 0.6, cy - dy * s * 0.34 - py * s * 0.6];
+  // Shallow and wide, clear of both cells: 12% less deep and 12% wider than a plain chevron.
+  const h = 0.24, w = 0.67;
+  const tip = [cx + dx * s * h, cy + dy * s * h];
+  const a = [cx - dx * s * h + px * s * w, cy - dy * s * h + py * s * w];
+  const b = [cx - dx * s * h - px * s * w, cy - dy * s * h - py * s * w];
   return <path d={`M${a[0]} ${a[1]}L${tip[0]} ${tip[1]}L${b[0]} ${b[1]}`} fill="none" stroke={color} strokeWidth={Math.max(2.2, s * 0.14)} strokeLinecap="round" strokeLinejoin="round" />;
 }
 
@@ -72,23 +74,22 @@ function Board({ p, st, commit, marks, width, readOnly, opts }: BoardProps<Futos
     const inLine = !readOnly && sel !== null && (Math.floor(sel / N) === Math.floor(i / N) || sel % N === i % N);
     const same = !readOnly && selV && v === selV;
     const wrong = marks.wrong.has(i);
-    let fill = given(i) ? 'var(--sunk)' : 'var(--card)';
-    if (inLine) fill = 'color-mix(in srgb, var(--accent) 7%, var(--card))';
-    if (same) fill = 'var(--accent-tint)';
-    if (isSel) fill = 'var(--accent-tint)';
-    if (wrong) fill = 'color-mix(in srgb, var(--error) 14%, var(--card))';
+    let fill = 'var(--ft-cell)';
+    if (inLine) fill = 'color-mix(in srgb, var(--ft-pen) 7%, var(--ft-cell))';
+    if (same || isSel) fill = 'color-mix(in srgb, var(--ft-pen) 18%, var(--ft-cell))';
+    if (wrong) fill = 'color-mix(in srgb, var(--ft-wrong) 30%, var(--ft-cell))';
     cells.push(
       <g key={i} onPointerDown={readOnly ? undefined : () => setSel(i)} style={{ cursor: readOnly ? 'default' : 'pointer' }}>
         <rect x={x} y={y} width={cell} height={cell} rx={cell * 0.2} fill={fill}
-          stroke={isSel ? 'var(--accent)' : given(i) ? 'transparent' : 'var(--line)'} strokeWidth={isSel ? 2.5 : 1.2} />
+          stroke={isSel ? 'var(--ft-pen)' : 'transparent'} strokeWidth={2.5} />
         {v ? (
           <text x={x + cell / 2} y={y + cell / 2 + 1} textAnchor="middle" dominantBaseline="central" fontSize={cell * 0.52}
-            fontWeight={given(i) ? 650 : 450} fill={wrong ? 'var(--error)' : given(i) ? 'var(--ink)' : 'var(--pen)'} className="num">{v}</text>
+            fontWeight={given(i) ? 650 : 450} fill={wrong ? 'var(--ft-wrong)' : given(i) ? 'var(--ft-ink)' : 'var(--ft-pen)'} className="num">{v}</text>
         ) : (
-          <NoteMarks x={x} y={y} size={cell} mask={st.notes?.[i] ?? 0} max={N} color="var(--muted)" />
+          <NoteMarks x={x} y={y} size={cell} mask={st.notes?.[i] ?? 0} max={N} color="var(--ft-note)" />
         )}
-        {marks.hl.has(i) && <rect className="hl" x={x + 1.5} y={y + 1.5} width={cell - 3} height={cell - 3} rx={cell * 0.18} fill="none" stroke="var(--accent)" strokeWidth={3} />}
-        {marks.focus.has(i) && !marks.hl.has(i) && <rect x={x + 1.5} y={y + 1.5} width={cell - 3} height={cell - 3} rx={cell * 0.18} fill="none" stroke="var(--accent)" strokeOpacity={0.5} strokeWidth={2} strokeDasharray="4 4" />}
+        {marks.hl.has(i) && <rect className="hl" x={x + 1.5} y={y + 1.5} width={cell - 3} height={cell - 3} rx={cell * 0.18} fill="none" stroke="var(--ft-pen)" strokeWidth={3} />}
+        {marks.focus.has(i) && !marks.hl.has(i) && <rect x={x + 1.5} y={y + 1.5} width={cell - 3} height={cell - 3} rx={cell * 0.18} fill="none" stroke="var(--ft-pen)" strokeOpacity={0.6} strokeWidth={2} strokeDasharray="4 4" />}
       </g>,
     );
   }
@@ -96,13 +97,14 @@ function Board({ p, st, commit, marks, width, readOnly, opts }: BoardProps<Futos
     const A = at(a), B = at(b);
     const cx = (A.x + B.x) / 2 + cell / 2, cy = (A.y + B.y) / 2 + cell / 2;
     const dx = Math.sign(A.x - B.x), dy = Math.sign(A.y - B.y);
-    return <Sign key={k} cx={cx} cy={cy} dx={dx} dy={dy} s={gap} color="var(--accent)" />;
+    return <Sign key={k} cx={cx} cy={cy} dx={dx} dy={dy} s={gap} color="var(--ft-sign)" />;
   });
 
   return (
     <>
       <div className="pz-board" style={{ width: W, padding: 0 }}>
         <svg className="pz-svg" width={W} height={W} viewBox={`0 0 ${W} ${W}`} role="group" aria-label={`${N} by ${N} Futoshiki`}>
+          <rect width={W} height={W} rx={cell * 0.28} fill="var(--ft-board)" />
           {cells}
           <g pointerEvents="none">{signs}</g>
         </svg>
