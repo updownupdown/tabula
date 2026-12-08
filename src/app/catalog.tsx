@@ -883,6 +883,15 @@ export const CATALOG: CatalogEntry[] = [
       </svg>
     ),
   },
+  {
+    id: 'balloons', origin: { place: 'Japan', region: 'Asia', year: 2005 }, family: 'Placement', name: "Balloons", kind: 'puzzle', tagline: "One balloon and one weight in every region. Balloons float, weights sink.",
+    color: 'var(--balloons)', tint: 'var(--balloons-tint)', inkColor: 'var(--balloons-ink)', ready: true,
+    icon: (
+      <svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true">
+        <ellipse cx="14" cy="14" rx="7" ry="8.5" fill="currentColor" /><path d="M14 23q-2 4 0 8" stroke="currentColor" stroke-width="1.6" fill="none" /><circle cx="27" cy="22" r="3" fill="none" stroke="currentColor" stroke-width="2" /><path d="M22.5 25h9l2 10h-13z" fill="currentColor" />
+      </svg>
+    ),
+  },
 ];
 
 export const PUZZLE_FAMILIES = ['Placement', 'Shading', 'Deduction', 'Loops and lines', 'Numbers', 'Regions'];
