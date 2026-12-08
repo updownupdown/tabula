@@ -9,7 +9,9 @@
     "preview": "vite preview",
     "test": "vitest run",
     "generate:tents": "tsx scripts/generate-tents.ts",
-    "icons": "node scripts/make-icons.mjs"
+    "icons": "node scripts/make-icons.mjs",
+    "art": "tsx scripts/make-art.tsx",
+    "palette": "node scripts/make-palette.mjs"
   },
   "dependencies": {
     "@fontsource-variable/outfit": "5.3.0",

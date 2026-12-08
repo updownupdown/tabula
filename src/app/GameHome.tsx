@@ -1,5 +1,5 @@
 import { ReactNode, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { Back, Chevron, Close, Help, InfoI, Play, Star } from './icons';
+import { Back, Chevron, Close, InfoI, Instructions, Play, Star } from './icons';
 import { toggleFavourite, useData } from './store';
 
 /** One difficulty step (a puzzle band or an AI opponent). Index picks its shared colour. */
@@ -122,17 +122,16 @@ export function GameHome(p: GameHomeProps) {
           <h1>{h.title}</h1>
           <p style={{ color: h.sub }}>{h.intro}</p>
         </button>
-        <button className="gh-info" onClick={() => setAbout(true)} aria-label={`About ${h.title}`}><InfoI /></button>
       </section>
-      {/* Back on the left; favourite and How to play on the right. They stay on top while the page scrolls. */}
+      {/* How to play on the left; About and favourite on the right. They stay on top while the page scrolls. */}
       <div className="gh-icons">
-        <a className="round-btn" href={p.back} aria-label="Back"><Back /></a>
+        <button className="round-btn how-pill" onClick={p.onHowTo}><Instructions />How to play</button>
         <div className="gh-icons-r">
+          <button className="round-btn" aria-label={`About ${h.title}`} onClick={() => setAbout(true)}><InfoI /></button>
           <button className={`round-btn${fav ? ' star-on' : ''}`} aria-pressed={fav} aria-label={fav ? 'Remove from favourites' : 'Add to favourites'} onClick={() => { setSpin((n) => n + 1); toggleFavourite(p.id); }}>
             <span key={spin} className={spin ? (fav ? 'star-spin on' : 'star-spin') : undefined}><Star filled={fav} /></span>
             {spin > 0 && fav && <span key={`r${spin}`} className="star-ring" />}
           </button>
-          <button className="round-btn" aria-label="How to play" onClick={p.onHowTo}><Help /></button>
         </div>
       </div>
       {about && <AboutCard hero={h} from={heroRef} onClose={() => setAbout(false)}>{p.about}</AboutCard>}
@@ -171,6 +170,7 @@ export function GameHome(p: GameHomeProps) {
 
       <div className="gh-float">
         <div>
+          <a className="how back" href={p.back}><Back />Back</a>
           <a className="next" href={p.next.href} style={{ background: p.accent }}>
             <span className="line" ref={fitLine}><span className="k">{p.next.kicker ?? 'Next'}:</span> <b>{p.next.label}</b></span>
             <span className="play"><Play /></span>
@@ -212,7 +212,7 @@ function AboutCard({ hero, from, onClose, children }: { hero: GameHomeProps['her
             <p style={{ color: hero.sub }}>{hero.intro}</p>
           </div>
         </div>
-        <button className="round-btn about-close" aria-label="Close" onClick={onClose}><Close /></button>
+        <button className="modal-x about-close" aria-label="Close" onClick={onClose}><Close size={28} /></button>
         <div className="about-text on">
           <div className="about" style={{ ['--about-lead' as string]: hero.sub }}>{children}</div>
         </div>

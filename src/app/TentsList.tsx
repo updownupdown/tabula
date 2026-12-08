@@ -92,7 +92,7 @@ export function TentsList() {
         levels={levels}
         open={[Math.max(0, nextBand)]}
         accent="var(--tents)"
-        next={{ label: `No. ${next}`, href: `#/tents/${next}` }}
+        next={{ label: `#${next}`, href: `#/tents/${next}` }}
         onHowTo={() => setModal('how')}
         stats={<PuzzleStats puzzles={PACK.puzzles} recs={recs} />}
         about={<TentsAbout />}

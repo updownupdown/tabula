@@ -10,7 +10,7 @@ export const gradeColour = (grade: number) => LEVEL_COLOURS[Math.max(0, BANDS.in
 
 /**
  * The header over every puzzle and game: bare icon buttons, the name small
- * and muted, and one line under it ("No. 12 · Easy", or the opponent).
+ * and muted, and one line under it ("#12 · Easy", or the opponent).
  */
 export function PlayHeader({ back, backLabel, name, title, right }: { back: string; backLabel: string; name: string; title: ReactNode; right: ReactNode }) {
   return (
@@ -25,7 +25,7 @@ export function PlayHeader({ back, backLabel, name, title, right }: { back: stri
   );
 }
 
-/** "No. 12 · Easy" with the grade in its colour. */
+/** "#12 · Easy" with the grade in its colour. */
 export const PuzzleTitle = ({ n, grade }: { n: number; grade: number }) => (
-  <>No. <span className="num">{n}</span> <span className="muted">·</span> <span style={{ color: gradeColour(grade) }}>{GRADE_NAMES[grade]}</span></>
+  <>#<span className="num">{n}</span> <span className="muted">·</span> <span style={{ color: gradeColour(grade) }}>{GRADE_NAMES[grade]}</span></>
 );
