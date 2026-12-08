@@ -901,6 +901,15 @@ export const CATALOG: CatalogEntry[] = [
       </svg>
     ),
   },
+  {
+    id: 'golf', origin: { place: 'Japan', region: 'Asia', year: 2008 }, family: 'Loops and lines', name: "Golf", kind: 'puzzle', tagline: "Sink every ball. Each shot is one cell shorter than the last.",
+    color: 'var(--golf)', tint: 'var(--golf-tint)', inkColor: 'var(--golf-ink)', ready: true,
+    icon: (
+      <svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true">
+        <circle cx="12" cy="28" r="6" fill="currentColor" /><path d="M15 25L27 13" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="3 3" /><path d="M29 32V8l7 3-7 3" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round" /><ellipse cx="29" cy="33" rx="5" ry="2" fill="currentColor" opacity="0.5" />
+      </svg>
+    ),
+  },
 ];
 
 export const PUZZLE_FAMILIES = ['Placement', 'Shading', 'Deduction', 'Loops and lines', 'Numbers', 'Regions'];
