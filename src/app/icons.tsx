@@ -39,7 +39,7 @@ export const Grass = ({ size = 28 }: { size?: number }) => (
 );
 
 export const Sliders = () => (<svg width="20" height="20" viewBox="0 0 24 24" {...s} aria-hidden="true"><path d="M4 8h9M17 8h3M4 16h3M11 16h9" /><circle cx="15" cy="8" r="2.2" /><circle cx="9" cy="16" r="2.2" /></svg>);
-export const Close = () => (<svg width="20" height="20" viewBox="0 0 24 24" {...s} strokeWidth={2} aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>);
+export const Close = ({ size = 20 }: { size?: number }) => (<svg width={size} height={size} viewBox="0 0 24 24" {...s} strokeWidth={2} aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>);
 export const Star = ({ filled = false, size = 20 }: { filled?: boolean; size?: number }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" {...s} fill={filled ? 'currentColor' : 'none'} aria-hidden="true"><path d="M12 3.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z" /></svg>
 );
@@ -53,3 +53,14 @@ export const Chevron = ({ open }: { open: boolean }) => (<svg width="20" height=
 export const Reset = () => (<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3" /><path d="M4.5 4.5v3.6h3.6" /></svg>);
 /** A bare "i", for About buttons. */
 export const InfoI = () => (<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M12 10.5v7.5" /><circle cx="12" cy="6.4" r="1.1" fill="currentColor" stroke="none" /></svg>);
+/** Resume: a play triangle in a ring, for things you can pick up where you left off. */
+export const Resume = ({ size = 18 }: { size?: number }) => (<svg width={size} height={size} viewBox="0 0 24 24" {...s} aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M10.2 8.6v6.8l5.4-3.4z" fill="currentColor" strokeWidth={1.4} /></svg>);
+/** The app's mark: five rounded squares in a T, without a plate. */
+export const Logo = ({ size = 32 }: { size?: number }) => (
+  <svg width={size} height={size} viewBox="12 12 76 76" aria-hidden="true">
+    <rect x="13" y="13" width="23" height="23" rx="5" fill="#2FB09F" /><rect x="38.5" y="13" width="23" height="23" rx="5" fill="#D2563D" /><rect x="64" y="13" width="23" height="23" rx="5" fill="#9A4689" />
+    <rect x="38.5" y="38.5" width="23" height="23" rx="5" fill="#337CA0" /><rect x="38.5" y="64" width="23" height="23" rx="5" fill="#EC9232" />
+  </svg>
+);
+/** Instructions: a page of rules. */
+export const Instructions = () => (<svg width="20" height="20" viewBox="0 0 24 24" {...s} aria-hidden="true"><rect x="5" y="3.5" width="14" height="17" rx="2.5" /><path d="M8.6 8.5h6.8M8.6 12h6.8M8.6 15.5h4" /></svg>);

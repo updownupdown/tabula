@@ -67,7 +67,7 @@ export function ResultCard({ cardRef, ...r }: ResultProps & { cardRef: RefObject
       {r.newMastered > 0 && <div className="rc-mast">{r.newMastered === 1 ? '1 new technique mastered' : `${r.newMastered} new techniques mastered`}</div>}
       <div style={{ display: 'flex', gap: 10 }}>
         <a href={r.listHref} className="big-btn" style={{ background: 'var(--sunk)', fontWeight: 500 }}><ArrowLeft />All puzzles</a>
-        {r.nextHref && <a href={r.nextHref} className="big-btn" style={{ background: r.theme.accent, color: '#fff', flex: 1.4 }}>Next: No. {r.next} <Arrow /></a>}
+        {r.nextHref && <a href={r.nextHref} className="big-btn" style={{ background: r.theme.accent, color: '#fff', flex: 1.4 }}>Next: #{r.next} <Arrow /></a>}
       </div>
     </section>
   );

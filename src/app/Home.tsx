@@ -1,12 +1,13 @@
 import { ReactNode, useEffect, useRef, useState } from 'react';
 import { byId, CATALOG, CatalogEntry, eraOf, ERAS, GAME_FAMILIES, PUZZLE_FAMILIES, REGIONS } from './catalog';
-import { GridIcon, HomeIcon, Play, Sliders, Star, StonesIcon } from './icons';
+import { GridIcon, HomeIcon, Logo, Play, Resume, Sliders, Star, StonesIcon } from './icons';
 import { Data, record, update, useData } from './store';
 import { GRADE_NAMES } from '../packs/types';
 import { SettingsModal } from './Settings';
 import type { Tab } from './router';
 import { GAMES, KIT, PLAYABLE } from './registry';
 import { LEVELS } from '../games/kit';
+import { BoardArt, hasBoardArt } from './art/BoardArt';
 
 const TABS: { id: Tab; label: string; icon: ReactNode }[] = [
   { id: 'today', label: 'Home', icon: <HomeIcon /> },
@@ -57,7 +58,7 @@ export function Thumb({ id, size = 64 }: { id: string; size?: number }) {
   const f = faceOf(id);
   return (
     <span className="thumb" style={{ width: size, height: size, background: f.sky }} aria-hidden="true">
-      {f.Art ? <f.Art /> : f.c.icon}
+      {hasBoardArt(id) ? <BoardArt id={id} thumb bg={f.sky} /> : f.Art ? <f.Art /> : f.c.icon}
     </span>
   );
 }
@@ -69,7 +70,7 @@ export function ItemCard({ id, label, title, meta, href, right, fav, disabled }:
   const f = faceOf(id);
   const Tag = href && !disabled ? 'a' : 'div';
   return (
-    <Tag className="item-card" href={href && !disabled ? href : undefined} aria-disabled={disabled || undefined} style={{ ['--a' as string]: f.accent, ['--a-ink' as string]: f.ink }}>
+    <Tag className="item-card" href={href && !disabled ? href : undefined} aria-disabled={disabled || undefined} style={{ ['--a' as string]: f.accent, ['--a-ink' as string]: f.ink, ['--a-sky' as string]: f.sky }}>
       <Thumb id={id} />
       <span className="body">
         {label && <span className="kicker">{label}</span>}
@@ -82,6 +83,9 @@ export function ItemCard({ id, label, title, meta, href, right, fav, disabled }:
   );
 }
 
+/** A puzzle's number, as "#12", a little larger than the text around it. */
+const No = ({ n }: { n: number }) => <span className="no">#{n}</span>;
+
 const GoButton = () => <span className="go" aria-hidden="true"><Play /></span>;
 
 /** The puzzle of the day, as the shared card with a play button. */
@@ -91,7 +95,7 @@ function DailyCard() {
   const P = PLAYABLE[type];
   const r = record(d, type, n);
   const status = r.solved ? 'Solved' : r.elapsed > 0 ? `${fmtTime(r.elapsed)} so far` : P.size(n);
-  return <ItemCard id={type} label="Puzzle of the day" meta={`No. ${n} · ${gradeOf(type, n)} · ${status}`} href={`#/${type}/${n}`} right={<GoButton />} />;
+  return <ItemCard id={type} label="Puzzle of the day" meta={<><No n={n} /> · {gradeOf(type, n)} · {status}</>} href={`#/${type}/${n}`} right={<GoButton />} />;
 }
 
 function EntryRow({ c, d, brief }: { c: CatalogEntry; d: Data; brief?: boolean }) {
@@ -99,8 +103,8 @@ function EntryRow({ c, d, brief }: { c: CatalogEntry; d: Data; brief?: boolean }
   const ok = c.ready && !!PLAYABLE[c.id];
   const solved = ok ? Object.values(d.puzzles[c.id] ?? {}).filter((r) => r.solved).length : 0;
   const next = ok ? nextUnsolved(d, c.id) : 0;
-  let meta: string;
-  if (ok) meta = brief ? `Next: No. ${next}` : `Next: No. ${next} · ${gradeOf(c.id, next)}${solved ? ` · ${solved} solved` : ''}`;
+  let meta: ReactNode;
+  if (ok) meta = brief ? <No n={next} /> : <>Next: <No n={next} /> · {gradeOf(c.id, next)}{solved ? ` · ${solved} solved` : ''}</>;
   else if (c.kind === 'game') {
     const beaten = Object.values(d.games?.[c.id]?.results ?? {}).filter((r) => r.w > 0).length;
     meta = d.games?.[c.id]?.current ? 'Game in progress' : beaten ? `${beaten} of 4 opponents beaten` : c.tagline;
@@ -152,7 +156,7 @@ function Header({ title }: { title: string }) {
   return (
     <header style={{ display: 'flex', alignItems: 'center', minHeight: 44, padding: '0 56px 0 4px' }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-        {title === 'Tabula' && <img src={`${import.meta.env.BASE_URL}icon.svg`} width={32} height={32} alt="" style={{ borderRadius: 8 }} />}
+        {title === 'Tabula' && <Logo size={30} />}
         <h1 style={{ fontSize: 28, fontWeight: 600, letterSpacing: '-0.02em' }}>{title}</h1>
       </div>
     </header>
@@ -188,7 +192,7 @@ function WeekStrip() {
 function JumpBackIn() {
   const d = useData();
   const daily = dailyPuzzle();
-  const items: { key: string; label: string; id: string; sub: string; href: string }[] = [];
+  const items: { key: string; label: string; id: string; sub: ReactNode; href: string }[] = [];
   const last = d.lastPlayed;
   const open: { type: string; n: number }[] = [];
   for (const [type, recs] of Object.entries(d.puzzles)) {
@@ -197,7 +201,7 @@ function JumpBackIn() {
   }
   open.sort((a, b) => (a.type === last?.type && a.n === last?.n ? -1 : b.type === last?.type && b.n === last?.n ? 1 : 0));
   for (const o of open.slice(0, 6)) {
-    items.push({ key: `p${o.type}${o.n}`, label: '', id: o.type, sub: `No. ${o.n}`, href: `#/${o.type}/${o.n}` });
+    items.push({ key: `p${o.type}${o.n}`, label: '', id: o.type, sub: <No n={o.n} />, href: `#/${o.type}/${o.n}` });
   }
   for (const [id, g] of Object.entries(d.games ?? {})) {
     if (!g.current || !GAMES[id]) continue;
@@ -206,13 +210,13 @@ function JumpBackIn() {
   const upType = last && PLAYABLE[last.type] ? last.type : 'tents';
   const nextN = nextUnsolved(d, upType);
   if (!open.some((o) => o.type === upType && o.n === nextN) && !(upType === daily.type && nextN === daily.n)) {
-    items.push({ key: 'next', label: 'Up next', id: upType, sub: `No. ${nextN} · ${gradeOf(upType, nextN)}`, href: `#/${upType}/${nextN}` });
+    items.push({ key: 'next', label: 'Up next', id: upType, sub: <><No n={nextN} /> · {gradeOf(upType, nextN)}</>, href: `#/${upType}/${nextN}` });
   }
   if (!items.length) return null;
   return (
     <section className="group">
-      <h2 className="group-title">Keep going</h2>
-      {items.slice(0, 4).map((x) => <ItemCard key={x.key} id={x.id} label={x.label} meta={x.sub} href={x.href} />)}
+      <h2 className="group-title"><Resume />Continue</h2>
+      {items.slice(0, 4).map((x) => <ItemCard key={x.key} id={x.id} label={x.label} meta={x.sub} href={x.href} right={<span className="resume-mark" aria-hidden="true"><Resume size={22} /></span>} />)}
     </section>
   );
 }
@@ -232,9 +236,9 @@ function TrySomethingNew() {
   const order = fresh.map((c, k) => ({ c, h: Math.imul((day + 1) * 2654435761 ^ (k * 40503), 2246822519) >>> 0 })).sort((a, b) => a.h - b.h).map((x) => x.c);
   return (
     <section className="group">
-      <h2 className="group-title">Try something new</h2>
+      <h2 className="group-title"><Sparkle />Try something new</h2>
       {order.slice(0, 3).map((c) => (
-        <ItemCard key={c.id} id={c.id} label={`${c.kind === 'puzzle' ? 'Puzzle' : 'Game'} · ${c.family}`} meta={c.tagline} href={`#/${c.id}`} />
+        <ItemCard key={c.id} id={c.id} meta={c.tagline} href={`#/${c.id}`} />
       ))}
     </section>
   );
@@ -264,13 +268,17 @@ function Search({ q, setQ }: { q: string; setQ: (q: string) => void }) {
       </label>
       {t && (
         <section className="group" aria-live="polite">
-          <h2 className="group-title">{hits.length ? `${hits.length} found` : 'Nothing found'}</h2>
+          <h2 className="group-title"><SearchIcon />{hits.length ? `${hits.length} found` : 'Nothing found'}</h2>
           {hits.map((c) => <EntryRow key={c.id} c={c} d={d} />)}
         </section>
       )}
     </>
   );
 }
+
+const Sparkle = () => (
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" aria-hidden="true"><path d="M12 3.5l2 5.6 5.5 2-5.5 2-2 5.6-2-5.6-5.5-2 5.5-2z" /><path d="M18.5 3v3M17 4.5h3" strokeLinecap="round" /></svg>
+);
 
 const SearchIcon = () => (
   <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><circle cx="8" cy="8" r="5.5" fill="none" stroke="currentColor" strokeWidth="1.8" /><path d="M12.2 12.2l3.8 3.8" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /></svg>
@@ -290,7 +298,7 @@ function Today() {
       <JumpBackIn />
       {favs.length > 0 && (
         <section className="group">
-          <h2 className="group-title">Favourites</h2>
+          <h2 className="group-title"><Star size={18} />Favourites</h2>
           {favs.map((c) => <EntryRow key={c.id} c={c} d={d} brief />)}
         </section>
       )}
