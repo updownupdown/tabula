@@ -36,11 +36,6 @@ export function dailyPuzzle(date = new Date()) {
   return { type, n: pool[h % pool.length].n };
 }
 
-function fmtTime(ms: number) {
-  const s = Math.floor(ms / 1000);
-  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
-}
-
 /** An item's colours and art, the same everywhere it appears. */
 function faceOf(id: string) {
   const c = byId(id)!;
@@ -83,15 +78,19 @@ function Bar({ c, d }: { c: CatalogEntry; d: Data }) {
 function StarButton({ id, d }: { id: string; d: Data }) {
   const on = d.favourites.includes(id);
   const name = byId(id)?.name ?? id;
+  const [taps, setTaps] = useState(0);
   return (
-    <button className={`row-star${on ? ' on' : ''}`} aria-pressed={on} aria-label={on ? `Remove ${name} from favourites` : `Add ${name} to favourites`} onClick={() => toggleFavourite(id)}>
-      <Star filled={on} size={22} />
+    <button className={`row-star${on ? ' on' : ''}`} aria-pressed={on} aria-label={on ? `Remove ${name} from favourites` : `Add ${name} to favourites`} onClick={() => { setTaps((n) => n + 1); toggleFavourite(id); }}>
+      <span key={taps} className={taps ? (on ? 'star-pop' : 'star-drop') : undefined}><Star filled={on} size={22} /></span>
+      {taps > 0 && on && (
+        <span key={`b${taps}`} className="star-burst" aria-hidden="true">{[0, 1, 2, 3, 4, 5, 6, 7].map((k) => <i key={k} style={{ '--a': `${k * 45 + 22}deg` } as React.CSSProperties} />)}</span>
+      )}
     </button>
   );
 }
 
 /** The one row used everywhere: thumbnail, name, a detail line, then progress and a star. */
-function Row({ id, d, sub, kicker, href, extra, onOpen, size = 44, bar = true }: {
+function Row({ id, d, sub, kicker, href, extra, onOpen, size = 48, bar = true }: {
   id: string; d: Data; sub: ReactNode; kicker?: string; href?: string; extra?: ReactNode; onOpen?: () => void; size?: number; bar?: boolean;
 }) {
   const c = byId(id)!;
@@ -131,12 +130,13 @@ function DailyCard({ d }: { d: Data }) {
   const { type, n } = dailyPuzzle();
   const P = PLAYABLE[type];
   const r = record(d, type, n);
-  const status = r.solved ? 'Solved' : r.elapsed > 0 ? `${fmtTime(r.elapsed)} so far` : P.size(n);
+  const status = r.solved ? 'Solved' : P.size(n);
   const href = `#/${type}/${n}`;
   return (
     <div className="panel daily-panel">
       <Row id={type} d={d} size={60} bar={false} kicker="Puzzle of the day" href={href} sub={<><No n={n} /> · {gradeOf(type, n)} · {status}</>}
         extra={<a className="go" href={href} aria-label={`Play puzzle of the day, ${byId(type)!.name} #${n}`}><Play /></a>} />
+      <WeekStrip />
     </div>
   );
 }
@@ -250,8 +250,7 @@ function JumpBackIn({ d }: { d: Data }) {
   }
   open.sort((a, b) => (a.type === last?.type && a.n === last?.n ? -1 : b.type === last?.type && b.n === last?.n ? 1 : 0));
   for (const o of open.slice(0, 6)) {
-    const r = record(d, o.type, o.n);
-    items.push({ key: `p${o.type}${o.n}`, id: o.type, sub: <><No n={o.n} /> · {gradeOf(o.type, o.n)}{r.elapsed > 0 ? ` · ${fmtTime(r.elapsed)} so far` : ''}</>, href: `#/${o.type}/${o.n}` });
+    items.push({ key: `p${o.type}${o.n}`, id: o.type, sub: <><No n={o.n} /> · {gradeOf(o.type, o.n)}</>, href: `#/${o.type}/${o.n}` });
   }
   for (const [id, g] of Object.entries(d.games ?? {})) {
     if (!g.current || !GAMES[id]) continue;
@@ -385,7 +384,6 @@ function Today() {
     <main className="screen">
       <Header title="Tabula" />
       <DailyCard d={d} />
-      <WeekStrip />
       <JumpBackIn d={d} />
       {favs.length > 0 && (
         <section className="group">
