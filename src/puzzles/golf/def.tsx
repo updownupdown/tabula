@@ -55,11 +55,16 @@ function Pond({ x, y, s }: { x: number; y: number; s: number }) {
 }
 function Arrow({ x1, y1, x2, y2, s, col }: { x1: number; y1: number; x2: number; y2: number; s: number; col: string }) {
   const L = Math.hypot(x2 - x1, y2 - y1), ux = (x2 - x1) / L, uy = (y2 - y1) / L, px = -uy, py = ux;
-  const head = s * 0.2, ex = x2 - ux * head * 1.2, ey = y2 - uy * head * 1.2;
+  const head = s * 0.23, ex = x2 - ux * head * 1.2, ey = y2 - uy * head * 1.2, w = Math.max(2.6, s * 0.08);
+  const sx = x1 + ux * s * 0.36, sy = y1 + uy * s * 0.36;
+  const tip = `M${x2 - ux * head * 0.4} ${y2 - uy * head * 0.4}L${ex + px * head * 0.62} ${ey + py * head * 0.62}L${ex - px * head * 0.62} ${ey - py * head * 0.62}Z`;
+  // A dark edge under the white shot keeps it readable on pale grass.
   return (
     <g pointerEvents="none">
-      <line x1={x1 + ux * s * 0.36} y1={y1 + uy * s * 0.36} x2={ex} y2={ey} stroke={col} strokeWidth={Math.max(2.6, s * 0.08)} strokeLinecap="round" />
-      <path d={`M${x2 - ux * head * 0.4} ${y2 - uy * head * 0.4}L${ex + px * head * 0.6} ${ey + py * head * 0.6}L${ex - px * head * 0.6} ${ey - py * head * 0.6}Z`} fill={col} strokeLinejoin="round" stroke={col} strokeWidth={1} />
+      <line x1={sx} y1={sy} x2={ex} y2={ey} stroke="var(--gf-shot-edge)" strokeWidth={w + 2.4} strokeLinecap="round" />
+      <path d={tip} fill="var(--gf-shot-edge)" strokeLinejoin="round" stroke="var(--gf-shot-edge)" strokeWidth={3.4} />
+      <line x1={sx} y1={sy} x2={ex + ux * 1} y2={ey + uy * 1} stroke={col} strokeWidth={w} strokeLinecap="round" />
+      <path d={tip} fill={col} strokeLinejoin="round" stroke={col} strokeWidth={1} />
     </g>
   );
 }
@@ -118,11 +123,13 @@ function Board({ p, st, commit, marks, width, readOnly }: BoardProps<Golf>) {
   const els: React.ReactNode[] = [];
   for (let i = 0; i < R * C; i++) {
     const r = Math.floor(i / C), x = pad + (i % C) * cell, y = pad + r * cell;
-    els.push(<rect key={`c${i}`} x={x} y={y} width={cell} height={cell} fill={r % 2 ? 'var(--gf-grass-b)' : 'var(--gf-grass-a)'} />);
+    els.push(<rect key={`c${i}`} x={x} y={y} width={cell} height={cell} fill="var(--gf-grass-a)" />);
     if (p.cells[i] === WATER) els.push(<Pond key={`w${i}`} x={x} y={y} s={cell} />);
     if (marks.focus.has(i) && !marks.hl.has(i)) els.push(<rect key={`f${i}`} x={x + 3} y={y + 3} width={cell - 6} height={cell - 6} rx={5} fill="none" stroke="var(--accent)" strokeOpacity={0.6} strokeWidth={2} strokeDasharray="4 4" />);
     if (marks.hl.has(i)) els.push(<rect key={`h${i}`} className="hl" x={x + 2.5} y={y + 2.5} width={cell - 5} height={cell - 5} rx={5} fill="none" stroke="var(--accent)" strokeWidth={3} />);
   }
+  for (let k = 1; k < C; k++) els.push(<line key={`gx${k}`} x1={pad + k * cell} y1={pad} x2={pad + k * cell} y2={pad + R * cell} stroke="var(--gf-grid)" strokeWidth={1} />);
+  for (let k = 1; k < R; k++) els.push(<line key={`gy${k}`} x1={pad} y1={pad + k * cell} x2={pad + C * cell} y2={pad + k * cell} stroke="var(--gf-grid)" strokeWidth={1} />);
   const ctr = (i: number) => [pad + (i % C) * cell + cell / 2, pad + Math.floor(i / C) * cell + cell / 2];
   for (const t of tr) for (const [a, b] of t.shots) {
     const [x1, y1] = ctr(a), [x2, y2] = ctr(b);
@@ -155,7 +162,7 @@ function Board({ p, st, commit, marks, width, readOnly }: BoardProps<Golf>) {
 function Rules() {
   const draw = (ch: string, s: number) => (
     <>
-      <rect width={s} height={s} fill="var(--gf-grass-a)" stroke="var(--gf-grass-b)" strokeWidth={1} />
+      <rect width={s} height={s} fill="var(--gf-grass-a)" stroke="var(--gf-grid)" strokeWidth={1} />
       {ch === '~' && <Pond x={0} y={0} s={s} />}
       {ch === 'o' && <Flag x={0} y={0} s={s} done={false} />}
       {ch === 'O' && <Flag x={0} y={0} s={s} done />}
