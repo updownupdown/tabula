@@ -1363,3 +1363,36 @@ input, textarea, [contenteditable='true'] { user-select: text; -webkit-user-sele
   .page > .screen { max-width: 640px; }
 }
 .gh-icons .round-btn.how-pill { color: #fff; }
+
+/* Dec 8 follow-ups: sage bar, roomier rows, a livelier star, the daily box. */
+:root { --bar-sage: #4f7a55; }
+@media (prefers-color-scheme: dark) { :root { --bar-sage: #3f6545; } }
+.tabbar { background: color-mix(in srgb, var(--bar-sage) 84%, transparent); backdrop-filter: blur(20px) saturate(1.4); -webkit-backdrop-filter: blur(20px) saturate(1.4); box-shadow: 0 10px 30px -12px rgba(20, 40, 24, 0.55), inset 0 0 0 1px rgba(255, 255, 255, 0.12); }
+.tabbar button { color: rgba(255, 255, 255, 0.78); }
+.tabbar button[aria-selected='true'] { background: #fff; color: var(--bar-sage); font-weight: 600; box-shadow: 0 2px 8px -3px rgba(0, 0, 0, 0.3); }
+
+.irow { padding: 10px 0 10px 4px; }
+.irow .body { gap: 2px; }
+
+.group-title { font-size: 14.5px; }
+.group-title svg { width: 18px; height: 18px; }
+
+.daily-panel { padding-bottom: 12px; }
+.daily-panel .week { margin: 0 12px; padding: 12px 2px 0; border-top: 1px solid var(--line); }
+
+.row-star { position: relative; }
+.row-star > span { display: inline-flex; }
+.star-pop { animation: star-pop 620ms cubic-bezier(.25, 1.6, .45, 1); }
+@keyframes star-pop { 0% { transform: scale(0.3) rotate(-50deg); } 45% { transform: scale(1.45) rotate(14deg); } 70% { transform: scale(0.92) rotate(-4deg); } 100% { transform: none; } }
+.star-drop { animation: star-drop 300ms ease-out; }
+@keyframes star-drop { 0% { transform: scale(1.1); } 40% { transform: scale(0.7); } 100% { transform: none; } }
+.star-burst { position: absolute; inset: 0; pointer-events: none; }
+.star-burst i { position: absolute; left: 50%; top: 50%; width: 5px; height: 5px; margin: -2.5px; border-radius: 50%; background: #e5ad2e; transform: rotate(var(--a)) translateY(0) scale(1); animation: star-spark 560ms cubic-bezier(.2, .7, .3, 1) forwards; }
+.star-burst i:nth-child(even) { width: 4px; height: 4px; margin: -2px; background: var(--sage); }
+@keyframes star-spark { 0% { opacity: 0; transform: rotate(var(--a)) translateY(-6px) scale(0.4); } 20% { opacity: 1; } 100% { opacity: 0; transform: rotate(var(--a)) translateY(-24px) scale(0.6); } }
+@media (prefers-reduced-motion: reduce) { .star-pop, .star-drop, .star-burst i { animation: none; } .star-burst { display: none; } }
+
+/* Item home: white plates so the buttons read on any art. */
+.gh-icons .round-btn, .gh-icons .round-btn.how-pill { background: #fff; color: #1c1d1b; backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: 0 3px 12px -4px rgba(0, 0, 0, 0.35); }
+.gh-icons .round-btn.star-on { color: #d99a1e; }
+.gh-icons .round-btn > span { display: flex; align-items: center; justify-content: center; line-height: 0; }
