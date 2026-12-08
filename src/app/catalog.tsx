@@ -892,6 +892,15 @@ export const CATALOG: CatalogEntry[] = [
       </svg>
     ),
   },
+  {
+    id: 'countryroad', origin: { place: 'Japan', region: 'Asia', year: 1996 }, family: 'Loops and lines', name: "Country Road", kind: 'puzzle', tagline: "One road through every field, once each. No empty cells side by side across a hedge.",
+    color: 'var(--countryroad)', tint: 'var(--countryroad-tint)', inkColor: 'var(--countryroad-ink)', ready: true,
+    icon: (
+      <svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true">
+        <rect x="5" y="5" width="30" height="30" rx="5" fill="currentColor" opacity="0.18" /><path d="M20 5v30M5 20h15" stroke="currentColor" stroke-width="2" opacity="0.5" /><path d="M12 12h16v16H12z" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round" />
+      </svg>
+    ),
+  },
 ];
 
 export const PUZZLE_FAMILIES = ['Placement', 'Shading', 'Deduction', 'Loops and lines', 'Numbers', 'Regions'];
