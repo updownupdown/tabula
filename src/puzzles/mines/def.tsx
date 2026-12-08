@@ -5,7 +5,6 @@ import { lazyPack } from '../lazyPack';
 import { HowTo, Scene, std } from '../../app/HowTo';
 import { allOpen, applyStep, BOOM, deductions, dig, FLAG, load, MINE, Mines, MinesData, OPEN, startState, TECHNIQUES } from './engine';
 import { useBig } from '../../app/layout';
-import { tuftPath } from '../theme';
 
 const pack = lazyPack<MinesData>('mines', () => import('../../packs/mines.json'));
 
@@ -97,7 +96,8 @@ function Board({ p, st, commit, marks, width, readOnly, opts, solved }: BoardPro
   };
 
   const oc = origin.current % cols, or = Math.floor(origin.current / cols);
-  const els = [];
+  const base: React.ReactNode[] = [], els: React.ReactNode[] = [];
+  const isOpen = (i: number) => st.v[i] === OPEN || st.v[i] === BOOM;
   for (let i = 0; i < rows * cols; i++) {
     const c = i % cols, r = Math.floor(i / cols);
     const x = pad + c * cell, y = pad + r * cell;
@@ -106,21 +106,15 @@ function Board({ p, st, commit, marks, width, readOnly, opts, solved }: BoardPro
     if (v === OPEN || v === BOOM) {
       const fresh = was[i] !== v && was.length === st.v.length;
       const delay = fresh ? Math.min(600, Math.hypot(c - oc, r - or) * 28) : 0;
-      els.push(<rect key={`o${i}`} x={x + 0.75} y={y + 0.75} width={cell - 1.5} height={cell - 1.5} rx={rr * 0.6} fill={v === BOOM ? 'var(--mines-boom-bg)' : 'var(--mines-open)'}
+      // Dug squares are sand; a square with a number is a shade lighter than an empty one.
+      base.push(<rect key={`o${i}`} x={x} y={y} width={cell} height={cell} fill={v === BOOM ? 'var(--mines-boom-bg)' : p.num[i] ? 'var(--mines-num-bg)' : 'var(--mines-open)'}
         className={fresh ? 'mines-open' : undefined} style={fresh ? { animationDelay: `${delay}ms` } : undefined} />);
       if (v === BOOM) els.push(<Mine key={`m${i}`} x={x + cell * 0.14} y={y + cell * 0.14} s={cell * 0.72} burst />);
-      else if (p.num[i]) els.push(<text key={`n${i}`} x={x + cell / 2} y={y + cell / 2 + 1} textAnchor="middle" dominantBaseline="central" fontSize={cell * 0.52} fontWeight={650}
+      else if (p.num[i]) els.push(<text key={`n${i}`} x={x + cell / 2} y={y + cell / 2 + 1} textAnchor="middle" dominantBaseline="central" fontSize={cell * 0.54} fontWeight={700}
         fill={`var(--mn-${p.num[i]})`} className={fresh ? 'num mines-open' : 'num'} style={fresh ? { animationDelay: `${delay}ms` } : undefined} pointerEvents="none">{p.num[i]}</text>);
     } else {
-      els.push(
-        <g key={`c${i}`}>
-          <rect x={x + 1.5} y={y + 1.5} width={cell - 3} height={cell - 3} rx={rr} fill="var(--mines-cover)" />
-          <rect x={x + 1.5} y={y + 1.5} width={cell - 3} height={cell - 3} rx={rr} fill="none" stroke="var(--mines-cover-edge)" strokeWidth={1} />
-          <path d={`M${x + 1.5 + rr} ${y + 2.4}H${x + cell - 1.5 - rr}`} stroke="var(--mines-cover-hi)" strokeWidth={1.4} strokeLinecap="round" />
-          {/* Turf: a few blades on some of the covered squares, so the field reads as a meadow. */}
-          {v === 0 && (r * 5 + c * 3) % 4 === 0 && <path d={tuftPath(x + cell * (0.3 + ((r + c) % 3) * 0.2), y + cell * 0.8, cell * 0.017)} fill="var(--mines-blade)" pointerEvents="none" />}
-        </g>,
-      );
+      // Unopened ground is flat lawn.
+      base.push(<rect key={`c${i}`} x={x} y={y} width={cell} height={cell} fill="var(--mines-cover)" />);
       if (v === FLAG) {
         const fresh = was[i] !== FLAG && was.length === st.v.length && !readOnly;
         els.push(<Flag key={`f${i}`} x={x + cell * 0.14} y={y + cell * 0.15} s={cell * 0.68} plant={fresh} wave={solved ? (r + c) * 60 : undefined} />);
@@ -129,6 +123,9 @@ function Board({ p, st, commit, marks, width, readOnly, opts, solved }: BoardPro
       }
       if (v === FLAG && marks.wrong.has(i)) els.push(<rect key={`w${i}`} x={x + 2} y={y + 2} width={cell - 4} height={cell - 4} rx={rr} fill="none" stroke="var(--error)" strokeWidth={2.5} />);
     }
+    // Fine lines on the right and bottom edges: grass lines between lawn, sand lines between dug squares.
+    if (c < cols - 1) base.push(<line key={`lv${i}`} x1={x + cell} y1={y} x2={x + cell} y2={y + cell} stroke={isOpen(i) && isOpen(i + 1) ? 'var(--mines-dline)' : 'var(--mines-gline)'} strokeWidth={1} />);
+    if (r < rows - 1) base.push(<line key={`lh${i}`} x1={x} y1={y + cell} x2={x + cell} y2={y + cell} stroke={isOpen(i) && isOpen(i + cols) ? 'var(--mines-dline)' : 'var(--mines-gline)'} strokeWidth={1} />);
     if (marks.focus.has(i) && !marks.hl.has(i)) els.push(<rect key={`fo${i}`} x={x + 3} y={y + 3} width={cell - 6} height={cell - 6} rx={rr * 0.8} fill="none" stroke="var(--accent)" strokeOpacity={0.6} strokeWidth={2} strokeDasharray="4 3" pointerEvents="none" />);
     if (marks.hl.has(i)) els.push(<rect key={`h${i}`} className="hl" x={x + 2.5} y={y + 2.5} width={cell - 5} height={cell - 5} rx={rr * 0.8} fill="none" stroke="var(--accent)" strokeWidth={3} pointerEvents="none" />);
   }
@@ -138,7 +135,8 @@ function Board({ p, st, commit, marks, width, readOnly, opts, solved }: BoardPro
       <svg ref={svg} className="pz-svg" data-grid={`${pad},${pad},${cell},${cols},${rows}`} width={W} height={H} viewBox={`0 0 ${W} ${H}`} onPointerDown={down} onPointerUp={up}
         onPointerCancel={() => { if (g.current) clearTimeout(g.current.timer); g.current = null; }} onContextMenu={(e) => e.preventDefault()}
         role="img" aria-label={`${cols} by ${rows} minefield`} style={{ touchAction: 'none', WebkitUserSelect: 'none' }}>
-        <rect x={pad} y={pad} width={cols * cell} height={rows * cell} rx={cell * 0.18} fill="var(--mines-bed)" />
+        <rect width={W} height={H} rx={12} fill="var(--mines-bed)" />
+        <g pointerEvents="none">{base}</g>
         {els}
       </svg>
     </div>

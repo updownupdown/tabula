@@ -6,16 +6,25 @@ import { deductions, Galaxies, GalaxiesData, load, startState, TECHNIQUES } from
 import { useBig } from '../../app/layout';
 
 const pack = lazyPack<GalaxiesData>('galaxies', () => import('../../packs/galaxies.json'));
-const TINTS = 6;
+const TINTS = 8;
 
 /** Give each dot one of six tints, so nearby dots differ. It uses only the dots, never the answer. */
+/** A four-point star: curved sides pinched to the centre. */
+function sparkle(x: number, y: number, R: number) {
+  const k = R * 0.22;
+  return `M${x} ${y - R}Q${x + k} ${y - k} ${x + R} ${y}Q${x + k} ${y + k} ${x} ${y + R}Q${x - k} ${y + k} ${x - R} ${y}Q${x - k} ${y - k} ${x} ${y - R}Z`;
+}
+
 function tints(p: Galaxies) {
-  const out: number[] = [];
+  const out: number[] = [], count = new Array(TINTS).fill(0);
   p.dots.forEach(([Y, X], d) => {
     const used = new Set<number>();
     for (let e = 0; e < d; e++) if (Math.abs(p.dots[e][0] - Y) <= 5 && Math.abs(p.dots[e][1] - X) <= 5) used.add(out[e]);
-    let k = 0;
-    while (used.has(k) && k < TINTS - 1) k++;
+    // Of the colours no nearby galaxy has, take the one used least so far, so all eight get used.
+    let k = -1;
+    for (let t = 0; t < TINTS; t++) if (!used.has(t) && (k < 0 || count[t] < count[k])) k = t;
+    if (k < 0) k = 0;
+    count[k]++;
     out.push(k);
   });
   return out;
@@ -130,16 +139,17 @@ function Board({ p, st, commit, preview, marks, width, readOnly, solved }: Board
     const h = (i * 2654435761) >>> 0;
     if (h % 3 === 0) continue;
     const x = pad + (i % N) * cell + ((h >>> 4) % 80 + 10) / 100 * cell, y = pad + Math.floor(i / N) * cell + ((h >>> 11) % 80 + 10) / 100 * cell;
-    stars.push(<circle key={`s${i}`} cx={x} cy={y} r={Math.max(0.6, cell * (0.012 + ((h >>> 17) % 3) * 0.008))} fill="var(--gx-star)" className={solved && h % 5 === 0 ? 'gx-twinkle' : undefined} style={solved ? { animationDelay: `${(h >>> 7) % 900}ms` } : undefined} />);
+    stars.push(<circle key={`s${i}`} cx={x} cy={y} r={Math.max(0.6, cell * (0.012 + ((h >>> 17) % 3) * 0.004))} fill="var(--gx-star)" opacity={[0.12, 0.18, 0.25][(h >>> 21) % 3]} className={solved && h % 5 === 0 ? 'gx-twinkle' : undefined} style={solved ? { animationDelay: `${(h >>> 7) % 900}ms` } : undefined} />);
   }
   const dots = p.dots.map(([Y, X], d) => {
     const on = sel === d && !readOnly;
     const cx = pad + (X * cell) / 2, cy = pad + (Y * cell) / 2;
     return (
       <g key={`d${d}${solved ? 's' : ''}`} className={`th-piece${solved ? ' gx-flare' : ''}`} style={solved ? { animationDelay: `${(X + Y) * 40}ms` } : undefined}>
-        <circle cx={cx} cy={cy} r={cell * (on ? 0.42 : 0.32)} fill="url(#gx-glow)" style={{ transition: 'r .15s' }} />
-        <path d={`M${cx - cell * 0.2} ${cy}H${cx + cell * 0.2}M${cx} ${cy - cell * 0.2}V${cy + cell * 0.2}`} stroke="var(--gx-dot)" strokeOpacity={0.55} strokeWidth={Math.max(1, cell * 0.025)} strokeLinecap="round" />
-        <circle cx={cx} cy={cy} r={cell * (on ? 0.15 : 0.11)} fill={on ? 'var(--gx-dot-on)' : 'var(--gx-dot)'} style={{ transition: 'r .15s' }} />
+        <circle cx={cx} cy={cy} r={cell * (on ? 0.4 : 0.31)} fill="url(#gx-glow)" style={{ transition: 'r .15s' }} />
+        {/* A four-point sparkle with a bright core. */}
+        <path d={sparkle(cx, cy, cell * (on ? 0.26 : 0.21))} fill={on ? 'var(--gx-dot-on)' : 'var(--gx-dot)'} />
+        <circle cx={cx} cy={cy} r={cell * 0.05} fill="#fff" />
       </g>
     );
   });
@@ -148,7 +158,7 @@ function Board({ p, st, commit, preview, marks, width, readOnly, solved }: Board
     <div className="pz-board" style={{ width: W, padding: 0 }}>
       <svg ref={svg} className="pz-svg" width={W} height={W} viewBox={`0 0 ${W} ${W}`} onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp}
         onPointerCancel={() => { drag.current = null; preview(null); }} role="group" aria-label={`${N} by ${N} galaxies puzzle`} style={{ touchAction: 'none' }}>
-        <defs><radialGradient id="gx-glow"><stop offset="0" stopColor="var(--gx-dot)" stopOpacity={0.75} /><stop offset="0.45" stopColor="var(--gx-halo)" stopOpacity={0.35} /><stop offset="1" stopColor="var(--gx-halo)" stopOpacity={0} /></radialGradient></defs>
+        <defs><radialGradient id="gx-glow"><stop offset="0" stopColor="var(--gx-halo)" stopOpacity={0.55} /><stop offset="1" stopColor="var(--gx-halo)" stopOpacity={0} /></radialGradient></defs>
         {els}
         <g pointerEvents="none">{stars}</g>
         {lines}{walls}

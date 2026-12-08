@@ -5,6 +5,7 @@ import { lazyPack } from '../lazyPack';
 import { HowTo, DIGIT_CONTROLS, Scene, std } from '../../app/HowTo';
 import { deductions, towersumsSum, TowerSums, TowerSumsData, load, TECHNIQUES } from './engine';
 import { useBig } from '../../app/layout';
+import { CityGrid, Roof } from '../towers/roof';
 
 const pack = lazyPack<TowerSumsData>('towersums', () => import('../../packs/towersums.json'));
 
@@ -60,20 +61,20 @@ function Board({ p, st, commit, marks, width, readOnly, opts }: BoardProps<Tower
     const isSel = !readOnly && sel === i;
     const inLine = !readOnly && sel !== null && (Math.floor(sel / N) === Math.floor(i / N) || sel % N === i % N);
     const wrong = marks.wrong.has(i);
-    let fill = given(i) ? 'var(--sunk)' : 'var(--card)';
-    if (inLine) fill = 'color-mix(in srgb, var(--accent) 7%, var(--card))';
-    if (isSel) fill = 'var(--accent-tint)';
-    if (wrong) fill = 'color-mix(in srgb, var(--error) 14%, var(--card))';
-    const ink = wrong ? 'var(--error)' : given(i) ? 'var(--ink)' : 'var(--pen)';
+    let fill = 'var(--tw-cell)';
+    if (inLine) fill = 'var(--tw-line)';
+    if (isSel) fill = 'var(--tw-sel)';
+    if (wrong) fill = 'color-mix(in srgb, var(--error) 14%, var(--tw-cell))';
+    const ink = wrong ? 'var(--error)' : 'var(--tw-ink)';
     cells.push(
       <g key={i} onPointerDown={readOnly ? undefined : () => setSel(i)} style={{ cursor: readOnly ? 'default' : 'pointer' }}>
-        <rect x={x + 1.5} y={y + 1.5} width={cell - 3} height={cell - 3} rx={cell * 0.18} fill={fill}
-          stroke={isSel ? 'var(--accent)' : given(i) ? 'transparent' : 'var(--line)'} strokeWidth={isSel ? 2.5 : 1.2} />
+        <rect x={x} y={y} width={cell} height={cell} fill={fill} />
+        {v > 0 && <Roof key={`b${v}`} x={x} y={y} s={cell} h={v} N={N} />}
         {v ? (
-          <text x={x + cell / 2} y={y + cell / 2 + 1} textAnchor="middle" dominantBaseline="central" fontSize={cell * 0.5}
-            fontWeight={given(i) ? 650 : 450} fill={ink} className="num">{v}</text>
+          <text x={x + cell / 2} y={y + cell / 2 + 1} textAnchor="middle" dominantBaseline="central" fontSize={cell * 0.42}
+            fontWeight={given(i) ? 700 : 500} fill={ink} className="num">{v}</text>
         ) : (
-          <NoteMarks x={x} y={y} size={cell} mask={st.notes?.[i] ?? 0} max={N} color="var(--muted)" />
+          <NoteMarks x={x} y={y} size={cell} mask={st.notes?.[i] ?? 0} max={N} color="var(--tw-note)" />
         )}
         {marks.hl.has(i) && <rect className="hl" x={x + 2.5} y={y + 2.5} width={cell - 5} height={cell - 5} rx={cell * 0.16} fill="none" stroke="var(--accent)" strokeWidth={3} />}
         {marks.focus.has(i) && !marks.hl.has(i) && <rect x={x + 2.5} y={y + 2.5} width={cell - 5} height={cell - 5} rx={cell * 0.16} fill="none" stroke="var(--accent)" strokeOpacity={0.5} strokeWidth={2} strokeDasharray="4 4" />}
@@ -88,7 +89,7 @@ function Board({ p, st, commit, marks, width, readOnly, opts }: BoardProps<Tower
   const clue = (key: string, x: number, y: number, sum: number, cells: number[]) => {
     if (sum < 0) return;
     clues.push(<text key={key} x={x} y={y} textAnchor="middle" dominantBaseline="central" fontSize={cell * (sum > 9 ? 0.34 : 0.38)} fontWeight={650}
-      fill="var(--towersums-ink)" opacity={met(cells, sum) ? 0.5 : 1} className="num" style={{ transition: 'opacity .25s' }}>{sum}</text>);
+      fill={met(cells, sum) ? 'var(--tw-done)' : 'var(--tw-clue)'} className="num" style={{ transition: 'fill .25s' }}>{sum}</text>);
   };
   for (let k = 0; k < N; k++) {
     const col = Array.from({ length: N }, (_, r) => r * N + k), row = Array.from({ length: N }, (_, c) => k * N + c);
@@ -103,7 +104,11 @@ function Board({ p, st, commit, marks, width, readOnly, opts }: BoardProps<Tower
     <>
       <div className="pz-board" style={{ width: W, padding: 0 }}>
         <svg className="pz-svg" width={W} height={W} viewBox={`0 0 ${W} ${W}`} role="group" aria-label={`${N} by ${N} tower sums puzzle`}>
+          <rect width={W} height={W} rx={12} fill="var(--tw-board)" />
+          <rect x={ox} y={oy} width={N * cell} height={N * cell} rx={4} fill="var(--tw-cell)" />
           {cells}
+          <CityGrid ox={ox} oy={oy} cell={cell} N={N} />
+          {sel !== null && !readOnly && <rect x={at(sel).x + 1.5} y={at(sel).y + 1.5} width={cell - 3} height={cell - 3} rx={cell * 0.1} fill="none" stroke="var(--tw-ring)" strokeWidth={2.5} pointerEvents="none" />}
           <g pointerEvents="none">{clues}</g>
         </svg>
       </div>
@@ -193,7 +198,7 @@ export const towersums: PuzzleDef<TowerSumsData, TowerSums> = {
   options: [
     { key: 'tidy', label: 'Tidy notes', sub: 'Writing a digit removes it from the notes in its row and column.', def: true },
   ],
-  theme: { accent: 'var(--towersums)', tint: 'var(--towersums-tint)', ink: 'var(--towersums-ink)', sky: 'var(--towersums-sky)', fade: 'var(--towersums-fade)' },
+  theme: { accent: 'var(--towersums)', tint: 'var(--towersums-tint)', ink: 'var(--towersums-ink)', sky: 'var(--towersums-sky)', fade: 'var(--towersums-fade)', pen: 'var(--tw-ink)' },
   kicker: 'Puzzle contests · 2000s',
   intro: 'Fill the grid so every row and column has each height once. Each number outside adds up the towers you can see from there.',
   howTo: 'Tap a cell, then a digit. Notes let you pencil in candidates.',

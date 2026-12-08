@@ -173,3 +173,6 @@
 :root { --hex-board: #7a5434; --hex-cell: #e4c99c; --hex-gap: #6a482b; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme='light']) { --hex-board: #3a2818; --hex-cell: #7b6244; --hex-gap: #2f2013; } }
 :root[data-theme='dark'] { --hex-board: #3a2818; --hex-cell: #7b6244; --hex-gap: #2f2013; }
+.tw-roof { animation: tw-roof 260ms cubic-bezier(.3, 1.3, .5, 1) both; transform-box: fill-box; transform-origin: 50% 50%; }
+@keyframes tw-roof { from { transform: scale(0.6); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .tw-roof { animation: none !important; } }

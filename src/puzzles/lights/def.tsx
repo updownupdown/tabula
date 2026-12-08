@@ -10,10 +10,9 @@ const pack = lazyPack<LightsData>('lights', () => import('../../packs/lights.jso
 
 const Lamp = ({ x, y, s, wrong }: { x: number; y: number; s: number; wrong?: boolean }) => (
   <g pointerEvents="none">
-    <circle cx={x} cy={y} r={s * 0.36} fill="var(--lights-halo)" />
-    <circle cx={x} cy={y - s * 0.03} r={s * 0.2} fill={wrong ? 'var(--error)' : 'var(--lights-bulb)'} stroke={wrong ? 'var(--error)' : 'var(--lights-bulb-edge)'} strokeWidth={1.2} />
-    <rect x={x - s * 0.09} y={y + s * 0.15} width={s * 0.18} height={s * 0.1} rx={s * 0.03} fill="var(--lights-base)" />
-    <circle cx={x - s * 0.07} cy={y - s * 0.1} r={s * 0.055} fill="#fff" opacity={0.8} />
+    {/* A lamp is a round glow with a bright centre: no fittings. */}
+    <circle cx={x} cy={y} r={s * 0.62} fill="url(#lt-halo)" />
+    <circle cx={x} cy={y} r={s * 0.2} fill={wrong ? 'var(--error)' : 'var(--lights-bulb)'} />
   </g>
 );
 
@@ -54,42 +53,54 @@ function Board({ p, st, commit, preview, marks, width, readOnly, solved }: Board
     }
     prev.current = { v: st.v, lit };
   }
-  const els = [];
+  const els = [], lamps = [];
   for (let i = 0; i < R * C; i++) {
     const x = pad + (i % C) * cell, y = pad + Math.floor(i / C) * cell;
     const w = p.w[i];
     if (w !== WHITE) {
-      els.push(<rect key={i} x={x + 0.5} y={y + 0.5} width={cell - 1} height={cell - 1} rx={cell * 0.12} fill="var(--lights-wall)" />);
-      els.push(<path key={`b${i}`} d={`M${x + cell * 0.16} ${y + 2}H${x + cell * 0.84}`} stroke="var(--lights-wall-hi)" strokeWidth={Math.max(1.2, cell * 0.035)} strokeLinecap="round" />);
+      els.push(<rect key={i} x={x} y={y} width={cell} height={cell} fill="var(--lights-wall)" />);
       if (w <= 4) {
         const lamps = p.adj[i].filter((j) => st.v[j] === LAMP).length;
         const col = lamps > w ? 'var(--error)' : lamps === w ? 'var(--lights-num-done)' : 'var(--lights-num)';
-        els.push(<text key={`n${i}`} x={x + cell / 2} y={y + cell / 2 + 1} textAnchor="middle" dominantBaseline="central" fontSize={cell * 0.48} fontWeight={600} fill={col} className="num">{w}</text>);
+        els.push(<text key={`n${i}`} x={x + cell / 2} y={y + cell / 2 + 1} textAnchor="middle" dominantBaseline="central" fontSize={cell * 0.5} fontWeight={700} fill={col} className="num">{w}</text>);
       }
       if (marks.focus.has(i) || marks.hl.has(i)) els.push(<rect key={`f${i}`} x={x + 2} y={y + 2} width={cell - 4} height={cell - 4} rx={cell * 0.1} fill="none" stroke="var(--accent)" strokeWidth={2.5} />);
       continue;
     }
     const v = st.v[i];
     const wrong = marks.wrong.has(i);
-    els.push(<rect key={i} x={x + 0.5} y={y + 0.5} width={cell - 1} height={cell - 1} rx={cell * 0.12} fill="var(--lights-dusk)" />);
+    els.push(<rect key={i} x={x} y={y} width={cell} height={cell} fill="var(--lights-dusk)" />);
     if (lit[i]) {
       const d = spread.current.get(i);
-      els.push(<rect key={`lit${i}-${d ?? ''}`} x={x + 0.5} y={y + 0.5} width={cell - 1} height={cell - 1} rx={cell * 0.12} fill="url(#lt-glow)" className={d !== undefined ? 'lt-on' : undefined} style={d !== undefined ? { animationDelay: `${d}ms` } : undefined} />);
+      els.push(<rect key={`lit${i}-${d ?? ''}`} x={x} y={y} width={cell} height={cell} fill="var(--lights-lit)" className={d !== undefined ? 'lt-on' : undefined} style={d !== undefined ? { animationDelay: `${d}ms` } : undefined} />);
     }
     if (marks.focus.has(i) && !marks.hl.has(i)) els.push(<rect key={`f${i}`} x={x + 2} y={y + 2} width={cell - 4} height={cell - 4} rx={cell * 0.1} fill="var(--accent)" fillOpacity={0.08} stroke="var(--accent)" strokeOpacity={0.5} strokeWidth={1.6} strokeDasharray="4 4" />);
     if (marks.hl.has(i)) els.push(<rect key={`h${i}`} className="hl" x={x + 2} y={y + 2} width={cell - 4} height={cell - 4} rx={cell * 0.1} fill="none" stroke="var(--accent)" strokeWidth={3} />);
     if (v === LAMP) {
       const fresh = on.current.has(i);
-      els.push(<g key={`l${i}${fresh ? 'n' : ''}${solved ? 's' : ''}`} className={`th-piece${solved ? ' lt-glow' : fresh ? ' th-pop' : ''}`} style={solved ? { animationDelay: `${(Math.floor(i / C) + (i % C)) * 70}ms` } : undefined}><Lamp x={x + cell / 2} y={y + cell / 2} s={cell} wrong={wrong} /></g>);
+      lamps.push(<g key={`l${i}${fresh ? 'n' : ''}${solved ? 's' : ''}`} className={`th-piece${solved ? ' lt-glow' : fresh ? ' th-pop' : ''}`} style={solved ? { animationDelay: `${(Math.floor(i / C) + (i % C)) * 70}ms` } : undefined}><Lamp x={x + cell / 2} y={y + cell / 2} s={cell} wrong={wrong} /></g>);
     }
-    else if (v === DOT) els.push(<circle key={`d${i}`} cx={x + cell / 2} cy={y + cell / 2} r={Math.max(2, cell * 0.07)} fill={wrong ? 'var(--error)' : 'var(--muted)'} pointerEvents="none" />);
+    else if (v === DOT) els.push(<circle key={`d${i}`} cx={x + cell / 2} cy={y + cell / 2} r={Math.max(2, cell * 0.07)} fill={wrong ? 'var(--error)' : 'var(--lights-dot)'} pointerEvents="none" />);
+  }
+  // Hairline joins between every pair of cells.
+  // Between two lit cells the join is a warm line, elsewhere a dusk line.
+  const grid: string[] = [], warm: string[] = [];
+  const isLit = (i: number) => p.w[i] === WHITE && lit[i];
+  for (let i = 0; i < R * C; i++) {
+    const x = pad + (i % C) * cell, y = pad + Math.floor(i / C) * cell;
+    if (i % C < C - 1) (isLit(i) && isLit(i + 1) ? warm : grid).push(`M${x + cell} ${y}v${cell}`);
+    if (Math.floor(i / C) < R - 1) (isLit(i) && isLit(i + C) ? warm : grid).push(`M${x} ${y + cell}h${cell}`);
   }
 
   return (
     <div className="pz-board" style={{ width: W, padding: 0 }}>
       <svg ref={svg} className="pz-svg" width={W} height={H} viewBox={`0 0 ${W} ${H}`} {...gesture} role="group" aria-label={`${C} by ${R} lights puzzle`} style={{ touchAction: 'none' }}>
-        <defs><radialGradient id="lt-glow" cx="50%" cy="40%" r="75%"><stop offset="0" stopColor="var(--lights-lit-hi)" /><stop offset="1" stopColor="var(--lights-lit)" /></radialGradient></defs>
+        <defs><radialGradient id="lt-halo"><stop offset="0" stopColor="var(--lights-halo)" stopOpacity={0.85} /><stop offset="0.55" stopColor="var(--lights-halo)" stopOpacity={0.25} /><stop offset="1" stopColor="var(--lights-halo)" stopOpacity={0} /></radialGradient></defs>
+        <rect width={W} height={H} rx={12} fill="var(--lights-room)" />
         {els}
+        <path d={grid.join('')} stroke="var(--lights-joint)" strokeWidth={1} fill="none" pointerEvents="none" />
+        <path d={warm.join('')} stroke="var(--lights-litline)" strokeWidth={1} fill="none" pointerEvents="none" />
+        {lamps}
       </svg>
     </div>
   );
@@ -98,7 +109,7 @@ function Board({ p, st, commit, preview, marks, width, readOnly, solved }: Board
 function Rules() {
   // "W" a wall, "0"–"4" a numbered wall, "L" a lamp, "l" a lit cell.
   const lamp = (ch: string, s: number) => {
-    if (ch === 'L') return <g><circle cx={s / 2} cy={s * 0.46} r={s * 0.22} fill="#f2c14e" stroke="#b8860b" strokeWidth={1.2} /><rect x={s * 0.4} y={s * 0.66} width={s * 0.2} height={s * 0.1} rx={1.5} fill="#8a6a2a" /></g>;
+    if (ch === 'L') return <g><circle cx={s / 2} cy={s / 2} r={s * 0.34} fill="var(--lights-halo)" opacity={0.45} /><circle cx={s / 2} cy={s / 2} r={s * 0.2} fill="var(--lights-bulb)" /></g>;
     if (ch >= '0' && ch <= '4') return <text x={s / 2} y={s / 2 + 1} textAnchor="middle" dominantBaseline="central" fontSize={s * 0.48} fontWeight={650} fill="var(--lights-num)" className="num">{ch}</text>;
     if (ch === 'W' || ch === 'l') return null;
     return undefined;

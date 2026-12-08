@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, type ReactElement } from 'react';
+import { useEffect, useRef, type ReactElement } from 'react';
 import { BoardProps, cloneSt, holdMs, PuzzleDef, St } from '../kit';
 import { haptic } from '../../app/sound';
 import { lazyPack } from '../lazyPack';
@@ -33,30 +33,14 @@ function step(p: Tracks, v: Uint8Array, a: number, b: number, keep: number) {
 const HAS = 1;
 
 /** Sleepers every third of a cell, measured from (ax, ay) along to (bx, by). */
-function sleepersOn(ax: number, ay: number, bx: number, by: number, s: number) {
-  const len = Math.hypot(bx - ax, by - ay) || 1, ux = (bx - ax) / len, uy = (by - ay) / len, h = s * 0.21;
-  const out: string[] = [];
-  for (let d = s / 6; d <= len + 0.01; d += s / 3) {
-    const px = ax + ux * d, py = ay + uy * d;
-    out.push(`M${px - uy * h} ${py + ux * h}L${px + uy * h} ${py - ux * h}`);
-  }
-  return out.join('');
-}
-
-/**
- * A stretch of straight track: sleepers under two rails. Sleepers are spaced
- * from the anchor end (a cell's side), so every piece lines up with the next.
- */
-function Rail({ x1, y1, x2, y2, s, given, wrong, anchorEnd, buffer }: { x1: number; y1: number; x2: number; y2: number; s: number; given?: boolean; wrong?: boolean; anchorEnd?: boolean; buffer?: boolean }) {
-  const len = Math.hypot(x2 - x1, y2 - y1) || 1, nx = -(y2 - y1) / len, ny = (x2 - x1) / len, o = s * 0.12;
+/** A stretch of straight line. A buffer bar can close its far end. */
+function Rail({ x1, y1, x2, y2, s, given, wrong, buffer }: { x1: number; y1: number; x2: number; y2: number; s: number; given?: boolean; wrong?: boolean; anchorEnd?: boolean; buffer?: boolean }) {
+  const len = Math.hypot(x2 - x1, y2 - y1) || 1, nx = -(y2 - y1) / len, ny = (x2 - x1) / len, b = s * 0.2;
   const rail = wrong ? 'var(--error)' : given ? 'var(--tr-rail-given)' : 'var(--tr-rail)';
-  const sl = anchorEnd ? sleepersOn(x2, y2, x1, y1, s) : sleepersOn(x1, y1, x2, y2, s);
   return (
     <g>
-      <path d={sl} stroke="var(--tr-sleeper)" strokeWidth={s * 0.085} strokeLinecap="round" />
-      {[o, -o].map((d) => <line key={d} x1={x1 + nx * d} y1={y1 + ny * d} x2={x2 + nx * d} y2={y2 + ny * d} stroke={rail} strokeWidth={Math.max(2, s * 0.06)} strokeLinecap="round" />)}
-      {/* The end of a line so far: a small buffer stop across the rails. */}
-      {buffer && <line x1={x2 + nx * o * 1.6} y1={y2 + ny * o * 1.6} x2={x2 - nx * o * 1.6} y2={y2 - ny * o * 1.6} stroke={rail} strokeWidth={Math.max(2.5, s * 0.075)} strokeLinecap="round" />}
+      <line x1={x1} y1={y1} x2={x2} y2={y2} stroke={rail} strokeWidth={s * 0.16} />
+      {buffer && <line x1={x2 + nx * b} y1={y2 + ny * b} x2={x2 - nx * b} y2={y2 - ny * b} stroke={rail} strokeWidth={s * 0.08} strokeLinecap="round" />}
     </g>
   );
 }
@@ -70,55 +54,19 @@ const DIRV = [[0, -1], [1, 0], [0, 1], [-1, 0]];
  */
 function Piece({ cx, cy, s, ends, given, wrong, open }: { cx: number; cy: number; s: number; ends: number[]; given?: boolean; wrong?: boolean; open?: boolean }) {
   const rail = wrong ? 'var(--error)' : given ? 'var(--tr-rail-given)' : 'var(--tr-rail)';
-  const o = s * 0.12, rw = Math.max(2, s * 0.06);
   const mid = (d: number) => [cx + (DIRV[d][0] * s) / 2, cy + (DIRV[d][1] * s) / 2];
   if (ends.length === 1 || (ends.length === 2 && (ends[0] + 2) % 4 === ends[1])) {
     const [x1, y1] = mid(ends[0]), [x2, y2] = ends.length === 2 ? mid(ends[1]) : [cx, cy];
-    return <Rail x1={x1} y1={y1} x2={x2} y2={y2} s={s} given={given} wrong={wrong} buffer={ends.length === 1 && !open} />;
+    // A line that stops in this cell ends in a rounded tip at the centre.
+    return <g><Rail x1={x1} y1={y1} x2={x2} y2={y2} s={s} given={given} wrong={wrong} />{ends.length === 1 && !open && <circle cx={x2} cy={y2} r={s * 0.08} fill={rail} />}</g>;
   }
-  // A curve: centred on the corner shared by the two sides.
+  // A curve: a quarter circle centred on the corner shared by the two sides.
   const [d1, d2] = ends, kx = cx + ((DIRV[d1][0] + DIRV[d2][0]) * s) / 2, ky = cy + ((DIRV[d1][1] + DIRV[d2][1]) * s) / 2;
   const [m1x, m1y] = mid(d1), [m2x, m2y] = mid(d2);
-  const a1 = Math.atan2(m1y - ky, m1x - kx), a2raw = Math.atan2(m2y - ky, m2x - kx);
-  let da = a2raw - a1;
-  while (da > Math.PI) da -= 2 * Math.PI;
-  while (da < -Math.PI) da += 2 * Math.PI;
-  const at = (R: number, a: number) => [kx + Math.cos(a) * R, ky + Math.sin(a) * R];
-  const arc = (R: number) => {
-    const [ax, ay] = at(R, a1), [bx, by] = at(R, a1 + da);
-    return `M${ax} ${ay}A${R} ${R} 0 0 ${da > 0 ? 1 : 0} ${bx} ${by}`;
-  };
-  const R = s / 2, h = s * 0.21;
-  const sl = [1 / 6, 1 / 2, 5 / 6].map((t) => {
-    const a = a1 + da * t, [px, py] = at(R - h, a), [qx, qy] = at(R + h, a);
-    return `M${px} ${py}L${qx} ${qy}`;
-  }).join('');
-  return (
-    <g>
-      <path d={sl} stroke="var(--tr-sleeper)" strokeWidth={s * 0.085} strokeLinecap="round" />
-      <path d={arc(R - o)} stroke={rail} strokeWidth={rw} fill="none" strokeLinecap="round" />
-      <path d={arc(R + o)} stroke={rail} strokeWidth={rw} fill="none" strokeLinecap="round" />
-    </g>
-  );
+  const cross = (m1x - kx) * (m2y - ky) - (m1y - ky) * (m2x - kx);
+  return <path d={`M${m1x} ${m1y}A${s / 2} ${s / 2} 0 0 ${cross > 0 ? 1 : 0} ${m2x} ${m2y}`} stroke={rail} strokeWidth={s * 0.16} fill="none" />;
 }
 
-/** Gravel for open ground and stone blocks for fixed cells, as SVG patterns. */
-function Ground({ id, s }: { id: string; s: number }) {
-  const g = s / 2, b = s / 2;
-  const dots: [number, number, number, number][] = [[0.12, 0.2, 0.05, 0.5], [0.42, 0.1, 0.035, 0.35], [0.72, 0.3, 0.045, 0.45], [0.25, 0.55, 0.03, 0.3], [0.58, 0.62, 0.05, 0.4], [0.88, 0.78, 0.035, 0.35], [0.15, 0.85, 0.04, 0.45], [0.45, 0.9, 0.03, 0.3]];
-  return (
-    <defs>
-      <pattern id={`${id}g`} width={g} height={g} patternUnits="userSpaceOnUse">
-        {dots.map(([x, y, r, op], k) => <circle key={k} cx={x * g} cy={y * g} r={r * g} fill="var(--tr-gravel)" opacity={op} />)}
-      </pattern>
-      <pattern id={`${id}s`} width={b} height={b / 2} patternUnits="userSpaceOnUse">
-        <path d={`M0 0.5H${b}M0 ${b / 4 + 0.5}H${b}M${b / 2} 0.5V${b / 4 + 0.5}M0 ${b / 4 + 0.5}V${b / 2}M${b} ${b / 4 + 0.5}V${b / 2}`} stroke="var(--tr-mortar)" strokeWidth={1} fill="none" />
-      </pattern>
-    </defs>
-  );
-}
-
-/** The route from the entrance to the exit as an SVG path through cell centres, for the train. */
 function routePath(p: Tracks, v: ArrayLike<number>, centre: (i: number) => { x: number; y: number }, cell: number, inX: number, outY: number) {
   const D = [[0, -1], [1, 0], [0, 1], [-1, 0]];
   const S = centre(p.start);
@@ -185,7 +133,6 @@ function Board({ p, st, commit, preview, marks, width, readOnly, solved }: Board
   const ox = pad + edge, oy = pad + edge;
   const W = N * cell + edge + pad * 2, H = N * cell + edge * 1.5 + pad * 2;
   const svg = useRef<SVGSVGElement>(null);
-  const uid = useId().replace(/:/g, '');
   const g = useRef<{ trail: number[]; next: St; moved: boolean; long: boolean; timer?: ReturnType<typeof setTimeout> } | null>(null);
 
   const cellAt = (e: React.PointerEvent) => {
@@ -251,24 +198,19 @@ function Board({ p, st, commit, preview, marks, width, readOnly, solved }: Board
   const cells = trackCells(p, st.v);
   for (let i = 0; i < N * N; i++) if (st.v[E + i] === HAS) cells[i] = 1;
   const centre = (i: number) => ({ x: ox + (i % N) * cell + cell / 2, y: oy + Math.floor(i / N) * cell + cell / 2 });
-  const tiles: ReactElement[] = [], rails: ReactElement[] = [], over: ReactElement[] = [], clues: ReactElement[] = [];
+  const tiles: ReactElement[] = [], xs: ReactElement[] = [], rails: ReactElement[] = [], over: ReactElement[] = [], clues: ReactElement[] = [];
   for (let i = 0; i < N * N; i++) {
     const x = ox + (i % N) * cell, y = oy + Math.floor(i / N) * cell, fx = fixedCell(i);
-    // Open ground is gravel on rounded tiles; given pieces, the entrance and the exit sit on square stone.
-    const props = { x: x + 1.5, y: y + 1.5, width: cell - 3, height: cell - 3, rx: fx ? cell * 0.04 : cell * 0.16 };
-    tiles.push(<rect key={`b${i}`} {...props} fill={fx ? 'var(--tr-stone)' : 'var(--tr-tile)'} />);
-    tiles.push(<rect key={`t${i}`} {...props} fill={`url(#${uid}${fx ? 's' : 'g'})`} />);
+    // Open ground is pale sage; given pieces, the entrance and the exit sit on tan ballast.
+    tiles.push(<rect key={`b${i}`} x={x} y={y} width={cell} height={cell} fill={fx ? 'var(--tr-stone)' : 'var(--tr-tile)'} />);
     if (st.v[E + i] === NOTRACK && !cells[i]) {
-      const c = centre(i), d = cell * 0.12;
-      tiles.push(<path key={`x${i}`} d={`M${c.x - d} ${c.y - d}L${c.x + d} ${c.y + d}M${c.x + d} ${c.y - d}L${c.x - d} ${c.y + d}`} stroke={marks.wrong.has(E + i) ? 'var(--error)' : 'var(--muted)'} strokeWidth={2.2} strokeLinecap="round" />);
+      const c = centre(i), d = cell * 0.14;
+      xs.push(<path key={`x${i}`} d={`M${c.x - d} ${c.y - d}L${c.x + d} ${c.y + d}M${c.x + d} ${c.y - d}L${c.x - d} ${c.y + d}`} stroke={marks.wrong.has(E + i) ? 'var(--error)' : 'var(--tr-x)'} strokeWidth={Math.max(2.4, cell * 0.055)} strokeLinecap="round" />);
     }
     if (st.v[E + i] === HAS && !p.around[i].some((k) => st.v[k] || givenEdge(p, k)) && i !== p.start && i !== p.end) {
-      // Track here, direction not known yet: a patch of ballast with a sleeper.
-      const c = centre(i);
-      tiles.push(<g key={`m${i}`} className="shade-in">
-        <circle cx={c.x} cy={c.y} r={cell * 0.24} fill={marks.wrong.has(E + i) ? 'var(--error)' : 'var(--tr-sleeper)'} opacity={0.35} />
-        <rect x={c.x - cell * 0.2} y={c.y - cell * 0.05} width={cell * 0.4} height={cell * 0.1} rx={cell * 0.04} fill={marks.wrong.has(E + i) ? 'var(--error)' : 'var(--tr-sleeper)'} />
-      </g>);
+      // Track here, direction not known yet: a small square of line colour.
+      const c = centre(i), h = cell * 0.13;
+      xs.push(<rect key={`m${i}`} className="shade-in" x={c.x - h} y={c.y - h} width={2 * h} height={2 * h} rx={h * 0.3} fill={marks.wrong.has(E + i) ? 'var(--error)' : 'var(--tr-rail)'} />);
     }
     if (marks.focus.has(E + i)) over.push(<rect key={`f${i}`} x={x + 2.5} y={y + 2.5} width={cell - 5} height={cell - 5} rx={cell * 0.14} fill="none" stroke="var(--accent)" strokeOpacity={0.55} strokeWidth={2} strokeDasharray="4 4" />);
   }
@@ -294,22 +236,27 @@ function Board({ p, st, commit, preview, marks, width, readOnly, solved }: Board
   });
   // Border stubs outside the grid at the entrance (left) and exit (bottom).
   const S = centre(p.start), X = centre(p.end);
-  rails.push(<Rail key="in" x1={ox - edge * 0.2} y1={S.y} x2={ox} y2={S.y} s={cell} given anchorEnd />);
-  rails.push(<Rail key="out" x1={X.x} y1={oy + N * cell} x2={X.x} y2={oy + N * cell + edge * 0.6} s={cell} given />);
+  // Short stubs out of the grid at the entrance and exit, each closed by a buffer bar.
+  rails.push(<Rail key="in" x1={ox} y1={S.y} x2={ox - edge * 0.3} y2={S.y} s={cell} given buffer />);
+  rails.push(<Rail key="out" x1={X.x} y1={oy + N * cell} x2={X.x} y2={oy + N * cell + edge * 0.4} s={cell} given buffer />);
+  const grid: string[] = [];
+  for (let k = 1; k < N; k++) grid.push(`M${ox + k * cell} ${oy}v${N * cell}`, `M${ox} ${oy + k * cell}h${N * cell}`);
   for (let k = 0; k < N; k++) {
     let r = 0, c = 0;
     for (let j = 0; j < N; j++) { r += cells[k * N + j]; c += cells[j * N + k]; }
-    const style = (have: number, want: number) => ({ fill: have > want ? 'var(--error)' : 'var(--tracks-ink)', opacity: have === want ? 0.35 : 1 });
-    clues.push(<text key={`c${k}`} x={ox + k * cell + cell / 2} y={pad + edge / 2} textAnchor="middle" dominantBaseline="central" fontSize={cell * 0.4} fontWeight={650} className="num" {...style(c, p.cols[k])} style={{ transition: 'opacity .25s' }}>{p.cols[k]}</text>);
-    clues.push(<text key={`r${k}`} x={pad + edge * 0.34} y={oy + k * cell + cell / 2} textAnchor="middle" dominantBaseline="central" fontSize={cell * 0.4} fontWeight={650} className="num" {...style(r, p.rows[k])} style={{ transition: 'opacity .25s' }}>{p.rows[k]}</text>);
+    const style = (have: number, want: number) => ({ fill: have > want ? 'var(--error)' : have === want ? 'var(--tr-done)' : 'var(--tr-clue)' });
+    clues.push(<text key={`c${k}`} x={ox + k * cell + cell / 2} y={pad + edge / 2} textAnchor="middle" dominantBaseline="central" fontSize={cell * 0.4} fontWeight={650} className="num" {...style(c, p.cols[k])} style={{ transition: 'fill .25s' }}>{p.cols[k]}</text>);
+    clues.push(<text key={`r${k}`} x={pad + edge * 0.34} y={oy + k * cell + cell / 2} textAnchor="middle" dominantBaseline="central" fontSize={cell * 0.4} fontWeight={650} className="num" {...style(r, p.rows[k])} style={{ transition: 'fill .25s' }}>{p.rows[k]}</text>);
   }
 
   return (
     <div className="pz-board" style={{ width: W, padding: 0 }}>
       <svg ref={svg} className="pz-svg" width={W} height={H} viewBox={`0 0 ${W} ${H}`} onPointerDown={down} onPointerMove={move} onPointerUp={up}
         onPointerCancel={() => { if (g.current) clearTimeout(g.current.timer); g.current = null; preview(null); }} role="group" aria-label={`${N} by ${N} tracks puzzle`} style={{ touchAction: 'none' }}>
-        <Ground id={uid} s={cell} />
-        {tiles}{rails}<g pointerEvents="none">{over}{clues}</g>
+        <rect width={W} height={H} rx={12} fill="var(--tr-board)" />
+        {tiles}
+        <path d={grid.join('')} stroke="var(--tr-fine)" strokeWidth={1} fill="none" pointerEvents="none" />
+        {xs}{rails}<g pointerEvents="none">{over}{clues}</g>
         {solved && (() => { const d = routePath(p, st.v, centre, cell, ox - edge * 0.2 - cell, H + cell); return d ? <Train path={d} s={cell} cells={cells.reduce((a, x) => a + x, 0)} /> : null; })()}
       </svg>
     </div>

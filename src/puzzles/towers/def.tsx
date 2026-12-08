@@ -5,6 +5,7 @@ import { lazyPack } from '../lazyPack';
 import { HowTo, DIGIT_CONTROLS, Scene, std } from '../../app/HowTo';
 import { clueCells, deductions, Towers, TowersData, TECHNIQUES } from './engine';
 import { useBig } from '../../app/layout';
+import { CityGrid, Roof } from './roof';
 
 const pack = lazyPack<TowersData>('towers', () => import('../../packs/towers.json'));
 
@@ -32,23 +33,7 @@ function clueState(N: number, v: ArrayLike<number>, k: number, clue: number): 'o
 }
 
 
-/** A building standing in a cell, as tall as its number: the grid reads as a skyline. */
-function Building({ x, y, s, h, N, lit, delay }: { x: number; y: number; s: number; h: number; N: number; lit?: boolean; delay?: number }) {
-  const bh = (s - 6) * (0.22 + (0.78 * h) / N), bw = s * 0.64, bx = x + (s - bw) / 2, by = y + s - 3 - bh;
-  const rows = Math.max(1, Math.floor((bh - s * 0.1) / (s * 0.12)));
-  return (
-    <g className="tw-rise" pointerEvents="none">
-      <rect x={bx} y={by} width={bw} height={bh} rx={s * 0.04} fill="var(--tw-bldg)" />
-      {/* Windows run up the two sides, clear of the number in the middle. */}
-      {Array.from({ length: rows }, (_, r) => [0.09, 0.79].map((k) => (
-        <rect key={`${r}-${k}`} x={bx + bw * k} y={by + s * 0.07 + r * s * 0.12} width={bw * 0.12} height={s * 0.055} rx={0.8}
-          fill={lit ? 'var(--tw-window-on)' : 'var(--tw-window)'} className={lit ? 'tw-light' : undefined} style={lit ? { animationDelay: `${(delay ?? 0) + (rows - r) * 40}ms` } : undefined} />
-      )))}
-    </g>
-  );
-}
-
-function Board({ p, st, commit, marks, width, readOnly, opts, solved }: BoardProps<Towers>) {
+function Board({ p, st, commit, marks, width, readOnly, opts }: BoardProps<Towers>) {
   const N = p.size;
   const [sel, setSel] = useState<number | null>(null);
   const [notes, setNotes] = useState(false);
@@ -89,7 +74,7 @@ function Board({ p, st, commit, marks, width, readOnly, opts, solved }: BoardPro
 
   const els = [];
   // The grid sits on one rounded panel; cells are drawn as tiles on it.
-  els.push(<rect key="bg" x={ox - 2} y={oy - 2} width={N * cell + 4} height={N * cell + 4} rx={cell * 0.22} fill="var(--line)" opacity={0.5} />);
+  els.push(<rect key="board" width={W} height={W} rx={12} fill="var(--tw-board)" />, <rect key="bg" x={ox} y={oy} width={N * cell} height={N * cell} rx={4} fill="var(--tw-cell)" />);
   for (let i = 0; i < N * N; i++) {
     const { x, y } = at(i);
     const v = st.v[i];
@@ -97,29 +82,30 @@ function Board({ p, st, commit, marks, width, readOnly, opts, solved }: BoardPro
     const inLine = !readOnly && sel !== null && (Math.floor(sel / N) === Math.floor(i / N) || sel % N === i % N);
     const same = !readOnly && selV && v === selV;
     const wrong = marks.wrong.has(i);
-    let fill = given(i) ? 'var(--sunk)' : 'var(--card)';
-    if (inLine) fill = 'color-mix(in srgb, var(--accent) 7%, var(--card))';
-    if (same) fill = 'var(--accent-tint)';
-    if (isSel) fill = 'var(--accent-tint)';
-    if (wrong) fill = 'color-mix(in srgb, var(--error) 14%, var(--card))';
+    let fill = 'var(--tw-cell)';
+    if (inLine) fill = 'var(--tw-line)';
+    if (same || isSel) fill = 'var(--tw-sel)';
+    if (wrong) fill = 'color-mix(in srgb, var(--error) 14%, var(--tw-cell))';
     // A thin bar along the bottom of each cell shows its height at a glance.
     const bar = v ? (v / N) * (cell - 10) : 0;
     els.push(
       <g key={i} onPointerDown={readOnly ? undefined : () => setSel(i)} style={{ cursor: readOnly ? 'default' : 'pointer' }}>
-        <rect x={x + 1} y={y + 1} width={cell - 2} height={cell - 2} rx={cell * 0.16} fill={fill} stroke={isSel ? 'var(--accent)' : 'transparent'} strokeWidth={2.5} />
-        {v > 0 && <Building key={`b${v}`} x={x} y={y} s={cell} h={v} N={N} lit={solved} delay={((i % N) + Math.floor(i / N)) * 50} />}
+        <rect x={x} y={y} width={cell} height={cell} fill={fill} />
+        {v > 0 && <Roof key={`b${v}`} x={x} y={y} s={cell} h={v} N={N} />}
         {v > 0 && opts.bars && <rect x={x + 5} y={y + cell - 6} width={bar} height={2.5} rx={1.25} fill="var(--accent)" opacity={0.45} />}
         {v ? (
-          <text x={x + cell / 2} y={y + cell / 2 + 1} textAnchor="middle" dominantBaseline="central" fontSize={cell * 0.5}
-            fontWeight={given(i) ? 650 : 450} fill={wrong ? 'var(--error)' : given(i) ? 'var(--ink)' : 'var(--pen)'} className="num">{v}</text>
+          <text x={x + cell / 2} y={y + cell / 2 + 1} textAnchor="middle" dominantBaseline="central" fontSize={cell * 0.42}
+            fontWeight={given(i) ? 700 : 500} fill={wrong ? 'var(--error)' : 'var(--tw-ink)'} className="num">{v}</text>
         ) : (
-          <NoteMarks x={x} y={y} size={cell} mask={st.notes?.[i] ?? 0} max={N} color="var(--muted)" />
+          <NoteMarks x={x} y={y} size={cell} mask={st.notes?.[i] ?? 0} max={N} color="var(--tw-note)" />
         )}
         {marks.hl.has(i) && <rect className="hl" x={x + 2.5} y={y + 2.5} width={cell - 5} height={cell - 5} rx={cell * 0.14} fill="none" stroke="var(--accent)" strokeWidth={3} />}
         {marks.focus.has(i) && !marks.hl.has(i) && <rect x={x + 2.5} y={y + 2.5} width={cell - 5} height={cell - 5} rx={cell * 0.14} fill="none" stroke="var(--accent)" strokeOpacity={0.5} strokeWidth={2} strokeDasharray="4 4" />}
       </g>,
     );
   }
+  els.push(<CityGrid key="grid" ox={ox} oy={oy} cell={cell} N={N} />);
+  if (sel !== null && !readOnly) { const { x, y } = at(sel); els.push(<rect key="sel" x={x + 1.5} y={y + 1.5} width={cell - 3} height={cell - 3} rx={cell * 0.1} fill="none" stroke="var(--tw-ring)" strokeWidth={2.5} pointerEvents="none" />); }
   for (let k = 0; k < 4 * N; k++) {
     const clue = p.clues[k];
     if (!clue) continue;
@@ -128,7 +114,7 @@ function Board({ p, st, commit, marks, width, readOnly, opts, solved }: BoardPro
     const cy = side >= 2 ? oy + (j + 0.5) * cell : side === 0 ? pad + band / 2 : oy + N * cell + band / 2;
     const s = clueState(N, st.v, k, clue);
     const hot = sel !== null && !readOnly && (side < 2 ? sel % N === j : Math.floor(sel / N) === j);
-    const col = s === 'over' ? 'var(--error)' : s === 'done' ? 'var(--done)' : hot ? 'var(--accent)' : 'var(--ink)';
+    const col = s === 'over' ? 'var(--error)' : s === 'done' ? 'var(--tw-done)' : hot ? 'var(--tw-ring)' : 'var(--tw-clue)';
     els.push(<text key={`c${k}`} x={cx} y={cy + 1} textAnchor="middle" dominantBaseline="central" fontSize={cell * 0.4} fontWeight={600} fill={col} className="num">{clue}</text>);
   }
 
@@ -229,7 +215,7 @@ export const towers: PuzzleDef<TowersData, Towers> = {
     { key: 'tidy', label: 'Tidy notes', sub: 'Writing a height removes it from the notes in its row and column.', def: true },
     { key: 'bars', label: 'Height bars', sub: 'A small bar under each number shows how tall the tower is.', def: true },
   ],
-  theme: { accent: 'var(--towers)', tint: 'var(--towers-tint)', ink: 'var(--towers-ink)', sky: 'var(--towers-sky)', fade: 'var(--towers-fade)' },
+  theme: { accent: 'var(--towers)', tint: 'var(--towers-tint)', ink: 'var(--towers-ink)', sky: 'var(--towers-sky)', fade: 'var(--towers-fade)', pen: 'var(--tw-ink)' },
   kicker: 'Japan · 1990s',
   intro: 'Fill the city with towers, each height once per row and column. The numbers outside count the rooftops you can see.',
   howTo: 'Tap a cell, then a height. Notes let you pencil in candidates.',

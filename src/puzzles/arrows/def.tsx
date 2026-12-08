@@ -8,16 +8,15 @@ import { useBig } from '../../app/layout';
 const pack = lazyPack<ArrowsData>('arrows', () => import('../../packs/arrows.json'));
 
 /** A fletched arrow pointing along (dr, dc), centred on (cx, cy): wooden shaft, steel head, feathers. */
+/** An arrow in its dial: a shaft with a rounded triangle tip, kept well inside the disc so it clearly turns. s is the dial's radius. */
 function Arrow({ cx, cy, s, dr, dc, color, fly }: { cx: number; cy: number; s: number; dr: number; dc: number; color: string; fly?: boolean }) {
   const ang = (Math.atan2(dr, dc) * 180) / Math.PI;
-  const h = s * 0.34, w = Math.max(1.6, s * 0.05);
-  const plain = color !== 'var(--arrows)';
+  const L = s * 0.55, h = L * 0.78, w = Math.max(2, s * 0.11);
   return (
     <g transform={`translate(${cx} ${cy}) rotate(${ang})`}>
       <g className={fly ? 'ar-fly' : undefined}>
-        <line x1={-h} y1={0} x2={h - s * 0.1} y2={0} stroke={plain ? color : 'var(--ar-shaft)'} strokeWidth={w} strokeLinecap="round" />
-        <path d={`M${h - s * 0.17} ${-s * 0.1}L${h + s * 0.02} 0L${h - s * 0.17} ${s * 0.1}Z`} fill={plain ? color : 'var(--ar-head)'} strokeLinejoin="round" />
-        {[-1, 1].map((k) => <path key={k} d={`M${-h + s * 0.02} 0L${-h - s * 0.06} ${k * s * 0.12}L${-h + s * 0.16} ${k * s * 0.12}L${-h + s * 0.2} 0Z`} fill={plain ? color : 'var(--ar-feather)'} />)}
+        <line x1={-L} y1={0} x2={L - h * 0.8} y2={0} stroke={color} strokeWidth={w} strokeLinecap="round" />
+        <path d={`M${L} 0L${L - h} ${-h * 0.62}L${L - h} ${h * 0.62}Z`} fill={color} stroke={color} strokeWidth={w * 0.85} strokeLinejoin="round" />
       </g>
     </g>
   );
@@ -48,31 +47,30 @@ function Board({ p, st, commit, marks, width, readOnly }: BoardProps<Arrows>) {
     const over = counts[i] > p.n[i], done = counts[i] === p.n[i];
     const focus = marks.focus.has(A + i);
     // A finished number turns green on a pale green tile; one with too many arrows, red on pale red.
-    const tile = focus ? 'color-mix(in srgb, var(--accent) 16%, var(--ar-tile))' : over ? 'color-mix(in srgb, var(--error) 13%, var(--ar-tile))' : done ? 'color-mix(in srgb, var(--ok) 15%, var(--ar-tile))' : 'var(--ar-tile)';
-    els.push(<rect key={`c${i}`} x={x + 2} y={y + 2} width={cell - 4} height={cell - 4} rx={cell * 0.18} fill={tile} style={{ transition: 'fill .25s' }} />);
-    // Each number sits on a little target.
-    els.push(<circle key={`t${i}`} cx={x + cell / 2} cy={y + cell / 2} r={cell * 0.36} fill="none" stroke={done ? 'var(--ok)' : 'var(--ar-ring)'} strokeOpacity={done ? 0.35 : 1} strokeWidth={Math.max(1, cell * 0.03)} />);
-    els.push(<circle key={`u${i}`} cx={x + cell / 2} cy={y + cell / 2} r={cell * 0.26} fill="none" stroke={done ? 'var(--ok)' : 'var(--ar-ring)'} strokeOpacity={done ? 0.35 : 1} strokeWidth={Math.max(1, cell * 0.03)} />);
-    els.push(<text key={`n${i}`} x={x + cell / 2} y={y + cell / 2 + 1} textAnchor="middle" dominantBaseline="central" fontSize={cell * 0.44} fontWeight={600} className="num"
-      fill={over ? 'var(--error)' : done ? 'var(--ok)' : 'var(--arrows-ink)'} style={{ transition: 'fill .25s' }}>{p.n[i]}</text>);
+    const k = over ? 'over' : done ? 'done' : 'open';
+    const tile = focus ? 'color-mix(in srgb, var(--accent) 16%, var(--ar-tile))' : `var(--ar-${k})`;
+    els.push(<rect key={`c${i}`} x={x + 3} y={y + 3} width={cell - 6} height={cell - 6} rx={cell * 0.17} fill={tile} stroke={k === 'open' ? 'var(--ar-band)' : 'none'} strokeWidth={1} style={{ transition: 'fill .25s' }} />);
+    els.push(<text key={`n${i}`} x={x + cell / 2} y={y + cell / 2 + 1} textAnchor="middle" dominantBaseline="central" fontSize={cell * 0.44} fontWeight={700} className="num"
+      fill={`var(--ar-${k}-ink)`} style={{ transition: 'fill .25s' }}>{p.n[i]}</text>);
   }
   es.forEach((e, a) => {
     const { x, y } = pos(e.r, e.c);
     const v = st.v[a], wrong = marks.wrong.has(a);
-    els.push(<rect key={`e${a}`} x={x + 3} y={y + 3} width={cell - 6} height={cell - 6} rx={cell * 0.22} fill={v ? 'var(--ar-slot-on)' : 'var(--ar-slot)'} onPointerDown={() => tap(a)} style={{ cursor: readOnly ? 'default' : 'pointer' }} />);
+    // Each edge cell is a round dial; its arrow turns inside it.
+    const R = cell * 0.4;
+    els.push(<rect key={`e${a}`} x={x} y={y} width={cell} height={cell} fill="transparent" onPointerDown={() => tap(a)} style={{ cursor: readOnly ? 'default' : 'pointer' }} />);
+    els.push(<circle key={`dl${a}`} cx={x + cell / 2} cy={y + cell / 2} r={R} fill="var(--ar-dial)" pointerEvents="none" />);
     if (v) {
       const [dr, dc] = delta(e, v);
-      els.push(<g key={`a${a}-${v}`} pointerEvents="none"><Arrow cx={x + cell / 2} cy={y + cell / 2} s={cell} dr={dr} dc={dc} color={wrong ? 'var(--error)' : 'var(--arrows)'} fly /></g>);
-    } else {
-      els.push(<circle key={`d${a}`} cx={x + cell / 2} cy={y + cell / 2} r={2.2} fill="var(--muted)" opacity={0.5} pointerEvents="none" />);
+      els.push(<g key={`a${a}-${v}`} pointerEvents="none"><Arrow cx={x + cell / 2} cy={y + cell / 2} s={R} dr={dr} dc={dc} color={wrong ? 'var(--error)' : 'var(--ar-arrow)'} fly /></g>);
     }
-    if (marks.hl.has(a)) els.push(<rect key={`h${a}`} className="hl" x={x + 3} y={y + 3} width={cell - 6} height={cell - 6} rx={cell * 0.22} fill="none" stroke="var(--accent)" strokeWidth={3} pointerEvents="none" />);
-    else if (marks.focus.has(a)) els.push(<rect key={`f${a}`} x={x + 3} y={y + 3} width={cell - 6} height={cell - 6} rx={cell * 0.22} fill="none" stroke="var(--accent)" strokeOpacity={0.5} strokeWidth={2} strokeDasharray="4 4" pointerEvents="none" />);
+    if (marks.hl.has(a)) els.push(<circle key={`h${a}`} className="hl" cx={x + cell / 2} cy={y + cell / 2} r={R + 1} fill="none" stroke="var(--accent)" strokeWidth={3} pointerEvents="none" />);
+    else if (marks.focus.has(a)) els.push(<circle key={`f${a}`} cx={x + cell / 2} cy={y + cell / 2} r={R + 1} fill="none" stroke="var(--accent)" strokeOpacity={0.5} strokeWidth={2} strokeDasharray="4 4" pointerEvents="none" />);
   });
 
   return (
     <div className="pz-board" style={{ width: W, padding: 0 }}>
-      <svg className="pz-svg" width={W} height={W} viewBox={`0 0 ${W} ${W}`} role="group" aria-label={`${N} by ${N} arrows puzzle`}>{els}</svg>
+      <svg className="pz-svg" width={W} height={W} viewBox={`0 0 ${W} ${W}`} role="group" aria-label={`${N} by ${N} arrows puzzle`}><rect width={W} height={W} rx={12} fill="var(--ar-board)" />{els}</svg>
     </div>
   );
 }
@@ -84,7 +82,7 @@ function Rules() {
     const v = D[ch];
     if (!v) return ch === 's' ? <circle cx={s / 2} cy={s / 2} r={2.2} fill="var(--muted)" opacity={0.5} /> : undefined;
     const [dr, dc] = v, a = Math.atan2(dr, dc) * (180 / Math.PI), h = s * 0.28;
-    return <g transform={`translate(${s / 2} ${s / 2}) rotate(${a})`} stroke="var(--arrows)" strokeWidth={s * 0.08} strokeLinecap="round" strokeLinejoin="round" fill="none"><line x1={-h} y1={0} x2={h} y2={0} /><path d={`M${h - s * 0.15} ${-s * 0.15}L${h} 0L${h - s * 0.15} ${s * 0.15}`} /></g>;
+    return <g transform={`translate(${s / 2} ${s / 2}) rotate(${a})`} stroke="var(--ar-arrow)" strokeWidth={s * 0.08} strokeLinecap="round" strokeLinejoin="round" fill="none"><line x1={-h} y1={0} x2={h} y2={0} /><path d={`M${h - s * 0.15} ${-s * 0.15}L${h} 0L${h - s * 0.15} ${s * 0.15}`} /></g>;
   };
   const { draw, fill } = std({ extra: arrow, fillExtra: (ch) => (D[ch] || ch === 's' ? 'var(--ar-slot-on)' : ch === '-' ? 'transparent' : 'var(--ar-tile)') });
   return (
@@ -124,7 +122,7 @@ function Art() {
           </g>
         );
       })}
-      {arrows.map(([r, c, dr, dc], k) => <Arrow key={k} cx={ox + (c + 1) * s + s / 2} cy={oy + (r + 1) * s + s / 2} s={s} dr={dr} dc={dc} color="var(--arrows)" />)}
+      {arrows.map(([r, c, dr, dc], k) => <g key={k}><circle cx={ox + (c + 1) * s + s / 2} cy={oy + (r + 1) * s + s / 2} r={s * 0.4} fill="var(--ar-dial)" /><Arrow cx={ox + (c + 1) * s + s / 2} cy={oy + (r + 1) * s + s / 2} s={s * 0.4} dr={dr} dc={dc} color="var(--ar-arrow)" /></g>)}
     </svg>
   );
 }
