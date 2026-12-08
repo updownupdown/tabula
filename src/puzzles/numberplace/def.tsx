@@ -12,13 +12,13 @@ function Board({ p, st, commit, marks, width, readOnly, opts }: BoardProps<NP>) 
   const N = p.size;
   const [sel, setSel] = useState<number | null>(null);
   const [notes, setNotes] = useState(false);
-  const pad = 4, gap = 1.5, boxGap = 5;
-  const boxesAcross = N / p.bw, boxesDown = N / p.bh;
-  const cell = Math.min(48 * useBig(), (width - pad * 2 - gap * (N - boxesAcross) - boxGap * (boxesAcross - 1)) / N);
-  const xOf = (c: number) => pad + c * (cell + gap) + Math.floor(c / p.bw) * (boxGap - gap);
-  const yOf = (r: number) => pad + r * (cell + gap) + Math.floor(r / p.bh) * (boxGap - gap);
-  const W = xOf(N - 1) + cell + pad, H = yOf(N - 1) + cell + pad;
-  const given = (i: number) => p.givens[i] > 0;
+  // Graph paper: one sheet, hairline cell lines, bold box lines, alternate boxes faintly tinted.
+  const pad = 4;
+  const boxesAcross = N / p.bw;
+  const cell = Math.min(48 * useBig(), (width - pad * 2) / N);
+  const xOf = (c: number) => pad + c * cell;
+  const yOf = (r: number) => pad + r * cell;
+    const given = (i: number) => p.givens[i] > 0;
 
   const write = (d: number) => {
     if (sel === null || given(sel) || readOnly) return;
@@ -49,41 +49,53 @@ function Board({ p, st, commit, marks, width, readOnly, opts }: BoardProps<NP>) 
   const peerSet = sel !== null && !readOnly ? new Set(p.peers[sel]) : null;
 
   const els = [];
-  for (let by = 0; by < boxesDown; by++) for (let bx = 0; bx < boxesAcross; bx++) {
-    const x = xOf(bx * p.bw) - 1.5, y = yOf(by * p.bh) - 1.5;
-    const w = xOf(bx * p.bw + p.bw - 1) + cell - x + 1.5, h = yOf(by * p.bh + p.bh - 1) + cell - y + 1.5;
-    els.push(<rect key={`box${bx}${by}`} x={x} y={y} width={w} height={h} rx={cell * 0.22} fill="var(--line)" opacity={0.55} />);
-  }
+  const lines = [];
   for (let i = 0; i < N * N; i++) {
     const x = xOf(i % N), y = yOf(Math.floor(i / N));
     const v = st.v[i];
     const isSel = !readOnly && sel === i;
     const same = !readOnly && selV && v === selV;
     const wrong = marks.wrong.has(i);
-    let fill = given(i) ? 'var(--sunk)' : 'var(--card)';
-    if (peerSet?.has(i)) fill = 'color-mix(in srgb, var(--accent) 7%, var(--card))';
-    if (same) fill = 'var(--accent-tint)';
-    if (isSel) fill = 'var(--accent-tint)';
-    if (wrong) fill = 'color-mix(in srgb, var(--error) 14%, var(--card))';
+    const box = Math.floor(Math.floor(i / N) / p.bh) * boxesAcross + Math.floor((i % N) / p.bw);
+    const alt = (Math.floor(box / boxesAcross) + (box % boxesAcross)) % 2 === 1;
+    let fill = alt ? 'var(--ps-alt)' : 'var(--ps-paper)';
+    if (peerSet?.has(i)) fill = `color-mix(in srgb, var(--ps-pen) 6%, ${fill})`;
+    if (same || isSel) fill = 'var(--ps-same)';
+    if (wrong) fill = 'color-mix(in srgb, var(--error) 14%, var(--ps-paper))';
     els.push(
       <g key={i} onPointerDown={readOnly ? undefined : () => setSel(i)} style={{ cursor: readOnly ? 'default' : 'pointer' }}>
-        <rect x={x} y={y} width={cell} height={cell} rx={cell * 0.14} fill={fill} stroke={isSel ? 'var(--accent)' : 'transparent'} strokeWidth={2.5} />
+        <rect x={x} y={y} width={cell} height={cell} fill={fill} />
         {v ? (
           <text x={x + cell / 2} y={y + cell / 2 + 1} textAnchor="middle" dominantBaseline="central" fontSize={cell * 0.56}
-            fontWeight={given(i) ? 650 : 450} fill={wrong ? 'var(--error)' : given(i) ? 'var(--ink)' : 'var(--pen)'} className="num">{v}</text>
+            fontWeight={given(i) ? 650 : 450} fill={wrong ? 'var(--error)' : given(i) ? 'var(--ps-ink)' : 'var(--ps-pen)'} className="num">{v}</text>
         ) : (
-          <NoteMarks x={x} y={y} size={cell} mask={st.notes?.[i] ?? 0} max={N} color="var(--muted)" />
+          <NoteMarks x={x} y={y} size={cell} mask={st.notes?.[i] ?? 0} max={N} color="var(--ps-note)" />
         )}
-        {marks.hl.has(i) && <rect className="hl" x={x + 1.5} y={y + 1.5} width={cell - 3} height={cell - 3} rx={cell * 0.12} fill="none" stroke="var(--accent)" strokeWidth={3} />}
-        {marks.focus.has(i) && !marks.hl.has(i) && <rect x={x + 1.5} y={y + 1.5} width={cell - 3} height={cell - 3} rx={cell * 0.12} fill="var(--accent)" fillOpacity={0.1} />}
       </g>,
     );
   }
+  for (let k = 1; k < N; k++) {
+    const tc = k % p.bw === 0, tr = k % p.bh === 0;
+    lines.push(<line key={`c${k}`} x1={xOf(k)} y1={pad} x2={xOf(k)} y2={pad + N * cell} stroke={tc ? 'var(--ps-edge)' : 'var(--ps-fine)'} strokeWidth={tc ? 2.2 : 1} />);
+    lines.push(<line key={`r${k}`} x1={pad} y1={yOf(k)} x2={pad + N * cell} y2={yOf(k)} stroke={tr ? 'var(--ps-edge)' : 'var(--ps-fine)'} strokeWidth={tr ? 2.2 : 1} />);
+  }
+  lines.push(<rect key="frame" x={pad} y={pad} width={N * cell} height={N * cell} rx={4} fill="none" stroke="var(--ps-edge)" strokeWidth={2.4} />);
+  const over = [];
+  if (sel !== null && !readOnly) {
+    const x = xOf(sel % N), y = yOf(Math.floor(sel / N));
+    over.push(<rect key="sel" x={x + 2.5} y={y + 2.5} width={cell - 5} height={cell - 5} rx={cell * 0.16} fill="none" stroke="var(--ps-pen)" strokeWidth={2.4} pointerEvents="none" />);
+  }
+  for (let i = 0; i < N * N; i++) {
+    const x = xOf(i % N), y = yOf(Math.floor(i / N));
+    if (marks.hl.has(i)) over.push(<rect key={`h${i}`} className="hl" x={x + 2} y={y + 2} width={cell - 4} height={cell - 4} rx={cell * 0.14} fill="none" stroke="var(--ps-pen)" strokeWidth={3} pointerEvents="none" />);
+    else if (marks.focus.has(i)) over.push(<rect key={`f${i}`} x={x + 2} y={y + 2} width={cell - 4} height={cell - 4} rx={cell * 0.14} fill="var(--ps-pen)" fillOpacity={0.1} pointerEvents="none" />);
+  }
+  const W = N * cell + pad * 2, H = W;
 
   return (
     <>
       <div className="pz-board" style={{ width: W, padding: 0 }}>
-        <svg className="pz-svg" width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="group" aria-label={`${N} by ${N} number place`}>{els}</svg>
+        <svg className="pz-svg" width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="group" aria-label={`${N} by ${N} number place`}><g style={{ clipPath: `inset(${pad}px round 4px)` }}>{els}</g>{lines}{over}</svg>
       </div>
       {!readOnly && (
         <NumPad digits={Array.from({ length: N }, (_, k) => k + 1)} onDigit={write} onErase={erase} notes={notes}
@@ -174,7 +186,7 @@ export const numberPlace: PuzzleDef<NPData, NP> = {
   options: [
     { key: 'tidy', label: 'Tidy notes', sub: 'Writing a digit removes it from the notes in its row, column and box.', def: true },
   ],
-  theme: { accent: 'var(--np)', tint: 'var(--np-tint)', ink: 'var(--np-ink)', sky: 'var(--np-sky)', fade: 'var(--np-fade)' },
+  theme: { accent: 'var(--np)', tint: 'var(--np-tint)', ink: 'var(--np-ink)', sky: 'var(--np-sky)', fade: 'var(--np-fade)', pen: 'var(--ps-pen)' },
   kicker: 'United States · 1979',
   intro: 'The classic: every row, column and box holds each digit once. Pure placement logic, no arithmetic and no guessing.',
   howTo: 'Tap a cell, then a digit. Notes let you pencil in candidates.',

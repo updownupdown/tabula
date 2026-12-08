@@ -5,6 +5,7 @@ import { lazyPack } from '../lazyPack';
 import { HowTo, Scene, Pair, std, SHADE_CONTROLS } from '../../app/HowTo';
 import { deductions, EMPTY, load, SHADED, SHAPES, shapeKey, Statues, StatuesData, TECHNIQUES } from './engine';
 import { useBig } from '../../app/layout';
+import { tuftPath } from '../theme';
 
 const pack = lazyPack<StatuesData>('statues', () => import('../../packs/statues.json'));
 
@@ -27,7 +28,7 @@ function PieceIcon({ id, done, s }: { id: string; done: boolean; s: number }) {
   const set = new Set(cells.map(([r, c]) => r * w + c));
   return (
     <svg width={w * s + 2} height={h * s + 2} viewBox={`-1 -1 ${w * s + 2} ${h * s + 2}`} aria-label={done ? `${id} placed` : `${id} to place`} style={{ opacity: done ? 0.3 : 1, transition: 'opacity .25s' }}>
-      {stones(set, w, 0, 0, s, () => 'var(--su-stone)')}
+      {stones(set, w, 0, 0, s, () => 'var(--su-icon)')}
     </svg>
   );
 }
@@ -92,7 +93,7 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<St
   for (let i = 0; i < N * N; i++) {
     const x = pad + (i % N) * cell, y = pad + Math.floor(i / N) * cell;
     // A mown lawn: rows alternate shades like mower stripes.
-    tiles.push(<rect key={`g${i}`} x={x + 1.5} y={y + 1.5} width={cell - 3} height={cell - 3} rx={cell * 0.16} fill={Math.floor(i / N) % 2 ? 'var(--su-lawn-2)' : 'var(--su-lawn)'} />);
+    tiles.push(<rect key={`g${i}`} x={x + 1.5} y={y + 1.5} width={cell - 3} height={cell - 3} rx={cell * 0.16} fill="var(--su-lawn)" />);
     if (marks.hl.has(i)) top.push(<rect key={`h${i}`} className="hl" x={x + 2} y={y + 2} width={cell - 4} height={cell - 4} rx={cell * 0.16} fill="none" stroke="var(--accent)" strokeWidth={3} />);
     else if (marks.focus.has(i)) top.push(<rect key={`f${i}`} x={x + 2} y={y + 2} width={cell - 4} height={cell - 4} rx={cell * 0.16} fill="var(--accent)" fillOpacity={0.14} />);
   }
@@ -103,14 +104,9 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<St
     if (c === SHADED) marksEls.push(<circle key={`c${i}`} cx={cx} cy={cy} r={cell * 0.2} fill={st.v[i] === SHADED ? 'var(--su-on-stone)' : 'var(--su-ink)'} />);
     else if (c === EMPTY) marksEls.push(<circle key={`c${i}`} cx={cx} cy={cy} r={cell * 0.19} fill="var(--su-tile)" stroke={st.v[i] === SHADED ? 'var(--su-on-stone)' : 'var(--su-ink)'} strokeWidth={Math.max(1.8, cell * 0.05)} />);
     else if (st.v[i] === EMPTY) {
-      // A cell kept open gets a small flower.
-      const r = Math.max(1.8, cell * 0.075), wrong = marks.wrong.has(i);
-      marksEls.push(
-        <g key={`d${i}`} className="th-piece th-pop" pointerEvents="none">
-          {[0, 72, 144, 216, 288].map((a) => <circle key={a} cx={cx + Math.cos((a * Math.PI) / 180) * r * 1.25} cy={cy + Math.sin((a * Math.PI) / 180) * r * 1.25} r={r} fill={wrong ? 'var(--error)' : 'var(--su-petal)'} />)}
-          <circle cx={cx} cy={cy} r={r * 0.8} fill="var(--su-heart)" />
-        </g>,
-      );
+      // A cell kept open gets a small tuft of grass.
+      const wrong = marks.wrong.has(i);
+      marksEls.push(<path key={`d${i}`} className="th-piece th-pop" style={{ transformOrigin: '50% 100%' }} d={tuftPath(cx, cy + cell * 0.14, cell * 0.014)} fill={wrong ? 'var(--error)' : 'var(--su-tuft)'} pointerEvents="none" />);
     }
   }
 
@@ -121,6 +117,7 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<St
       </div>
       <svg ref={svg} className="pz-svg" width={W} height={W} viewBox={`0 0 ${W} ${W}`} onPointerDown={down} onPointerMove={move} onPointerUp={up}
         onPointerCancel={() => { g.current = null; preview(null); }} role="group" aria-label={`${N} by ${N} statues puzzle`} style={{ touchAction: 'none' }}>
+        <rect width={W} height={W} rx={cell * 0.24} fill="var(--su-board)" />
         {tiles}
         <g transform={`translate(0 ${cell * 0.07})`}>{stones(shaded, N, pad, pad, cell, () => 'var(--su-shadow)', 'sh')}</g>
         {stones(shaded, N, pad, pad, cell, (i) => (marks.wrong.has(i) ? 'var(--error)' : 'var(--su-stone)'))}

@@ -96,18 +96,16 @@ function Board({ p, st, commit, preview, marks, width, readOnly, opts }: BoardPr
   const tiles: ReactElement[] = [], lines: ReactElement[] = [], over: ReactElement[] = [], dots: ReactElement[] = [];
   for (let i = 0; i < N * N; i++) {
     const x = pad + (i % N) * cell, y = pad + Math.floor(i / N) * cell;
-    const tint = col[i] ? `color-mix(in srgb, ${hue(col[i])} 16%, var(--lk-tile))` : 'var(--lk-tile)';
+    const tint = col[i] ? `color-mix(in srgb, ${hue(col[i])} 12%, var(--lk-tile))` : 'var(--lk-tile)';
     tiles.push(<rect key={`b${i}`} x={x + 1.5} y={y + 1.5} width={cell - 3} height={cell - 3} rx={cell * 0.18} fill={tint} style={{ transition: 'fill .2s' }} />);
     if (marks.focus.has(E + i)) over.push(<rect key={`f${i}`} x={x + 2.5} y={y + 2.5} width={cell - 5} height={cell - 5} rx={cell * 0.16} fill="none" stroke="var(--accent)" strokeOpacity={0.55} strokeWidth={2} strokeDasharray="4 4" />);
     const k = p.ends[i];
     if (k) {
       const { x: cx, y: cy } = centre(i);
       dots.push(<g key={`e${i}`}>
-        {/* A ball of yarn: the end of each thread, with a few loose strands wound round it. */}
-        <circle cx={cx} cy={cy + cell * 0.04} r={cell * 0.34} fill="var(--lk-shadow)" />
+        {/* A terminus: a solid disc in the line's colour, its number in white. */}
         <circle cx={cx} cy={cy} r={cell * 0.34} fill={hue(k)} />
-        <path d={`M${cx - cell * 0.3} ${cy - cell * 0.1}Q${cx} ${cy - cell * 0.36} ${cx + cell * 0.3} ${cy - cell * 0.12}M${cx - cell * 0.32} ${cy + cell * 0.08}Q${cx} ${cy + cell * 0.36} ${cx + cell * 0.31} ${cy + cell * 0.1}M${cx - cell * 0.12} ${cy - cell * 0.31}Q${cx - cell * 0.36} ${cy} ${cx - cell * 0.1} ${cy + cell * 0.32}`} fill="none" stroke="var(--lk-strand)" strokeWidth={Math.max(1, cell * 0.03)} strokeLinecap="round" />
-        <text x={cx} y={cy + 1} textAnchor="middle" dominantBaseline="central" fontSize={cell * 0.36} fontWeight={700} fill="var(--lk-on)" className="num">{k}</text>
+        <text x={cx} y={cy + 1} textAnchor="middle" dominantBaseline="central" fontSize={cell * 0.4} fontWeight={700} fill="var(--lk-on)" className="num">{k}</text>
       </g>);
     } else if (opts?.labels && col[i]) {
       // Colour-blind help: each joined tile also carries its line's number.
@@ -118,14 +116,11 @@ function Board({ p, st, commit, preview, marks, width, readOnly, opts }: BoardPr
       </g>);
     }
   }
-  const twist: ReactElement[] = [];
   p.edge.forEach(([a, b], k) => {
     const A = centre(a), B = centre(b);
     if (st.v[k]) {
       const c = col[a] || col[b];
-      lines.push(<line key={`l${k}`} x1={A.x} y1={A.y} x2={B.x} y2={B.y} stroke={marks.wrong.has(k) ? 'var(--error)' : c ? hue(c) : 'var(--lk-loose)'} strokeWidth={cell * 0.22} strokeLinecap="round" />);
-      // The twist of the yarn: short slanted strokes along the thread.
-      twist.push(<line key={`t${k}`} x1={A.x} y1={A.y} x2={B.x} y2={B.y} stroke="url(#lk-twist)" strokeWidth={cell * 0.22} strokeLinecap="round" />);
+      lines.push(<line key={`l${k}`} x1={A.x} y1={A.y} x2={B.x} y2={B.y} stroke={marks.wrong.has(k) ? 'var(--error)' : c ? hue(c) : 'var(--lk-loose)'} strokeWidth={cell * 0.2} strokeLinecap="round" />);
     }
     if (marks.hl.has(k)) over.push(<line key={`h${k}`} className="hl" x1={A.x} y1={A.y} x2={B.x} y2={B.y} stroke="var(--accent)" strokeWidth={cell * 0.12} strokeLinecap="round" strokeDasharray={`${cell * 0.12} ${cell * 0.18}`} />);
   });
@@ -134,8 +129,8 @@ function Board({ p, st, commit, preview, marks, width, readOnly, opts }: BoardPr
     <div className="pz-board" style={{ width: W, padding: 0 }}>
       <svg ref={svg} className="pz-svg" width={W} height={W} viewBox={`0 0 ${W} ${W}`} onPointerDown={down} onPointerMove={move} onPointerUp={up}
         onPointerCancel={() => { g.current = null; preview(null); }} role="group" aria-label={`${N} by ${N} links puzzle`} style={{ touchAction: 'none' }}>
-        <defs><pattern id="lk-twist" width={cell * 0.11} height={cell * 0.11} patternUnits="userSpaceOnUse" patternTransform="rotate(40)"><rect width={cell * 0.035} height={cell * 0.11} fill="var(--lk-strand)" /></pattern></defs>
-        {tiles}{lines}<g pointerEvents="none">{twist}</g><g pointerEvents="none">{dots}{over}</g>
+        <rect width={W} height={W} rx={12} fill="var(--lk-board)" />
+        {tiles}{lines}<g pointerEvents="none">{dots}{over}</g>
       </svg>
     </div>
   );

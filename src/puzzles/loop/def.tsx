@@ -1,5 +1,5 @@
 import { useRef } from 'react';
-import { BoardProps, cloneSt, PuzzleDef, St, cyc3 } from '../kit';
+import { BoardProps, cloneSt, PuzzleDef, St } from '../kit';
 import { lazyPack } from '../lazyPack';
 import { HowTo, Scene, Pair, std, along } from '../../app/HowTo';
 import { deductions, isSolved, load, Loop, LoopData, TECHNIQUES } from './engine';
@@ -71,11 +71,18 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<Lo
     const edge = nearestEdge(x, y);
     if (edge < 0) return;
     const next = cloneSt(st);
-    next.v[edge] = cyc3(st.v[edge], 1, 2);
+    next.v[edge] = st.v[edge] === 1 ? 0 : 1;
     commit(next, next.v[edge] === 1 ? 'place' : 'soft');
   };
 
   const els = [];
+  els.push(<rect key="board" x={0} y={0} width={W} height={Hh} rx={10} fill="var(--loop-board)" />);
+  const grid: React.ReactNode[] = [];
+  for (let e = 0; e < p.nE; e++) {
+    const [a, b] = p.edgeVerts[e];
+    grid.push(<line key={e} x1={vx(a)} y1={vy(a)} x2={vx(b)} y2={vy(b)} />);
+  }
+  els.push(<g key="grid" stroke="var(--loop-guide)" strokeWidth={1}>{grid}</g>);
   // Hint focus: tint the cells involved.
   const focusCells = new Set<number>();
   marks.focus.forEach((e) => p.edgeCells[e].forEach((c) => c >= 0 && focusCells.add(c)));
@@ -84,7 +91,7 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<Lo
     const clue = p.clues[k];
     if (clue < 0) continue;
     const on = p.cellEdges[k].filter((e) => st.v[e] === 1).length;
-    const done = on === clue && (clue > 0 || p.cellEdges[k].every((e) => st.v[e] === 2));
+    const done = on === clue && (clue > 0 || isSolved(p, st.v));
     const col = on > clue ? 'var(--error)' : done ? 'var(--done)' : 'var(--ink)';
     els.push(<text key={`c${k}`} x={pad + ((k % C) + 0.5) * cell} y={pad + (Math.floor(k / C) + 0.5) * cell + 1} textAnchor="middle" dominantBaseline="central" fontSize={cell * 0.46} fontWeight={600} fill={col} className="num">{clue}</text>);
   }
@@ -101,7 +108,7 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<Lo
       }
     }
   }
-  if (fill.length) els.unshift(<g key="fill" className="loop-pasture">{fill}</g>);
+  if (fill.length) els.splice(1, 0, <g key="fill" className="loop-pasture">{fill}</g>);
   const lw = Math.max(3.5, cell * 0.13);
   const lines: React.ReactNode[] = [], shadows: React.ReactNode[] = [], rails: React.ReactNode[] = [];
   const lit = new Set<number>();
@@ -116,9 +123,9 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<Lo
       lines.push(<line key={e} className="loop-seg" pathLength={1} x1={x1} y1={y1} x2={x2} y2={y2} stroke={wrong ? 'var(--error)' : 'var(--loop-line)'} strokeWidth={lw} strokeLinecap="round" />);
       // The top rail of the fence catches the light.
       if (!wrong) rails.push(<line key={`r${e}`} x1={x1} y1={y1 - lw * 0.18} x2={x2} y2={y2 - lw * 0.18} stroke="var(--loop-rail)" strokeWidth={lw * 0.22} strokeLinecap="round" />);
-    } else if (st.v[e] === 2) {
-      const mx = (x1 + x2) / 2, my = (y1 + y2) / 2, s = Math.max(2.5, cell * 0.07);
-      els.push(<path key={e} d={`M${mx - s} ${my - s}L${mx + s} ${my + s}M${mx + s} ${my - s}L${mx - s} ${my + s}`} stroke={wrong ? 'var(--error)' : 'var(--faint)'} strokeWidth={1.6} strokeLinecap="round" />);
+    } else if (wrong) {
+      // A wrongly empty edge after Check: a faint red dash.
+      els.push(<line key={e} x1={x1} y1={y1} x2={x2} y2={y2} stroke="var(--error)" strokeOpacity={0.6} strokeWidth={2} strokeDasharray="3 4" />);
     }
   }
   els.push(<g key="sh">{shadows}</g>, <g key="ln">{lines}</g>, <g key="rl">{rails}</g>);
@@ -168,7 +175,7 @@ function Rules() {
         { show: <Pair good={<Scene bare draw={draw} cell={36} frames={['3.']} under={dots(1, 2)} over={(_k, s) => line(along([[0, 0], [0, 2], [1, 2], [1, 0]], s, true))} />} bad={<Scene bare draw={draw} cell={36} frames={[{ g: '3.', m: 'r.' }]} under={dots(1, 2)} over={(_k, s) => line(along([[0, 0], [0, 1], [1, 1], [1, 0]], s, true), true)} />} />, text: 'A number counts the sides of its cell that the loop uses. Empty cells can have any number.' },
         { show: <Pair good={<Scene bare cell={30} frames={['...']} under={dots(1, 3)} over={(_k, s) => line(along([[0, 0], [0, 3], [1, 3], [1, 0]], s, true))} />} bad={<Scene bare cell={30} frames={['...']} under={dots(1, 3)} over={(_k, s) => <g>{line(along([[0, 0], [0, 1], [1, 1], [1, 0]], s, true), true)}{line(along([[0, 2], [0, 3], [1, 3], [1, 2]], s, true), true)}</g>} />} />, text: 'Just one loop: it never crosses itself, branches or splits in two.' },
       ]}
-      controls={[['line', 'Tap between two dots: a line, then a cross, then clear'], ['drag', 'Drag from dot to dot for several lines. Start on a line to rub out.']]}
+      controls={[['line', 'Tap between two dots for a fence; tap it again to clear'], ['drag', 'Drag from dot to dot for several lines. Start on a line to rub out.']]}
       notes={['A number fades when it has all its lines, and turns red if it has too many.']}
     />
   );
@@ -221,5 +228,5 @@ export const loop: PuzzleDef<LoopData, Loop> = {
   theme: { accent: 'var(--loop)', tint: 'var(--loop-tint)', ink: 'var(--loop-ink)', sky: 'var(--loop-sky)', fade: 'var(--loop-fade)' },
   kicker: 'Japan · 1989',
   intro: 'One closed loop, drawn between the dots. Each number counts the sides of its cell that the loop runs along.',
-  howTo: 'Tap between dots for a line, again for a cross. Drag to draw.',
+  howTo: 'Tap between dots for a fence, again to clear. Drag to draw.',
 };

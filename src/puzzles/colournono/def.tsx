@@ -104,11 +104,9 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<Co
     els.push(<rect key="fr" x={pad / 2} y={top + fr * cell} width={left + cols * cell - pad / 2} height={cell} fill="var(--accent)" opacity={0.07} />);
     els.push(<rect key="fc" x={left + fc * cell} y={pad / 2} width={cell} height={top + rows * cell - pad / 2} fill="var(--accent)" opacity={0.07} />);
   }
-  const cw = cell * NUM - 2.5, ch = Math.min(cell - 4, cell * 0.8);
   const chip = (key: string, cx: number, cy: number, [n, col]: Run, done: boolean) => (
-    <g key={key} opacity={done ? 0.5 : 1}>
-      <rect x={cx - cw / 2} y={cy - ch / 2} width={cw} height={ch} rx={Math.min(6, cw * 0.28)} fill={ink(pal, col)} />
-      <text x={cx} y={cy + 0.5} fontSize={fs} textAnchor="middle" dominantBaseline="central" fill="var(--cnn-on)" fontWeight={650} className="num">{n}</text>
+    <g key={key} opacity={done ? 0.4 : 1}>
+      <text x={cx} y={cy + 0.5} fontSize={fs * 1.08} textAnchor="middle" dominantBaseline="central" fill={ink(pal, col)} fontWeight={700} className="num">{n}</text>
     </g>
   );
   for (let r = 0; r < rows; r++) {
@@ -122,34 +120,32 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<Co
     // Column chips are stacked, so they're as tall as a row of numbers and as wide as the cell.
     clue.forEach(([n, col], j) => {
       const cx = left + (c + 0.5) * cell, cy = top - (clue.length - j - 0.5) * cell * NUM - 2;
-      const w = cell - 4, h = cell * NUM - 2.5;
       els.push(
-        <g key={`c${c}-${j}`} opacity={done ? 0.5 : 1}>
-          <rect x={cx - w / 2} y={cy - h / 2} width={w} height={h} rx={Math.min(6, h * 0.3)} fill={ink(pal, col)} />
-          <text x={cx} y={cy + 0.5} fontSize={fs} textAnchor="middle" dominantBaseline="central" fill="var(--cnn-on)" fontWeight={650} className="num">{n}</text>
+        <g key={`c${c}-${j}`} opacity={done ? 0.4 : 1}>
+          <text x={cx} y={cy + 0.5} fontSize={fs * 1.08} textAnchor="middle" dominantBaseline="central" fill={ink(pal, col)} fontWeight={700} className="num">{n}</text>
         </g>,
       );
     });
   }
   const tiles: React.ReactNode[] = [];
-  const inset = Math.max(1.5, cell * 0.07), tileR = cell * 0.18, R = tileR + inset;
+  // Watercolour: soft washes that fill the cell, on near-white paper.
+  const inset = 0.5, tileR = 1.5, R = 4;
   for (let i = 0; i < rows * cols; i++) {
     const r = Math.floor(i / cols), c = i % cols;
     const x = left + c * cell, y = top + r * cell;
     const v = st.v[i];
     const wrong = marks.wrong.has(i);
     if (v && v !== X) {
-      tiles.push(<rect key={`v${i}`} className="ink-drop" x={x + inset} y={y + inset} width={cell - inset * 2} height={cell - inset * 2} rx={tileR} fill={ink(pal, v)} />);
+      tiles.push(<rect key={`v${i}`} className="ink-drop" x={x + inset} y={y + inset} width={cell - inset * 2} height={cell - inset * 2} rx={tileR} fill={`color-mix(in srgb, ${ink(pal, v)} var(--cnn-wash), var(--cnn-paper))`} />);
       if (wrong) tiles.push(<rect key={`w${i}`} x={x + inset + 1} y={y + inset + 1} width={cell - inset * 2 - 2} height={cell - inset * 2 - 2} rx={tileR} fill="none" stroke="var(--error)" strokeWidth={2.5} />);
     } else if (v === X) {
-      const m = cell * 0.32;
-      els.push(<path key={`v${i}`} d={`M${x + m} ${y + m}L${x + cell - m} ${y + cell - m}M${x + cell - m} ${y + m}L${x + m} ${y + cell - m}`} stroke={wrong ? 'var(--error)' : 'var(--muted)'} strokeWidth={wrong ? 2.4 : 1.6} strokeLinecap="round" />);
+      els.push(<circle key={`v${i}`} cx={x + cell / 2} cy={y + cell / 2} r={Math.max(1.8, cell * 0.07)} fill={wrong ? 'var(--error)' : 'var(--cnn-dot)'} />);
     }
     if (marks.hl.has(i)) els.push(<rect key={`h${i}`} className="hl" x={x + 1.5} y={y + 1.5} width={cell - 3} height={cell - 3} rx={3} fill="none" stroke="var(--accent)" strokeWidth={2.5} />);
   }
   const grid = [];
-  for (let r = 1; r < rows; r++) grid.push(<line key={`gr${r}`} x1={left} x2={left + cols * cell} y1={top + r * cell} y2={top + r * cell} stroke={r % 5 === 0 ? 'var(--faint)' : 'var(--line)'} strokeWidth={r % 5 === 0 ? 1.4 : 1} />);
-  for (let c = 1; c < cols; c++) grid.push(<line key={`gc${c}`} y1={top} y2={top + rows * cell} x1={left + c * cell} x2={left + c * cell} stroke={c % 5 === 0 ? 'var(--faint)' : 'var(--line)'} strokeWidth={c % 5 === 0 ? 1.4 : 1} />);
+  for (let r = 1; r < rows; r++) grid.push(<line key={`gr${r}`} x1={left} x2={left + cols * cell} y1={top + r * cell} y2={top + r * cell} stroke={r % 5 === 0 ? 'var(--cnn-five)' : 'var(--cnn-fine)'} strokeWidth={r % 5 === 0 ? 1.4 : 1} />);
+  for (let c = 1; c < cols; c++) grid.push(<line key={`gc${c}`} y1={top} y2={top + rows * cell} x1={left + c * cell} x2={left + c * cell} stroke={c % 5 === 0 ? 'var(--cnn-five)' : 'var(--cnn-fine)'} strokeWidth={c % 5 === 0 ? 1.4 : 1} />);
   const focusRects = [...marks.focus].map((i) => {
     const r = Math.floor(i / cols), c = i % cols;
     return <rect key={`f${i}`} x={left + c * cell} y={top + r * cell} width={cell} height={cell} fill="var(--accent)" opacity={0.12} />;
@@ -164,8 +160,8 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<Co
           <clipPath id={`cn-${fid}`}><rect x={left} y={top} width={cols * cell} height={rows * cell} rx={R} /></clipPath>
           <rect x={left} y={top} width={cols * cell} height={rows * cell} rx={R} fill="var(--cnn-paper)" />
           <g clipPath={`url(#cn-${fid})`}>{focusRects}{grid}</g>
-          <rect x={left} y={top} width={cols * cell} height={rows * cell} rx={R} fill="none" stroke="var(--faint)" strokeWidth={1.4} />
           <g>{tiles}</g>
+          <rect x={left} y={top} width={cols * cell} height={rows * cell} rx={R} fill="none" stroke="var(--cnn-five)" strokeWidth={1.4} />
           {els}
         </svg>
       </div>

@@ -64,20 +64,22 @@ function Board({ p, st, commit, marks, width, readOnly, opts }: BoardProps<Lette
     const isSel = !readOnly && sel === i;
     const inLine = !readOnly && sel !== null && (Math.floor(sel / N) === Math.floor(i / N) || sel % N === i % N);
     const wrong = marks.wrong.has(i);
-    let fill = given(i) ? 'var(--sunk)' : 'var(--card)';
-    if (inLine) fill = 'color-mix(in srgb, var(--accent) 7%, var(--card))';
-    if (isSel) fill = 'var(--accent-tint)';
-    if (wrong) fill = 'color-mix(in srgb, var(--error) 14%, var(--card))';
-    const ink = wrong ? 'var(--error)' : given(i) ? 'var(--ink)' : 'var(--pen)';
+    // Each letter has its own colour, on a pale wash of the same hue.
+    const lettered = v > 0 && v !== B;
+    let fill = lettered ? `var(--lt-bg${v})` : 'var(--lt-cell)';
+    if (inLine && !lettered) fill = 'color-mix(in srgb, var(--accent) 7%, var(--lt-cell))';
+    if (isSel && !lettered) fill = 'var(--accent-tint)';
+    if (wrong) fill = 'color-mix(in srgb, var(--error) 14%, var(--lt-cell))';
+    const ink = wrong ? 'var(--error)' : lettered ? `var(--lt-${v})` : 'var(--ink)';
     cells.push(
       <g key={i} onPointerDown={readOnly ? undefined : () => setSel(i)} style={{ cursor: readOnly ? 'default' : 'pointer' }}>
-        <rect x={x + 1.5} y={y + 1.5} width={cell - 3} height={cell - 3} rx={cell * 0.18} fill={fill}
-          stroke={isSel ? 'var(--accent)' : given(i) ? 'transparent' : 'var(--line)'} strokeWidth={isSel ? 2.5 : 1.2} />
+        <rect x={x + 2} y={y + 2} width={cell - 4} height={cell - 4} rx={cell * 0.16} fill={fill}
+          stroke={isSel ? 'var(--ink)' : 'transparent'} strokeWidth={2.2} />
         {v === B ? (
-          <path d={`M${x + cell * 0.4} ${y + cell * 0.4}l${cell * 0.2} ${cell * 0.2}m0 ${-cell * 0.2}l${-cell * 0.2} ${cell * 0.2}`} stroke={wrong ? 'var(--error)' : 'var(--muted)'} strokeWidth={2} strokeLinecap="round" />
+          <path d={`M${x + cell * 0.36} ${y + cell / 2}h${cell * 0.28}`} stroke={wrong ? 'var(--error)' : 'var(--lt-blank)'} strokeWidth={2.6} strokeLinecap="round" />
         ) : v ? (
           <text x={x + cell / 2} y={y + cell / 2 + 1} textAnchor="middle" dominantBaseline="central" fontSize={cell * 0.5}
-            fontWeight={given(i) ? 650 : 500} fill={ink}>{label(v)}</text>
+            fontWeight={given(i) ? 700 : 600} fill={ink}>{label(v)}</text>
         ) : (
           <NoteMarks x={x} y={y} size={cell} mask={st.notes?.[i] ?? 0} max={B} color="var(--muted)" label={label} />
         )}
@@ -105,7 +107,7 @@ function Board({ p, st, commit, marks, width, readOnly, opts }: BoardProps<Lette
       if (!clue) return;
       const met = firstSeen(cells2) === clue;
       clues.push(<text key={`c${k}-${s}`} x={x} y={y} textAnchor="middle" dominantBaseline="central" fontSize={cell * 0.42} fontWeight={650}
-        fill="var(--letters-ink)" opacity={met ? 0.5 : 1} style={{ transition: 'opacity .25s' }}>{LETTER(clue)}</text>);
+        fill={met ? 'var(--lt-done)' : `var(--lt-${clue})`} style={{ transition: 'fill .25s' }}>{LETTER(clue)}</text>);
     });
   }
 
@@ -113,6 +115,7 @@ function Board({ p, st, commit, marks, width, readOnly, opts }: BoardProps<Lette
     <>
       <div className="pz-board" style={{ width: W, padding: 0 }}>
         <svg className="pz-svg" width={W} height={W} viewBox={`0 0 ${W} ${W}`} role="group" aria-label={`${N} by ${N} letters puzzle`}>
+          <rect width={W} height={W} rx={cell * 0.3} fill="var(--lt-board)" />
           {cells}
           <g pointerEvents="none">{clues}</g>
         </svg>

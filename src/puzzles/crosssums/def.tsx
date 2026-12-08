@@ -70,8 +70,8 @@ function Board({ p, st, commit, marks, width, readOnly, opts }: BoardProps<Cross
         <g key={i}>
           <rect x={x + 0.5} y={y + 0.5} width={cell - 1} height={cell - 1} rx={Math.min(6, cell * 0.14)} fill={hot || focus ? 'var(--crosssums-block-hot)' : 'var(--crosssums-block)'} />
           {(a !== undefined || d !== undefined) && <line x1={x + 3} y1={y + 3} x2={x + cell - 3} y2={y + cell - 3} stroke="var(--crosssums-diag)" strokeWidth={1} />}
-          {a !== undefined && <text x={x + cell * 0.7} y={y + cell * 0.32} textAnchor="middle" dominantBaseline="central" fontSize={cell * 0.3} fontWeight={600} fill={clueColor(a)} className="num">{p.runs[a].sum}</text>}
-          {d !== undefined && <text x={x + cell * 0.3} y={y + cell * 0.7} textAnchor="middle" dominantBaseline="central" fontSize={cell * 0.3} fontWeight={600} fill={clueColor(d)} className="num">{p.runs[d].sum}</text>}
+          {a !== undefined && <text x={x + cell * 0.7} y={y + cell * 0.32} textAnchor="middle" dominantBaseline="central" fontSize={cell * 0.33} fontWeight={650} fill={clueColor(a)} className="num">{p.runs[a].sum}</text>}
+          {d !== undefined && <text x={x + cell * 0.3} y={y + cell * 0.7} textAnchor="middle" dominantBaseline="central" fontSize={cell * 0.33} fontWeight={650} fill={clueColor(d)} className="num">{p.runs[d].sum}</text>}
         </g>,
       );
       continue;
@@ -79,14 +79,14 @@ function Board({ p, st, commit, marks, width, readOnly, opts }: BoardProps<Cross
     const v = st.v[i];
     const isSel = !readOnly && sel === i;
     const wrong = marks.wrong.has(i);
-    let fill = 'var(--card)';
-    if (inSel.has(i) || marks.focus.has(i)) fill = 'color-mix(in srgb, var(--accent) 8%, var(--card))';
-    if (isSel) fill = 'var(--accent-tint)';
-    if (wrong) fill = 'color-mix(in srgb, var(--error) 14%, var(--card))';
+    let fill = 'var(--crosssums-cell)';
+    if (inSel.has(i) || marks.focus.has(i)) fill = 'color-mix(in srgb, var(--crosssums-pen) 8%, var(--crosssums-cell))';
+    if (isSel) fill = 'color-mix(in srgb, var(--crosssums-pen) 16%, var(--crosssums-cell))';
+    if (wrong) fill = 'color-mix(in srgb, var(--error) 14%, var(--crosssums-cell))';
     els.push(
       <g key={i} onPointerDown={readOnly ? undefined : () => setSel(i)} style={{ cursor: readOnly ? 'default' : 'pointer' }}>
-        <rect x={x + 0.5} y={y + 0.5} width={cell - 1} height={cell - 1} rx={Math.min(6, cell * 0.14)} fill={fill} stroke={isSel ? 'var(--accent)' : 'var(--line)'} strokeWidth={isSel ? 2.4 : 1} />
-        {v ? <text x={x + cell / 2} y={y + cell / 2 + 1} textAnchor="middle" dominantBaseline="central" fontSize={cell * 0.54} fontWeight={500} fill={wrong ? 'var(--error)' : 'var(--pen)'} className="num">{v}</text>
+        <rect x={x + 0.5} y={y + 0.5} width={cell - 1} height={cell - 1} rx={Math.min(6, cell * 0.14)} fill={fill} stroke={isSel ? 'var(--crosssums-pen)' : 'var(--crosssums-fine)'} strokeWidth={isSel ? 2.4 : 1} />
+        {v ? <text x={x + cell / 2} y={y + cell / 2 + 1} textAnchor="middle" dominantBaseline="central" fontSize={cell * 0.54} fontWeight={500} fill={wrong ? 'var(--error)' : 'var(--crosssums-pen)'} className="num">{v}</text>
           : <NoteMarks x={x} y={y} size={cell} mask={st.notes?.[i] ?? 0} max={9} color="var(--muted)" />}
         {marks.hl.has(i) && <rect className="hl" x={x + 2} y={y + 2} width={cell - 4} height={cell - 4} rx={5} fill="none" stroke="var(--accent)" strokeWidth={3} />}
       </g>,
@@ -95,7 +95,7 @@ function Board({ p, st, commit, marks, width, readOnly, opts }: BoardProps<Cross
   return (
     <>
       <div className="pz-board" style={{ width: W }}>
-        <svg className="pz-svg" width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="group" aria-label={`${cols} by ${rows} cross sums`}>{els}</svg>
+        <svg className="pz-svg" width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="group" aria-label={`${cols} by ${rows} cross sums`}><rect width={W} height={H} rx={Math.min(12, cell * 0.24)} fill="var(--crosssums-board)" />{els}</svg>
       </div>
       {!readOnly && <NumPad digits={DIGITS} onDigit={write} onErase={erase} notes={notes} onNotes={() => setNotes((x) => !x)} disabled={sel === null || !p.white[sel]} />}
     </>
@@ -196,7 +196,7 @@ export const crossSums: PuzzleDef<CrossSumsData, CrossSums> = {
   About,
   Art,
   options: [{ key: 'tidy', label: 'Tidy notes', sub: 'Writing a digit removes it from the notes in its runs.', def: true }],
-  theme: { accent: 'var(--kakuro)', tint: 'var(--crosssums-tint)', ink: 'var(--crosssums-ink)', sky: 'var(--crosssums-sky)', fade: 'var(--crosssums-fade)' },
+  theme: { accent: 'var(--kakuro)', tint: 'var(--crosssums-tint)', ink: 'var(--crosssums-ink)', sky: 'var(--crosssums-sky)', fade: 'var(--crosssums-fade)', pen: 'var(--crosssums-pen)' },
   kicker: 'United States · 1950',
   intro: 'A crossword made of numbers. Each run of cells adds up to its clue, and no digit repeats within a run.',
   howTo: 'Tap a cell, then a digit. Notes let you pencil in candidates.',

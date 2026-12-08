@@ -70,26 +70,26 @@ function Board({ p, st, commit, marks, width, readOnly, opts }: BoardProps<KS>) 
     const v = st.v[i];
     const isSel = !readOnly && sel === i;
     const wrong = marks.wrong.has(i);
-    let fill = given(i) ? 'var(--ks-given)' : 'var(--card)';
-    if (p.cage[i] === selCage) fill = 'color-mix(in srgb, var(--accent) 6%, var(--card))';
-    if (lineSet?.has(i)) fill = 'color-mix(in srgb, var(--accent) 10%, var(--card))';
-    if (!readOnly && selV && v === selV) fill = 'var(--accent-tint)';
-    if (isSel) fill = 'var(--accent-tint)';
-    if (wrong) fill = 'color-mix(in srgb, var(--error) 14%, var(--card))';
+    let fill = given(i) ? 'var(--ks-given)' : 'var(--ks-paper)';
+    if (p.cage[i] === selCage) fill = 'color-mix(in srgb, var(--ks-pen) 5%, var(--ks-paper))';
+    if (lineSet?.has(i)) fill = 'color-mix(in srgb, var(--ks-pen) 8%, var(--ks-paper))';
+    if (!readOnly && selV && v === selV) fill = 'var(--ks-same)';
+    if (isSel) fill = 'var(--ks-same)';
+    if (wrong) fill = 'color-mix(in srgb, var(--error) 14%, var(--ks-paper))';
     fills[i] = fill;
     cells.push(
       <g key={i} onPointerDown={readOnly ? undefined : () => setSel(i)} style={{ cursor: readOnly ? 'default' : 'pointer' }}>
         <rect x={x} y={y} width={cell} height={cell} fill={fill} />
         {v ? (
-          <text x={x + cell / 2} y={y + cell / 2 + cell * 0.06} textAnchor="middle" dominantBaseline="central" fontSize={cell * 0.5}
-            fontWeight={given(i) ? 650 : 450} fill={wrong ? 'var(--error)' : given(i) ? 'var(--ink)' : 'var(--pen)'} className="num">{v}</text>
+          <text x={x + cell / 2} y={y + cell / 2 + 1} textAnchor="middle" dominantBaseline="central" fontSize={cell * 0.5}
+            fontWeight={given(i) ? 650 : 450} fill={wrong ? 'var(--error)' : given(i) ? 'var(--ink)' : 'var(--ks-pen)'} className="num">{v}</text>
         ) : (
           <NoteMarks x={x + cell * 0.04} y={y + cell * 0.1} size={cell * 0.9} mask={st.notes?.[i] ?? 0} max={N} color="var(--muted)" />
         )}
       </g>,
     );
     outlines.push(<path key={`o${i}`} d={cageEdges(p, i, x, y, cell, cell * 0.09)} stroke="var(--ks-cage)" strokeWidth={1.1} strokeDasharray="3 2.5" fill="none" pointerEvents="none" />);
-    if (isSel) overlays.push(<rect key="sel" x={x + 1.5} y={y + 1.5} width={cell - 3} height={cell - 3} rx={cell * 0.12} fill="none" stroke="var(--accent)" strokeWidth={2.5} pointerEvents="none" />);
+    if (isSel) overlays.push(<rect key="sel" x={x + 1.5} y={y + 1.5} width={cell - 3} height={cell - 3} rx={cell * 0.12} fill="none" stroke="var(--ks-pen)" strokeWidth={2.5} pointerEvents="none" />);
     if (marks.hl.has(i)) overlays.push(<rect key={`h${i}`} className="hl" x={x + 2} y={y + 2} width={cell - 4} height={cell - 4} rx={cell * 0.12} fill="none" stroke="var(--accent)" strokeWidth={3} pointerEvents="none" />);
     else if (marks.focus.has(i)) overlays.push(<rect key={`f${i}`} x={x + 2} y={y + 2} width={cell - 4} height={cell - 4} rx={cell * 0.12} fill="var(--accent)" fillOpacity={0.1} pointerEvents="none" />);
   }
@@ -100,7 +100,7 @@ function Board({ p, st, commit, marks, width, readOnly, opts }: BoardProps<KS>) 
     grid.push(<line key={`c${k}`} x1={pad + k * cell} y1={pad} x2={pad + k * cell} y2={pad + N * cell} stroke={thickC ? 'var(--ks-box)' : 'var(--ks-grid)'} strokeWidth={thickC ? 2 : 1} />);
     grid.push(<line key={`r${k}`} x1={pad} y1={pad + k * cell} x2={pad + N * cell} y2={pad + k * cell} stroke={thickR ? 'var(--ks-box)' : 'var(--ks-grid)'} strokeWidth={thickR ? 2 : 1} />);
   }
-  const fs = Math.max(9.5, cell * 0.21);
+  const fs = Math.max(10.5, cell * 0.24);
   p.cages.forEach((cs, k) => {
     const i = p.head[k];
     const { x, y } = at(i);
@@ -113,7 +113,7 @@ function Board({ p, st, commit, marks, width, readOnly, opts }: BoardProps<KS>) 
       <g key={`l${k}`} pointerEvents="none">
         <rect x={x + cell * 0.05} y={y + cell * 0.05} width={t.length * fs * 0.62 + 3} height={fs + 1} rx={2} fill={fills[i]} />
         <text x={x + cell * 0.05 + 1.5} y={y + cell * 0.05 + fs * 0.52 + 0.5} dominantBaseline="central" fontSize={fs} fontWeight={650}
-          fill={state === 'off' ? 'var(--error)' : state === 'done' ? 'var(--done)' : 'var(--ks-label)'} className="num">{t}</text>
+          fill={state === 'off' ? 'var(--error)' : state === 'done' ? 'var(--ks-done)' : 'var(--ks-label)'} className="num">{t}</text>
       </g>,
     );
   });
@@ -122,7 +122,7 @@ function Board({ p, st, commit, marks, width, readOnly, opts }: BoardProps<KS>) 
     <>
       <div className="pz-board" style={{ width: W, padding: 0 }}>
         <svg className="pz-svg" width={W} height={W} viewBox={`0 0 ${W} ${W}`} role="group" aria-label={`${N} by ${N} killer sums`}>
-          <rect x={pad - 1} y={pad - 1} width={N * cell + 2} height={N * cell + 2} rx={cell * 0.14} fill="var(--card)" />
+          <rect x={pad - 1} y={pad - 1} width={N * cell + 2} height={N * cell + 2} rx={cell * 0.14} fill="var(--ks-paper)" />
           <g style={{ clipPath: `inset(${pad}px round ${cell * 0.12}px)` }}>{cells}</g>
           {grid}
           {outlines}
@@ -240,7 +240,7 @@ export const killer: PuzzleDef<KSData, KS> = {
   options: [
     { key: 'tidy', label: 'Tidy notes', sub: 'Writing a digit removes it from the notes in its row, column, box and cage.', def: true },
   ],
-  theme: { accent: 'var(--killer)', tint: 'var(--killer-tint)', ink: 'var(--killer-ink)', sky: 'var(--killer-sky)', fade: 'var(--killer-fade)' },
+  theme: { accent: 'var(--killer)', tint: 'var(--killer-tint)', ink: 'var(--killer-ink)', sky: 'var(--killer-sky)', fade: 'var(--killer-fade)', pen: 'var(--ks-pen)' },
   kicker: 'United Kingdom · 2005',
   intro: 'Number Place with no printed digits: dashed cages add up to their totals, and digits never repeat in a cage.',
   howTo: 'Tap a cell, then a digit. Notes let you pencil in candidates.',

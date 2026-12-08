@@ -9,7 +9,7 @@ import { useBig } from '../../app/layout';
 const pack = lazyPack<DotsData>('dotpairs', () => import('../../packs/dotpairs.json'));
 
 /** Gap between cells, as a fraction of a cell: the signs live there. */
-const GAP = 0.3;
+const GAP = 0.1;
 
 function peersOf(N: number, i: number) {
   const r = Math.floor(i / N), c = i % N, out: number[] = [];
@@ -19,7 +19,14 @@ function peersOf(N: number, i: number) {
 
 /** A white or black dot sitting on the line between two cells. */
 function Dot({ cx, cy, r, kind }: { cx: number; cy: number; r: number; kind: number }) {
-  return <circle cx={cx} cy={cy} r={r} fill={kind === BLACK ? 'var(--dt-black)' : 'var(--dt-white)'} stroke="var(--dt-black)" strokeWidth={Math.max(1.6, r * 0.28)} />;
+  // A pearl resting on the linen: soft shadow, then the bead.
+  const black = kind === BLACK;
+  return (
+    <g>
+      <circle cx={cx} cy={cy + r * 0.22} r={r} fill="var(--dt-shadow)" />
+      <circle cx={cx} cy={cy} r={r} fill={black ? 'var(--dt-black)' : 'var(--dt-white)'} stroke={black ? 'var(--dt-brim)' : 'var(--dt-rim)'} strokeWidth={Math.max(1.2, r * 0.16)} />
+    </g>
+  );
 }
 
 function Board({ p, st, commit, marks, width, readOnly, opts }: BoardProps<Dots>) {
@@ -68,20 +75,19 @@ function Board({ p, st, commit, marks, width, readOnly, opts }: BoardProps<Dots>
     const inLine = !readOnly && sel !== null && (Math.floor(sel / N) === Math.floor(i / N) || sel % N === i % N);
     const same = !readOnly && selV && v === selV;
     const wrong = marks.wrong.has(i);
-    let fill = given(i) ? 'var(--sunk)' : 'var(--card)';
-    if (inLine) fill = 'color-mix(in srgb, var(--accent) 7%, var(--card))';
-    if (same) fill = 'var(--accent-tint)';
-    if (isSel) fill = 'var(--accent-tint)';
-    if (wrong) fill = 'color-mix(in srgb, var(--error) 14%, var(--card))';
+    let fill = given(i) ? 'var(--dt-given)' : 'var(--dt-cell)';
+    if (inLine) fill = `color-mix(in srgb, var(--dt-pen) 7%, ${fill})`;
+    if (same || isSel) fill = 'color-mix(in srgb, var(--dt-pen) 16%, var(--dt-cell))';
+    if (wrong) fill = 'color-mix(in srgb, var(--error) 14%, var(--dt-cell))';
     cells.push(
       <g key={i} onPointerDown={readOnly ? undefined : () => setSel(i)} style={{ cursor: readOnly ? 'default' : 'pointer' }}>
         <rect x={x} y={y} width={cell} height={cell} rx={cell * 0.2} fill={fill}
-          stroke={isSel ? 'var(--accent)' : given(i) ? 'transparent' : 'var(--line)'} strokeWidth={isSel ? 2.5 : 1.2} />
+          stroke={isSel ? 'var(--dt-pen)' : 'transparent'} strokeWidth={2.5} />
         {v ? (
           <text x={x + cell / 2} y={y + cell / 2 + 1} textAnchor="middle" dominantBaseline="central" fontSize={cell * 0.52}
-            fontWeight={given(i) ? 650 : 450} fill={wrong ? 'var(--error)' : given(i) ? 'var(--ink)' : 'var(--pen)'} className="num">{v}</text>
+            fontWeight={given(i) ? 650 : 450} fill={wrong ? 'var(--error)' : given(i) ? 'var(--ink)' : 'var(--dt-pen)'} className="num">{v}</text>
         ) : (
-          <NoteMarks x={x} y={y} size={cell} mask={st.notes?.[i] ?? 0} max={N} color="var(--muted)" />
+          <NoteMarks x={x} y={y} size={cell} mask={st.notes?.[i] ?? 0} max={N} color="var(--dt-note)" />
         )}
         {marks.hl.has(i) && <rect className="hl" x={x + 1.5} y={y + 1.5} width={cell - 3} height={cell - 3} rx={cell * 0.18} fill="none" stroke="var(--accent)" strokeWidth={3} />}
         {marks.focus.has(i) && !marks.hl.has(i) && <rect x={x + 1.5} y={y + 1.5} width={cell - 3} height={cell - 3} rx={cell * 0.18} fill="none" stroke="var(--accent)" strokeOpacity={0.5} strokeWidth={2} strokeDasharray="4 4" />}
@@ -92,13 +98,14 @@ function Board({ p, st, commit, marks, width, readOnly, opts }: BoardProps<Dots>
     if (!p.dots[k]) return null;
     const A = at(a), B = at(b);
     const cx = (A.x + B.x) / 2 + cell / 2, cy = (A.y + B.y) / 2 + cell / 2;
-    return <Dot key={k} cx={cx} cy={cy} r={Math.max(5, gap * 0.4)} kind={p.dots[k]} />;
+    return <Dot key={k} cx={cx} cy={cy} r={Math.max(5, cell * 0.12)} kind={p.dots[k]} />;
   });
 
   return (
     <>
       <div className="pz-board" style={{ width: W, padding: 0 }}>
         <svg className="pz-svg" width={W} height={W} viewBox={`0 0 ${W} ${W}`} role="group" aria-label={`${N} by ${N} dots puzzle`}>
+          <rect width={W} height={W} rx={cell * 0.28} fill="var(--dt-linen)" />
           {cells}
           <g pointerEvents="none">{signs}</g>
         </svg>
@@ -185,7 +192,7 @@ export const dotPairs: PuzzleDef<DotsData, Dots> = {
   options: [
     { key: 'tidy', label: 'Tidy notes', sub: 'Writing a digit removes it from the notes in its row and column.', def: true },
   ],
-  theme: { accent: 'var(--dotpairs)', tint: 'var(--dotpairs-tint)', ink: 'var(--dotpairs-ink)', sky: 'var(--dotpairs-sky)', fade: 'var(--dotpairs-fade)' },
+  theme: { accent: 'var(--dotpairs)', tint: 'var(--dotpairs-tint)', ink: 'var(--dotpairs-ink)', sky: 'var(--dotpairs-sky)', fade: 'var(--dotpairs-fade)', pen: 'var(--dt-pen)' },
   kicker: 'Poland · modern',
   intro: 'A Latin square where every pair of neighbours tells you something: one apart, one double the other, or neither.',
   howTo: 'Tap a cell, then a digit. Notes let you pencil in candidates.',

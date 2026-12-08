@@ -52,41 +52,51 @@ function Board({ p, st, commit, marks, width, readOnly, opts }: BoardProps<Cages
   const selCage = sel !== null && !readOnly ? p.cageOf[sel] : -1;
   const same = (a: number, b: number) => b >= 0 && b < N * N && p.cageOf[a] === p.cageOf[b];
 
+  // Blueprint: one blue sheet, fine grid lines, bold pale cage walls.
   const els = [];
-  els.push(<rect key="bg" x={pad - 2} y={pad - 2} width={N * cell + 4} height={N * cell + 4} rx={cell * 0.16} fill="var(--cg-wall)" />);
+  els.push(<rect key="bg" x={pad - 3} y={pad - 3} width={N * cell + 6} height={N * cell + 6} rx={cell * 0.14} fill="var(--cg-sheet)" />);
   for (let i = 0; i < N * N; i++) {
     const { x, y } = at(i);
     const r = Math.floor(i / N), c = i % N;
-    const L = c > 0 && same(i, i - 1), R = c < N - 1 && same(i, i + 1), T = r > 0 && same(i, i - N), B = r < N - 1 && same(i, i + N);
-    const g = 1.6;
     const v = st.v[i];
     const isSel = !readOnly && sel === i;
     const inLine = !readOnly && sel !== null && (Math.floor(sel / N) === r || sel % N === c);
     const sameD = !readOnly && selV && v === selV;
     const wrong = marks.wrong.has(i);
-    let fill = 'var(--card)';
-    if (p.cageOf[i] === selCage) fill = 'color-mix(in srgb, var(--accent) 6%, var(--card))';
-    if (inLine) fill = 'color-mix(in srgb, var(--accent) 9%, var(--card))';
-    if (sameD) fill = 'var(--accent-tint)';
-    if (isSel) fill = 'var(--accent-tint)';
-    if (wrong) fill = 'color-mix(in srgb, var(--error) 14%, var(--card))';
-    const joined = L || R || T || B;
+    let fill = 'var(--cg-cell)';
+    if (p.cageOf[i] === selCage) fill = 'color-mix(in srgb, var(--cg-pen) 7%, var(--cg-cell))';
+    if (inLine) fill = 'color-mix(in srgb, var(--cg-pen) 10%, var(--cg-cell))';
+    if (sameD || isSel) fill = 'color-mix(in srgb, var(--cg-pen) 22%, var(--cg-cell))';
+    if (wrong) fill = 'color-mix(in srgb, var(--error) 35%, var(--cg-cell))';
     els.push(
       <g key={i} onPointerDown={readOnly ? undefined : () => setSel(i)} style={{ cursor: readOnly ? 'default' : 'pointer' }}>
-        <rect x={x + (L ? 0 : g)} y={y + (T ? 0 : g)} width={cell - (L ? 0 : g) - (R ? 0 : g)} height={cell - (T ? 0 : g) - (B ? 0 : g)} rx={joined ? cell * 0.07 : cell * 0.16} fill={fill} />
-        {R && <line x1={x + cell} y1={y + (T ? 0 : g + 4)} x2={x + cell} y2={y + cell - (B ? 0 : g + 4)} stroke="var(--cg-hair)" strokeWidth={1} strokeDasharray="2 3" />}
-        {B && <line x1={x + (L ? 0 : g + 4)} y1={y + cell} x2={x + cell - (R ? 0 : g + 4)} y2={y + cell} stroke="var(--cg-hair)" strokeWidth={1} strokeDasharray="2 3" />}
-        {isSel && <rect x={x + 3} y={y + 3} width={cell - 6} height={cell - 6} rx={cell * 0.14} fill="none" stroke="var(--accent)" strokeWidth={2.5} />}
+        <rect x={x} y={y} width={cell} height={cell} fill={fill} />
         {v ? (
-          <text x={x + cell / 2} y={y + cell / 2 + cell * 0.07} textAnchor="middle" dominantBaseline="central" fontSize={cell * 0.48}
-            fontWeight={450} fill={wrong ? 'var(--error)' : 'var(--pen)'} className="num">{v}</text>
+          <text x={x + cell / 2} y={y + cell / 2 + cell * 0.05} textAnchor="middle" dominantBaseline="central" fontSize={cell * 0.5}
+            fontWeight={550} fill={wrong ? 'var(--cg-wrong)' : 'var(--cg-pen)'} className="num">{v}</text>
         ) : (
-          <NoteMarks x={x} y={y + cell * 0.08} size={cell * 0.92} mask={st.notes?.[i] ?? 0} max={N} color="var(--muted)" />
+          <NoteMarks x={x} y={y + cell * 0.08} size={cell * 0.92} mask={st.notes?.[i] ?? 0} max={N} color="var(--cg-note)" />
         )}
-        {marks.hl.has(i) && <rect className="hl" x={x + 2.5} y={y + 2.5} width={cell - 5} height={cell - 5} rx={cell * 0.14} fill="none" stroke="var(--accent)" strokeWidth={3} />}
-        {marks.focus.has(i) && !marks.hl.has(i) && <rect x={x + 2.5} y={y + 2.5} width={cell - 5} height={cell - 5} rx={cell * 0.14} fill="none" stroke="var(--accent)" strokeOpacity={0.5} strokeWidth={2} strokeDasharray="4 4" />}
       </g>,
     );
+  }
+  for (let k = 1; k < N; k++) {
+    els.push(<line key={`gc${k}`} x1={pad + k * cell} y1={pad} x2={pad + k * cell} y2={pad + N * cell} stroke="var(--cg-fine)" strokeWidth={1} pointerEvents="none" />);
+    els.push(<line key={`gr${k}`} x1={pad} y1={pad + k * cell} x2={pad + N * cell} y2={pad + k * cell} stroke="var(--cg-fine)" strokeWidth={1} pointerEvents="none" />);
+  }
+  let walls = '';
+  for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
+    const i = r * N + c, x = pad + c * cell, y = pad + r * cell;
+    if (c < N - 1 && !same(i, i + 1)) walls += `M${x + cell} ${y}V${y + cell}`;
+    if (r < N - 1 && !same(i, i + N)) walls += `M${x} ${y + cell}H${x + cell}`;
+  }
+  els.push(<path key="walls" d={walls} stroke="var(--cg-wall)" strokeWidth={Math.max(2.5, cell * 0.06)} strokeLinecap="round" fill="none" pointerEvents="none" />);
+  els.push(<rect key="frame" x={pad} y={pad} width={N * cell} height={N * cell} rx={cell * 0.06} fill="none" stroke="var(--cg-wall)" strokeWidth={Math.max(2.5, cell * 0.06)} pointerEvents="none" />);
+  for (let i = 0; i < N * N; i++) {
+    const { x, y } = at(i);
+    if (!readOnly && sel === i) els.push(<rect key="sel" x={x + 4} y={y + 4} width={cell - 8} height={cell - 8} rx={cell * 0.14} fill="none" stroke="var(--cg-pen)" strokeWidth={2.5} pointerEvents="none" />);
+    if (marks.hl.has(i)) els.push(<rect key={`h${i}`} className="hl" x={x + 3.5} y={y + 3.5} width={cell - 7} height={cell - 7} rx={cell * 0.14} fill="none" stroke="var(--cg-pen)" strokeWidth={3} pointerEvents="none" />);
+    else if (marks.focus.has(i)) els.push(<rect key={`f${i}`} x={x + 3.5} y={y + 3.5} width={cell - 7} height={cell - 7} rx={cell * 0.14} fill="none" stroke="var(--cg-pen)" strokeOpacity={0.6} strokeWidth={2} strokeDasharray="4 4" pointerEvents="none" />);
   }
   // Labels last, so nothing paints over them.
   p.cages.forEach((cg, k) => {
@@ -96,7 +106,7 @@ function Board({ p, st, commit, marks, width, readOnly, opts }: BoardProps<Cages
     const full = ds.every(Boolean);
     const state = full ? (meets(cg, ds) ? 'done' : 'off') : 'open';
     els.push(<text key={`l${k}`} x={x + cell * 0.12} y={y + cell * 0.22} fontSize={Math.max(10, cell * 0.22)} fontWeight={650} pointerEvents="none"
-      fill={state === 'off' ? 'var(--error)' : state === 'done' ? 'var(--done)' : 'var(--cg-label)'} className="num">{label(cg)}</text>);
+      fill={state === 'off' ? 'var(--cg-wrong)' : state === 'done' ? 'var(--cg-done)' : 'var(--cg-label)'} className="num">{label(cg)}</text>);
   });
 
   return (
