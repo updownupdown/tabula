@@ -155,14 +155,15 @@ function Board({ p, st, commit, preview, marks, width, readOnly, solved }: Board
   });
 
   return (
-    <div className="pz-board" style={{ width: W, padding: 0 }}>
+    <div className="pz-board" style={{ width: W, padding: 0, overflow: 'hidden', background: 'var(--gx-bed)' }}>
       <svg ref={svg} className="pz-svg" width={W} height={W} viewBox={`0 0 ${W} ${W}`} onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp}
         onPointerCancel={() => { drag.current = null; preview(null); }} role="group" aria-label={`${N} by ${N} galaxies puzzle`} style={{ touchAction: 'none' }}>
         <defs><radialGradient id="gx-glow"><stop offset="0" stopColor="var(--gx-halo)" stopOpacity={0.55} /><stop offset="1" stopColor="var(--gx-halo)" stopOpacity={0} /></radialGradient></defs>
+        <rect width={W} height={W} fill="var(--gx-bed)" />
         {els}
         <g pointerEvents="none">{stars}</g>
         {lines}{walls}
-        <rect x={pad} y={pad} width={N * cell} height={N * cell} rx={3} fill="none" stroke="var(--gx-wall)" strokeWidth={Math.max(2.5, cell * 0.07)} />
+        <rect x={pad} y={pad} width={N * cell} height={N * cell} rx={6} fill="none" stroke="var(--gx-wall)" strokeWidth={Math.max(2.5, cell * 0.07)} />
         {over}
         <g pointerEvents="none">{dots}</g>
       </svg>

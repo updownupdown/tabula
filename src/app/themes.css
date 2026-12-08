@@ -76,11 +76,11 @@
 
 /* Galaxies: a night sky; each galaxy a soft nebula, each centre a star */
 :root {
-  --gx-cell: #1f2347; --gx-grid: rgba(255, 255, 255, 0.07); --gx-wall: #d8d1f3; --gx-dot: #ffffff; --gx-dot-on: #ffd86b; --gx-halo: #b9b2ff; --gx-star: rgba(255, 255, 255, 0.55); --gx-shade: rgba(0, 0, 0, 0.35);
+  --gx-cell: #1f2347; --gx-bed: #161a38; --gx-grid: rgba(255, 255, 255, 0.07); --gx-wall: #d8d1f3; --gx-dot: #ffffff; --gx-dot-on: #ffd86b; --gx-halo: #b9b2ff; --gx-star: rgba(255, 255, 255, 0.55); --gx-shade: rgba(0, 0, 0, 0.35);
   --gx-1: #4d3d86; --gx-2: #275e5a; --gx-3: #7a4a45; --gx-4: #2f4f8c; --gx-5: #6d5f2c; --gx-6: #74385f;
 }
-@media (prefers-color-scheme: dark) { :root:not([data-theme='light']) { --gx-cell: #171a36; --gx-grid: rgba(255, 255, 255, 0.06); --gx-wall: #cfc7ee; --gx-dot: #ffffff; --gx-shade: rgba(0, 0, 0, 0.4); --gx-1: #3f3270; --gx-2: #214f4b; --gx-3: #653d39; --gx-4: #284376; --gx-5: #5a4f25; --gx-6: #612f4f; } }
-:root[data-theme='dark'] { --gx-cell: #171a36; --gx-grid: rgba(255, 255, 255, 0.06); --gx-wall: #cfc7ee; --gx-dot: #ffffff; --gx-shade: rgba(0, 0, 0, 0.4); --gx-1: #3f3270; --gx-2: #214f4b; --gx-3: #653d39; --gx-4: #284376; --gx-5: #5a4f25; --gx-6: #612f4f; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme='light']) { --gx-cell: #171a36; --gx-bed: #10132a; --gx-grid: rgba(255, 255, 255, 0.06); --gx-wall: #cfc7ee; --gx-dot: #ffffff; --gx-shade: rgba(0, 0, 0, 0.4); --gx-1: #3f3270; --gx-2: #214f4b; --gx-3: #653d39; --gx-4: #284376; --gx-5: #5a4f25; --gx-6: #612f4f; } }
+:root[data-theme='dark'] { --gx-cell: #171a36; --gx-bed: #10132a; --gx-grid: rgba(255, 255, 255, 0.06); --gx-wall: #cfc7ee; --gx-dot: #ffffff; --gx-shade: rgba(0, 0, 0, 0.4); --gx-1: #3f3270; --gx-2: #214f4b; --gx-3: #653d39; --gx-4: #284376; --gx-5: #5a4f25; --gx-6: #612f4f; }
 .gx-twinkle { animation: gx-twinkle 1200ms ease-in-out 2 both; transform-box: fill-box; transform-origin: center; }
 @keyframes gx-twinkle { 50% { transform: scale(2.4); opacity: 1; } }
 .gx-flare { animation: gx-flare 900ms ease-in-out both; }

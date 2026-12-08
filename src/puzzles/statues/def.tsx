@@ -111,13 +111,13 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<St
   }
 
   return (
-    <div className="pz-board" style={{ width: W, padding: 0 }}>
+    <div className="pz-board" style={{ width: W, padding: 0, overflow: 'hidden', background: 'var(--su-board)' }}>
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, justifyContent: 'center', alignItems: 'center', padding: '10px 8px 4px' }}>
         {p.pieces.map((id, k) => <PieceIcon key={k} id={id} done={done[k]} s={Math.min(12, cell * 0.3)} />)}
       </div>
       <svg ref={svg} className="pz-svg" width={W} height={W} viewBox={`0 0 ${W} ${W}`} onPointerDown={down} onPointerMove={move} onPointerUp={up}
         onPointerCancel={() => { g.current = null; preview(null); }} role="group" aria-label={`${N} by ${N} statues puzzle`} style={{ touchAction: 'none' }}>
-        <rect width={W} height={W} rx={cell * 0.24} fill="var(--su-board)" />
+        <rect width={W} height={W} fill="var(--su-board)" />
         {tiles}
         <g transform={`translate(0 ${cell * 0.07})`}>{stones(shaded, N, pad, pad, cell, () => 'var(--su-shadow)', 'sh')}</g>
         {stones(shaded, N, pad, pad, cell, (i) => (marks.wrong.has(i) ? 'var(--error)' : 'var(--su-stone)'))}

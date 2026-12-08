@@ -54,7 +54,7 @@ function Board({ p, st, commit, marks, width, readOnly, opts }: BoardProps<Cages
 
   // Blueprint: one blue sheet, fine grid lines, bold pale cage walls.
   const els = [];
-  els.push(<rect key="bg" x={pad - 3} y={pad - 3} width={N * cell + 6} height={N * cell + 6} rx={cell * 0.14} fill="var(--cg-sheet)" />);
+  els.push(<rect key="bg" width={W} height={W} fill="var(--cg-sheet)" />);
   for (let i = 0; i < N * N; i++) {
     const { x, y } = at(i);
     const r = Math.floor(i / N), c = i % N;
@@ -111,7 +111,7 @@ function Board({ p, st, commit, marks, width, readOnly, opts }: BoardProps<Cages
 
   return (
     <>
-      <div className="pz-board" style={{ width: W, padding: 0 }}>
+      <div className="pz-board" style={{ width: W, padding: 0, overflow: 'hidden', background: 'var(--cg-sheet)' }}>
         <svg className="pz-svg" data-grid={`${pad},${pad},${cell},${N},${N}`} width={W} height={W} viewBox={`0 0 ${W} ${W}`} role="group" aria-label={`${N} by ${N} cages`}>{els}</svg>
       </div>
       {!readOnly && (

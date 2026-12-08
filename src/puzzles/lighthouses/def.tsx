@@ -24,7 +24,7 @@ type Lamp = 'open' | 'done' | 'over';
 export const Tower = ({ x, y, s, n, state }: { x: number; y: number; s: number; n: number; state: Lamp }) => (
   <g pointerEvents="none">
     <circle cx={x} cy={y} r={s * 0.46} fill="var(--lh-gallery)" />
-    <circle cx={x} cy={y} r={s * 0.46} fill="none" stroke="var(--lh-rail)" strokeWidth={Math.max(1, s * 0.03)} strokeDasharray={`${s * 0.045} ${s * 0.062}`} />
+    {state !== 'open' && <circle cx={x} cy={y} r={s * 0.46} fill="none" stroke={state === 'over' ? 'var(--lh-lamp-over)' : 'var(--lh-rail)'} strokeWidth={Math.max(1, s * 0.03)} strokeDasharray={`${s * 0.045} ${s * 0.062}`} />}
     <circle cx={x} cy={y} r={s * 0.365} fill={state === 'over' ? 'var(--lh-lamp-over)' : state === 'done' ? 'var(--lh-lamp-lit)' : 'var(--lh-lamp)'} style={{ transition: 'fill .3s' }} />
     <text x={x} y={y + 1} textAnchor="middle" dominantBaseline="central" fontSize={s * 0.46} fontWeight={700} fill={state === 'over' ? 'var(--lh-num-over)' : state === 'done' ? 'var(--lh-num-lit)' : 'var(--lh-num)'} className="num">{n}</text>
   </g>
@@ -52,21 +52,16 @@ const GlowDefs = ({ id }: { id: string }) => (
   </defs>
 );
 
-/** A few pebbles on a rock cell, placed the same way every time. */
-function Pebbles({ x, y, s, i }: { x: number; y: number; s: number; i: number }) {
+/** A few tufts of grass on an island cell, placed the same way every time. */
+function Tufts({ x, y, s, i }: { x: number; y: number; s: number; i: number }) {
   const h = (k: number) => { const t = Math.sin(i * 12.9898 + k * 78.233) * 43758.5453; return t - Math.floor(t); };
-  const spots = [[[0.5, 0.52]], [[0.34, 0.4], [0.66, 0.64]], [[0.64, 0.36], [0.36, 0.66]]][i % 3];
+  const spots = [[[0.5, 0.56]], [[0.34, 0.42], [0.66, 0.66]], [[0.66, 0.4], [0.36, 0.66]]][i % 3];
+  const w = Math.max(1.2, s * 0.032);
   return (
-    <g pointerEvents="none">
+    <g pointerEvents="none" fill="none" stroke="var(--lh-blade)" strokeWidth={w} strokeLinecap="round">
       {spots.map(([px, py], k) => {
-        const r = s * (spots.length === 1 ? 0.1 + h(k) * 0.04 : 0.06 + h(k) * 0.04);
-        const cx = x + s * (px + (h(k + 5) - 0.5) * 0.14), cy = y + s * (py + (h(k + 9) - 0.5) * 0.14);
-        return (
-          <g key={k}>
-            <ellipse cx={cx} cy={cy + r * 0.25} rx={r * 1.2} ry={r * 0.8} fill="var(--lh-stone-dark)" />
-            <ellipse cx={cx} cy={cy} rx={r * 1.15} ry={r * 0.75} fill="var(--lh-stone)" />
-          </g>
-        );
+        const cx = x + s * (px + (h(k + 5) - 0.5) * 0.14), cy = y + s * (py + (h(k + 9) - 0.5) * 0.14), t = s * (0.08 + h(k) * 0.03);
+        return <path key={k} d={`M${cx - t * 0.7} ${cy}q${t * 0.1} ${-t * 0.6} ${-t * 0.25} ${-t * 1.1}M${cx} ${cy}v${-t * 1.4}M${cx + t * 0.7} ${cy}q${-t * 0.1} ${-t * 0.6} ${t * 0.25} ${-t * 1.1}`} />;
       })}
     </g>
   );
@@ -84,6 +79,34 @@ function Islands({ p, cell, pad, grow, fill }: { p: LH; cell: number; pad: numbe
     if (land(r, c + 1)) out.push(<rect key={`h${r}-${c}`} x={x + cell / 2} y={y - grow} width={cell} height={cell + grow * 2} fill={fill} />);
     if (land(r + 1, c)) out.push(<rect key={`v${r}-${c}`} x={x - grow} y={y + cell / 2} width={cell + grow * 2} height={cell} fill={fill} />);
     if (land(r, c + 1) && land(r + 1, c) && land(r + 1, c + 1)) out.push(<rect key={`q${r}-${c}`} x={x + cell / 2} y={y + cell / 2} width={cell} height={cell} fill={fill} />);
+  }
+  return <g pointerEvents="none">{out}</g>;
+}
+
+/** Rocks along the shore: a few stones on each island side that meets the sea. */
+function Rocks({ p, cell, pad }: { p: LH; cell: number; pad: number }) {
+  const { rows: R, cols: C } = p;
+  const land = (r: number, c: number) => r >= 0 && c >= 0 && r < R && c < C && (p.light[r * C + c] >= 0 || p.shore[r * C + c]);
+  const out: React.ReactElement[] = [];
+  const h = (k: number) => { const t = Math.sin(k * 12.9898) * 43758.5453; return t - Math.floor(t); };
+  const at = cell * 0.13;
+  for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) {
+    if (!land(r, c)) continue;
+    const x = pad + c * cell, y = pad + r * cell, i = r * C + c;
+    // Sides: up, right, down, left. Each open side gets stones at a third and two thirds.
+    const sides: [boolean, (t: number) => [number, number]][] = [
+      [!land(r - 1, c), (t) => [x + t * cell, y + at]],
+      [!land(r, c + 1), (t) => [x + cell - at, y + t * cell]],
+      [!land(r + 1, c), (t) => [x + t * cell, y + cell - at]],
+      [!land(r, c - 1), (t) => [x + at, y + t * cell]],
+    ];
+    sides.forEach(([open, pt], k) => {
+      if (!open) return;
+      [0.3, 0.7].forEach((t, j) => {
+        const n = i * 8 + k * 2 + j, [cx, cy] = pt(t + (h(n) - 0.5) * 0.12), rr = cell * (0.045 + h(n + 99) * 0.025);
+        out.push(<ellipse key={n} cx={cx} cy={cy} rx={rr * 1.25} ry={rr} fill="var(--lh-stone)" />);
+      });
+    });
   }
   return <g pointerEvents="none">{out}</g>;
 }
@@ -169,7 +192,7 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<LH
     const v = st.v[i];
     const wrong = marks.wrong.has(i);
     if (p.shore[i]) {
-      land.push(<Pebbles key={`p${i}`} x={x} y={y} s={cell} i={i} />);
+      land.push(<Tufts key={`p${i}`} x={x} y={y} s={cell} i={i} />);
       if (v === BOAT) top.push(<Boat key={`b${i}`} x={x + cell / 2} y={y + cell / 2} s={cell} wrong />);
       if (marks.focus.has(i) || marks.hl.has(i)) top.push(ring(`f${i}`));
       continue;
@@ -182,26 +205,28 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<LH
       const sw = Math.max(1.4, cell * 0.05), stroke = wrong ? 'var(--error)' : 'var(--lh-wave)';
       sea.push(
         <g key={`w${i}`} fill="none" stroke={stroke} strokeWidth={sw} strokeLinecap="round" pointerEvents="none">
-          <path d={`M${x + cell * 0.24} ${y + cell * 0.44}q${cell * 0.065} -${cell * 0.08} ${cell * 0.13} 0t${cell * 0.13} 0t${cell * 0.13} 0`} />
-          <path d={`M${x + cell * 0.37} ${y + cell * 0.62}q${cell * 0.065} -${cell * 0.08} ${cell * 0.13} 0t${cell * 0.13} 0`} opacity={0.6} />
+          <path d={`M${x + cell * 0.16} ${y + cell * 0.36}q${cell * 0.065} -${cell * 0.08} ${cell * 0.13} 0t${cell * 0.13} 0t${cell * 0.13} 0`} />
+          <path d={`M${x + cell * 0.45} ${y + cell * 0.68}q${cell * 0.065} -${cell * 0.08} ${cell * 0.13} 0t${cell * 0.13} 0`} opacity={0.6} />
         </g>,
       );
     }
   }
 
   return (
-    <div className="pz-board" style={{ width: W, padding: 0 }}>
+    <div className="pz-board" style={{ width: W, padding: 0, overflow: 'hidden', background: 'var(--lh-bed)' }}>
       <svg ref={svg} className="pz-svg" width={W} height={H} viewBox={`0 0 ${W} ${H}`} onPointerDown={down} onPointerMove={move} onPointerUp={up}
         onPointerCancel={() => { gesture.current = null; preview(null); }} role="group" aria-label={`${C} by ${R} lighthouses puzzle`} style={{ touchAction: 'none', display: 'block' }}>
         <GlowDefs id={gid} />
-        <clipPath id={`${gid}c`}><rect x={pad - 3} y={pad - 3} width={C * cell + 6} height={R * cell + 6} rx={cell * 0.24} /></clipPath>
-        <rect x={pad - 3} y={pad - 3} width={C * cell + 6} height={R * cell + 6} rx={cell * 0.24} fill="var(--lh-bed)" />
-        <g clipPath={`url(#${gid}c)`}>
+        <rect width={W} height={H} fill="var(--lh-bed)" />
+        <g>
           {sea}
-          {glow}
-          <Islands p={p} cell={cell} pad={pad} grow={-cell * 0.06} fill="var(--lh-sand)" />
-          <Islands p={p} cell={cell} pad={pad} grow={-cell * 0.23} fill="var(--lh-isle)" />
+          {/* A rocky shore, then grass, both still in the dark. */}
+          <Islands p={p} cell={cell} pad={pad} grow={-cell * 0.04} fill="var(--lh-rock-dark)" />
+          <Islands p={p} cell={cell} pad={pad} grow={-cell * 0.09} fill="var(--lh-shore)" />
+          <Islands p={p} cell={cell} pad={pad} grow={-cell * 0.2} fill="var(--lh-grass)" />
+          <Rocks p={p} cell={cell} pad={pad} />
           {land}
+          {glow}
         </g>
         {top}
       </svg>
@@ -217,7 +242,7 @@ function Rules() {
     if (ch === 'r' || ch === '~') return null;
     return undefined;
   };
-  const { draw, fill } = std({ extra: art, fillExtra: (ch) => (ch === 'r' || (ch >= '0' && ch <= '9') ? 'var(--lh-sand)' : ch === '~' ? 'var(--lh-water)' : 'var(--lh-sea)') });
+  const { draw, fill } = std({ extra: art, fillExtra: (ch) => (ch === 'r' || (ch >= '0' && ch <= '9') ? 'var(--lh-grass)' : ch === '~' ? 'var(--lh-water)' : 'var(--lh-sea)') });
   const sc = (g: string, m?: string) => <Scene draw={draw} fill={fill} cell={28} frames={[{ g, m }]} />;
   return (
     <HowTo
