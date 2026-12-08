@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react';
 
 /** Hash routes: #/ , #/tents , #/tents/37 , #/tents/endless/hard */
-export type Tab = 'today' | 'puzzles' | 'games';
+export type Tab = 'today' | 'puzzles' | 'games' | 'search';
 export type Route =
   | { name: 'home'; tab: Tab }
   | { name: 'type'; type: string }
@@ -11,7 +11,7 @@ export type Route =
 function parse(hash: string): Route {
   const parts = hash.replace(/^#\/?/, '').split('/').filter(Boolean);
   if (parts.length === 0) return { name: 'home', tab: 'today' };
-  if (parts[0] === 'puzzles' || parts[0] === 'games') return { name: 'home', tab: parts[0] };
+  if (parts[0] === 'puzzles' || parts[0] === 'games' || parts[0] === 'search') return { name: 'home', tab: parts[0] };
   if (parts.length === 1) return { name: 'type', type: parts[0] };
   if (parts[1] === 'endless') return parts[2] ? { name: 'endless', type: parts[0], level: parts[2] } : { name: 'type', type: parts[0] };
   const n = Number(parts[1]);

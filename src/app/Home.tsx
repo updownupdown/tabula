@@ -1,7 +1,7 @@
 import { ReactNode, useEffect, useRef, useState } from 'react';
-import { byId, CATALOG, CatalogEntry, eraOf, ERAS, GAME_FAMILIES, PUZZLE_FAMILIES, REGIONS } from './catalog';
+import { byId, CATALOG, CatalogEntry } from './catalog';
 import { GridIcon, HomeIcon, Logo, Play, Resume, Sliders, Star, StonesIcon } from './icons';
-import { Data, record, update, useData } from './store';
+import { clearSearches, Data, noteSearch, record, toggleFavourite, update, useData } from './store';
 import { GRADE_NAMES } from '../packs/types';
 import { SettingsModal } from './Settings';
 import type { Tab } from './router';
@@ -13,7 +13,9 @@ const TABS: { id: Tab; label: string; icon: ReactNode }[] = [
   { id: 'today', label: 'Home', icon: <HomeIcon /> },
   { id: 'puzzles', label: 'Puzzles', icon: <GridIcon /> },
   { id: 'games', label: 'Games', icon: <StonesIcon /> },
+  { id: 'search', label: 'Search', icon: <SearchIcon size={22} /> },
 ];
+const tabHref = (t: Tab) => (t === 'today' ? '#/' : `#/${t}`);
 
 function nextUnsolved(d: Data, type: string): number {
   const recs = d.puzzles[type] ?? {};
@@ -39,22 +41,16 @@ function fmtTime(ms: number) {
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 }
 
-/** An item's face: its header art, its colours and its kicker, the same everywhere it appears. */
-export function faceOf(id: string) {
+/** An item's colours and art, the same everywhere it appears. */
+function faceOf(id: string) {
   const c = byId(id)!;
   const def = c.kind === 'puzzle' ? KIT[id] : GAMES[id];
   const Art = c.kind === 'puzzle' ? PLAYABLE[id]?.Art : GAMES[id]?.Art;
-  return {
-    c, Art,
-    sky: def?.theme.sky ?? c.tint,
-    accent: def?.theme.accent ?? c.color,
-    ink: def?.theme.ink ?? c.inkColor,
-    kicker: def?.kicker ?? (id === 'tents' ? 'Netherlands · 1989' : c.origin.place),
-  };
+  return { c, Art, sky: def?.theme.sky ?? c.tint };
 }
 
-/** The art, cropped square from the top middle, as a thumbnail. */
-export function Thumb({ id, size = 64 }: { id: string; size?: number }) {
+/** The art, cropped square from the busiest part of the board, as a thumbnail. */
+export function Thumb({ id, size = 44 }: { id: string; size?: number }) {
   const f = faceOf(id);
   return (
     <span className="thumb" style={{ width: size, height: size, background: f.sky }} aria-hidden="true">
@@ -63,102 +59,156 @@ export function Thumb({ id, size = 64 }: { id: string; size?: number }) {
   );
 }
 
-/** The one card used across Home and the lists: thumbnail, small caps label, name, details. */
-export function ItemCard({ id, label, title, meta, href, right, fav, disabled }: {
-  id: string; label?: string; title?: string; meta?: ReactNode; href?: string; right?: ReactNode; fav?: boolean; disabled?: boolean;
-}) {
-  const f = faceOf(id);
-  const Tag = href && !disabled ? 'a' : 'div';
+/** How far along an item is: puzzles solved, or opponents beaten. */
+function progressOf(d: Data, c: CatalogEntry) {
+  if (c.kind === 'game') {
+    const res = d.games?.[c.id]?.results ?? {};
+    return { game: true, beaten: [0, 1, 2, 3].map((i) => (res[i]?.w ?? 0) > 0), solved: 0, total: 0 };
+  }
+  const total = PLAYABLE[c.id]?.list.length ?? 0;
+  const solved = Object.values(d.puzzles[c.id] ?? {}).filter((r) => r.solved).length;
+  return { game: false, beaten: [], solved, total };
+}
+
+/** Small progress mark: a bar for puzzles, four segments (one per opponent) for games. */
+function Bar({ c, d }: { c: CatalogEntry; d: Data }) {
+  const p = progressOf(d, c);
+  if (p.game) {
+    return <span className="pbar segs" aria-label={`${p.beaten.filter(Boolean).length} of 4 opponents beaten`}>{p.beaten.map((b, i) => <i key={i} className={b ? 'on' : undefined} />)}</span>;
+  }
+  const pct = p.total ? (100 * p.solved) / p.total : 0;
+  return <span className="pbar" aria-label={`${p.solved} of ${p.total} solved`}><i style={{ width: p.solved ? `max(3px, ${pct}%)` : 0 }} /></span>;
+}
+
+function StarButton({ id, d }: { id: string; d: Data }) {
+  const on = d.favourites.includes(id);
+  const name = byId(id)?.name ?? id;
   return (
-    <Tag className="item-card" href={href && !disabled ? href : undefined} aria-disabled={disabled || undefined} style={{ ['--a' as string]: f.accent, ['--a-ink' as string]: f.ink, ['--a-sky' as string]: f.sky }}>
-      <Thumb id={id} />
-      <span className="body">
-        {label && <span className="kicker">{label}</span>}
-        <span className="name">{title ?? f.c.name}</span>
-        {meta && <span className="meta num">{meta}</span>}
-      </span>
-      {fav && <span className="star-on fav-star" aria-label="Favourite"><Star filled size={20} /></span>}
-      {right}
-    </Tag>
+    <button className={`row-star${on ? ' on' : ''}`} aria-pressed={on} aria-label={on ? `Remove ${name} from favourites` : `Add ${name} to favourites`} onClick={() => toggleFavourite(id)}>
+      <Star filled={on} size={22} />
+    </button>
   );
 }
 
-/** A puzzle's number, as "#12", a little larger than the text around it. */
-const No = ({ n }: { n: number }) => <span className="no">#{n}</span>;
+/** The one row used everywhere: thumbnail, name, a detail line, then progress and a star. */
+function Row({ id, d, sub, kicker, href, extra, onOpen, size = 44, bar = true }: {
+  id: string; d: Data; sub: ReactNode; kicker?: string; href?: string; extra?: ReactNode; onOpen?: () => void; size?: number; bar?: boolean;
+}) {
+  const c = byId(id)!;
+  const ok = c.ready && (c.kind === 'game' ? !!GAMES[id] : !!PLAYABLE[id]);
+  return (
+    <div className="irow" aria-disabled={!ok || undefined}>
+      <a className="irow-main" href={ok ? href ?? `#/${id}` : undefined} onClick={onOpen}>
+        <Thumb id={id} size={size} />
+        <span className="body">
+          {kicker && <span className="kicker">{kicker}</span>}
+          <span className="name">{c.name}</span>
+          <span className="meta num">{ok ? sub : 'Coming soon'}</span>
+        </span>
+      </a>
+      {ok && bar && <Bar c={c} d={d} />}
+      {ok && <StarButton id={id} d={d} />}
+      {extra}
+    </div>
+  );
+}
 
-const GoButton = () => <span className="go" aria-hidden="true"><Play /></span>;
+/** A puzzle's number in a detail line. */
+const No = ({ n }: { n: number }) => <b className="no">#{n}</b>;
 
-/** The puzzle of the day, as the shared card with a play button. */
-function DailyCard() {
-  const d = useData();
+/** Detail line for a row that opens an item's home. */
+function metaOf(d: Data, c: CatalogEntry): string {
+  const p = progressOf(d, c);
+  if (p.game) {
+    const b = p.beaten.filter(Boolean).length;
+    return d.games?.[c.id]?.current ? `${c.family} · game in progress` : b ? `${c.family} · ${b} of 4 beaten` : c.family;
+  }
+  return p.solved ? `${c.family} · ${p.solved} solved` : c.family;
+}
+
+/** The puzzle of the day, on its own panel, with a play button. */
+function DailyCard({ d }: { d: Data }) {
   const { type, n } = dailyPuzzle();
   const P = PLAYABLE[type];
   const r = record(d, type, n);
   const status = r.solved ? 'Solved' : r.elapsed > 0 ? `${fmtTime(r.elapsed)} so far` : P.size(n);
-  return <ItemCard id={type} label="Puzzle of the day" meta={<><No n={n} /> · {gradeOf(type, n)} · {status}</>} href={`#/${type}/${n}`} right={<GoButton />} />;
+  const href = `#/${type}/${n}`;
+  return (
+    <div className="panel daily-panel">
+      <Row id={type} d={d} size={60} bar={false} kicker="Puzzle of the day" href={href} sub={<><No n={n} /> · {gradeOf(type, n)} · {status}</>}
+        extra={<a className="go" href={href} aria-label={`Play puzzle of the day, ${byId(type)!.name} #${n}`}><Play /></a>} />
+    </div>
+  );
 }
 
-function EntryRow({ c, d, brief }: { c: CatalogEntry; d: Data; brief?: boolean }) {
-  const fav = d.favourites.includes(c.id);
-  const ok = c.ready && !!PLAYABLE[c.id];
-  const solved = ok ? Object.values(d.puzzles[c.id] ?? {}).filter((r) => r.solved).length : 0;
-  const next = ok ? nextUnsolved(d, c.id) : 0;
-  let meta: ReactNode;
-  if (ok) meta = brief ? <No n={next} /> : <>Next: <No n={next} /> · {gradeOf(c.id, next)}{solved ? ` · ${solved} solved` : ''}</>;
-  else if (c.kind === 'game') {
-    const beaten = Object.values(d.games?.[c.id]?.results ?? {}).filter((r) => r.w > 0).length;
-    meta = d.games?.[c.id]?.current ? 'Game in progress' : beaten ? `${beaten} of 4 opponents beaten` : c.tagline;
-  } else meta = 'Coming soon';
-  return <ItemCard id={c.id} meta={meta} href={`#/${c.id}`} fav={fav} disabled={!c.ready} />;
+/** Letters down the left, the way a phone's contacts list works. */
+function letterOf(name: string) {
+  return name.normalize('NFD').replace(/[̀-ͯ]/g, '')[0].toUpperCase();
 }
 
-type Grouping = { id: string; label: string; group: (c: CatalogEntry) => string; order: string[]; sort?: (a: CatalogEntry, b: CatalogEntry) => number };
-const AZ: Grouping = { id: 'az', label: 'A to Z', group: (c) => c.name[0].toUpperCase(), order: [], sort: (a, b) => a.name.localeCompare(b.name) };
-const REGION: Grouping = { id: 'region', label: 'Region', group: (c) => c.origin.region, order: REGIONS };
-const ERA: Grouping = { id: 'era', label: 'Era', group: (c) => eraOf(c.origin.year), order: ERAS.map((e) => e.name), sort: (a, b) => a.origin.year - b.origin.year };
-const GROUPINGS: Record<'puzzle' | 'game', Grouping[]> = {
-  puzzle: [AZ, { id: 'type', label: 'Type', group: (c) => c.family, order: PUZZLE_FAMILIES }, REGION, ERA],
-  game: [AZ, { id: 'type', label: 'Type', group: (c) => c.family, order: GAME_FAMILIES }, REGION, ERA],
-};
+function LetterList({ items, d, onOpen }: { items: CatalogEntry[]; d: Data; onOpen?: (c: CatalogEntry) => void }) {
+  const sorted = [...items].sort((a, b) => a.name.localeCompare(b.name));
+  const groups: [string, CatalogEntry[]][] = [];
+  for (const c of sorted) {
+    const l = letterOf(c.name);
+    if (groups[groups.length - 1]?.[0] !== l) groups.push([l, []]);
+    groups[groups.length - 1][1].push(c);
+  }
+  return (
+    <div className="letters">
+      {groups.map(([l, cs]) => (
+        <section key={l} className="letter-group" aria-label={l}>
+          <h3 className="letter" aria-hidden="true">{l}</h3>
+          <div className="rows">
+            {cs.map((c) => <Row key={c.id} id={c.id} d={d} sub={metaOf(d, c)} onOpen={onOpen ? () => onOpen(c) : undefined} />)}
+          </div>
+        </section>
+      ))}
+    </div>
+  );
+}
+
+type Filter = 'all' | 'progress' | 'fav' | 'new';
+const FILTERS: { id: Filter; label: string }[] = [
+  { id: 'all', label: 'All' }, { id: 'progress', label: 'In progress' }, { id: 'fav', label: 'Favourites' }, { id: 'new', label: 'Unplayed' },
+];
+
+function played(d: Data, c: CatalogEntry) {
+  if (c.kind === 'game') { const g = d.games?.[c.id]; return !!g?.current || Object.keys(g?.results ?? {}).length > 0; }
+  return Object.keys(d.puzzles[c.id] ?? {}).length > 0;
+}
+
+function finished(d: Data, c: CatalogEntry) {
+  const p = progressOf(d, c);
+  return p.game ? p.beaten.every(Boolean) : p.total > 0 && p.solved >= p.total;
+}
 
 function Listing({ kind }: { kind: 'puzzle' | 'game' }) {
   const d = useData();
-  const options = GROUPINGS[kind];
-  const g = options.find((o) => o.id === d.listSort?.[kind]) ?? options[0];
+  const f = (d.listFilter?.[kind] as Filter) ?? 'all';
   const all = CATALOG.filter((c) => c.kind === kind);
-  const favs = all.filter((c) => d.favourites.includes(c.id));
-  const rest = all.filter((c) => !d.favourites.includes(c.id)).sort(g.sort ?? (() => 0));
-  const names = [...new Set(rest.map(g.group))].sort((a, b) => (g.order.length ? g.order.indexOf(a) - g.order.indexOf(b) : a.localeCompare(b)));
+  const shown = all.filter((c) => f === 'all' ? true : f === 'fav' ? d.favourites.includes(c.id) : f === 'new' ? c.ready && !played(d, c) : played(d, c) && !finished(d, c));
+  const noun = kind === 'puzzle' ? 'puzzle' : 'game';
   return (
     <>
-      <div className="seg" role="group" aria-label="Group by">
-        {options.map((o) => (
-          <button key={o.id} aria-pressed={o.id === g.id} onClick={() => update((x) => { x.listSort = { ...x.listSort, [kind]: o.id }; })}>{o.label}</button>
+      <div className="chips" role="group" aria-label="Show">
+        {FILTERS.map((x) => (
+          <button key={x.id} aria-pressed={x.id === f} onClick={() => update((dd) => { dd.listFilter = { ...dd.listFilter, [kind]: x.id }; })}>{x.label}</button>
         ))}
       </div>
-      {favs.length > 0 && (
-        <section className="group">
-          <h2 className="group-title">Favourites</h2>
-          {favs.map((c) => <EntryRow key={c.id} c={c} d={d} brief />)}
-        </section>
+      <p className="list-count muted num">{shown.length} {noun}{shown.length === 1 ? '' : 's'}</p>
+      {shown.length ? <LetterList items={shown} d={d} /> : (
+        <p className="muted empty-note">{f === 'fav' ? `Tap the star on any ${noun} to keep it here.` : f === 'progress' ? `Nothing in progress. Pick a ${noun} to start.` : `You have tried every ${noun}.`}</p>
       )}
-      {names.map((name) => (
-        <section className="group" key={name}>
-          <h2 className="group-title">{name}</h2>
-          {rest.filter((c) => g.group(c) === name).map((c) => <EntryRow key={c.id} c={c} d={d} />)}
-        </section>
-      ))}
     </>
   );
 }
 
 function Header({ title }: { title: string }) {
   return (
-    <header style={{ display: 'flex', alignItems: 'center', minHeight: 44, padding: '0 56px 0 4px' }}>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-        {title === 'Tabula' && <Logo size={30} />}
-        <h1 style={{ fontSize: 28, fontWeight: 600, letterSpacing: '-0.02em' }}>{title}</h1>
-      </div>
+    <header className="home-head">
+      {title === 'Tabula' && <Logo size={30} />}
+      <h1>{title}</h1>
     </header>
   );
 }
@@ -189,10 +239,9 @@ function WeekStrip() {
 }
 
 /** Everything unfinished, newest first where we know it, then what comes next. */
-function JumpBackIn() {
-  const d = useData();
+function JumpBackIn({ d }: { d: Data }) {
   const daily = dailyPuzzle();
-  const items: { key: string; label: string; id: string; sub: ReactNode; href: string }[] = [];
+  const items: { key: string; kicker?: string; id: string; sub: ReactNode; href: string }[] = [];
   const last = d.lastPlayed;
   const open: { type: string; n: number }[] = [];
   for (const [type, recs] of Object.entries(d.puzzles)) {
@@ -201,45 +250,42 @@ function JumpBackIn() {
   }
   open.sort((a, b) => (a.type === last?.type && a.n === last?.n ? -1 : b.type === last?.type && b.n === last?.n ? 1 : 0));
   for (const o of open.slice(0, 6)) {
-    items.push({ key: `p${o.type}${o.n}`, label: '', id: o.type, sub: <No n={o.n} />, href: `#/${o.type}/${o.n}` });
+    const r = record(d, o.type, o.n);
+    items.push({ key: `p${o.type}${o.n}`, id: o.type, sub: <><No n={o.n} /> · {gradeOf(o.type, o.n)}{r.elapsed > 0 ? ` · ${fmtTime(r.elapsed)} so far` : ''}</>, href: `#/${o.type}/${o.n}` });
   }
   for (const [id, g] of Object.entries(d.games ?? {})) {
     if (!g.current || !GAMES[id]) continue;
-    items.push({ key: `g${id}`, label: 'Your move', id, sub: `vs ${LEVELS[g.current.level].name}`, href: `#/${id}/${g.current.level + 1}` });
+    items.push({ key: `g${id}`, id, sub: `Your move · vs ${LEVELS[g.current.level].name}`, href: `#/${id}/${g.current.level + 1}` });
   }
   const upType = last && PLAYABLE[last.type] ? last.type : 'tents';
   const nextN = nextUnsolved(d, upType);
   if (!open.some((o) => o.type === upType && o.n === nextN) && !(upType === daily.type && nextN === daily.n)) {
-    items.push({ key: 'next', label: 'Up next', id: upType, sub: <><No n={nextN} /> · {gradeOf(upType, nextN)}</>, href: `#/${upType}/${nextN}` });
+    items.push({ key: 'next', kicker: 'Up next', id: upType, sub: <><No n={nextN} /> · {gradeOf(upType, nextN)}</>, href: `#/${upType}/${nextN}` });
   }
   if (!items.length) return null;
   return (
     <section className="group">
       <h2 className="group-title"><Resume />Continue</h2>
-      {items.slice(0, 4).map((x) => <ItemCard key={x.key} id={x.id} label={x.label} meta={x.sub} href={x.href} right={<span className="resume-mark" aria-hidden="true"><Resume size={22} /></span>} />)}
+      <div className="rows">
+        {items.slice(0, 4).map((x) => <Row key={x.key} id={x.id} d={d} kicker={x.kicker} sub={x.sub} href={x.href} />)}
+      </div>
     </section>
   );
 }
 
-/** Puzzles and games not tried yet, shown with their scenery. Shrinks as you explore. */
-function TrySomethingNew() {
-  const d = useData();
-  const fresh = CATALOG.filter((c) => {
-    if (!c.ready) return false;
-    if (c.kind === 'puzzle') return PLAYABLE[c.id] && !Object.keys(d.puzzles[c.id] ?? {}).length;
-    const g = d.games?.[c.id];
-    return GAMES[c.id] && !g?.current && !Object.keys(g?.results ?? {}).length;
-  });
+/** Puzzles and games not tried yet. Shrinks as you explore. */
+function TrySomethingNew({ d }: { d: Data }) {
+  const fresh = CATALOG.filter((c) => c.ready && (c.kind === 'puzzle' ? !!PLAYABLE[c.id] : !!GAMES[c.id]) && !played(d, c));
   if (!fresh.length) return null;
-  // A stable shuffle per day, so the row feels alive without jumping around while you look.
+  // A stable shuffle per day, so the list feels alive without jumping around while you look.
   const day = Math.floor(Date.now() / 86400000);
   const order = fresh.map((c, k) => ({ c, h: Math.imul((day + 1) * 2654435761 ^ (k * 40503), 2246822519) >>> 0 })).sort((a, b) => a.h - b.h).map((x) => x.c);
   return (
     <section className="group">
       <h2 className="group-title"><Sparkle />Try something new</h2>
-      {order.slice(0, 3).map((c) => (
-        <ItemCard key={c.id} id={c.id} meta={c.tagline} href={`#/${c.id}`} />
-      ))}
+      <div className="rows">
+        {order.slice(0, 3).map((c) => <Row key={c.id} id={c.id} d={d} sub={c.tagline} />)}
+      </div>
     </section>
   );
 }
@@ -256,21 +302,63 @@ const ALSO: Record<string, string> = {
   mancala: 'kalah', oware: 'awale ayo', ur: 'royal game of ur', hnefatafl: 'tafl', tablut: 'tafl', brandubh: 'tafl', 'nine-holes': 'tic tac toe',
 };
 
-function Search({ q, setQ }: { q: string; setQ: (q: string) => void }) {
+const matches = (c: CatalogEntry, t: string) => `${c.name} ${ALSO[c.id] ?? ''} ${c.family} ${c.origin.place}`.toLowerCase().includes(t);
+
+/** The Search tab: the field, what you opened and searched lately, then everything A to Z. */
+function SearchPage({ q, setQ, inputRef }: { q: string; setQ: (q: string) => void; inputRef: React.RefObject<HTMLInputElement | null> }) {
   const d = useData();
+  const [focused, setFocused] = useState(false);
   const t = q.trim().toLowerCase();
-  const hits = t ? CATALOG.filter((c) => `${c.name} ${ALSO[c.id] ?? ''} ${c.family} ${c.origin.place}`.toLowerCase().includes(t)) : [];
+  const hits = t ? CATALOG.filter((c) => matches(c, t)) : [];
+  const recent = (d.recentItems ?? []).filter((id) => byId(id)?.ready).slice(0, 4);
+  const searches = d.searches ?? [];
+  const remember = (c: CatalogEntry) => t && noteSearch(q, c.name);
   return (
     <>
-      <label className="search">
-        <SearchIcon />
-        <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={`Search ${CATALOG.length} puzzles and games`} aria-label="Search puzzles and games" />
-      </label>
-      {t && (
+      <div className="search-row">
+        <label className="search">
+          <SearchIcon />
+          <input ref={inputRef} type="search" value={q} enterKeyHint="search" onChange={(e) => setQ(e.target.value)}
+            onFocus={() => setFocused(true)} onBlur={() => setFocused(false)}
+            onKeyDown={(e) => { if (e.key === 'Enter' && t) { noteSearch(q, hits.length === 1 ? hits[0].name : `${hits.length} found`); (e.target as HTMLInputElement).blur(); } }}
+            placeholder="Search puzzles and games" aria-label="Search puzzles and games" />
+        </label>
+        {(focused || q) && <button className="search-cancel" onMouseDown={(e) => e.preventDefault()} onClick={() => { setQ(''); inputRef.current?.blur(); }}>Cancel</button>}
+      </div>
+      {t ? (
         <section className="group" aria-live="polite">
-          <h2 className="group-title"><SearchIcon />{hits.length ? `${hits.length} found` : 'Nothing found'}</h2>
-          {hits.map((c) => <EntryRow key={c.id} c={c} d={d} />)}
+          <h2 className="group-title">{hits.length ? `${hits.length} found` : 'Nothing found'}</h2>
+          {hits.length > 0 && <LetterList items={hits} d={d} onOpen={remember} />}
         </section>
+      ) : (
+        <>
+          {recent.length > 0 && (
+            <section className="group">
+              <h2 className="group-title">Recently opened</h2>
+              <div className="opened">
+                {recent.map((id) => (
+                  <a key={id} href={`#/${id}`}><Thumb id={id} size={64} /><span>{byId(id)!.name}</span></a>
+                ))}
+              </div>
+            </section>
+          )}
+          {searches.length > 0 && (
+            <section className="group">
+              <h2 className="group-title split">Recent<button className="text-btn" onClick={clearSearches}>Clear</button></h2>
+              <div className="recent-searches">
+                {searches.map((s) => (
+                  <button key={s.q} onClick={() => { setQ(s.q); inputRef.current?.focus(); }}>
+                    <ClockIcon /><span className="q">{s.q}</span><span className="found muted">{s.found}</span><FillIcon />
+                  </button>
+                ))}
+              </div>
+            </section>
+          )}
+          <section className="group">
+            <h2 className="group-title">Everything, A to Z</h2>
+            <LetterList items={CATALOG} d={d} />
+          </section>
+        </>
       )}
     </>
   );
@@ -280,40 +368,44 @@ const Sparkle = () => (
   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" aria-hidden="true"><path d="M12 3.5l2 5.6 5.5 2-5.5 2-2 5.6-2-5.6-5.5-2 5.5-2z" /><path d="M18.5 3v3M17 4.5h3" strokeLinecap="round" /></svg>
 );
 
-const SearchIcon = () => (
-  <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><circle cx="8" cy="8" r="5.5" fill="none" stroke="currentColor" strokeWidth="1.8" /><path d="M12.2 12.2l3.8 3.8" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /></svg>
+function SearchIcon({ size = 18 }: { size?: number }) {
+  return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" /><path d="M15.5 15.5l4.5 4.5" /></svg>;
+}
+const ClockIcon = () => (
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5" /><path d="M12 7.5V12l3 2" /></svg>
+);
+const FillIcon = () => (
+  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M17 17L7 7M7 15V7h8" /></svg>
 );
 
 function Today() {
   const d = useData();
   const favs = CATALOG.filter((c) => d.favourites.includes(c.id));
-  const [q, setQ] = useState('');
   return (
     <main className="screen">
       <Header title="Tabula" />
-      <DailyCard />
+      <DailyCard d={d} />
       <WeekStrip />
-      <Search q={q} setQ={setQ} />
-      {!q.trim() && <>
-      <JumpBackIn />
+      <JumpBackIn d={d} />
       {favs.length > 0 && (
         <section className="group">
           <h2 className="group-title"><Star size={18} />Favourites</h2>
-          {favs.map((c) => <EntryRow key={c.id} c={c} d={d} brief />)}
+          <div className="rows">{favs.map((c) => <Row key={c.id} id={c.id} d={d} sub={metaOf(d, c)} />)}</div>
         </section>
       )}
-      <TrySomethingNew />
+      <TrySomethingNew d={d} />
       {!favs.length && <p className="muted" style={{ fontSize: 13, padding: '0 4px', lineHeight: 1.45 }}>Tip: tap the star on any puzzle or game to keep it here.</p>}
-      </>}
     </main>
   );
 }
 
 export function Home({ tab }: { tab: Tab }) {
   const [settings, setSettings] = useState(false);
+  const [q, setQ] = useState('');
+  const searchInput = useRef<HTMLInputElement>(null);
   const pager = useRef<HTMLDivElement>(null);
   const first = useRef(true);
-  const idx = TABS.findIndex((t) => t.id === tab);
+  const idx = Math.max(0, TABS.findIndex((t) => t.id === tab));
 
   // Keep the pager on the routed tab.
   useEffect(() => {
@@ -334,30 +426,36 @@ export function Home({ tab }: { tab: Tab }) {
       t = setTimeout(() => {
         const i = Math.round(el.scrollLeft / el.clientWidth);
         const id = TABS[i]?.id;
-        if (id && id !== tab) location.replace(id === 'today' ? '#/' : `#/${id}`);
+        if (id && id !== tab) location.replace(tabHref(id));
       }, 120);
     };
     el.addEventListener('scroll', onScroll, { passive: true });
     return () => { el.removeEventListener('scroll', onScroll); clearTimeout(t); };
   }, [tab]);
 
-  const open = () => setSettings(true);
+  const pick = (id: Tab) => {
+    location.replace(tabHref(id));
+    // Tapping Search opens the keyboard; swiping there does not.
+    if (id === 'search') searchInput.current?.focus({ preventScroll: true });
+  };
+
   return (
     <>
       <div className="pager" ref={pager}>
         <div className="page"><Today /></div>
         <div className="page"><main className="screen"><Header title="Puzzles" /><Listing kind="puzzle" /></main></div>
         <div className="page"><main className="screen"><Header title="Games" /><Listing kind="game" /></main></div>
+        <div className="page"><main className="screen search-screen"><SearchPage q={q} setQ={setQ} inputRef={searchInput} /></main></div>
       </div>
       <nav className="tabbar" role="tablist" aria-label="Sections">
         {TABS.map((t) => (
-          <button key={t.id} role="tab" aria-selected={t.id === tab} onClick={() => location.replace(t.id === 'today' ? '#/' : `#/${t.id}`)}>
-            {t.icon}{t.label}
+          <button key={t.id} role="tab" aria-selected={t.id === tab} onClick={() => pick(t.id)}>
+            {t.icon}<span>{t.label}</span>
           </button>
         ))}
       </nav>
       {/* Settings live only here, in a button that stays at the top right. */}
-      <button className="round-btn home-settings" aria-label="Settings" onClick={open}><Sliders /></button>
+      {tab !== 'search' && <button className="round-btn home-settings" aria-label="Settings" onClick={() => setSettings(true)}><Sliders /></button>}
       {settings && <SettingsModal onClose={() => setSettings(false)} />}
     </>
   );
