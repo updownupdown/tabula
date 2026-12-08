@@ -96,7 +96,7 @@ function Board({ p, st, commit, marks, width, readOnly, solved }: BoardProps<Bri
   }
   const fresh = prev.current !== null;
   if (!prev.current || prev.current.v !== st.v) prev.current = { v: st.v, done: doneNow };
-  const R = cell * 0.36;
+  const R = cell * 0.4;
 
   const lines = [];
   for (let j = 0; j < p.edges.length; j++) {
@@ -113,7 +113,7 @@ function Board({ p, st, commit, marks, width, readOnly, solved }: BoardProps<Bri
     const src = from.current?.j === j ? p.isl[from.current.k] : null;
     const ox = src ? cx(src.c) : (x1 + x2) / 2, oy = src ? cy(src.r) : (y1 + y2) / 2;
     const anim = k && fresh ? (e.horiz ? 'br-build-h' : 'br-build-v') : undefined;
-    const off = cell * 0.13;
+    const off = cell * 0.15;
     const dx = e.horiz ? 0 : off, dy = e.horiz ? off : 0;
     lines.push(
       <g key={`b${j}-${k}`} className={anim} style={anim ? { transformOrigin: `${ox}px ${oy}px` } : undefined}>
@@ -125,30 +125,30 @@ function Board({ p, st, commit, marks, width, readOnly, solved }: BoardProps<Bri
   }
   const occupied = new Set(p.isl.map((s) => s.r * cols + s.c));
   for (const ed of p.edges) for (let j = 0; j < ed.cells.length; j++) if (st.v[p.edges.indexOf(ed)]) occupied.add(ed.cells[j]);
+  // Chart dots mark every open square of sea.
   const waves = [];
   for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
-    if (occupied.has(r * cols + c) || (r * 3 + c * 5) % 3 === 1) continue;
-    const s = cell * 0.09, shift = ((r * 7 + c * 3) % 3 - 1) * cell * 0.12;
-    waves.push(<path key={`${r}-${c}`} d={wave(cx(c) + shift, cy(r) + ((c + r) % 2 ? cell * 0.08 : -cell * 0.06), s)} fill="none" stroke="var(--bridges-wave)" strokeWidth={Math.max(1.2, cell * 0.035)} strokeLinecap="round" />);
+    if (occupied.has(r * cols + c)) continue;
+    waves.push(<circle key={`${r}-${c}`} cx={cx(c)} cy={cy(r)} r={Math.max(1.4, cell * 0.035)} fill="var(--br-dot)" />);
   }
   const islands = p.isl.map((s, k) => {
     const done = doneNow[k], over = sums[k] > s.n;
     const bump = tick.current.isl[k] ?? 0, rip = tick.current.ripple[k] ?? 0;
     return (
       <g key={k}>
-        {rip > 0 && fresh && <circle key={`r${rip}`} className="br-ripple" cx={cx(s.c)} cy={cy(s.r) + R * 0.15} r={R * 1.15} stroke="var(--bridges-wave)" strokeWidth={2} />}
+        {rip > 0 && fresh && <circle key={`r${rip}`} className="br-ripple" cx={cx(s.c)} cy={cy(s.r) + R * 0.15} r={R * 1.15} stroke="var(--br-route)" strokeOpacity={0.5} strokeWidth={2} />}
         <g key={`i${bump}-${solved ? 'w' : ''}`} className={`th-piece${solved ? ' th-wave' : bump && fresh ? ' th-bump' : ''}`} style={solved ? { animationDelay: `${(s.r + s.c) * 55}ms` } : undefined}>
-          <Island x={cx(s.c)} y={cy(s.r)} R={R} n={s.n} done={done} over={over} font={cell * 0.42} seed={s.r * 13 + s.c * 7} />
+          <Island x={cx(s.c)} y={cy(s.r)} R={R} n={s.n} done={done} over={over} font={cell * 0.46} seed={s.r * 13 + s.c * 7} />
         </g>
       </g>
     );
   });
 
   return (
-    <div className="pz-board" style={{ width: W, background: 'linear-gradient(170deg, var(--bridges-water), var(--bridges-water-2))' }}>
+    <div className="pz-board" style={{ width: W, background: 'var(--br-sea)' }}>
       <svg ref={svg} className="pz-svg" width={W} height={H} viewBox={`0 0 ${W} ${H}`} onPointerDown={onDown} onPointerUp={onUp}
         role="group" aria-label={`${rows} by ${cols} bridges puzzle with ${p.isl.length} islands`}>
-        <g className="br-drift">{waves}</g>
+        <g>{waves}</g>
         {lines}
         {islands}
       </svg>

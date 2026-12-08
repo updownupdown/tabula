@@ -60,20 +60,22 @@ function Board({ p, st, commit, marks, width, readOnly, opts }: BoardProps<Betwe
     const isSel = !readOnly && sel === i;
     const inLine = !readOnly && sel !== null && (Math.floor(sel / N) === Math.floor(i / N) || sel % N === i % N);
     const wrong = marks.wrong.has(i);
-    let fill = given(i) ? 'var(--sunk)' : 'var(--card)';
-    if (inLine) fill = 'color-mix(in srgb, var(--accent) 7%, var(--card))';
-    if (isSel) fill = 'var(--accent-tint)';
-    if (wrong) fill = 'color-mix(in srgb, var(--error) 14%, var(--card))';
-    const ink = wrong ? 'var(--error)' : given(i) ? 'var(--ink)' : 'var(--pen)';
+    // 1 and the biggest digit are the ends of every sum, so they get clay; the rest are sage.
+    const end = v === 1 || v === N;
+    let fill = v ? (end ? 'var(--bt-end)' : 'var(--bt-mid)') : 'var(--bt-empty)';
+    if (!v && inLine) fill = 'color-mix(in srgb, var(--bt-mid) 45%, var(--bt-empty))';
+    if (!v && isSel) fill = 'var(--bt-sel)';
+    if (wrong) fill = 'color-mix(in srgb, var(--error) 14%, var(--bt-empty))';
+    const ink = wrong ? 'var(--error)' : end ? 'var(--bt-end-ink)' : 'var(--bt-mid-ink)';
     cells.push(
       <g key={i} onPointerDown={readOnly ? undefined : () => setSel(i)} style={{ cursor: readOnly ? 'default' : 'pointer' }}>
         <rect x={x + 1.5} y={y + 1.5} width={cell - 3} height={cell - 3} rx={cell * 0.18} fill={fill}
-          stroke={isSel ? 'var(--accent)' : given(i) ? 'transparent' : 'var(--line)'} strokeWidth={isSel ? 2.5 : 1.2} />
+          stroke={isSel ? 'var(--bt-ring)' : 'none'} strokeWidth={2.5} style={{ transition: 'fill .2s' }} />
         {v ? (
           <text x={x + cell / 2} y={y + cell / 2 + 1} textAnchor="middle" dominantBaseline="central" fontSize={cell * 0.5}
-            fontWeight={given(i) ? 650 : 450} fill={ink} className="num">{v}</text>
+            fontWeight={given(i) ? 700 : 500} fill={ink} className="num">{v}</text>
         ) : (
-          <NoteMarks x={x} y={y} size={cell} mask={st.notes?.[i] ?? 0} max={N} color="var(--muted)" />
+          <NoteMarks x={x} y={y} size={cell} mask={st.notes?.[i] ?? 0} max={N} color="var(--bt-note)" />
         )}
         {marks.hl.has(i) && <rect className="hl" x={x + 2.5} y={y + 2.5} width={cell - 5} height={cell - 5} rx={cell * 0.16} fill="none" stroke="var(--accent)" strokeWidth={3} />}
         {marks.focus.has(i) && !marks.hl.has(i) && <rect x={x + 2.5} y={y + 2.5} width={cell - 5} height={cell - 5} rx={cell * 0.16} fill="none" stroke="var(--accent)" strokeOpacity={0.5} strokeWidth={2} strokeDasharray="4 4" />}
@@ -87,15 +89,16 @@ function Board({ p, st, commit, marks, width, readOnly, opts }: BoardProps<Betwe
   for (let k = 0; k < N; k++) {
     const col = Array.from({ length: N }, (_, r) => r * N + k), row = Array.from({ length: N }, (_, c) => k * N + c);
     if (p.top[k] >= 0) clues.push(<text key={`t${k}`} x={ox + k * cell + cell / 2} y={pad + edge / 2} textAnchor="middle" dominantBaseline="central" fontSize={cell * 0.4} fontWeight={650}
-      fill="var(--between-ink)" opacity={met(col, p.top[k]) ? 0.5 : 1} className="num" style={{ transition: 'opacity .25s' }}>{p.top[k]}</text>);
+      fill={met(col, p.top[k]) ? 'var(--bt-done)' : 'var(--bt-clue)'} className="num" style={{ transition: 'fill .25s' }}>{p.top[k]}</text>);
     if (p.left[k] >= 0) clues.push(<text key={`l${k}`} x={pad + edge / 2} y={oy + k * cell + cell / 2} textAnchor="middle" dominantBaseline="central" fontSize={cell * 0.4} fontWeight={650}
-      fill="var(--between-ink)" opacity={met(row, p.left[k]) ? 0.5 : 1} className="num" style={{ transition: 'opacity .25s' }}>{p.left[k]}</text>);
+      fill={met(row, p.left[k]) ? 'var(--bt-done)' : 'var(--bt-clue)'} className="num" style={{ transition: 'fill .25s' }}>{p.left[k]}</text>);
   }
 
   return (
     <>
       <div className="pz-board" style={{ width: W, padding: 0 }}>
         <svg className="pz-svg" width={W} height={W} viewBox={`0 0 ${W} ${W}`} role="group" aria-label={`${N} by ${N} between puzzle`}>
+          <rect width={W} height={W} rx={12} fill="var(--bt-board)" />
           {cells}
           <g pointerEvents="none">{clues}</g>
         </svg>

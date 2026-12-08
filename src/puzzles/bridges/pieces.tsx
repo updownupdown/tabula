@@ -1,4 +1,4 @@
-/** Bridges pieces: sandy islands with a grassy top in shallow water, and plank bridges with rails. */
+/** Bridges pieces: island plates and dashed ferry routes on a pale sea chart. */
 
 /** A smooth, slightly irregular closed shape around (x, y): every island has its own coastline. */
 export function blob(x: number, y: number, R: number, seed: number, wob = 0.055) {
@@ -14,35 +14,21 @@ export function blob(x: number, y: number, R: number, seed: number, wob = 0.055)
   return d + 'Z';
 }
 
-export function Island({ x, y, R, n, done = false, over = false, font, seed = 0 }: { x: number; y: number; R: number; n?: number; done?: boolean; over?: boolean; font?: number; seed?: number }) {
+/** An island: a rounded-square plate on the sea chart. Sand while open, blue when finished, rose with too many crossings. */
+export function Island({ x, y, R, n, done = false, over = false, font }: { x: number; y: number; R: number; n?: number; done?: boolean; over?: boolean; font?: number; seed?: number }) {
+  const k = over ? 'over' : done ? 'done' : 'open';
   return (
     <>
-      <path d={blob(x, y + R * 0.16, R * 1.17, seed + 3, 0.05)} fill="var(--bridges-foam)" />
-      <path d={blob(x, y + R * 0.13, R, seed)} fill="var(--bridges-sand-2)" />
-      <path d={blob(x, y, R, seed)} fill="var(--bridges-sand)" stroke={over ? 'var(--error)' : 'none'} strokeWidth={over ? Math.max(2, R * 0.12) : 0} />
-      <path d={blob(x, y - R * 0.06, R * 0.76, seed + 1, 0.045)} fill={done ? 'var(--bridges-grass-done)' : 'var(--bridges-grass)'} style={{ transition: 'fill 260ms' }} />
-      {n !== undefined && <text x={x} y={y - R * 0.03} textAnchor="middle" dominantBaseline="central" fontSize={font ?? R * 1.1} fontWeight={650}
-        fill={over ? 'var(--error)' : done ? '#fff' : 'var(--ink)'} className="num" style={{ fontFamily: 'var(--font)' }}>{n}</text>}
+      <rect x={x - R} y={y - R} width={2 * R} height={2 * R} rx={R * 0.32} fill={`var(--br-${k})`} stroke={`var(--br-${k}-edge)`} strokeWidth={Math.max(1.5, R * 0.1)} style={{ transition: 'fill 260ms, stroke 260ms' }} />
+      {n !== undefined && <text x={x} y={y + 1} textAnchor="middle" dominantBaseline="central" fontSize={font ?? R * 1.15} fontWeight={700}
+        fill={`var(--br-${k}-ink)`} className="num" style={{ fontFamily: 'var(--font)', transition: 'fill 260ms' }}>{n}</text>}
     </>
   );
 }
 
-/** One plank bridge from (x1,y1) to (x2,y2), w wide. */
+/** One ferry route from (x1,y1) to (x2,y2): a dashed navy line, as on a chart. w sets the scale. */
 export function Plank({ x1, y1, x2, y2, w, wrong = false }: { x1: number; y1: number; x2: number; y2: number; w: number; wrong?: boolean }) {
-  const horiz = y1 === y2;
-  const nx = horiz ? 0 : w / 2, ny = horiz ? w / 2 : 0;
-  const wood = wrong ? 'var(--error)' : 'var(--bridges-wood)';
-  const rail = wrong ? 'var(--error)' : 'var(--bridges-wood-2)';
-  const rw = Math.max(1, w * 0.16);
-  return (
-    <>
-      <line x1={x1} y1={y1 + w * 0.42} x2={x2} y2={y2 + w * 0.42} stroke="var(--bridges-shadow)" strokeWidth={w} />
-      <line x1={x1} y1={y1} x2={x2} y2={y2} stroke={rail} strokeOpacity={0.7} strokeWidth={w} />
-      <line x1={x1} y1={y1} x2={x2} y2={y2} stroke={wood} strokeWidth={w} strokeDasharray={`${w * 0.52} ${w * 0.1}`} />
-      <line x1={x1 - nx} y1={y1 - ny} x2={x2 - nx} y2={y2 - ny} stroke={rail} strokeWidth={rw} />
-      <line x1={x1 + nx} y1={y1 + ny} x2={x2 + nx} y2={y2 + ny} stroke={rail} strokeWidth={rw} />
-    </>
-  );
+  return <line x1={x1} y1={y1} x2={x2} y2={y2} stroke={wrong ? 'var(--error)' : 'var(--br-route)'} strokeWidth={Math.max(2.6, w * 0.3)} strokeDasharray={`${w * 0.7} ${w * 0.5}`} strokeLinecap="round" />;
 }
 
 /** A little wavelet for open water. */

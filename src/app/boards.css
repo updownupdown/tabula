@@ -199,3 +199,53 @@
 :root { --dm-felt: #2f5a46; --dm-cell: #3a6a53; --dm-num: #e9f0ea; --dm-tile: #f3ede0; --dm-rim: #c9bfa8; --dm-pip: #2a241c; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme='light']) { --dm-felt: #1e3a2d; --dm-cell: #294a3a; --dm-num: #dfe8e1; --dm-tile: #e6dfd0; --dm-rim: #b3a88f; --dm-pip: #221d17; } }
 :root[data-theme='dark'] { --dm-felt: #1e3a2d; --dm-cell: #294a3a; --dm-num: #dfe8e1; --dm-tile: #e6dfd0; --dm-rim: #b3a88f; --dm-pip: #221d17; }
+
+/* Between: sage for middle digits, clay for 1 and the biggest digit (the ends of each sum) */
+:root { --bt-board: #fbf8f1; --bt-empty: #f1ece2; --bt-sel: #e4ead9; --bt-ring: #6f8a5c; --bt-mid: #d5e4cc; --bt-end: #ecc8b1; --bt-mid-ink: #35553a; --bt-end-ink: #86432a; --bt-note: #8a8272; --bt-clue: #1d1b17; --bt-done: #c5bcab; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme='light']) { --bt-board: #1f1d1a; --bt-empty: #2b2824; --bt-sel: #333a2c; --bt-ring: #9fbf8a; --bt-mid: #34452f; --bt-end: #57392b; --bt-mid-ink: #cfe5c2; --bt-end-ink: #f3cdb6; --bt-note: #8a8272; --bt-clue: #ece6da; --bt-done: #5a544b; } }
+:root[data-theme='dark'] { --bt-board: #1f1d1a; --bt-empty: #2b2824; --bt-sel: #333a2c; --bt-ring: #9fbf8a; --bt-mid: #34452f; --bt-end: #57392b; --bt-mid-ink: #cfe5c2; --bt-end-ink: #f3cdb6; --bt-note: #8a8272; --bt-clue: #ece6da; --bt-done: #5a544b; }
+
+/* Towers and Tower Sums: slate roofs turning to copper, seen from above */
+:root { --tw-board: #edeef0; --tw-cell: #fafafb; --tw-line: #f1f3f6; --tw-sel: #e6ebf2; --tw-ring: #4f6a86; --tw-fine: #dadde2; --tw-edge: #7d8590; --tw-r1: #dde3ea; --tw-r2: #d2dae4; --tw-r3: #c6ccd6; --tw-r4: #d8c4b6; --tw-r5: #d2ae98; --tw-ink: #1e2228; --tw-note: #8a909a; --tw-clue: #1e2228; --tw-done: #b4bac4; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme='light']) { --tw-board: #1b1d21; --tw-cell: #23262b; --tw-line: #282c32; --tw-sel: #2f3640; --tw-ring: #9fb7d0; --tw-fine: #33373e; --tw-edge: #6b7380; --tw-r1: #30353d; --tw-r2: #39424e; --tw-r3: #47505d; --tw-r4: #5c4639; --tw-r5: #7a5340; --tw-ink: #eef0f3; --tw-note: #7d8590; --tw-clue: #e6e9ee; --tw-done: #545b66; } }
+:root[data-theme='dark'] { --tw-board: #1b1d21; --tw-cell: #23262b; --tw-line: #282c32; --tw-sel: #2f3640; --tw-ring: #9fb7d0; --tw-fine: #33373e; --tw-edge: #6b7380; --tw-r1: #30353d; --tw-r2: #39424e; --tw-r3: #47505d; --tw-r4: #5c4639; --tw-r5: #7a5340; --tw-ink: #eef0f3; --tw-note: #7d8590; --tw-clue: #e6e9ee; --tw-done: #545b66; }
+
+/* Mines: flat meadow lawn, sand once dug; numbered squares a shade lighter than empty ones */
+:root { --mines-bed: #8db272; --mines-cover: #9cc07f; --mines-gline: #8aaf6e; --mines-open: #e6dcc5; --mines-num-bg: #f1eada; --mines-dline: #d8ccb1; --mines-flag: #d64b36; --mines-pole: #4a3a2a; --mn-1: #2f6fb5; --mn-2: #2e8a57; --mn-3: #c0503c; --mn-4: #6b4c8a; --mn-5: #8a5a2e; --mn-6: #2a8a8a; --mn-7: #3a3a3a; --mn-8: #7a7a7a; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme='light']) { --mines-bed: #2a3a22; --mines-cover: #34482a; --mines-gline: #2c3e24; --mines-open: #3a352c; --mines-num-bg: #454036; --mines-dline: #4c463b; --mines-flag: #e0624c; --mines-pole: #d6c8b0; --mn-1: #7fb0ea; --mn-2: #72c294; --mn-3: #ee8e7a; --mn-4: #b89ae0; --mn-5: #d8a878; --mn-6: #6cc8c8; --mn-7: #d0d0d0; --mn-8: #a0a0a0; } }
+:root[data-theme='dark'] { --mines-bed: #2a3a22; --mines-cover: #34482a; --mines-gline: #2c3e24; --mines-open: #3a352c; --mines-num-bg: #454036; --mines-dline: #4c463b; --mines-flag: #e0624c; --mines-pole: #d6c8b0; --mn-1: #7fb0ea; --mn-2: #72c294; --mn-3: #ee8e7a; --mn-4: #b89ae0; --mn-5: #d8a878; --mn-6: #6cc8c8; --mn-7: #d0d0d0; --mn-8: #a0a0a0; }
+
+/* Lights: blue hour, a dusk-blue room with warm light and round lamp glows */
+:root { --lights-room: #262c38; --lights-dusk: #414a5c; --lights-lit: #e8d59e; --lights-joint: #353d4d; --lights-litline: #d8c58c; --lights-wall: #171b23; --lights-num: #eef1f6; --lights-num-done: #5c6678; --lights-bulb: #fff6dc; --lights-halo: #ffe29a; --lights-dot: #6a768c; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme='light']) { --lights-room: #1a1e27; --lights-dusk: #323a4a; --lights-lit: #cdb983; --lights-joint: #272e3b; --lights-litline: #b9a674; --lights-wall: #0f1218; --lights-num: #e6eaf1; --lights-num-done: #4c5668; --lights-bulb: #fff3d2; --lights-halo: #ffd97f; --lights-dot: #5a6578; } }
+:root[data-theme='dark'] { --lights-room: #1a1e27; --lights-dusk: #323a4a; --lights-lit: #cdb983; --lights-joint: #272e3b; --lights-litline: #b9a674; --lights-wall: #0f1218; --lights-num: #e6eaf1; --lights-num-done: #4c5668; --lights-bulb: #fff3d2; --lights-halo: #ffd97f; --lights-dot: #5a6578; }
+
+/* Bridges: ferry chart, dashed navy routes; island plates sand, blue when done, rose when over */
+:root { --br-sea: #d3e7ea; --br-dot: #bad6db; --br-route: #2f5d7c; --br-open: #f4e8cc; --br-open-edge: #d9c7a0; --br-open-ink: #2b2117; --br-done: #dde9f5; --br-done-edge: #a6c0dc; --br-done-ink: #5a7fa6; --br-over: #f6d6cf; --br-over-edge: #e0a193; --br-over-ink: #b83a2c; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme='light']) { --br-sea: #14232b; --br-dot: #223640; --br-route: #8fb9d8; --br-open: #e9dcbd; --br-open-edge: #b9a57c; --br-open-ink: #2b2117; --br-done: #2c4560; --br-done-edge: #4a6b8e; --br-done-ink: #b9d0e8; --br-over: #f3c4b8; --br-over-edge: #e5664f; --br-over-ink: #9c2e20; } }
+:root[data-theme='dark'] { --br-sea: #14232b; --br-dot: #223640; --br-route: #8fb9d8; --br-open: #e9dcbd; --br-open-edge: #b9a57c; --br-open-ink: #2b2117; --br-done: #2c4560; --br-done-edge: #4a6b8e; --br-done-ink: #b9d0e8; --br-over: #f3c4b8; --br-over-edge: #e5664f; --br-over-ink: #9c2e20; }
+
+/* Tracks: sage and steel, a single steel line; fixed pieces brown on tan ballast */
+:root { --tr-board: #dce4cf; --tr-tile: #f3f6ee; --tr-fine: #dfe6d4; --tr-rail: #5a6470; --tr-stone: #d6c7a8; --tr-rail-given: #4a3626; --tr-x: #93a17c; --tr-clue: #2e3a1a; --tr-done: #a5b092; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme='light']) { --tr-board: #1f251a; --tr-tile: #2a3224; --tr-fine: #353e2e; --tr-rail: #b4bfcc; --tr-stone: #5a4c36; --tr-rail-given: #ecd9b8; --tr-x: #7d8c6a; --tr-clue: #e3ead6; --tr-done: #56604a; } }
+:root[data-theme='dark'] { --tr-board: #1f251a; --tr-tile: #2a3224; --tr-fine: #353e2e; --tr-rail: #b4bfcc; --tr-stone: #5a4c36; --tr-rail-given: #ecd9b8; --tr-x: #7d8c6a; --tr-clue: #e3ead6; --tr-done: #56604a; }
+
+/* Network: reactor control room, teal conduits once powered, yellow core with radiation mark */
+:root { --nw-room: #1c2629; --nw-tile: #243135; --nw-locked: #2c3b40; --nw-line: #4a5b60; --nw-on: #6fd6c0; --nw-end: #33444a; --nw-end-on: #e8f7f2; --nw-core: #f2c94c; --nw-core-ink: #1c2629; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme='light']) { --nw-room: #141c1e; --nw-tile: #1d282b; --nw-locked: #253235; --nw-line: #435459; --nw-on: #6fd6c0; --nw-end: #2b3a3f; --nw-end-on: #e8f7f2; --nw-core: #f2c94c; --nw-core-ink: #141c1e; } }
+:root[data-theme='dark'] { --nw-room: #141c1e; --nw-tile: #1d282b; --nw-locked: #253235; --nw-line: #435459; --nw-on: #6fd6c0; --nw-end: #2b3a3f; --nw-end-on: #e8f7f2; --nw-core: #f2c94c; --nw-core-ink: #141c1e; }
+
+/* Signpost: chains; edge wedges, links in the gaps, unjoined pieces tinted and lettered */
+:root { --sp-paper: #f4f1ea; --sp-tile: #ffffff; --sp-chain: #f6e1d7; --sp-chain-ink: #a35a3a; --sp-reach: #e8eef7; --sp-sel: #dde6f3; --sp-ring: #2f5fa7; --sp-link: #e7b9a4; --sp-pointer: #6e675b; --sp-pointer-done: #c9c1b3; --sp-star: #e0a526; --sp-ink: #1d1b17; --sp-pen: #2f5fa7; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme='light']) { --sp-paper: #1f1d1a; --sp-tile: #2c2925; --sp-chain: #45302a; --sp-chain-ink: #f0b89c; --sp-reach: #2a3342; --sp-sel: #2f3b50; --sp-ring: #8fb3ea; --sp-link: #8a5a48; --sp-pointer: #b9b0a2; --sp-pointer-done: #5a544b; --sp-star: #e8b440; --sp-ink: #ece6da; --sp-pen: #8fb3ea; } }
+:root[data-theme='dark'] { --sp-paper: #1f1d1a; --sp-tile: #2c2925; --sp-chain: #45302a; --sp-chain-ink: #f0b89c; --sp-reach: #2a3342; --sp-sel: #2f3b50; --sp-ring: #8fb3ea; --sp-link: #8a5a48; --sp-pointer: #b9b0a2; --sp-pointer-done: #5a544b; --sp-star: #e8b440; --sp-ink: #ece6da; --sp-pen: #8fb3ea; }
+
+/* Arrows: slate dials with navy arrows; met numbers pale green, over pale red */
+:root { --ar-board: #f2f3f1; --ar-band: #e3e7e3; --ar-tile: #ffffff; --ar-open: #ffffff; --ar-open-ink: #1e2530; --ar-done: #d9ecdf; --ar-done-ink: #2c7a53; --ar-over: #f5dbd6; --ar-over-ink: #b9382a; --ar-dial: #dce2e6; --ar-arrow: #33475b; --ar-slot-on: #dce2e6; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme='light']) { --ar-board: #1c1f22; --ar-band: #33383d; --ar-tile: #262a2e; --ar-open: #262a2e; --ar-open-ink: #e6eaef; --ar-done: #22392c; --ar-done-ink: #86d0a6; --ar-over: #47292a; --ar-over-ink: #f0907f; --ar-dial: #323a42; --ar-arrow: #b9cbe0; --ar-slot-on: #323a42; } }
+:root[data-theme='dark'] { --ar-board: #1c1f22; --ar-band: #33383d; --ar-tile: #262a2e; --ar-open: #262a2e; --ar-open-ink: #e6eaef; --ar-done: #22392c; --ar-done-ink: #86d0a6; --ar-over: #47292a; --ar-over-ink: #f0907f; --ar-dial: #323a42; --ar-arrow: #b9cbe0; --ar-slot-on: #323a42; }
+
+/* Galaxies: night sky, eight distinct deep galaxy colours, sparkle centres, faint background stars */
+:root { --gx-cell: #1f2347; --gx-grid: #262b55; --gx-wall: #d8d1f3; --gx-dot: #ffffff; --gx-dot-on: #ffd86b; --gx-halo: #b9b2ff; --gx-star: #ffffff; --gx-1: #3e4291; --gx-2: #24626a; --gx-3: #6a3d74; --gx-4: #2f6248; --gx-5: #35577f; --gx-6: #7a3f55; --gx-7: #6e5a2a; --gx-8: #4f3f8c; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme='light']) { --gx-cell: #1a1d3c; --gx-grid: #22274c; --gx-wall: #cfc7ee; --gx-dot: #ffffff; --gx-dot-on: #ffd86b; --gx-halo: #a9a2f0; --gx-star: #ffffff; --gx-1: #383c84; --gx-2: #205960; --gx-3: #603769; --gx-4: #2a5941; --gx-5: #304f74; --gx-6: #6f394d; --gx-7: #645226; --gx-8: #48397f; } }
+:root[data-theme='dark'] { --gx-cell: #1a1d3c; --gx-grid: #22274c; --gx-wall: #cfc7ee; --gx-dot: #ffffff; --gx-dot-on: #ffd86b; --gx-halo: #a9a2f0; --gx-star: #ffffff; --gx-1: #383c84; --gx-2: #205960; --gx-3: #603769; --gx-4: #2a5941; --gx-5: #304f74; --gx-6: #6f394d; --gx-7: #645226; --gx-8: #48397f; }

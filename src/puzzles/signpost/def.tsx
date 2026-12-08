@@ -30,15 +30,13 @@ function labels(p: Signpost, v: ArrayLike<number>) {
   return out;
 }
 
+/** A solid wedge at the edge of the cell, pointing out the way the sign points. */
 function Pointer({ cx, cy, s, dir, color }: { cx: number; cy: number; s: number; dir: number; color: string }) {
   const [dr, dc] = DIRS[dir];
   const ang = (Math.atan2(dr, dc) * 180) / Math.PI;
   return (
-    // A little wooden finger-post: an arrow-shaped board with a nail, turned to point the way.
-    <g transform={`translate(${cx} ${cy}) rotate(${ang})`} strokeLinejoin="round">
-      <path d={`M${-s * 0.6} ${-s * 0.26}H${s * 0.22}L${s * 0.62} 0L${s * 0.22} ${s * 0.26}H${-s * 0.6}Z`} fill={color === 'var(--sp-pointer)' ? 'var(--sp-board)' : 'var(--sp-board-done)'} stroke={color === 'var(--sp-pointer)' ? 'var(--sp-board-edge)' : 'none'} strokeWidth={Math.max(0.8, s * 0.07)} />
-      <line x1={-s * 0.45} y1={0} x2={s * 0.15} y2={0} stroke="var(--sp-grain)" strokeWidth={Math.max(0.6, s * 0.05)} />
-      <circle cx={-s * 0.4} cy={0} r={Math.max(0.8, s * 0.07)} fill="var(--sp-board-edge)" />
+    <g transform={`translate(${cx} ${cy}) rotate(${ang})`} pointerEvents="none">
+      <path d={`M${s} 0L${-s * 0.55} ${-s * 0.8}Q${-s * 0.3} 0 ${-s * 0.55} ${s * 0.8}Z`} fill={color} stroke={color} strokeWidth={Math.max(1.5, s * 0.25)} strokeLinejoin="round" />
     </g>
   );
 }
@@ -103,31 +101,36 @@ function Board({ p, st, commit, marks, width, readOnly }: BoardProps<Signpost>) 
 
   const els: ReactElement[] = [];
   const reach = new Set(sel !== null && !readOnly ? p.ahead[sel] : []);
-  for (let i = 0; i < N * N; i++) {
-    const x = pad + (i % N) * cell, y = pad + Math.floor(i / N) * cell;
-    const given = p.givens[i] > 0, wrong = marks.wrong.has(i);
-    let fill = given ? 'var(--sp-given)' : 'var(--sp-tile)';
-    if (reach.has(i)) fill = 'color-mix(in srgb, var(--accent) 12%, var(--sp-tile))';
-    if (sel === i) fill = 'var(--accent-tint)';
-    if (wrong) fill = 'color-mix(in srgb, var(--error) 14%, var(--sp-tile))';
-    els.push(<rect key={`b${i}`} x={x + 2} y={y + 2} width={cell - 4} height={cell - 4} rx={cell * 0.18} fill={fill} stroke={sel === i ? 'var(--accent)' : 'none'} strokeWidth={2.5} />);
-  }
-  // Links underneath the labels.
+  const gap = cell * 0.066;
+  // Links run underneath the cells, so they show in the gaps and never cross a number.
   for (let i = 0; i < N * N; i++) {
     if (!st.v[i]) continue;
     const A = centre(i), B = centre(st.v[i] - 1);
-    els.push(<line key={`l${i}`} x1={A.x} y1={A.y} x2={B.x} y2={B.y} stroke={marks.wrong.has(i) ? 'var(--error)' : 'var(--sp-trail)'} strokeOpacity={0.5} strokeWidth={Math.max(2.5, cell * 0.06)} strokeDasharray={`0.1 ${cell * 0.13}`} strokeLinecap="round" />);
+    els.push(<line key={`l${i}`} x1={A.x} y1={A.y} x2={B.x} y2={B.y} stroke={marks.wrong.has(i) ? 'var(--error)' : 'var(--sp-link)'} strokeWidth={Math.max(3, cell * 0.066)} strokeLinecap="round" />);
+  }
+  for (let i = 0; i < N * N; i++) {
+    const x = pad + (i % N) * cell, y = pad + Math.floor(i / N) * cell;
+    const wrong = marks.wrong.has(i);
+    // Cells in a piece of chain not yet joined to a number share a soft tint.
+    let fill = lab[i].text && !lab[i].anchored && !p.givens[i] ? 'var(--sp-chain)' : 'var(--sp-tile)';
+    if (reach.has(i)) fill = 'var(--sp-reach)';
+    if (sel === i) fill = 'var(--sp-sel)';
+    if (wrong) fill = 'color-mix(in srgb, var(--error) 14%, var(--sp-tile))';
+    els.push(<rect key={`b${i}`} x={x + gap} y={y + gap} width={cell - 2 * gap} height={cell - 2 * gap} rx={cell * 0.13} fill={fill} stroke={sel === i ? 'var(--sp-ring)' : 'none'} strokeWidth={2.5} />);
   }
   for (let i = 0; i < N * N; i++) {
     const x = pad + (i % N) * cell, y = pad + Math.floor(i / N) * cell;
     const given = p.givens[i] > 0, L = lab[i];
-    if (p.dir[i] >= 0) els.push(<Pointer key={`p${i}`} cx={x + cell * 0.78} cy={y + cell * 0.22} s={cell * 0.2} dir={p.dir[i]} color={st.v[i] ? 'var(--sp-pointer-done)' : 'var(--sp-pointer)'} />);
-    else els.push(<Star key={`s${i}`} cx={x + cell * 0.78} cy={y + cell * 0.22} r={cell * 0.12} color="var(--signpost)" />);
+    if (p.dir[i] >= 0) {
+      // Diagonal signs sit in the corner, straight ones at the middle of a side.
+      const [dr, dc] = DIRS[p.dir[i]], L = (cell / 2 - gap - cell * 0.11) * (dr && dc ? 0.86 : 1);
+      els.push(<Pointer key={`p${i}`} cx={x + cell / 2 + dc * L} cy={y + cell / 2 + dr * L} s={cell * 0.1} dir={p.dir[i]} color={st.v[i] ? 'var(--sp-pointer-done)' : 'var(--sp-pointer)'} />);
+    } else els.push(<Star key={`s${i}`} cx={x + cell * 0.76} cy={y + cell * 0.24} r={cell * 0.11} color="var(--sp-star)" />);
     const text = given ? String(p.givens[i]) : L.text;
     if (text) {
       const small = text.length > 2;
-      els.push(<text key={`t${i}`} x={x + cell / 2} y={y + cell * 0.56} textAnchor="middle" dominantBaseline="central" fontSize={cell * (small ? 0.3 : 0.4)} className="num"
-        fontWeight={given ? 700 : 500} fill={given ? 'var(--ink)' : L.anchored ? 'var(--signpost-ink)' : 'var(--muted)'} style={{ pointerEvents: 'none' }}>{text}</text>);
+      els.push(<text key={`t${i}`} x={x + cell / 2} y={y + cell / 2 + 1} textAnchor="middle" dominantBaseline="central" fontSize={cell * (small ? 0.27 : L.anchored || given ? 0.37 : 0.3)} className="num"
+        fontWeight={given ? 700 : 600} fill={given ? 'var(--sp-ink)' : L.anchored ? 'var(--sp-pen)' : 'var(--sp-chain-ink)'} style={{ pointerEvents: 'none' }}>{text}</text>);
     }
     if (marks.hl.has(i)) els.push(<rect key={`h${i}`} className="hl" x={x + 2.5} y={y + 2.5} width={cell - 5} height={cell - 5} rx={cell * 0.16} fill="none" stroke="var(--accent)" strokeWidth={3} />);
     else if (marks.focus.has(i)) els.push(<rect key={`f${i}`} x={x + 2.5} y={y + 2.5} width={cell - 5} height={cell - 5} rx={cell * 0.16} fill="none" stroke="var(--accent)" strokeOpacity={0.5} strokeWidth={2} strokeDasharray="4 4" />);
@@ -136,7 +139,7 @@ function Board({ p, st, commit, marks, width, readOnly }: BoardProps<Signpost>) 
   return (
     <div className="pz-board" style={{ width: W, padding: 0 }}>
       <svg ref={svg} className="pz-svg" width={W} height={W} viewBox={`0 0 ${W} ${W}`} onPointerDown={onDown} onPointerUp={onUp}
-        onPointerCancel={() => { down.current = null; }} role="group" aria-label={`${N} by ${N} signpost puzzle`} style={{ touchAction: 'none' }}>{els}</svg>
+        onPointerCancel={() => { down.current = null; }} role="group" aria-label={`${N} by ${N} signpost puzzle`} style={{ touchAction: 'none' }}><rect width={W} height={W} rx={12} fill="var(--sp-paper)" />{els}</svg>
     </div>
   );
 }
@@ -191,7 +194,7 @@ function Art() {
         const x = ox + (i % N) * s, y = oy + Math.floor(i / N) * s, k = order.indexOf(i);
         return (
           <g key={`c${i}`}>
-            {k < 15 ? <Pointer cx={x + s * 0.78} cy={y + s * 0.22} s={s * 0.2} dir={dirOf(i, order[k + 1])} color="var(--sp-pointer)" /> : <Star cx={x + s * 0.78} cy={y + s * 0.22} r={s * 0.12} color="var(--signpost)" />}
+            {k < 15 ? <Pointer cx={x + s * 0.78} cy={y + s * 0.22} s={s * 0.12} dir={dirOf(i, order[k + 1])} color="var(--sp-pointer)" /> : <Star cx={x + s * 0.78} cy={y + s * 0.22} r={s * 0.12} color="var(--signpost)" />}
             {(k < 10 || k === 15) && <text x={x + s / 2} y={y + s * 0.62} textAnchor="middle" fontSize="16" fontWeight={k === 0 || k === 15 ? 700 : 500} fill={k === 0 || k === 15 ? 'var(--ink)' : 'var(--signpost-ink)'} style={{ fontFamily: 'var(--font)' }}>{num[i]}</text>}
           </g>
         );
@@ -218,7 +221,7 @@ export const signpost: PuzzleDef<SignpostData, Signpost> = {
   Rules,
   About,
   Art,
-  theme: { accent: 'var(--signpost)', tint: 'var(--signpost-tint)', ink: 'var(--signpost-ink)', sky: 'var(--signpost-sky)', fade: 'var(--signpost-fade)' },
+  theme: { accent: 'var(--signpost)', tint: 'var(--signpost-tint)', ink: 'var(--signpost-ink)', sky: 'var(--signpost-sky)', fade: 'var(--signpost-fade)', pen: 'var(--sp-pen)' },
   kicker: 'Europe · 2000s',
   intro: 'Every cell points the way. Link them all into one chain from 1 to the star, each step following its cell’s arrow.',
   howTo: 'Drag from a cell to the next, or tap one then the other.',
