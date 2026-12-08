@@ -381,6 +381,7 @@ h1, h2, h3, p { margin: 0; }
   --arrows: #5552b8; --arrows-tint: #e3e2f6; --arrows-ink: #3b3a78; --arrows-fade: #e7e6ee; --arrows-sky: #ecebf2; --ar-tile: #fbfaf7; --ar-slot: #e9e7f0; --ar-slot-on: #f4f3fb;
   --ripples: #2f78b0; --ripples-tint: #dbe8f4; --ripples-ink: #22567f; --ripples-sky: #e6eef6; --ripples-fade: #e0e6ec; --rp-wall: #cfd6dd; --rp-hair: rgba(40,50,60,.12); --rp-1: #e8f1f8; --rp-2: #eef3ea; --rp-3: #f4efe6; --rp-4: #ece9f5;
   --between: #c27420; --between-tint: #f6e4c8; --between-ink: #7a4510; --between-fade: #eee5d8; --between-sky: #f3ece0; --between-tile: #fffcf6;
+  --mirrors: #3b4685; --mirrors-tint: #e0e3f3; --mirrors-ink: #262f63; --mirrors-sky: #e8e9f2; --mirrors-fade: #dfe1ec;
   --runs: #2f5fa7; --runs-tint: #dbe5f3; --runs-ink: #1f3f70; --runs-sky: #e7ecf3; --runs-fade: #dde3ec;
   --yinyang: #5d6470; --yinyang-tint: #e4e6ea; --yinyang-ink: #3c424c; --yinyang-fade: #e6e5e2; --yinyang-sky: #ebe7df; --yy-tile: #f7f4ee; --yy-given: #e2ddd3; --yy-black: #2b2a28; --yy-white: #ffffff; --yy-rim: #8a8378;
   --magnets: #c4503c; --magnets-tint: #f6e0da; --magnets-ink: #9c3a29; --magnets-fade: #ece4df; --magnets-sky: #f1ece6; --mg-tile: #fbf9f5; --mg-body: #e9e3da; --mg-edge: #6a5f56; --mg-plus: #d4553f; --mg-minus: #3f6aa8; --mg-on: #ffffff; --mg-dot: #a79d93; --mg-plus-ink: #b3402c; --mg-minus-ink: #2f5690;
@@ -472,6 +473,7 @@ h1, h2, h3, p { margin: 0; }
     --arrows: #a3a0f0; --arrows-tint: #24233a; --arrows-ink: #cfcdf6; --arrows-fade: #201f27; --arrows-sky: #16151d; --ar-tile: #29283a; --ar-slot: #1f1e2a; --ar-slot-on: #2c2b40;
     --ripples: #6fb2e6; --ripples-tint: #1b2b3a; --ripples-ink: #a9d2f3; --ripples-sky: #141b22; --ripples-fade: #1a2027; --rp-wall: #101418; --rp-hair: rgba(255,255,255,.07); --rp-1: #1f2a34; --rp-2: #232b25; --rp-3: #2c2822; --rp-4: #27243a;
     --between: #f0a85a; --between-tint: #3a2a18; --between-ink: #f6c98f; --between-fade: #28221b; --between-sky: #1c1813; --between-tile: #2a251f;
+    --mirrors: #9aa6e6; --mirrors-tint: #20253d; --mirrors-ink: #c9d0f5; --mirrors-fade: #1e2029; --mirrors-sky: #14161f;
     --runs: #8fb3e8; --runs-tint: #1d2a3c; --runs-ink: #c3d6f3; --runs-fade: #1e232a; --runs-sky: #131820;
     --yinyang: #a9b1bf; --yinyang-tint: #23262c; --yinyang-ink: #d0d6e0; --yinyang-fade: #222326; --yinyang-sky: #17171a; --yy-tile: #2d2d33; --yy-given: #3d3d45; --yy-black: #0c0c0e; --yy-white: #ecebe7; --yy-rim: #ecebe7;
     --magnets: #ee8a76; --magnets-tint: #3a2420; --magnets-ink: #f4b3a6; --magnets-fade: #2a2321; --magnets-sky: #1d1817; --mg-tile: #25221f; --mg-body: #34302c; --mg-edge: #8a7f76; --mg-plus: #d0604b; --mg-minus: #5a85c4; --mg-on: #ffffff; --mg-dot: #7a716a; --mg-plus-ink: #f08f7b; --mg-minus-ink: #8fb2e6;
@@ -563,6 +565,7 @@ h1, h2, h3, p { margin: 0; }
   --arrows: #a3a0f0; --arrows-tint: #24233a; --arrows-ink: #cfcdf6; --arrows-fade: #201f27; --arrows-sky: #16151d; --ar-tile: #29283a; --ar-slot: #1f1e2a; --ar-slot-on: #2c2b40;
   --ripples: #6fb2e6; --ripples-tint: #1b2b3a; --ripples-ink: #a9d2f3; --ripples-sky: #141b22; --ripples-fade: #1a2027; --rp-wall: #101418; --rp-hair: rgba(255,255,255,.07); --rp-1: #1f2a34; --rp-2: #232b25; --rp-3: #2c2822; --rp-4: #27243a;
   --between: #f0a85a; --between-tint: #3a2a18; --between-ink: #f6c98f; --between-fade: #28221b; --between-sky: #1c1813; --between-tile: #2a251f;
+  --mirrors: #9aa6e6; --mirrors-tint: #20253d; --mirrors-ink: #c9d0f5; --mirrors-fade: #1e2029; --mirrors-sky: #14161f;
   --runs: #8fb3e8; --runs-tint: #1d2a3c; --runs-ink: #c3d6f3; --runs-fade: #1e232a; --runs-sky: #131820;
   --yinyang: #a9b1bf; --yinyang-tint: #23262c; --yinyang-ink: #d0d6e0; --yinyang-fade: #222326; --yinyang-sky: #17171a; --yy-tile: #2d2d33; --yy-given: #3d3d45; --yy-black: #0c0c0e; --yy-white: #ecebe7; --yy-rim: #ecebe7;
   --magnets: #ee8a76; --magnets-tint: #3a2420; --magnets-ink: #f4b3a6; --magnets-fade: #2a2321; --magnets-sky: #1d1817; --mg-tile: #25221f; --mg-body: #34302c; --mg-edge: #8a7f76; --mg-plus: #d0604b; --mg-minus: #5a85c4; --mg-on: #ffffff; --mg-dot: #7a716a; --mg-plus-ink: #f08f7b; --mg-minus-ink: #8fb2e6;

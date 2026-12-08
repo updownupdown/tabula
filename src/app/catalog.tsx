@@ -865,6 +865,15 @@ export const CATALOG: CatalogEntry[] = [
       </svg>
     ),
   },
+  {
+    id: 'mirrors', origin: { place: 'Puzzle magazines', region: 'Europe', year: 2006 }, family: 'Deduction', name: "Mirrors", kind: 'puzzle', tagline: "Ghosts show in mirrors, vampires don't. Count what the lookouts see.",
+    color: 'var(--mirrors)', tint: 'var(--mirrors-tint)', inkColor: 'var(--mirrors-ink)', ready: true,
+    icon: (
+      <svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true">
+        <rect x="3" y="3" width="34" height="34" rx="9" fill="#1d2340" /><path d="M9 31L18 22" stroke="#c7d0e6" strokeWidth="2.6" strokeLinecap="round" /><path d="M20 30V22.5a6 6 0 0112 0V30l-2-1.2-2 1.2-2-1.2-2 1.2-2-1.2z" fill="#f2eefb" /><circle cx="24" cy="23" r="1.1" fill="#2a2140" /><circle cx="28" cy="23" r="1.1" fill="#2a2140" /><circle cx="13" cy="12" r="5" fill="#f5c768" /><text x="13" y="12.4" textAnchor="middle" dominantBaseline="central" fontSize="7" fontWeight="700" fill="#3a2600">2</text>
+      </svg>
+    ),
+  },
 ];
 
 export const PUZZLE_FAMILIES = ['Placement', 'Shading', 'Deduction', 'Loops and lines', 'Numbers', 'Regions'];
