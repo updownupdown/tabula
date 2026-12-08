@@ -57,7 +57,7 @@ export function PuzzleHome({ def }: { def: PuzzleDef<any, any> }) {
         levels={levels}
         open={[Math.max(0, nextBand)]}
         accent={def.theme.accent}
-        next={{ label: `No. ${next}`, href: `#/${def.id}/${next}` }}
+        next={{ label: `#${next}`, href: `#/${def.id}/${next}` }}
         onHowTo={() => setModal('how')}
         about={<def.About />}
         settings={def.options?.length ? <PuzzleSettings puzzle={def} /> : undefined}

@@ -1196,3 +1196,28 @@ input, textarea, [contenteditable='true'] { user-select: text; -webkit-user-sele
 @keyframes gi-switch { 0%, 40% { transform: none; } 50%, 90% { transform: translateX(15px); } }
 .gi-line { animation: gi-hold 1.8s ease-in-out infinite reverse; }
 @media (prefers-reduced-motion: reduce) { .ht-pop, .gi-ripple, .gi-hold, .gi-drag, .gi-switch, .gi-line { animation: none; } }
+.thumb > svg.board-thumb { inset: 0; left: 0; width: 100%; height: 100%; }
+
+/* Refresh (2026-12-08): every card wears its item's colours, a pale ground with dark text. */
+.item-card { background: var(--a-sky, var(--card)); box-shadow: 0 1px 2px rgba(29, 27, 23, 0.05); }
+.item-card .name { color: var(--a-ink, var(--ink)); }
+.item-card .meta { color: color-mix(in srgb, var(--a-ink, var(--ink)) 76%, transparent); }
+.item-card .no { font-size: 16.5px; font-weight: 600; color: var(--a-ink, var(--ink)); letter-spacing: -0.01em; }
+.item-card .thumb { box-shadow: 0 0 0 1px color-mix(in srgb, var(--a-ink, var(--ink)) 10%, transparent); }
+.item-card .resume-mark { display: flex; align-self: center; flex-shrink: 0; color: var(--faint); }
+.group-title { display: flex; align-items: center; gap: 8px; }
+.group-title svg { flex-shrink: 0; color: var(--faint); }
+/* Modal close: a bare, slightly larger X. */
+.modal-x { width: 44px; height: 44px; border: 0; padding: 0; background: transparent; color: var(--ink); display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; border-radius: 22px; cursor: pointer; }
+.modal-x:active { opacity: 0.6; }
+.modal-x.about-close { position: absolute; top: 10px; right: 10px; z-index: 3; color: var(--ink); background: transparent; backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: none; }
+/* Tab bar: a touch taller, more solid and more blurred, so it reads over the list. */
+.tabbar { padding: 6px; background: color-mix(in srgb, var(--card) 86%, transparent); backdrop-filter: blur(24px) saturate(1.6); -webkit-backdrop-filter: blur(24px) saturate(1.6); }
+.tabbar button { height: 54px; font-size: 15.5px; }
+.page > .screen { padding-bottom: calc(env(safe-area-inset-bottom) + 108px); }
+/* Item home (2026-12-08): How to play top left, About and favourite top right, Back beside Next at the bottom. */
+.gh-icons .round-btn.how-pill { width: auto; padding: 0 16px 0 12px; gap: 7px; font: inherit; font-size: 15px; font-weight: 600; color: var(--ink); }
+.gh-hero .text { right: 20px; }
+.gh-float .how.back { flex: none; gap: 4px; padding: 0 20px 0 14px; font-weight: 600; color: var(--ink); }
+/* The About card's X sits on the board art, so a soft halo of the card colour keeps it readable on dark boards. */
+.modal-x.about-close svg { filter: drop-shadow(0 0 1.5px var(--card)) drop-shadow(0 0 5px var(--card)); }

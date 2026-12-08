@@ -3,6 +3,7 @@
  * list, how to describe a size, and its scenery.
  */
 import type { ComponentType } from 'react';
+import { BoardArt } from './art/BoardArt';
 import { PACK } from './tents/pack';
 import { TentsArt } from './TentsList';
 import { futoshiki } from '../puzzles/futoshiki/def';
@@ -118,3 +119,13 @@ export const PLAYABLE: Record<string, Playable> = {
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export const GAMES: Record<string, GameDef<any, any>> = { oware, morris, draughts, 'four-in-a-row': fourRow, reversi, 'mancala': mancala, 'gomoku': gomoku, 'hex': hex, 'dots': dots, 'konane': konane, 'fox-and-geese': foxGeese, 'brandubh': brandubh, 'tablut': tablut, 'twelve-morris': twelve, 'alquerque': alquerque, 'ur': ur, 'backgammon': backgammon, 'mu-torere': muTorere, 'nine-holes': nineHoles, 'senet': senet, 'fanorona': fanorona, 'hare-and-hounds': hareHounds, 'surakarta': surakarta, 'yote': yote, 'hnefatafl': hnefatafl, 'toguz': toguz, 'achi': achi, 'shisima': shisima, 'dara': dara, 'seega': seega, 'go': go, 'int-draughts': intDraughts, 'turkish': turkish, 'puluc': puluc, 'pachisi': pachisi, 'bao': bao };
+
+// Every header and thumbnail is cut from the item's own board (see art/BoardArt),
+// and its colours come from that board too (art/palette.css).
+for (const d of [...Object.values(KIT), ...Object.values(GAMES)]) {
+  const c = `--c-${d.id}`;
+  d.theme = { ...d.theme, accent: `var(${c})`, sky: `var(${c}-sky)`, fade: `var(${c}-sky)`, tint: `var(${c}-tint)`, ink: `var(${c}-ink)` };
+  const Art = () => <BoardArt id={d.id} bg={d.theme.sky} />;
+  d.Art = Art;
+  if (PLAYABLE[d.id]) PLAYABLE[d.id].Art = Art;
+}

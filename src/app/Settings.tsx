@@ -21,7 +21,7 @@ export function Modal({ onClose, children, title }: { onClose: () => void; child
       <section className="modal" role="dialog" aria-modal="true" aria-label={title} onClick={(e) => e.stopPropagation()}>
         <header className="modal-head">
           <h2>{title}</h2>
-          <button className="round-btn" aria-label="Close" onClick={onClose}><Close /></button>
+          <button className="modal-x" aria-label="Close" onClick={onClose}><Close size={28} /></button>
         </header>
         <div className="modal-body">{children}</div>
       </section>

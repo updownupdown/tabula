@@ -41,7 +41,7 @@ export function TentsGame({ n }: { n: number }) {
     return (
       <main className="screen">
         <a className="round-btn" href="#/tents" aria-label="Back"><Back /></a>
-        <p>There is no Tents No. {n} yet.</p>
+        <p>There is no Tents #{n} yet.</p>
       </main>
     );
   }

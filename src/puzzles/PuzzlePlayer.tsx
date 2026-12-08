@@ -52,7 +52,7 @@ export function PuzzlePlayer({ def, n }: { def: PuzzleDef<any, any>; n: number }
     return (
       <main className="screen">
         <a className="round-btn" href={`#/${def.id}`} aria-label="Back"><Back /></a>
-        <p>There is no {def.name} No. {n} yet.</p>
+        <p>There is no {def.name} #{n} yet.</p>
       </main>
     );
   }
