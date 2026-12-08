@@ -2,7 +2,7 @@ import { makeRng, shuffle } from '../../engine/rng';
 import { BLACK, countSolutions, grade, load, PearlsData, WHITE } from './engine';
 
 /** A random loop: the outline of a blob of cells with no holes. Returns the inside mask. */
-function blob(rows: number, cols: number, rnd: () => number, fill: number): Uint8Array | null {
+export function blob(rows: number, cols: number, rnd: () => number, fill: number): Uint8Array | null {
   const opts = { fill };
   const N = rows * cols;
   const inside = new Uint8Array(N);

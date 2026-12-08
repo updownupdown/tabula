@@ -45,6 +45,7 @@ import { wall } from '../puzzles/wall/def';
 import { detour } from '../puzzles/detour/def';
 import { doubles } from '../puzzles/doubles/def';
 import { lighthouses } from '../puzzles/lighthouses/def';
+import { countryroad } from '../puzzles/countryroad/def';
 import { balloons } from '../puzzles/balloons/def';
 import { triangles } from '../puzzles/triangles/def';
 import { mirrors } from '../puzzles/mirrors/def';
@@ -106,7 +107,7 @@ export interface Playable {
 }
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-export const KIT: Record<string, PuzzleDef<any, any>> = { futoshiki, nonograms, bridges, 'cross-sums': crossSums, loop, towers, lights, shade, mines, stars, numberplace: numberPlace, binary, islands, cages, thermo, regions, fleet, pearls, blocks, rects, numpath: numPath, sight, tetro, rooms, tanks, slant, weights, dominoes, dotpairs: dotPairs, letters, magnets, yinyang, between, ripples, arrows, signpost, towersums, galaxies, mosaic, links, tracks, network, wall, detour, doubles, statues, killer, colournono: colourNono, lighthouses, runs, mirrors, triangles, balloons };
+export const KIT: Record<string, PuzzleDef<any, any>> = { futoshiki, nonograms, bridges, 'cross-sums': crossSums, loop, towers, lights, shade, mines, stars, numberplace: numberPlace, binary, islands, cages, thermo, regions, fleet, pearls, blocks, rects, numpath: numPath, sight, tetro, rooms, tanks, slant, weights, dominoes, dotpairs: dotPairs, letters, magnets, yinyang, between, ripples, arrows, signpost, towersums, galaxies, mosaic, links, tracks, network, wall, detour, doubles, statues, killer, colournono: colourNono, lighthouses, runs, mirrors, triangles, balloons, countryroad };
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const fromDef = (def: PuzzleDef<any, any>): Playable => ({

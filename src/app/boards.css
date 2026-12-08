@@ -269,3 +269,8 @@
 :root { --bl-edge: #3d5266; --bl-black: #3d5266; --bl-cell: #fbfdfe; --bl-given: #e1ebf4; --bl-done: #e2f0e4; --bl-grid: #e1e8ee; --bl-balloon: #e2574c; --bl-string: #6b7a88; --bl-weight: #3b3f46; --bl-dot: #9aa7b3; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme='light']) { --bl-edge: #0f151c; --bl-black: #0f151c; --bl-cell: #313a44; --bl-given: #33465a; --bl-done: #2c4333; --bl-grid: #3b4550; --bl-balloon: #ee6a5e; --bl-string: #8794a1; --bl-weight: #c7ccd3; --bl-dot: #6f7a86; } }
 :root[data-theme='dark'] { --bl-edge: #0f151c; --bl-black: #0f151c; --bl-cell: #313a44; --bl-given: #33465a; --bl-done: #2c4333; --bl-grid: #3b4550; --bl-balloon: #ee6a5e; --bl-string: #8794a1; --bl-weight: #c7ccd3; --bl-dot: #6f7a86; }
+
+/* Country Road: country lanes: meadow fields, dark hedges, a sandy lane; numbers on white signposts */
+:root { --cr-field: #e6efd9; --cr-field-alt: #d3e3c2; --cr-grid: #d6e3c6; --cr-hedge: #3e5a3a; --cr-frame: #3e5a3a; --cr-lane: #e2c58f; --cr-lane-edge: #8a6a3f; --cr-lane-done: #efd8a8; --cr-cross: #93a888; --cr-sign: #ffffff; --cr-sign-ink: #2c4029; --cr-sign-done: #9aab92; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme='light']) { --cr-field: #243021; --cr-field-alt: #2e3d2a; --cr-grid: #2d3a29; --cr-hedge: #6d9461; --cr-frame: #0f170e; --cr-lane: #d9b978; --cr-lane-edge: #6e5330; --cr-lane-done: #e8cf98; --cr-cross: #5f725a; --cr-sign: #e8eee4; --cr-sign-ink: #1f2d1c; --cr-sign-done: #8a9a85; } }
+:root[data-theme='dark'] { --cr-field: #243021; --cr-field-alt: #2e3d2a; --cr-grid: #2d3a29; --cr-hedge: #6d9461; --cr-frame: #0f170e; --cr-lane: #d9b978; --cr-lane-edge: #6e5330; --cr-lane-done: #e8cf98; --cr-cross: #5f725a; --cr-sign: #e8eee4; --cr-sign-ink: #1f2d1c; --cr-sign-done: #8a9a85; }
