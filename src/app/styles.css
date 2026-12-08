@@ -381,6 +381,7 @@ h1, h2, h3, p { margin: 0; }
   --arrows: #5552b8; --arrows-tint: #e3e2f6; --arrows-ink: #3b3a78; --arrows-fade: #e7e6ee; --arrows-sky: #ecebf2; --ar-tile: #fbfaf7; --ar-slot: #e9e7f0; --ar-slot-on: #f4f3fb;
   --ripples: #2f78b0; --ripples-tint: #dbe8f4; --ripples-ink: #22567f; --ripples-sky: #e6eef6; --ripples-fade: #e0e6ec; --rp-wall: #cfd6dd; --rp-hair: rgba(40,50,60,.12); --rp-1: #e8f1f8; --rp-2: #eef3ea; --rp-3: #f4efe6; --rp-4: #ece9f5;
   --between: #c27420; --between-tint: #f6e4c8; --between-ink: #7a4510; --between-fade: #eee5d8; --between-sky: #f3ece0; --between-tile: #fffcf6;
+  --fourcolours: #a5603f; --fourcolours-tint: #f4e3d8; --fourcolours-ink: #64381f; --fourcolours-sky: #f2e9e2; --fourcolours-fade: #eadfd6;
   --golf: #3c7a4c; --golf-tint: #ddeedd; --golf-ink: #24482d; --golf-sky: #e5efe4; --golf-fade: #dbe6da;
   --countryroad: #4f7a44; --countryroad-tint: #e2eedb; --countryroad-ink: #2f4a29; --countryroad-sky: #e8efe2; --countryroad-fade: #dee7d7;
   --balloons: #c2483d; --balloons-tint: #f6e0dc; --balloons-ink: #7a2a22; --balloons-sky: #f3e7e4; --balloons-fade: #ecdcd8;
@@ -477,6 +478,7 @@ h1, h2, h3, p { margin: 0; }
     --arrows: #a3a0f0; --arrows-tint: #24233a; --arrows-ink: #cfcdf6; --arrows-fade: #201f27; --arrows-sky: #16151d; --ar-tile: #29283a; --ar-slot: #1f1e2a; --ar-slot-on: #2c2b40;
     --ripples: #6fb2e6; --ripples-tint: #1b2b3a; --ripples-ink: #a9d2f3; --ripples-sky: #141b22; --ripples-fade: #1a2027; --rp-wall: #101418; --rp-hair: rgba(255,255,255,.07); --rp-1: #1f2a34; --rp-2: #232b25; --rp-3: #2c2822; --rp-4: #27243a;
     --between: #f0a85a; --between-tint: #3a2a18; --between-ink: #f6c98f; --between-fade: #28221b; --between-sky: #1c1813; --between-tile: #2a251f;
+    --fourcolours: #e39f7e; --fourcolours-tint: #33231b; --fourcolours-ink: #f3cdb9; --fourcolours-fade: #241e1b; --fourcolours-sky: #191412;
     --golf: #8fd0a0; --golf-tint: #1b2c20; --golf-ink: #c6ead0; --golf-fade: #1b211c; --golf-sky: #121812;
     --countryroad: #9ccf8f; --countryroad-tint: #1f2d1c; --countryroad-ink: #cbe8c2; --countryroad-fade: #1d221c; --countryroad-sky: #131912;
     --balloons: #ee8a7f; --balloons-tint: #3a2220; --balloons-ink: #f6c6c0; --balloons-fade: #241d1c; --balloons-sky: #1a1413;
@@ -573,6 +575,7 @@ h1, h2, h3, p { margin: 0; }
   --arrows: #a3a0f0; --arrows-tint: #24233a; --arrows-ink: #cfcdf6; --arrows-fade: #201f27; --arrows-sky: #16151d; --ar-tile: #29283a; --ar-slot: #1f1e2a; --ar-slot-on: #2c2b40;
   --ripples: #6fb2e6; --ripples-tint: #1b2b3a; --ripples-ink: #a9d2f3; --ripples-sky: #141b22; --ripples-fade: #1a2027; --rp-wall: #101418; --rp-hair: rgba(255,255,255,.07); --rp-1: #1f2a34; --rp-2: #232b25; --rp-3: #2c2822; --rp-4: #27243a;
   --between: #f0a85a; --between-tint: #3a2a18; --between-ink: #f6c98f; --between-fade: #28221b; --between-sky: #1c1813; --between-tile: #2a251f;
+  --fourcolours: #e39f7e; --fourcolours-tint: #33231b; --fourcolours-ink: #f3cdb9; --fourcolours-fade: #241e1b; --fourcolours-sky: #191412;
   --golf: #8fd0a0; --golf-tint: #1b2c20; --golf-ink: #c6ead0; --golf-fade: #1b211c; --golf-sky: #121812;
   --countryroad: #9ccf8f; --countryroad-tint: #1f2d1c; --countryroad-ink: #cbe8c2; --countryroad-fade: #1d221c; --countryroad-sky: #131912;
   --balloons: #ee8a7f; --balloons-tint: #3a2220; --balloons-ink: #f6c6c0; --balloons-fade: #241d1c; --balloons-sky: #1a1413;
