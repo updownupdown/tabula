@@ -110,12 +110,14 @@ export function play(s: TurkState, m: TurkMove): TurkState {
   if (piece === 1 && row === 0) piece = 2;
   if (piece === 3 && row === N - 1) piece = 4;
   b[to] = piece;
-  const manMoved = !isKing(s.b[from]);
-  return { b, turn: (1 - s.turn) as Side, quiet: m.caps.length || manMoved ? 0 : s.quiet + 1 };
+  // Only a capture or a man stepping forward counts as progress. Men can also
+  // step sideways, and shuffling them back and forth must not stall the game.
+  const manAdvanced = !isKing(s.b[from]) && row !== Math.floor(from / N);
+  return { b, turn: (1 - s.turn) as Side, quiet: m.caps.length || manAdvanced ? 0 : s.quiet + 1 };
 }
 
 export function outcome(s: TurkState): Outcome | null {
-  if (s.quiet >= QUIET_LIMIT) return { winner: -1, reason: 'Thirty moves each with only kings moving and nothing taken.' };
+  if (s.quiet >= QUIET_LIMIT) return { winner: -1, reason: 'Thirty moves each with nothing taken and no man stepping forward.' };
   const mine = s.b.filter((x) => sideOf(x) === s.turn).length;
   const theirs = s.b.filter((x) => sideOf(x) === 1 - s.turn).length;
   const who = s.turn === 0 ? 'White' : 'Black';

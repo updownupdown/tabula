@@ -90,7 +90,7 @@ function Rules() {
         { show: <div className="ht-icon"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><Piece x={14} y={14} r={11} side={0} king /></svg></div>, text: "Reach the far row to become a king. Kings fly along rows and columns, and take from a distance." },
       ]}
       controls={[["move", "Tap a piece, then a highlighted square"], ["tap", "For a multiple capture, tap where it ends"]]}
-      notes={["A capturing piece can't turn straight back on itself between jumps. A lone king beats a lone piece. Thirty moves each with only kings moving and nothing taken is a draw."]}
+      notes={["A capturing piece can't turn straight back on itself between jumps. A lone king beats a lone piece. Thirty moves each with nothing taken and no man stepping forward is a draw."]}
     />
   );
 }
