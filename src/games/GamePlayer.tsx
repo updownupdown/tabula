@@ -3,7 +3,8 @@ import { GameDemo } from '../app/Demo';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Arrow, Back, Help, Undo } from '../app/icons';
 import { Modal } from '../app/Settings';
-import { haptic, sound } from '../app/sound';
+import { buzz, haptic, sound } from '../app/sound';
+import { useKeepAwake } from '../app/wake';
 import { gameRecord, getData, setGame } from '../app/store';
 import { LEVEL_COLOURS } from '../app/GameHome';
 import { assess, chooseMove, GameDef, LEVELS, rollDice, Side, swings } from './kit';
@@ -116,6 +117,7 @@ function Match({ def, level }: { def: GameDef<any, any>; level: number }) {
   const lay = playLayout(useViewport(), 24);
   const s = hist[hist.length - 1];
   const over = def.outcome(s);
+  useKeepAwake(!over);
   const toMove = def.turn(s);
   const yourTurn = !over && toMove === you;
   const dice = useMemo(() => (def.outcome(s) ? null : def.chance?.(s) ?? null), [s, def]);
@@ -142,7 +144,7 @@ function Match({ def, level }: { def: GameDef<any, any>; level: number }) {
       r.current = undefined;
     });
     setTally(gameRecord(getData(), def.id).results[level] ?? null);
-    if (over.winner === you) { sound.solved(); haptic(20); }
+    if (over.winner === you) { sound.solved(); buzz.win(); } else buzz.end();
   }, [over, def.id, level, you]);
 
   // The computer rolls its own dice, after a short beat.
@@ -172,6 +174,7 @@ function Match({ def, level }: { def: GameDef<any, any>; level: number }) {
         setMoves((ms) => [...ms, m]);
         setThinking(false);
         sound.place();
+        buzz.theirs();
       }, Math.max(0, 450 - (Date.now() - started)));
     });
     // If the position changes under it (a new game), stop showing the computer as thinking.

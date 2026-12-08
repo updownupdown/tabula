@@ -8,7 +8,7 @@ import { GameHomePage } from '../games/GameHomePage';
 import { GamePlayer } from '../games/GamePlayer';
 import { PuzzleHome } from '../puzzles/PuzzleHome';
 import { PuzzlePlayer } from '../puzzles/PuzzlePlayer';
-import { applyTheme, getData } from './store';
+import { applyTheme, getData, keepStorage } from './store';
 import { onUpdateReady, applyUpdate } from './pwa';
 
 export function App() {
@@ -16,6 +16,7 @@ export function App() {
   const [updateReady, setUpdateReady] = useState(false);
   const [dismissed, setDismissed] = useState(false);
   useEffect(() => applyTheme(getData().settings.theme), []);
+  useEffect(keepStorage, []);
   useEffect(() => onUpdateReady(() => setUpdateReady(true)), []);
 
   let screen;
