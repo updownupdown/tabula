@@ -39,11 +39,18 @@ function lane() {
     busy = job;
     w.postMessage({ id: job.id, type: job.type, grade: job.grade, quick: job.quick, seed: Math.floor(Math.random() * 2_000_000_000) });
   };
+  const pending = new Map<string, Promise<Fresh>>();
   return {
     run(type: string, grade: number, quick: boolean) {
-      return new Promise<Fresh>((resolve, reject) => { queue.push({ type, grade, quick, resolve, reject }); pump(); });
+      const job = new Promise<Fresh>((resolve, reject) => { queue.push({ type, grade, quick, resolve, reject }); pump(); });
+      const k = `${type}/${grade}`;
+      pending.set(k, job);
+      const done = () => { if (pending.get(k) === job) pending.delete(k); };
+      job.then(done, done);
+      return job;
     },
-    has: (type: string, grade: number) => [busy, ...queue].some((j) => j && j.type === type && j.grade === grade),
+    /** The job for this level already queued or running here, if any. */
+    pending: (type: string, grade: number) => pending.get(`${type}/${grade}`),
   };
 }
 
@@ -62,17 +69,41 @@ export function takeReady(type: string, grade: number): Fresh | null {
 
 export const hasReady = (type: string, grade: number) => !!readShelf()[type]?.[grade];
 
-/** Make a puzzle the player is waiting for, using the level's quicker board settings. */
-export const makeNow = (type: string, grade: number) => now.run(type, grade, true);
+/** Keep a made puzzle for this level's next start (unless one is already waiting). */
+export const shelve = (type: string, grade: number, f: Fresh) => {
+  const s = readShelf();
+  (s[type] ??= {})[grade] ??= f;
+  writeShelf(s);
+};
+
+/**
+ * Make a puzzle the player is waiting for, using the level's quicker board
+ * settings. If the background is already making one for this level, the
+ * first of the two to finish is used and the other is kept for next time.
+ */
+export function makeNow(type: string, grade: number): Promise<Fresh> {
+  const mine = now.run(type, grade, true);
+  const bg = later.pending(type, grade);
+  if (!bg) return mine;
+  let taken = false;
+  const first = (f: Fresh) => { if (taken) { shelve(type, grade, f); return null; } taken = true; return f; };
+  return new Promise<Fresh>((resolve, reject) => {
+    let fails = 0;
+    const fail = (e: unknown) => { if (++fails === 2) reject(e); };
+    for (const job of [mine, bg]) job.then((f) => {
+      const g = first(f);
+      if (!g) return;
+      // The background shelves what it makes (it was asked first): this one is being played, so take it back off.
+      if (job === bg) { const s = readShelf(); if (s[type]?.[grade]?.seed === f.seed) { delete s[type][grade]; writeShelf(s); } }
+      resolve(g);
+    }, fail);
+  });
+}
 
 /** Fill the shelf for these levels in the background (any board settings). */
 export function prepare(type: string, grades: number[]) {
   for (const g of grades) {
-    if (hasReady(type, g) || later.has(type, g)) continue;
-    later.run(type, g, false).then((f) => {
-      const s = readShelf();
-      (s[type] ??= {})[g] ??= f;
-      writeShelf(s);
-    }, () => { /* try again next time the level is opened */ });
+    if (hasReady(type, g) || later.pending(type, g)) continue;
+    later.run(type, g, false).then((f) => shelve(type, g, f), () => { /* try again next time the level is opened */ });
   }
 }

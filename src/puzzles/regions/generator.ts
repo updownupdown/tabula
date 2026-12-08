@@ -41,18 +41,24 @@ function fill(R: number, C: number, region: number[], rnd: () => number): number
   const v = new Array(n).fill(0);
   const sizes = new Map<number, number>();
   for (const g of region) sizes.set(g, (sizes.get(g) ?? 0) + 1);
-  const touch = (i: number) => {
+  // Neighbours (diagonals too) and region mates, worked out once: the search below visits many thousands of cells.
+  const touch: number[][] = [];
+  for (let i = 0; i < n; i++) {
     const r = Math.floor(i / C), c = i % C, out: number[] = [];
     for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) { const rr = r + dr, cc = c + dc; if ((dr || dc) && rr >= 0 && cc >= 0 && rr < R && cc < C) out.push(rr * C + cc); }
-    return out;
-  };
+    touch.push(out);
+  }
+  const mates = new Map<number, number[]>();
+  region.forEach((g, j) => { if (!mates.has(g)) mates.set(g, []); mates.get(g)!.push(j); });
+  const seen = (list: number[], d: number) => { for (const j of list) if (v[j] === d) return true; return false; };
   let nodes = 0;
   const rec = (i: number): boolean => {
     if (i === n) return true;
-    if (++nodes > 200000) return false;
+    // Most fills that succeed do so quickly; a stuck one is cheaper to restart with a new layout.
+    if (++nodes > 5000) return false;
     for (const d of shuffle(Array.from({ length: sizes.get(region[i])! }, (_, k) => k + 1), rnd)) {
-      if (touch(i).some((j) => v[j] === d)) continue;
-      if (region.some((g, j) => g === region[i] && v[j] === d)) continue;
+      if (seen(touch[i], d)) continue;
+      if (seen(mates.get(region[i])!, d)) continue;
       v[i] = d;
       if (rec(i + 1)) return true;
       v[i] = 0;

@@ -9,6 +9,7 @@ import { GamePlayer } from '../games/GamePlayer';
 import { PuzzleHome } from '../puzzles/PuzzleHome';
 import { PuzzlePlayer } from '../puzzles/PuzzlePlayer';
 import { EndlessPlayer } from '../endless/EndlessPlayer';
+import { prepare } from '../endless/client';
 import { applyTheme, getData, keepStorage } from './store';
 import { onUpdateReady, applyUpdate } from './pwa';
 
@@ -19,6 +20,11 @@ export function App() {
   useEffect(() => applyTheme(getData().settings.theme), []);
   useEffect(keepStorage, []);
   useEffect(() => onUpdateReady(() => setUpdateReady(true)), []);
+  // Endless levels the player has used get their next puzzle made ahead, a moment after the app opens.
+  useEffect(() => {
+    const t = setTimeout(() => { for (const [type, lv] of Object.entries(getData().endless ?? {})) prepare(type, Object.keys(lv).map(Number)); }, 4000);
+    return () => clearTimeout(t);
+  }, []);
 
   let screen;
   if (route.name === 'endless') screen = <EndlessPlayer key={`${route.type}/${route.level}`} type={route.type} level={route.level} />;

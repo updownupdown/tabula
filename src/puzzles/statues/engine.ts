@@ -54,7 +54,15 @@ export function orientations(shape: [number, number][]): [number, number][][] {
   return [...out.values()];
 }
 /** A key shared by every turn and flip of a shape. */
-export const shapeKey = (cells: [number, number][]) => orientations(cells).map((o) => JSON.stringify(o)).sort()[0];
+const KEYS = new Map<string, string>();
+export function shapeKey(cells: [number, number][]) {
+  // The solver asks this for the same few shapes over and over: remember answers by the shape's own position-free form.
+  const mr = Math.min(...cells.map((x) => x[0])), mc = Math.min(...cells.map((x) => x[1]));
+  const at = JSON.stringify(cells.map(([a, b]) => [a - mr, b - mc]).sort((x, y) => x[0] - y[0] || x[1] - y[1]));
+  let k = KEYS.get(at);
+  if (k === undefined) { k = orientations(cells).map((o) => JSON.stringify(o)).sort()[0]; KEYS.set(at, k); }
+  return k;
+}
 
 export function load(d: StatuesData): Statues {
   const N = d.size;

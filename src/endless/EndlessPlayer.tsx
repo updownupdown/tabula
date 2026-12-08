@@ -4,7 +4,7 @@ import { endlessRecord, getData, PuzzleRecord, setEndless, useData } from '../ap
 import { PlayHeader, gradeColour } from '../app/PlayHeader';
 import { Game as PuzzleGame, Slot } from '../puzzles/PuzzlePlayer';
 import { Game as TentsGame } from '../app/tents/TentsGame';
-import { makeNow, prepare, takeReady } from './client';
+import { makeNow, prepare, shelve, takeReady } from './client';
 import { endlessOpen } from './EndlessCard';
 import type { Fresh } from './make';
 import { levelBySlug } from './types';
@@ -39,7 +39,8 @@ export function EndlessPlayer({ type, level }: { type: string; level: string }) 
     };
     const ready = takeReady(type, lv.grade);
     if (ready) begin(ready);
-    else makeNow(type, lv.grade).then(begin, () => { if (live) setFailed(true); });
+    // If the player leaves before it's ready, keep it for when they come back.
+    else makeNow(type, lv.grade).then((f) => (live ? begin(f) : shelve(type, lv.grade, f)), () => { if (live) setFailed(true); });
     return () => { live = false; };
   }, [type, lv, active, round, open]);
 
