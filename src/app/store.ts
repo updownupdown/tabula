@@ -59,6 +59,12 @@ export interface Data {
   puzzleOpts?: Record<string, Record<string, boolean>>;
   /** Endless: type -> grade -> the puzzle in progress and totals. */
   endless?: Record<string, Record<number, EndlessRecord>>;
+  /** Filter chip chosen on each list: kind -> all | progress | fav | new. */
+  listFilter?: Record<string, string>;
+  /** Puzzles and games opened lately, newest first. */
+  recentItems?: string[];
+  /** Searches made lately, newest first, with what they found. */
+  searches?: { q: string; found: string }[];
 }
 
 export interface EndlessRecord {
@@ -199,6 +205,23 @@ export function setGame(id: string, fn: (r: GameRecord) => void) {
     fn(r);
     d.games[id] = r;
   });
+}
+
+/** Remember an item as opened, for Search's "Recently opened". */
+export function noteOpened(id: string) {
+  if (getData().recentItems?.[0] === id) return;
+  update((d) => { d.recentItems = [id, ...(d.recentItems ?? []).filter((x) => x !== id)].slice(0, 8); });
+}
+
+/** Remember a search and what it led to. */
+export function noteSearch(q: string, found: string) {
+  const t = q.trim();
+  if (!t) return;
+  update((d) => { d.searches = [{ q: t, found }, ...(d.searches ?? []).filter((x) => x.q.toLowerCase() !== t.toLowerCase())].slice(0, 6); });
+}
+
+export function clearSearches() {
+  update((d) => { d.searches = []; });
 }
 
 /** Count a use of a control, so its help line can fade once it is familiar. */

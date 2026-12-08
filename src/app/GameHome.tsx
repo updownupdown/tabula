@@ -86,6 +86,17 @@ function useLiveArt(host: React.RefObject<HTMLElement | null>) {
   }, [host]);
 }
 
+/**
+ * The header runs full width from the top: the board art, then a panel in a
+ * deep shade of the item's own colour with the name and intro on it.
+ */
+function heroColours(accent: string): React.CSSProperties {
+  return {
+    ['--deep' as string]: `color-mix(in srgb, ${accent} 58%, #12110e)`,
+    ['--deep-sub' as string]: `color-mix(in srgb, ${accent} 22%, #ffffff)`,
+  };
+}
+
 export const LEVEL_COLOURS = ['var(--lv-0)', 'var(--lv-1)', 'var(--lv-2)', 'var(--lv-3)'];
 
 export function GameHome(p: GameHomeProps) {
@@ -99,7 +110,9 @@ export function GameHome(p: GameHomeProps) {
   });
   const h = p.hero;
   const heroRef = useRef<HTMLElement>(null);
-  useLiveArt(heroRef);
+  const artRef = useRef<HTMLDivElement>(null);
+  useLiveArt(artRef);
+  const heroStyle = heroColours(p.accent);
   const [about, setAbout] = useState(false);
   const [spin, setSpin] = useState(0);
   // The Next label is big when it fits, and steps down until it does.
@@ -116,13 +129,15 @@ export function GameHome(p: GameHomeProps) {
   }, [p.next.label, p.next.kicker]);
   return (
     <>
-      <section ref={heroRef} className="gh-hero" style={{ background: h.bg, color: h.ink, maxWidth: 456, marginInline: 'max(12px, calc(50% - 228px))' }}>
-        {h.art}
-        <div className="fade" style={{ background: `linear-gradient(180deg, transparent 16%, ${h.fade} 50%)` }} />
+      <section ref={heroRef} className="gh-hero" style={heroStyle}>
+        <div className="gh-art" ref={artRef}>
+          {h.art}
+          <div className="fade" />
+        </div>
         <button className="text" onClick={() => setAbout(true)} aria-label={`About ${h.title}`}>
-          <div className="kicker" style={{ color: h.sub }}>{h.kicker}</div>
+          <div className="kicker">{h.kicker}</div>
           <h1>{h.title}</h1>
-          <p style={{ color: h.sub }}>{h.intro}</p>
+          <p>{h.intro}</p>
         </button>
       </section>
       {/* How to play on the left; About and favourite on the right. They stay on top while the page scrolls. */}
@@ -136,7 +151,7 @@ export function GameHome(p: GameHomeProps) {
           </button>
         </div>
       </div>
-      {about && <AboutCard hero={h} from={heroRef} onClose={() => setAbout(false)}>{p.about}</AboutCard>}
+      {about && <AboutCard hero={h} accent={p.accent} onClose={() => setAbout(false)}>{p.about}</AboutCard>}
 
       <main className="gh-body">
         {p.settings}
@@ -185,15 +200,10 @@ export function GameHome(p: GameHomeProps) {
 }
 
 /**
- * The intro card opens into the full story. The top of the panel is the
- * header itself, drawn in the same place, so the two line up; the story
- * follows below on a plain card. No grow or slide: the panel simply appears.
+ * The intro card opens into the full story: a card with the same header on
+ * top and the story below. No grow or slide: the panel simply appears.
  */
-function AboutCard({ hero, from, onClose, children }: { hero: GameHomeProps['hero']; from: React.RefObject<HTMLElement | null>; onClose: () => void; children: ReactNode }) {
-  const [box] = useState(() => {
-    const r = from.current?.getBoundingClientRect();
-    return r ? { top: r.top, left: r.left, width: r.width, height: r.height } : null;
-  });
+function AboutCard({ hero, accent, onClose, children }: { hero: GameHomeProps['hero']; accent: string; onClose: () => void; children: ReactNode }) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
     window.addEventListener('keydown', onKey);
@@ -201,18 +211,18 @@ function AboutCard({ hero, from, onClose, children }: { hero: GameHomeProps['her
     document.body.style.overflow = 'hidden';
     return () => { window.removeEventListener('keydown', onKey); document.body.style.overflow = prev; };
   }, [onClose]);
-  const wide = window.innerWidth >= 900;
-  const place: React.CSSProperties = box && !wide ? { position: 'absolute', top: Math.max(0, box.top), left: box.left, width: box.width, bottom: 'calc(env(safe-area-inset-bottom) + 12px)' } : {};
   return (
     <div className="about-layer on" onClick={onClose}>
-      <div className="about-card" role="dialog" aria-modal="true" aria-label={`About ${hero.title}`} style={place} onClick={(e) => e.stopPropagation()}>
-        <div className="about-top" style={{ background: hero.bg, color: hero.ink, height: box?.height ?? 300 }}>
-          {hero.art}
-          <div className="fade" style={{ background: `linear-gradient(180deg, transparent 16%, ${hero.fade} 50%)` }} />
-          <div className="about-head">
-            <div className="kicker" style={{ color: hero.sub }}>{hero.kicker}</div>
+      <div className="about-card" role="dialog" aria-modal="true" aria-label={`About ${hero.title}`} onClick={(e) => e.stopPropagation()}>
+        <div className="about-top gh-hero" style={heroColours(accent)}>
+          <div className="gh-art">
+            {hero.art}
+            <div className="fade" />
+          </div>
+          <div className="about-head text">
+            <div className="kicker">{hero.kicker}</div>
             <h2>{hero.title}</h2>
-            <p style={{ color: hero.sub }}>{hero.intro}</p>
+            <p>{hero.intro}</p>
           </div>
         </div>
         <button className="modal-x about-close" aria-label="Close" onClick={onClose}><Close size={28} /></button>

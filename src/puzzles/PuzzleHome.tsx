@@ -38,9 +38,9 @@ export function PuzzleHome({ def }: { def: PuzzleDef<any, any> }) {
                 ? { background: 'var(--card)', boxShadow: 'inset 0 0 0 1.5px var(--faint)' }
                 : { background: 'var(--card)', color: 'var(--muted)', boxShadow: 'inset 0 0 0 1px var(--line)' };
           return (
-            <a key={p.n} href={`#/${def.id}/${p.n}`} aria-label={`Puzzle ${p.n}${r?.solved ? ', solved' : ''}`} style={style}>
+            <a key={p.n} href={`#/${def.id}/${p.n}`} aria-label={`Puzzle ${p.n}${r?.solved ? (r.clean ? ', solved clean' : ', solved') : ''}`} style={style}>
               {p.n}
-              {r?.clean && <span style={{ width: 4, height: 4, borderRadius: 2, background: '#fff', marginTop: 3, opacity: 0.85 }} />}
+              {r?.clean && <span className="clean-dot" aria-hidden="true" />}
             </a>
           );
         })}
