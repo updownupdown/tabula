@@ -36,7 +36,6 @@ export function useWinFlip(solved: boolean, board: RefObject<HTMLElement | null>
 
 export interface ResultProps {
   name: string;
-  n: number;
   /** Null when the player hides the timer. */
   time: string | null;
   hints: number;
@@ -45,8 +44,10 @@ export interface ResultProps {
   newMastered: number;
   theme: { accent: string; tint: string; ink: string };
   listHref: string;
-  nextHref: string | null;
-  next: number | null;
+  /** The back button's words (default "All puzzles"). */
+  listLabel?: string;
+  /** The main button: a link or an action. */
+  next: { label: string; href?: string; onClick?: () => void } | null;
 }
 
 export function ResultCard({ cardRef, ...r }: ResultProps & { cardRef: RefObject<HTMLElement | null> }) {
@@ -66,8 +67,9 @@ export function ResultCard({ cardRef, ...r }: ResultProps & { cardRef: RefObject
       </div>
       {r.newMastered > 0 && <div className="rc-mast">{r.newMastered === 1 ? '1 new technique mastered' : `${r.newMastered} new techniques mastered`}</div>}
       <div style={{ display: 'flex', gap: 10 }}>
-        <a href={r.listHref} className="big-btn" style={{ background: 'var(--sunk)', fontWeight: 500 }}><ArrowLeft />All puzzles</a>
-        {r.nextHref && <a href={r.nextHref} className="big-btn" style={{ background: r.theme.accent, color: '#fff', flex: 1.4 }}>Next: #{r.next} <Arrow /></a>}
+        <a href={r.listHref} className="big-btn" style={{ background: 'var(--sunk)', fontWeight: 500 }}><ArrowLeft />{r.listLabel ?? 'All puzzles'}</a>
+        {r.next?.href && <a href={r.next.href} className="big-btn" style={{ background: r.theme.accent, color: '#fff', flex: 1.4 }}>{r.next.label} <Arrow /></a>}
+        {r.next?.onClick && <button onClick={r.next.onClick} className="big-btn" style={{ background: r.theme.accent, color: '#fff', flex: 1.4 }}>{r.next.label} <Arrow /></button>}
       </div>
     </section>
   );

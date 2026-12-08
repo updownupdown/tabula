@@ -37,6 +37,8 @@ export interface GameHomeProps {
   settings?: ReactNode;
   /** Personal stats, shown under the levels. */
   stats?: ReactNode;
+  /** The Endless block, between the levels and the stats. */
+  endless?: ReactNode;
 }
 
 /**
@@ -165,6 +167,7 @@ export function GameHome(p: GameHomeProps) {
             </section>
           );
         })}
+        {p.endless}
         {p.stats}
       </main>
 

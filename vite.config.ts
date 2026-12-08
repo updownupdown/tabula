@@ -12,6 +12,8 @@ const COMMIT = (process.env.GITHUB_SHA ?? '').slice(0, 7);
 export default defineConfig({
   define: { __BUILD__: JSON.stringify(BUILD), __COMMIT__: JSON.stringify(COMMIT), __BUILT_AT__: JSON.stringify(new Date().toISOString()) },
   base,
+  // Endless makes puzzles in a worker that loads each puzzle's generator on demand.
+  worker: { format: 'es' },
   plugins: [
     react(),
     VitePWA({

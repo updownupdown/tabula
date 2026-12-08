@@ -8,6 +8,7 @@ import { GameHomePage } from '../games/GameHomePage';
 import { GamePlayer } from '../games/GamePlayer';
 import { PuzzleHome } from '../puzzles/PuzzleHome';
 import { PuzzlePlayer } from '../puzzles/PuzzlePlayer';
+import { EndlessPlayer } from '../endless/EndlessPlayer';
 import { applyTheme, getData, keepStorage } from './store';
 import { onUpdateReady, applyUpdate } from './pwa';
 
@@ -20,7 +21,8 @@ export function App() {
   useEffect(() => onUpdateReady(() => setUpdateReady(true)), []);
 
   let screen;
-  if (route.name === 'play' && route.type === 'tents') screen = <TentsGame n={route.n} />;
+  if (route.name === 'endless') screen = <EndlessPlayer key={`${route.type}/${route.level}`} type={route.type} level={route.level} />;
+  else if (route.name === 'play' && route.type === 'tents') screen = <TentsGame n={route.n} />;
   else if (route.name === 'type' && route.type === 'tents') screen = <TentsList />;
   else if (route.name === 'play' && KIT[route.type]) screen = <PuzzlePlayer key={route.type} def={KIT[route.type]} n={route.n} />;
   else if (route.name === 'type' && KIT[route.type]) screen = <PuzzleHome def={KIT[route.type]} />;
@@ -32,7 +34,7 @@ export function App() {
     <>
       {screen}
       {/* Updates are offered only away from a puzzle, never mid-solve. */}
-      {updateReady && !dismissed && route.name !== 'play' && (
+      {updateReady && !dismissed && route.name !== 'play' && route.name !== 'endless' && (
         <div className="update-banner" role="status">
           <span className="ub-icon" aria-hidden="true">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7" /><path d="M20 4v7h-7" /></svg>
