@@ -49,7 +49,8 @@ function fill(R: number, C: number, region: number[], rnd: () => number): number
   let nodes = 0;
   const rec = (i: number): boolean => {
     if (i === n) return true;
-    if (++nodes > 200000) return false;
+    // Most fills that succeed do so quickly; a stuck one is cheaper to restart with a new layout.
+    if (++nodes > 5000) return false;
     for (const d of shuffle(Array.from({ length: sizes.get(region[i])! }, (_, k) => k + 1), rnd)) {
       if (near(i, d).some((j) => v[j] === d)) continue;
       if (region.some((g, j) => g === region[i] && v[j] === d)) continue;

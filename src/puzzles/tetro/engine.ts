@@ -53,13 +53,28 @@ export const ORIENTS: { shape: number; cells: [number, number][] }[] = (() => {
   return out;
 })();
 
-export function load(d: TetroData): Tetro {
-  const R = d.rows, C = d.cols, n = R * C;
-  const nb: number[][] = [];
-  for (let i = 0; i < n; i++) {
-    const r = Math.floor(i / C), c = i % C;
-    nb.push([[r - 1, c], [r + 1, c], [r, c - 1], [r, c + 1]].filter(([a, b]) => a >= 0 && b >= 0 && a < R && b < C).map(([a, b]) => a * C + b));
+/** Neighbours and 2x2 blocks depend only on the board size: shared between loads (the generator loads often). */
+const GRIDS = new Map<string, { nb: number[][]; squares: number[][] }>();
+function grid(R: number, C: number) {
+  const key = `${R}x${C}`;
+  let g = GRIDS.get(key);
+  if (!g) {
+    const nb: number[][] = [];
+    for (let i = 0; i < R * C; i++) {
+      const r = Math.floor(i / C), c = i % C;
+      nb.push([[r - 1, c], [r + 1, c], [r, c - 1], [r, c + 1]].filter(([a, b]) => a >= 0 && b >= 0 && a < R && b < C).map(([a, b]) => a * C + b));
+    }
+    const squares: number[][] = [];
+    for (let r = 0; r + 1 < R; r++) for (let c = 0; c + 1 < C; c++) { const i = r * C + c; squares.push([i, i + 1, i + C, i + C + 1]); }
+    g = { nb, squares };
+    GRIDS.set(key, g);
   }
+  return g;
+}
+
+export function load(d: TetroData): Tetro {
+  const R = d.rows, C = d.cols;
+  const { nb, squares } = grid(R, C);
   const cells: number[][] = [];
   d.region.forEach((g, i) => { (cells[g] ??= []).push(i); });
   const fits: Placement[][] = cells.map((cs, g) => {
@@ -69,16 +84,17 @@ export function load(d: TetroData): Tetro {
       for (const o of ORIENTS) {
         // Anchor each orientation's first cell on a.
         const [fy, fx] = o.cells[0];
-        const pts = o.cells.map(([y, x]) => [r0 + y - fy, c0 + x - fx]);
-        if (pts.some(([y, x]) => y < 0 || x < 0 || y >= R || x >= C)) continue;
-        const idx = pts.map(([y, x]) => y * C + x);
-        if (idx.every((i) => d.region[i] === g)) out.push({ cells: idx.sort((p, q) => p - q), shape: o.shape });
+        const idx: number[] = [];
+        for (const [y, x] of o.cells) {
+          const yy = r0 + y - fy, xx = c0 + x - fx;
+          if (yy < 0 || xx < 0 || yy >= R || xx >= C || d.region[yy * C + xx] !== g) break;
+          idx.push(yy * C + xx);
+        }
+        if (idx.length === o.cells.length) out.push({ cells: idx.sort((p, q) => p - q), shape: o.shape });
       }
     }
     return out;
   });
-  const squares: number[][] = [];
-  for (let r = 0; r + 1 < R; r++) for (let c = 0; c + 1 < C; c++) { const i = r * C + c; squares.push([i, i + 1, i + C, i + C + 1]); }
   return { ...d, nb, cells, fits, squares };
 }
 

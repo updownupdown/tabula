@@ -57,6 +57,20 @@ export interface Data {
   learned?: Record<string, Record<string, number>>;
   /** Per-puzzle settings: type -> key -> on. */
   puzzleOpts?: Record<string, Record<string, boolean>>;
+  /** Endless: type -> grade -> the puzzle in progress and totals. */
+  endless?: Record<string, Record<number, EndlessRecord>>;
+}
+
+export interface EndlessRecord {
+  /** The puzzle being played: its givens and solution (as made), and the usual record. */
+  cur?: { seed: number; d: unknown; sol: number[]; rec: PuzzleRecord };
+  /** The last finished puzzle's record, for its result card. */
+  last?: PuzzleRecord;
+  solved: number;
+  clean: number;
+  bestMs?: number;
+  /** Total solving time, for the average. */
+  totalMs: number;
 }
 
 const KEY = 'tabula:v1';
@@ -149,6 +163,16 @@ export function setRecord(type: string, n: number, fn: (r: PuzzleRecord) => void
     const r = d.puzzles[type][n] ?? { elapsed: 0, hints: 0, mistakes: 0 };
     fn(r);
     d.puzzles[type][n] = r;
+  });
+}
+
+export const endlessRecord = (d: Data, type: string, grade: number): EndlessRecord => d.endless?.[type]?.[grade] ?? { solved: 0, clean: 0, totalMs: 0 };
+
+export function setEndless(type: string, grade: number, fn: (r: EndlessRecord) => void) {
+  update((d) => {
+    const r = endlessRecord(d, type, grade);
+    fn(r);
+    ((d.endless ??= {})[type] ??= {})[grade] = r;
   });
 }
 

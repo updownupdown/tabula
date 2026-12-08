@@ -75,29 +75,59 @@ function count(p: Doubles, v: Uint8Array): boolean {
 function domino(p: Doubles, v: Uint8Array): boolean {
   let changed = false;
   for (let i = 0; i < v.length; i++) {
-    const sh = p.nb[i].filter((j) => v[j] === SHADED), open = p.nb[i].filter((j) => !v[j]);
+    if (v[i] === EMPTY) continue;
+    // Counted without building lists: this runs for every cell many times over.
+    let sh = 0, open = 0, firstOpen = -1, paired = false;
+    for (const j of p.nb[i]) {
+      if (v[j] === SHADED) { sh++; if (!paired) for (const k of p.nb[j]) if (k !== i && v[k] === SHADED) { paired = true; break; } }
+      else if (!v[j]) { open++; if (firstOpen < 0) firstOpen = j; }
+    }
     if (v[i] === SHADED) {
-      if (sh.length === 1 && open.length) { for (const j of open) v[j] = EMPTY; changed = true; }
-      else if (!sh.length && open.length === 1) { v[open[0]] = SHADED; changed = true; }
-    } else if (!v[i]) {
+      if (sh === 1 && open) { for (const j of p.nb[i]) if (!v[j]) v[j] = EMPTY; changed = true; }
+      else if (!sh && open === 1) { v[firstOpen] = SHADED; changed = true; }
+    } else {
       // Next to a finished domino, next to two shaded cells, or nowhere to pair up.
-      if (sh.length >= 2 || sh.some((j) => p.nb[j].some((k) => k !== i && v[k] === SHADED)) || (!sh.length && !open.length)) { v[i] = EMPTY; changed = true; }
+      if (sh >= 2 || paired || (!sh && !open)) { v[i] = EMPTY; changed = true; }
     }
   }
   return changed;
 }
 
-/** Ways a region could hold its two shaded cells, as pairs of cells. */
+/** A region's cells and their neighbours: the only shaded cells a guess in that region can upset. */
+const NEAR = new WeakMap<Doubles, number[][]>();
+function near(p: Doubles, g: number) {
+  let all = NEAR.get(p);
+  if (!all) {
+    all = p.regions.map((cells) => [...new Set(cells.flatMap((i) => [i, ...p.nb[i]]))]);
+    NEAR.set(p, all);
+  }
+  return all[g];
+}
+
+/** bad() for a board that was fine before region g was filled in: only cells near g can have changed. */
+function badNear(p: Doubles, v: Uint8Array, g: number): boolean {
+  for (const i of near(p, g)) {
+    if (v[i] !== SHADED) continue;
+    let sh = 0, open = 0;
+    for (const j of p.nb[i]) { if (v[j] === SHADED) sh++; else if (!v[j]) open++; }
+    if (sh > 1 || (!sh && !open)) return true;
+  }
+  return false;
+}
+
+/** Ways a region could hold its two shaded cells, as pairs of cells. The board is not bad (reduce checks first). */
 function ways(p: Doubles, v: Uint8Array, g: number, deep: boolean): [number, number][] {
   const cells = p.regions[g].filter((i) => v[i] !== EMPTY);
   const out: [number, number][] = [];
   const must = cells.filter((i) => v[i] === SHADED);
+  const t = new Uint8Array(v.length);
   for (let a = 0; a < cells.length; a++) for (let b = a + 1; b < cells.length; b++) {
     const x = cells[a], y = cells[b];
     if (must.some((m) => m !== x && m !== y)) continue;
-    const t = v.slice();
+    t.set(v);
     for (const i of cells) t[i] = i === x || i === y ? SHADED : EMPTY;
-    if (bad(p, t)) continue;
+    // Region g now has exactly two shaded cells and the other regions are as they were.
+    if (badNear(p, t, g)) continue;
     if (deep) { if (!reduce(p, t, 2, new Set())) continue; }
     else {
       // Each new shaded cell still needs exactly one partner it can have.

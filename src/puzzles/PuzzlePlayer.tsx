@@ -1,13 +1,13 @@
 import { PuzzleDemo } from '../app/Demo';
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { ReactNode, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Back, Bulb, Check, Help, Redo, Reset, Undo } from '../app/icons';
 import { HelpLine } from '../app/HelpLine';
 import { PlayHeader, PuzzleTitle } from '../app/PlayHeader';
 import { ResultCard, useWinFlip } from '../app/win';
-import { getData, knows, noteUse, record, setRecord, update, useData } from '../app/store';
+import { getData, knows, noteUse, PuzzleRecord, record, setRecord, update, useData } from '../app/store';
 import { Confirm, Modal } from '../app/Settings';
 import { buzz, haptic, sound } from '../app/sound';
-import { cloneSt, dec, Deduction, deferAltUp, enc, Marks, optsFor, press, PuzzleDef, sameSt, St } from './kit';
+import { cloneSt, dec, Deduction, deferAltUp, enc, Marks, optsFor, PackEntry, press, PuzzleDef, sameSt, St } from './kit';
 import { cellPx, makeHover } from '../app/hover';
 import { BigCtx, PHONE_GROW, playLayout, useBoardRoom, useFit, useViewport } from '../app/layout';
 import { HELP_ROOM } from '../app/HelpLine';
@@ -56,18 +56,49 @@ export function PuzzlePlayer({ def, n }: { def: PuzzleDef<any, any>; n: number }
       </main>
     );
   }
-  return <Game key={`${def.id}${n}`} def={def} n={n} />;
+  const next = n < def.pack.puzzles.length ? n + 1 : null;
+  const slot: Slot = {
+    key: `${def.id}${n}`,
+    e,
+    get: () => record(getData(), def.id, n),
+    set: (fn) => setRecord(def.id, n, fn),
+    opened: () => update((d) => { d.lastPlayed = { type: def.id, n }; }),
+    title: <PuzzleTitle n={n} grade={e.grade} />,
+    back: `#/${def.id}`,
+    next: next ? { label: `Next: #${next}`, href: `#/${def.id}/${next}` } : null,
+  };
+  return <Game key={slot.key} def={def} slot={slot} />;
+}
+
+/**
+ * Where a puzzle comes from and where its progress goes: a numbered puzzle
+ * from the pack, or an Endless one (see endless/EndlessPlayer).
+ */
+export interface Slot {
+  key: string;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  e: PackEntry<any>;
+  get: () => PuzzleRecord;
+  set: (fn: (r: PuzzleRecord) => void) => void;
+  /** Called once when the puzzle opens. */
+  opened?: () => void;
+  title: ReactNode;
+  back: string;
+  /** The result card's main button. */
+  next: { label: string; href?: string; onClick?: () => void } | null;
+  listLabel?: string;
 }
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-function Game({ def, n }: { def: PuzzleDef<any, any>; n: number }) {
-  const e = def.pack.puzzles[n - 1];
+export function Game({ def, slot }: { def: PuzzleDef<any, any>; slot: Slot }) {
+  const e = slot.e;
   const p = useMemo(() => def.load(e), [def, e]);
   const sol = useMemo(() => Uint8Array.from(e.sol), [e]);
   const data = useData();
   const timer = data.settings.showTimer !== false;
   const opts = optsFor(def, data.puzzleOpts?.[def.id]);
-  const rec0 = useMemo(() => record(getData(), def.id, n), [def.id, n]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const rec0 = useMemo(() => slot.get(), [slot.key]);
   const fresh = useMemo(() => def.empty(p), [def, p]);
 
   // A board in progress is restored, a replay of a solved puzzle included (solving clears the board).
@@ -87,7 +118,8 @@ function Game({ def, n }: { def: PuzzleDef<any, any>; n: number }) {
   const mistakesRef = useRef(resumed ? rec0.mistakes : 0);
   const shown = prev ?? st;
 
-  useEffect(() => { update((d) => { d.lastPlayed = { type: def.id, n }; }); }, [def.id, n]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(() => { slot.opened?.(); }, [slot.key]);
 
   useEffect(() => {
     if (solved) return;
@@ -98,7 +130,7 @@ function Game({ def, n }: { def: PuzzleDef<any, any>; n: number }) {
   useEffect(() => {
     if (solved) return;
     const t = setTimeout(() => {
-      setRecord(def.id, n, (r) => {
+      slot.set((r) => {
         r.board = enc(st);
         r.elapsed = elapsed;
         r.hints = hintsRef.current;
@@ -106,7 +138,8 @@ function Game({ def, n }: { def: PuzzleDef<any, any>; n: number }) {
       });
     }, 300);
     return () => clearTimeout(t);
-  }, [st, elapsed, n, solved, def.id]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [st, elapsed, slot.key, solved]);
 
   useEffect(() => {
     if (!toast) return;
@@ -120,7 +153,7 @@ function Game({ def, n }: { def: PuzzleDef<any, any>; n: number }) {
     setHint(null);
     sound.solved();
     buzz.win();
-    setRecord(def.id, n, (r) => {
+    slot.set((r) => {
       r.solved = true;
       r.board = undefined;
       r.elapsed = 0;
@@ -129,7 +162,8 @@ function Game({ def, n }: { def: PuzzleDef<any, any>; n: number }) {
       r.hints = hintsRef.current;
       r.mistakes = mistakesRef.current;
     });
-  }, [def, p, sol, n, elapsed]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [def, p, sol, slot.key, elapsed]);
 
   /** Give technique credit for correct placements the player reasoned out themselves. */
   const credit = useCallback((before: St, after: St) => {
@@ -199,7 +233,7 @@ function Game({ def, n }: { def: PuzzleDef<any, any>; n: number }) {
   const openHint = () => {
     const w = def.wrong(p, st, sol);
     hintsRef.current += 1;
-    setRecord(def.id, n, (r) => { r.hints = hintsRef.current; });
+    slot.set((r) => { r.hints = hintsRef.current; });
     if (w.length) return setHint({ kind: 'mistake', cells: w, stage: 0 });
     const d = def.deductions(p, st)[0];
     setHint(d ? { kind: 'step', d, stage: 0 } : { kind: 'none', stage: 0 });
@@ -265,13 +299,12 @@ function Game({ def, n }: { def: PuzzleDef<any, any>; n: number }) {
   const count = def.count?.(p, shown);
   const cardRef = useRef<HTMLElement>(null);
   useWinFlip(solved, boardRef, cardRef);
-  const rec = record(getData(), def.id, n);
-  const next = n < def.pack.puzzles.length ? n + 1 : null;
+  const rec = slot.get();
 
 
   return (
     <main className={`screen play${lay.wide ? ' wide' : ''}`} style={{ gap: 14, minHeight: '100dvh', ['--accent' as string]: def.theme.accent, ['--accent-tint' as string]: def.theme.tint, ['--accent-ink' as string]: def.theme.ink, ['--pen' as string]: def.theme.pen ?? def.theme.accent }}>
-      <PlayHeader back={`#/${def.id}`} backLabel={`Back to ${def.name}`} name={def.name} title={<PuzzleTitle n={n} grade={e.grade} />}
+      <PlayHeader back={slot.back} backLabel={`Back to ${def.name}`} name={def.name} title={slot.title}
         right={<>
           {timer && <span className="timer">{fmt(elapsed)}</span>}
           <button className="round-btn" aria-label="How to play" onClick={() => setModal('rules')}><Help /></button>
@@ -308,9 +341,9 @@ function Game({ def, n }: { def: PuzzleDef<any, any>; n: number }) {
 
       <div className="play-side">
       {solved && (
-        <ResultCard cardRef={cardRef} name={def.name} n={n} time={timer ? fmt(elapsed) : null} hints={rec.hints} mistakes={rec.mistakes}
+        <ResultCard cardRef={cardRef} name={def.name} time={timer ? fmt(elapsed) : null} hints={rec.hints} mistakes={rec.mistakes}
           newMastered={newTechs.length}
-          theme={def.theme} listHref={`#/${def.id}`} next={next} nextHref={next ? `#/${def.id}/${next}` : null} />
+          theme={def.theme} listHref={slot.back} listLabel={slot.listLabel} next={slot.next} />
       )}
 
       {!hint && !solved && (

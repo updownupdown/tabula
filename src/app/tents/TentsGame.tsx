@@ -12,6 +12,8 @@ import { Confirm, Modal } from '../Settings';
 import { buzz, sound, haptic } from '../sound';
 import { MASTERY } from '../TentsList';
 import { getPuzzle, PACK, solutionBoard, toPuzzle } from './pack';
+import type { PackPuzzle } from '../../packs/types';
+import type { Slot } from '../../puzzles/PuzzlePlayer';
 import { TentsRules } from './Rules';
 import { deferAltUp, holdMs, press } from '../../puzzles/kit';
 import { makeHover } from '../hover';
@@ -45,17 +47,33 @@ export function TentsGame({ n }: { n: number }) {
       </main>
     );
   }
-  return <Game key={n} n={n} />;
+  const next = n < PACK.puzzles.length ? n + 1 : null;
+  const slot: TentsSlot = {
+    key: `tents${n}`,
+    pp,
+    get: () => record(getData(), 'tents', n),
+    set: (fn) => setRecord('tents', n, fn),
+    opened: () => update((d) => { d.lastPlayed = { type: 'tents', n }; }),
+    title: <PuzzleTitle n={n} grade={pp.grade} />,
+    label: `Tents puzzle ${n}`,
+    back: '#/tents',
+    next: next ? { label: `Next: #${next}`, href: `#/tents/${next}` } : null,
+  };
+  return <Game key={n} slot={slot} />;
 }
 
-function Game({ n }: { n: number }) {
-  const pp = getPuzzle(n)!;
+/** A numbered Tents puzzle or an Endless one: see Slot in puzzles/PuzzlePlayer. */
+export type TentsSlot = Omit<Slot, 'e'> & { pp: PackPuzzle; label: string };
+
+export function Game({ slot }: { slot: TentsSlot }) {
+  const pp = slot.pp;
   const p = useMemo(() => toPuzzle(pp), [pp]);
   const ls = useMemo(() => lines(p), [p]);
   const sol = useMemo(() => solutionBoard(pp), [pp]);
   const data = useData();
   const timer = data.settings.showTimer !== false;
-  const rec0 = useMemo(() => record(getData(), 'tents', n), [n]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const rec0 = useMemo(() => slot.get(), [slot.key]);
 
   const [state, setState] = useState<St>(() => {
     // A board in progress is restored, a replay of a solved puzzle included (solving clears the board).
@@ -100,9 +118,8 @@ function Game({ n }: { n: number }) {
 
   const shown = preview ?? board;
 
-  useEffect(() => {
-    update((d) => { d.lastPlayed = { type: 'tents', n }; });
-  }, [n]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(() => { slot.opened?.(); }, [slot.key]);
 
   // Timer, paused when hidden or solved.
   useEffect(() => {
@@ -117,7 +134,7 @@ function Game({ n }: { n: number }) {
   useEffect(() => {
     if (solved) return;
     const t = setTimeout(() => {
-      setRecord('tents', n, (r) => {
+      slot.set((r) => {
         r.board = encode(board);
         r.auto = state.mask.reduce<number[]>((a, v, i) => (v === AUTO ? (a.push(i), a) : a), []);
         r.elapsed = elapsed;
@@ -126,7 +143,8 @@ function Game({ n }: { n: number }) {
       });
     }, 300);
     return () => clearTimeout(t);
-  }, [board, state.mask, elapsed, n, solved]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [board, state.mask, elapsed, slot.key, solved]);
 
   useEffect(() => {
     if (!toast) return;
@@ -151,7 +169,7 @@ function Game({ n }: { n: number }) {
     setHint(null);
     sound.solved();
     buzz.win();
-    setRecord('tents', n, (r) => {
+    slot.set((r) => {
       r.solved = true;
       r.board = undefined;
       r.auto = undefined;
@@ -161,7 +179,8 @@ function Game({ n }: { n: number }) {
       r.hints = hintsRef.current;
       r.mistakes = mistakesRef.current;
     });
-  }, [n, elapsed]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [slot.key, elapsed]);
 
   const credit = useCallback((prev: Board, changes: { i: number; v: number }[]) => {
     if (wrongCells(prev).length) return;
@@ -313,7 +332,7 @@ function Game({ n }: { n: number }) {
   const openHint = () => {
     const w = wrongCells(board);
     hintsRef.current += 1;
-    setRecord('tents', n, (r) => { r.hints = hintsRef.current; });
+    slot.set((r) => { r.hints = hintsRef.current; });
     if (w.length) return setHint({ kind: 'mistake', cells: w, stage: 0 });
     const d = nextDeduction(p, board, 5, ls);
     setHint(d ? { kind: 'step', d, stage: 0 } : { kind: 'none', stage: 0 });
@@ -349,8 +368,7 @@ function Game({ n }: { n: number }) {
   }, []);
   const cardRef = useRef<HTMLElement>(null);
   useWinFlip(solved, boardRef, cardRef);
-  const rec = record(getData(), 'tents', n);
-  const next = n < PACK.puzzles.length ? n + 1 : null;
+  const rec = slot.get();
 
   const highlight = new Set<number>();
   const focus = new Set<number>();
@@ -383,7 +401,7 @@ function Game({ n }: { n: number }) {
 
   return (
     <main className={`screen play${lay.wide ? ' wide' : ''}`} style={{ gap: 14, minHeight: '100dvh' }}>
-      <PlayHeader back="#/tents" backLabel="Back to Tents" name="Tents" title={<PuzzleTitle n={n} grade={pp.grade} />}
+      <PlayHeader back={slot.back} backLabel="Back to Tents" name="Tents" title={slot.title}
         right={<>
           {timer && <span className="timer">{fmt(elapsed)}</span>}
           <button className="round-btn" aria-label="How to play" onClick={() => setRules(true)}><Help /></button>
@@ -396,7 +414,7 @@ function Game({ n }: { n: number }) {
           onPointerLeave={() => hover.current?.hide()}>
           <div
             role="grid"
-            aria-label={`Tents puzzle ${n}, ${p.rows} by ${p.cols}`}
+            aria-label={`${slot.label}, ${p.rows} by ${p.cols}`}
             style={{ display: 'grid', gridTemplateColumns: `28px repeat(${p.cols}, ${cell}px)`, gridTemplateRows: `28px repeat(${p.rows}, ${cell}px)`, touchAction: 'none' }}
           >
             <div />
@@ -441,9 +459,9 @@ function Game({ n }: { n: number }) {
 
       <div className="play-side">
       {solved && (
-        <ResultCard cardRef={cardRef} name="Tents" n={n} time={timer ? fmt(elapsed) : null} hints={rec.hints} mistakes={rec.mistakes}
+        <ResultCard cardRef={cardRef} name="Tents" time={timer ? fmt(elapsed) : null} hints={rec.hints} mistakes={rec.mistakes}
           newMastered={newTechs.length}
-          theme={{ accent: 'var(--tents)', tint: 'var(--tents-tint)', ink: 'var(--tents-ink)' }} listHref="#/tents" next={next} nextHref={next ? `#/tents/${next}` : null} />
+          theme={{ accent: 'var(--tents)', tint: 'var(--tents-tint)', ink: 'var(--tents-ink)' }} listHref={slot.back} listLabel={slot.listLabel} next={slot.next} />
       )}
 
       {!hint && !solved && (

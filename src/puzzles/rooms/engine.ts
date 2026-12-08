@@ -72,11 +72,31 @@ function runRooms(p: Rooms, v: ArrayLike<number>, x: number, horiz: boolean): { 
   return { rooms: new Set(cells.map((y) => p.room[y])).size, cells };
 }
 
+/** runRooms(...).rooms > 2, without building lists: the solver asks this for every cell, very often. */
+function crossesThree(p: Rooms, v: ArrayLike<number>, x: number, horiz: boolean): boolean {
+  const C = p.cols, r = Math.floor(x / C), c = x % C;
+  const step = horiz ? 1 : C, len = horiz ? C : p.rows, at = horiz ? c : r;
+  const a = p.room[x];
+  let b = -1;
+  for (const dir of [-1, 1]) {
+    for (let k = 1; ; k++) {
+      const pos = at + dir * k;
+      if (pos < 0 || pos >= len) break;
+      const y = x + dir * k * step;
+      if (v[y] !== WHITE) break;
+      const g = p.room[y];
+      if (g === a || g === b) continue;
+      if (b < 0) b = g; else return true;
+    }
+  }
+  return false;
+}
+
 /** Rooms are rectangles, so a run entering three rooms crosses two borders. */
 export function contradiction(p: Rooms, v: ArrayLike<number>): boolean {
   for (let i = 0; i < v.length; i++) {
     if (v[i] === SHADED && p.nb[i].some((j) => v[j] === SHADED)) return true;
-    if (v[i] === WHITE && (runRooms(p, v, i, true).rooms > 2 || runRooms(p, v, i, false).rooms > 2)) return true;
+    if (v[i] === WHITE && (crossesThree(p, v, i, true) || crossesThree(p, v, i, false))) return true;
   }
   for (let g = 0; g < p.cells.length; g++) {
     const k = p.clues[g];

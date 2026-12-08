@@ -113,11 +113,17 @@ function runFilter(run: Run, c: Uint16Array): { masks: number[]; must: number } 
 
 /** Enumerate perfect assignments of combo digits to cells, OR-ing what each cell can take. */
 function matchAll(per: number[], m: number, assign: number[], masks: number[]): boolean {
-  let found = false;
+  let found = false, full = false;
   const rec = (k: number, left: number) => {
-    if (k === per.length) { found = true; for (let j = 0; j < per.length; j++) masks[j] |= bit(assign[j]); return; }
+    if (k === per.length) {
+      found = true;
+      for (let j = 0; j < per.length; j++) masks[j] |= bit(assign[j]);
+      // Once every cell has shown all of its digits, more matches can't add anything.
+      full = per.every((x, j) => (masks[j] & x) === x);
+      return;
+    }
     let opts = per[k] & left;
-    while (opts) {
+    while (opts && !full) {
       const d = low(opts);
       opts &= opts - 1;
       assign[k] = d;
