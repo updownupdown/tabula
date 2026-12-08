@@ -14,25 +14,44 @@ import { ComputerTips } from '../app/ComputerTips';
 
 let worker: Worker | null | undefined;
 let seq = 0;
-const waiting = new Map<number, (m: unknown) => void>();
+/** Requests sent to the worker: how to answer each one, and how to work it out here if the worker fails. */
+const waiting = new Map<number, { done: (m: unknown) => void; fallback: () => unknown }>();
+/** If the worker breaks, answer everything it still owes on the main thread, so the computer never sits "thinking". */
+function failWorker() {
+  worker?.terminate();
+  worker = null;
+  const owed = [...waiting.values()];
+  waiting.clear();
+  for (const w of owed) setTimeout(() => w.done(w.fallback()));
+}
 /** The computer's move, worked out off the main thread when the browser allows it. */
 function ensureWorker() {
   if (worker === undefined) {
     try {
       worker = new Worker(new URL('./ai.worker.ts', import.meta.url), { type: 'module' });
-      worker.onmessage = (e: MessageEvent<{ seq: number; m: unknown }>) => { waiting.get(e.data.seq)?.(e.data.m); waiting.delete(e.data.seq); };
-      worker.onerror = () => { worker = null; };
+      worker.onmessage = (e: MessageEvent<{ seq: number; m?: unknown; failed?: boolean }>) => {
+        const w = waiting.get(e.data.seq);
+        if (!w) return;
+        waiting.delete(e.data.seq);
+        if (e.data.failed) setTimeout(() => w.done(w.fallback()));
+        else w.done(e.data.m);
+      };
+      worker.onerror = failWorker;
+      worker.onmessageerror = failWorker;
     } catch { worker = null; }
   }
+}
+function ask(msg: Record<string, unknown>, fallback: () => unknown): Promise<unknown> {
+  const id = ++seq;
+  return new Promise((done) => {
+    waiting.set(id, { done, fallback });
+    try { worker!.postMessage({ seq: id, ...msg }); } catch { failWorker(); }
+  });
 }
 function think<S, M>(def: GameDef<S, M>, s: S, level: number): Promise<M> {
   ensureWorker();
   if (!worker || !ENGINES[def.id]) return new Promise((res) => setTimeout(() => res(chooseMove(def, s, level)), 60));
-  const id = ++seq;
-  return new Promise((res) => {
-    waiting.set(id, res as (m: unknown) => void);
-    worker!.postMessage({ seq: id, id: def.id, s, level });
-  });
+  return ask({ id: def.id, s, level }, () => chooseMove(def, s, level)) as Promise<M>;
 }
 
 /** Values of every position of a finished game, for the review (side 0's view). */
@@ -40,13 +59,7 @@ function assessAll<S>(def: GameDef<S, unknown>, hist: S[]): Promise<number[]> {
   // About six seconds in all, however long the game was.
   const ms = Math.max(25, Math.min(120, Math.round(6000 / hist.length)));
   ensureWorker();
-  if (worker && ENGINES[def.id]) {
-    const id = ++seq;
-    return new Promise((res) => {
-      waiting.set(id, res as (m: unknown) => void);
-      worker!.postMessage({ seq: id, id: def.id, review: hist, ms });
-    });
-  }
+  if (worker && ENGINES[def.id]) return ask({ id: def.id, review: hist, ms }, () => hist.map((h) => assess(def, h, ms))) as Promise<number[]>;
   // No worker: a few positions at a time, so the page stays responsive.
   return new Promise((res) => {
     const out: number[] = [];

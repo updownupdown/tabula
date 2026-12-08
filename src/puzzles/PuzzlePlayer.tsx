@@ -70,19 +70,21 @@ function Game({ def, n }: { def: PuzzleDef<any, any>; n: number }) {
   const rec0 = useMemo(() => record(getData(), def.id, n), [def.id, n]);
   const fresh = useMemo(() => def.empty(p), [def, p]);
 
-  const [st, setSt] = useState<St>(() => (rec0.board && !rec0.solved && dec(rec0.board, fresh.v.length, !!fresh.notes)) || cloneSt(fresh));
+  // A board in progress is restored, a replay of a solved puzzle included (solving clears the board).
+  const resumed = useMemo(() => (rec0.board ? dec(rec0.board, fresh.v.length, !!fresh.notes) : null), [rec0, fresh]);
+  const [st, setSt] = useState<St>(() => resumed ?? cloneSt(fresh));
   const [prev, setPreview] = useState<St | null>(null);
   const [past, setPast] = useState<St[]>([]);
   const [future, setFuture] = useState<St[]>([]);
-  const [elapsed, setElapsed] = useState(rec0.solved ? 0 : rec0.elapsed);
+  const [elapsed, setElapsed] = useState(resumed ? rec0.elapsed : 0);
   const [solved, setSolved] = useState(false);
   const [hint, setHint] = useState<Hint | null>(null);
   const [wrong, setWrong] = useState<Set<number>>(new Set());
   const [toast, setToast] = useState<string | null>(null);
   const [modal, setModal] = useState<null | 'rules' | 'settings' | 'reset'>(null);
   const [newTechs, setNewTechs] = useState<string[]>([]);
-  const hintsRef = useRef(rec0.solved ? 0 : rec0.hints);
-  const mistakesRef = useRef(rec0.solved ? 0 : rec0.mistakes);
+  const hintsRef = useRef(resumed ? rec0.hints : 0);
+  const mistakesRef = useRef(resumed ? rec0.mistakes : 0);
   const shown = prev ?? st;
 
   useEffect(() => { update((d) => { d.lastPlayed = { type: def.id, n }; }); }, [def.id, n]);
