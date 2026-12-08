@@ -16,6 +16,7 @@ const BASE = {
   rects: '#5f9a4e', regions: '#9a620e', ripples: '#4f7f8f', rooms: '#b8704a', shade: '#5a5f6e', sight: '#c4652f',
   signpost: '#2f5fa7', slant: '#c65a4a', stars: '#2a4280', statues: '#5f8a4c', tanks: '#3f8fb0', tetro: '#5e8f8a',
   thermo: '#c2412f', towers: '#a8714f', towersums: '#a8714f', tracks: '#66755a', wall: '#c06a42', weights: '#7a4a6a',
+  'runs': '#26344a',
   yinyang: '#8a6a4a',
   // Games
   achi: '#8a4a2a', alquerque: '#3d5a9a', backgammon: '#2f5d4a', bao: '#9b6a3a', brandubh: '#7a5a38', dara: '#9a5b1e',

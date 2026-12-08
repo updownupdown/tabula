@@ -856,6 +856,15 @@ export const CATALOG: CatalogEntry[] = [
       </svg>
     ),
   },
+  {
+    id: 'runs', origin: { place: 'Europe', region: 'Europe', year: 2008 }, family: 'Numbers', name: "Runs", kind: 'puzzle', tagline: "Every stretch of white cells holds digits that follow on.",
+    color: 'var(--runs)', tint: 'var(--runs-tint)', inkColor: 'var(--runs-ink)', ready: true,
+    icon: (
+      <svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true">
+        <rect x="3" y="3" width="34" height="34" rx="9" fill="#e9e2d3" /><rect x="8" y="8" width="11" height="11" rx="3" fill="#fbf8f1" /><rect x="21" y="8" width="11" height="11" rx="3" fill="#26344a" /><rect x="8" y="21" width="11" height="11" rx="3" fill="#dfe9d6" /><rect x="21" y="21" width="11" height="11" rx="3" fill="#dfe9d6" /><text x="13.5" y="14" textAnchor="middle" dominantBaseline="central" fontSize="8" fontWeight="600" fill="#2f5fa7">3</text><text x="13.5" y="27" textAnchor="middle" dominantBaseline="central" fontSize="8" fontWeight="700" fill="#1d2430">4</text><text x="26.5" y="27" textAnchor="middle" dominantBaseline="central" fontSize="8" fontWeight="600" fill="#2f5fa7">5</text>
+      </svg>
+    ),
+  },
 ];
 
 export const PUZZLE_FAMILIES = ['Placement', 'Shading', 'Deduction', 'Loops and lines', 'Numbers', 'Regions'];
