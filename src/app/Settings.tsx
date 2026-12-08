@@ -1,8 +1,8 @@
-import { ReactNode, useEffect, useState } from 'react';
+import { ReactNode, useEffect, useRef, useState } from 'react';
 import { applyUpdate, checkForUpdate } from './pwa';
 import { Close } from './icons';
 import { optsFor, type PuzzleDef } from '../puzzles/kit';
-import { applyTheme, Settings, update, useData } from './store';
+import { applyTheme, backupText, readBackup, restore, Settings, update, useData, type Data } from './store';
 
 /** Full-screen modal with a margin all round; a close button, Escape, or a tap outside closes it. */
 export function Modal({ onClose, children, title }: { onClose: () => void; children: ReactNode; title: string }) {
@@ -81,11 +81,74 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
           ))}
         </div>
         <Toggle label="Sound" sub="Soft taps and a gentle chord when you finish." on={settings.sound} onChange={(v) => set('sound', v)} />
+        {canVibrate && <Toggle label="Haptics" sub="A light buzz when you place, finish or win." on={settings.haptics !== false} onChange={(v) => set('haptics', v)} />}
         <Toggle label="Show timer" sub="A clock while you play, and your time when you finish." on={settings.showTimer !== false} onChange={(v) => set('showTimer', v)} />
+        <Toggle label="Keep screen on in games" sub="Your phone won't dim or lock while a game is in play." on={settings.keepAwake !== false} onChange={(v) => set('keepAwake', v)} />
       </Group>
+      <Backup />
       <AppVersion />
-      <p className="muted" style={{ fontSize: 15, marginTop: 14, paddingInline: 4 }}>Progress is saved on this device.</p>
     </Modal>
+  );
+}
+
+const canVibrate = typeof navigator !== 'undefined' && 'vibrate' in navigator;
+
+/** Save all progress to a file, or bring it back from one. */
+function Backup() {
+  const input = useRef<HTMLInputElement>(null);
+  const [note, setNote] = useState('');
+  const [pending, setPending] = useState<{ savedAt?: string; data: Data; solved: number } | null>(null);
+  const save = async () => {
+    const day = new Date().toISOString().slice(0, 10);
+    const name = `tabula-backup-${day}.json`;
+    const file = new File([backupText()], name, { type: 'application/json' });
+    // Phones: the share sheet lets the player save it to Files or Drive, or send it on.
+    try {
+      if (navigator.canShare?.({ files: [file] })) {
+        await navigator.share({ files: [file], title: 'Tabula backup' });
+        setNote('Backup saved.');
+        return;
+      }
+    } catch (e) {
+      if ((e as Error)?.name === 'AbortError') return;
+    }
+    const url = URL.createObjectURL(file);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = name;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    setNote('Backup saved to your downloads.');
+  };
+  const pick = async (f: File | undefined) => {
+    if (!f) return;
+    const b = readBackup(await f.text());
+    if (input.current) input.current.value = '';
+    if (!b) { setNote('That file isn\u2019t a Tabula backup.'); return; }
+    setPending(b);
+  };
+  const when = pending?.savedAt ? new Date(pending.savedAt).toLocaleDateString(undefined, { month: 'long', day: 'numeric', year: 'numeric' }) : '';
+  return (
+    <Group title="Progress">
+      <p className="muted" style={{ fontSize: 16, lineHeight: 1.45, padding: '10px 0 4px' }}>
+        Progress is saved only on this device. Save a backup to keep it safe, or to move it to a new phone.
+      </p>
+      <div style={{ display: 'flex', gap: 10, padding: '10px 0' }}>
+        <button className="pill-btn" onClick={save}>Save a backup</button>
+        <button className="pill-btn" onClick={() => input.current?.click()}>Restore</button>
+        <input ref={input} type="file" accept="application/json,.json" hidden onChange={(e) => pick(e.target.files?.[0])} />
+      </div>
+      {note && <p className="muted" role="status" style={{ fontSize: 15, paddingBottom: 6 }}>{note}</p>}
+      {pending && (
+        <Confirm
+          title="Restore this backup?"
+          body={`${when ? `Saved ${when}, with` : 'It has'} ${pending.solved} puzzle${pending.solved === 1 ? '' : 's'} solved. It replaces all progress and settings on this device.`}
+          yes="Restore"
+          onYes={() => { restore(pending.data); setNote('Backup restored.'); }}
+          onClose={() => setPending(null)}
+        />
+      )}
+    </Group>
   );
 }
 

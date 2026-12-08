@@ -6,7 +6,7 @@ import { PlayHeader, PuzzleTitle } from '../app/PlayHeader';
 import { ResultCard, useWinFlip } from '../app/win';
 import { getData, knows, noteUse, record, setRecord, update, useData } from '../app/store';
 import { Confirm, Modal } from '../app/Settings';
-import { haptic, sound } from '../app/sound';
+import { buzz, haptic, sound } from '../app/sound';
 import { cloneSt, dec, Deduction, deferAltUp, enc, Marks, optsFor, press, PuzzleDef, sameSt, St } from './kit';
 import { cellPx, makeHover } from '../app/hover';
 import { BigCtx, PHONE_GROW, playLayout, useBoardRoom, useFit, useViewport } from '../app/layout';
@@ -119,7 +119,7 @@ function Game({ def, n }: { def: PuzzleDef<any, any>; n: number }) {
     setSolved(true);
     setHint(null);
     sound.solved();
-    haptic(20);
+    buzz.win();
     setRecord(def.id, n, (r) => {
       r.solved = true;
       r.board = undefined;

@@ -9,7 +9,7 @@ import { getData, knows, noteUse, record, setRecord, update, useData } from '../
 import { HelpLine } from '../HelpLine';
 import { PlayHeader, PuzzleTitle } from '../PlayHeader';
 import { Confirm, Modal } from '../Settings';
-import { sound, haptic } from '../sound';
+import { buzz, sound, haptic } from '../sound';
 import { MASTERY } from '../TentsList';
 import { getPuzzle, PACK, solutionBoard, toPuzzle } from './pack';
 import { TentsRules } from './Rules';
@@ -150,7 +150,7 @@ function Game({ n }: { n: number }) {
     setSolved(true);
     setHint(null);
     sound.solved();
-    haptic(20);
+    buzz.win();
     setRecord('tents', n, (r) => {
       r.solved = true;
       r.board = undefined;

@@ -33,10 +33,25 @@ export const sound = {
   },
 };
 
-export function haptic(ms = 8) {
+/**
+ * A light buzz on phones that support it (Android; iPhones ignore web
+ * vibration). On unless the player turns Haptics off in Settings.
+ */
+export function haptic(ms: number | number[] = 8) {
+  if (getData().settings.haptics === false) return;
   try {
     navigator.vibrate?.(ms);
   } catch {
     /* not supported */
   }
 }
+
+/** Patterns for the bigger moments. */
+export const buzz = {
+  /** The computer has moved: barely there, so you notice it's your turn. */
+  theirs: () => haptic(5),
+  /** A puzzle solved or a game won: two soft pulses. */
+  win: () => haptic([14, 70, 22]),
+  /** A game lost or drawn: one short pulse. */
+  end: () => haptic(12),
+};

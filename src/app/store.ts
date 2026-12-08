@@ -33,6 +33,10 @@ export interface Settings {
   showClueState: boolean;
   /** Show the clock while playing and on the result card. */
   showTimer?: boolean;
+  /** Light vibration on taps and wins, where the phone supports it. Default on. */
+  haptics?: boolean;
+  /** Keep the screen on during two-player games. Default on. */
+  keepAwake?: boolean;
 }
 
 export interface Data {
@@ -68,13 +72,16 @@ function load(): Data {
   try {
     const raw = localStorage.getItem(KEY);
     if (!raw) return structuredClone(DEFAULTS);
-    const d = JSON.parse(raw) as Data;
-    // Migrate before defaults fill in, so a missing pack version reads as version 1.
-    const m = migrate(d);
-    return { ...structuredClone(DEFAULTS), ...m, settings: { ...DEFAULTS.settings, ...m.settings } };
+    return normalise(JSON.parse(raw) as Data);
   } catch {
     return structuredClone(DEFAULTS);
   }
+}
+
+function normalise(d: Data): Data {
+  // Migrate before defaults fill in, so a missing pack version reads as version 1.
+  const m = migrate(d);
+  return { ...structuredClone(DEFAULTS), ...m, settings: { ...DEFAULTS.settings, ...m.settings } };
 }
 
 /** Tents pack v2 renumbered puzzles by difficulty: carry progress to the new numbers. */
@@ -177,3 +184,39 @@ export function noteUse(id: string, action: string) {
   update((d) => { d.learned = { ...d.learned, [id]: { ...d.learned?.[id], [action]: cur + 1 } }; });
 }
 export const knows = (d: Data, id: string, needs: Record<string, number>) => Object.entries(needs).every(([a, k]) => (d.learned?.[id]?.[a] ?? 0) >= k);
+
+/** Everything saved, as a file the player can keep somewhere safe. */
+export function backupText(): string {
+  return JSON.stringify({ app: 'tabula', backup: 1, savedAt: new Date().toISOString(), data }, null, 0);
+}
+
+/** What a backup file holds, or null if it isn't one. */
+export function readBackup(text: string): { savedAt?: string; data: Data; solved: number } | null {
+  try {
+    const o = JSON.parse(text);
+    const d = (o?.app === 'tabula' ? o.data : o) as Data;
+    if (!d || typeof d !== 'object' || typeof d.puzzles !== 'object' || !d.settings) return null;
+    let solved = 0;
+    for (const t of Object.values(d.puzzles)) for (const r of Object.values(t ?? {})) if ((r as PuzzleRecord)?.solved) solved++;
+    return { savedAt: o?.savedAt, data: d, solved };
+  } catch {
+    return null;
+  }
+}
+
+/** Replace all progress and settings with a backup's. */
+export function restore(d: Data) {
+  data = normalise(structuredClone(d));
+  save();
+  applyTheme(data.settings.theme);
+  listeners.forEach((l) => l());
+}
+
+/** Ask the browser not to clear our storage when space runs low. */
+export function keepStorage() {
+  try {
+    navigator.storage?.persist?.().catch(() => {});
+  } catch {
+    /* not supported */
+  }
+}
