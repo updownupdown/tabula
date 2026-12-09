@@ -1,4 +1,4 @@
-import { memo, ReactNode, useEffect, useRef, useState } from 'react';
+import { memo, ReactNode, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { byId, CATALOG, CatalogEntry } from './catalog';
 import { GridIcon, HomeIcon, Logo, Play, Resume, Sliders, Star, StonesIcon } from './icons';
 import { clearSearches, Data, noteSearch, record, toggleFavourite, update, useData } from './store';
@@ -417,53 +417,63 @@ export function Home({ tab }: { tab: Tab }) {
   const [q, setQ] = useState('');
   const searchInput = useRef<HTMLInputElement>(null);
   const pager = useRef<HTMLDivElement>(null);
-  const first = useRef(true);
-  const idx = Math.max(0, TABS.findIndex((t) => t.id === tab));
-  // The highlighted tab follows a swipe as it goes; the route catches up once it settles.
+  // The highlighted tab. It moves the moment a tab is tapped or a swipe crosses halfway;
+  // the route (and so the back button) catches up once the pager settles.
   const [shown, setShown] = useState<Tab>(tab);
-  const jumping = useRef(false);
-  useEffect(() => setShown(tab), [tab]);
+  const routed = useRef(tab);
+  routed.current = tab;
 
-  // Keep the pager on the routed tab.
-  useEffect(() => {
+  // Show the page for the route, before paint, whenever the route changes from elsewhere.
+  useLayoutEffect(() => {
+    setShown(tab);
     const el = pager.current;
-    if (!el) return;
-    const left = idx * el.clientWidth;
-    if (Math.abs(el.scrollLeft - left) > 4) {
-      // A tapped tab scrolls past the ones between: keep the highlight on the tapped one.
-      // A tapped tab switches at once, like any phone app; only swipes glide.
-      jumping.current = false;
-      el.scrollTo({ left, behavior: 'instant' });
-    }
-    first.current = false;
-  }, [idx]);
-
-  // A swipe updates the route once it settles.
-  useEffect(() => {
-    const el = pager.current;
-    if (!el) return;
-    let t: ReturnType<typeof setTimeout>;
-    const onScroll = () => {
-      clearTimeout(t);
-      const near = TABS[Math.round(el.scrollLeft / el.clientWidth)]?.id;
-      if (near && !jumping.current) setShown(near);
-      t = setTimeout(() => {
-        jumping.current = false;
-        const i = Math.round(el.scrollLeft / el.clientWidth);
-        const id = TABS[i]?.id;
-        if (id && id !== tab) location.replace(tabHref(id));
-      }, 120);
-    };
-    el.addEventListener('scroll', onScroll, { passive: true });
-    return () => { el.removeEventListener('scroll', onScroll); clearTimeout(t); };
+    const left = Math.max(0, TABS.findIndex((t) => t.id === tab)) * (el?.clientWidth ?? 0);
+    if (el && Math.abs(el.scrollLeft - left) > 4) el.scrollTo({ left, behavior: 'instant' });
   }, [tab]);
 
+  // Swipes: the highlight follows, and the route updates once the pager stops.
+  useEffect(() => {
+    const el = pager.current;
+    if (!el) return;
+    let t: ReturnType<typeof setTimeout> | undefined;
+    const at = () => TABS[Math.round(el.scrollLeft / Math.max(1, el.clientWidth))]?.id;
+    const settle = () => {
+      clearTimeout(t);
+      const id = at();
+      if (id && id !== routed.current) location.replace(tabHref(id));
+    };
+    const onScroll = () => {
+      const id = at();
+      if (id) setShown(id);
+      clearTimeout(t);
+      t = setTimeout(settle, 150);
+    };
+    // Keep the page lined up if the window changes size.
+    const onResize = () => {
+      const i = Math.max(0, TABS.findIndex((x) => x.id === routed.current));
+      el.scrollTo({ left: i * el.clientWidth, behavior: 'instant' });
+    };
+    el.addEventListener('scroll', onScroll, { passive: true });
+    el.addEventListener('scrollend', settle);
+    window.addEventListener('resize', onResize);
+    return () => {
+      el.removeEventListener('scroll', onScroll);
+      el.removeEventListener('scrollend', settle);
+      window.removeEventListener('resize', onResize);
+      clearTimeout(t);
+    };
+  }, []);
+
+  // A tapped tab switches at once, like any phone app: highlight, page, then route.
   const pick = (id: Tab) => {
     setShown(id);
-    location.replace(tabHref(id));
+    const el = pager.current;
+    if (el) el.scrollTo({ left: TABS.findIndex((t) => t.id === id) * el.clientWidth, behavior: 'instant' });
+    if (id !== routed.current) location.replace(tabHref(id));
     // Tapping Search opens the keyboard; swiping there does not.
     if (id === 'search') searchInput.current?.focus({ preventScroll: true });
   };
+  const at = Math.max(0, TABS.findIndex((t) => t.id === shown));
 
   return (
     <>
@@ -474,8 +484,9 @@ export function Home({ tab }: { tab: Tab }) {
         <div className="page"><main className="screen search-screen"><SearchMemo q={q} setQ={setQ} inputRef={searchInput} /></main></div>
       </div>
       <nav className="tabbar" role="tablist" aria-label="Sections">
+        <span className="tab-key" aria-hidden="true" style={{ transform: `translateX(${at * 100}%)` }} />
         {TABS.map((t) => (
-          <button key={t.id} role="tab" aria-selected={t.id === shown} onPointerDown={() => setShown(t.id)} onClick={() => pick(t.id)}>
+          <button key={t.id} role="tab" aria-selected={t.id === shown} onClick={() => pick(t.id)}>
             {t.icon}<span>{t.label}</span>
           </button>
         ))}

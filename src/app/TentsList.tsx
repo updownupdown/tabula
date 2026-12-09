@@ -1,4 +1,4 @@
-import { EndlessCard } from '../endless/EndlessCard';
+import { EndlessPanel, endlessOpen } from '../endless/EndlessCard';
 import { Techniques } from './Techniques';
 import { TentsDemo } from './Demo';
 import { useState } from 'react';
@@ -94,7 +94,7 @@ export function TentsList() {
         accent="var(--tents)"
         next={{ label: `#${next}`, href: `#/tents/${next}` }}
         onHowTo={() => setModal('how')}
-        endless={<EndlessCard type="tents" solved={solved} total={PACK.puzzles.length} />}
+        endless={{ locked: !endlessOpen(solved, PACK.puzzles.length), body: <EndlessPanel type="tents" solved={solved} total={PACK.puzzles.length} /> }}
         about={<TentsAbout />}
       />
       {modal === 'how' && (

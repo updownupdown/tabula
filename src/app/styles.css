@@ -231,14 +231,6 @@ h1, h2, h3, p { margin: 0; }
 .pager::-webkit-scrollbar { display: none; }
 .page { flex: 0 0 100%; scroll-snap-align: start; scroll-snap-stop: always; overflow-y: auto; height: 100dvh; }
 .page > .screen { padding-bottom: calc(env(safe-area-inset-bottom) + 96px); animation: none; }
-.tabbar {
-  position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(env(safe-area-inset-bottom) + 12px); z-index: 10;
-  width: min(calc(100% - 32px), 448px); box-sizing: border-box;
-  display: flex; gap: 4px; padding: 5px; border-radius: 24px; background: color-mix(in srgb, var(--card) 88%, transparent);
-  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); box-shadow: 0 8px 30px -10px rgba(0, 0, 0, 0.3), 0 0 0 1px rgba(0, 0, 0, 0.05);
-}
-.tabbar button { border: 0; background: transparent; border-radius: 19px; height: 46px; padding: 0 16px; flex: 1; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 15px; font-weight: 500; color: var(--muted); transition: background 160ms, color 160ms; }
-.tabbar button[aria-selected='true'] { background: var(--chip); color: var(--ink); font-weight: 600; }
 .star-on { color: #d99a1e; }
 .group { display: flex; flex-direction: column; gap: 8px; }
 .group-title { font-size: 16px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); padding: 4px 4px 0; }
@@ -278,15 +270,6 @@ h1, h2, h3, p { margin: 0; }
 .gh-hero h1 { font-size: 40px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.05; margin-top: 2px; }
 .gh-hero p { font-size: 14px; line-height: 1.42; margin-top: 6px; }
 .gh-body { max-width: 480px; margin: 0 auto; padding: 16px 12px calc(env(safe-area-inset-bottom) + 112px); display: flex; flex-direction: column; gap: 10px; }
-.gh-progress { display: flex; flex-direction: column; gap: 8px; padding: 0 6px 4px; }
-.gh-progress .segs { display: flex; gap: 4px; }
-.gh-progress .segs > div { height: 10px; border-radius: 5px; overflow: hidden; }
-.gh-progress .segs > div > div { height: 100%; border-radius: 5px; }
-.gh-level { background: var(--card); border-radius: 22px; box-shadow: var(--shadow); }
-.gh-level > button { width: 100%; border: 0; background: transparent; display: flex; align-items: center; gap: 10px; padding: 14px 14px 14px 16px; text-align: left; }
-.gh-level .lv-name { font-size: 26px; font-weight: 600; letter-spacing: -0.01em; flex: 1; }
-.gh-level .lv-right { font-size: 14px; color: var(--muted); font-variant-numeric: tabular-nums; }
-.gh-level .lv-body { padding: 0 14px 14px; }
 .gh-tiles { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 7px; }
 .gh-tiles a { height: 46px; border-radius: 13px; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 15px; font-weight: 500; font-variant-numeric: tabular-nums; }
 .gh-float { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; pointer-events: none; padding: 40px 16px calc(env(safe-area-inset-bottom) + 20px); background: linear-gradient(transparent, var(--paper) 55%); }
@@ -758,7 +741,6 @@ section:last-of-type > .set-card { border-bottom: 0; }
 @media (prefers-reduced-motion: reduce) { .tent-pitch, .grass-grow, .tree-sway, .tree-wave, .mines-flag, .mines-ring, .star-pop { animation: none !important; } }
 /* Game home: room to breathe. Sections 25px apart, difficulty blocks 15px. */
 .gh-body { gap: 15px; padding-top: 25px; }
-.gh-progress { margin-bottom: 10px; padding-bottom: 0; }
 .gh-hero .text { border: 0; background: transparent; text-align: left; padding: 0; color: inherit; font: inherit; right: 64px; cursor: pointer; }
 .gh-info { position: absolute; right: 16px; bottom: 18px; width: 36px; height: 36px; border-radius: 18px; color: #fff; display: flex; align-items: center; justify-content: center; pointer-events: none; box-shadow: 0 6px 16px -6px rgba(0, 0, 0, 0.35); }
 .gh-info svg { width: 20px; height: 20px; }
@@ -965,12 +947,8 @@ section:last-of-type > .set-card { border-bottom: 0; }
 /* Sizes. */
 .gh-float .next .line { font-size: 22px; }
 .board, .pz-board { border-radius: 12px; }
-.gh-level { border-radius: 10px; }
-.gh-level .lv-name { font-size: 24px; }
 .row { border-radius: 10px; }
 /* Home tab bar: pill plate and pill selection. */
-.tabbar { border-radius: 999px; }
-.tabbar button { border-radius: 999px; }
 /* Games: both players side by side at the top. */
 .gp-players { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .gp-players .gp-player { flex-direction: column; align-items: flex-start; gap: 4px; padding: 10px 12px; min-width: 0; }
@@ -1003,7 +981,6 @@ section:last-of-type > .set-card { border-bottom: 0; }
 /* UI pass 2 (James, 2026-12-01) */
 .seg { border-radius: 10px; }
 .seg button { border-radius: 7px; }
-.tabbar button[aria-selected='true'] { font-weight: 500; }
 .home-settings { position: fixed; z-index: 15; top: calc(env(safe-area-inset-top) + 20px); right: max(20px, calc(50% - 220px)); background: color-mix(in srgb, var(--card) 88%, transparent); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); box-shadow: 0 6px 20px -10px rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(0, 0, 0, 0.05); }
 .gh-settings { background: var(--card); border-radius: 16px; padding: 0 16px; border: 0; box-shadow: inset 0 0 0 1px var(--line); }
 .gh-settings > button[role='switch'] { padding-block: 14px !important; }
@@ -1094,7 +1071,6 @@ a.item-card:active { transform: scale(0.985); }
   .page .group { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
   .page .group > .group-title { grid-column: 1 / -1; }
   .page .screen > .seg { max-width: 480px; width: 100%; }
-  .tabbar { width: 480px; }
 }
 @media (min-width: 1040px) {
   .page > .screen { max-width: 1080px; padding-inline: 32px; }
@@ -1177,7 +1153,6 @@ a.item-card:active { transform: scale(0.985); }
 .about-text, .about-text.on { margin-top: 0; padding: 20px 24px 32px; opacity: 1; transform: none; transition: none; }
 
 /* Bottom bars blur what scrolls under them, so their labels stay easy to read. */
-.tabbar { background: color-mix(in srgb, var(--card) 72%, transparent); backdrop-filter: blur(18px) saturate(1.5); -webkit-backdrop-filter: blur(18px) saturate(1.5); }
 .gh-float { background: none; }
 .gh-float::before { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: color-mix(in srgb, var(--paper) 55%, transparent); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); -webkit-mask-image: linear-gradient(transparent, #000 45%); mask-image: linear-gradient(transparent, #000 45%); }
 
@@ -1243,8 +1218,6 @@ input, textarea, [contenteditable='true'] { user-select: text; -webkit-user-sele
 .modal-x:active { opacity: 0.6; }
 .modal-x.about-close { position: absolute; top: 10px; right: 10px; z-index: 3; color: var(--ink); background: transparent; backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: none; }
 /* Tab bar: a touch taller, more solid and more blurred, so it reads over the list. */
-.tabbar { padding: 6px; background: color-mix(in srgb, var(--card) 86%, transparent); backdrop-filter: blur(24px) saturate(1.6); -webkit-backdrop-filter: blur(24px) saturate(1.6); }
-.tabbar button { height: 54px; font-size: 15.5px; }
 .page > .screen { padding-bottom: calc(env(safe-area-inset-bottom) + 108px); }
 /* Item home (2026-12-08): How to play top left, About and favourite top right, Back beside Next at the bottom. */
 .gh-icons .round-btn.how-pill { width: auto; padding: 0 16px 0 12px; gap: 7px; font: inherit; font-size: 15px; font-weight: 600; color: var(--ink); }
@@ -1254,10 +1227,6 @@ input, textarea, [contenteditable='true'] { user-select: text; -webkit-user-sele
 .modal-x.about-close svg { filter: drop-shadow(0 0 1.5px var(--card)) drop-shadow(0 0 5px var(--card)); }
 
 /* Endless: a fresh puzzle at any level (endless/EndlessCard, EndlessPlayer). */
-.gh-endless .lv-body p { font-size: 14px; line-height: 1.4; margin-bottom: 8px; }
-.gh-endless > button:disabled { cursor: default; color: inherit; }
-.gh-endless.locked .lv-name { color: var(--muted); }
-.gh-endless .ge-lock { font-size: 14px; line-height: 1.4; padding: 0 16px 14px; margin-top: -4px; }
 .ge-levels { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 4px; }
 .ge-levels a { border-radius: 12px; padding: 12px 12px 11px; display: flex; flex-direction: column; gap: 2px; background: color-mix(in srgb, var(--lv) 12%, var(--card)); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--lv) 35%, transparent); }
 .ge-levels a b { color: var(--lv); font-size: 19px; font-weight: 600; }
@@ -1336,8 +1305,6 @@ input, textarea, [contenteditable='true'] { user-select: text; -webkit-user-sele
 .recent-searches .found { margin-left: auto; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 /* Four tabs: icon over a small label. */
-.tabbar button { flex-direction: column; gap: 2px; height: 54px; padding: 0; font-size: 11.5px; }
-.tabbar button svg { width: 22px; height: 22px; }
 
 /* Item homes: full width from the top, square corners, the art then a deep-colour panel. */
 .gh-hero { margin: 0 auto; max-width: 480px; height: auto; border-radius: 0; background: var(--deep); color: #fff; overflow: hidden; position: relative; }
@@ -1370,12 +1337,6 @@ input, textarea, [contenteditable='true'] { user-select: text; -webkit-user-sele
 /* Dec 8 follow-ups: sage bar, roomier rows, a livelier star, the daily box. */
 :root { --bar-sage: #4f7a55; }
 @media (prefers-color-scheme: dark) { :root { --bar-sage: #3f6545; } }
-.tabbar { background: rgba(250, 250, 248, 0.62); backdrop-filter: blur(22px) saturate(1.8); -webkit-backdrop-filter: blur(22px) saturate(1.8); box-shadow: 0 10px 30px -12px rgba(0, 0, 0, 0.28), inset 0 0 0 1px rgba(255, 255, 255, 0.55), 0 0 0 1px rgba(0, 0, 0, 0.06); }
-.tabbar button { color: #5d615c; transition: background 120ms, color 120ms; }
-.tabbar button[aria-selected='true'] { background: var(--bar-sage); color: #fff; font-weight: 600; box-shadow: 0 2px 8px -3px rgba(30, 60, 36, 0.45); }
-@media (prefers-color-scheme: dark) { :root:not([data-theme='light']) .tabbar { background: rgba(40, 41, 39, 0.6); box-shadow: 0 10px 30px -12px rgba(0, 0, 0, 0.6), inset 0 0 0 1px rgba(255, 255, 255, 0.08); } :root:not([data-theme='light']) .tabbar button { color: rgba(255, 255, 255, 0.7); } }
-:root[data-theme='dark'] .tabbar { background: rgba(40, 41, 39, 0.6); box-shadow: 0 10px 30px -12px rgba(0, 0, 0, 0.6), inset 0 0 0 1px rgba(255, 255, 255, 0.08); }
-:root[data-theme='dark'] .tabbar button { color: rgba(255, 255, 255, 0.7); }
 
 .irow { padding: 10px 0 10px 4px; }
 .irow .body { gap: 2px; }
@@ -1406,13 +1367,47 @@ input, textarea, [contenteditable='true'] { user-select: text; -webkit-user-sele
 /* Dec 9: Home sections breathe; no rule under the last row; a firmer, instant tab bar. */
 .page > .screen.today { gap: 28px; }
 .today .rows > .irow:last-child { border-bottom: 0; }
-.tabbar { background: rgba(250, 250, 248, 0.93); }
-.tabbar button { transition: none; }
-.tabbar button span, .tabbar button svg { transition: none; }
-:root[data-theme='dark'] .tabbar { background: rgba(40, 41, 39, 0.93); }
-@media (prefers-color-scheme: dark) { :root:not([data-theme='light']) .tabbar { background: rgba(40, 41, 39, 0.93); } }
 /* Settings sits on the content's right edge at every width (the page's scrollbar no longer shifts it). */
 .page { scrollbar-gutter: stable both-edges; }
 .home-settings { right: max(16px, calc(50% - 224px)); }
 @media (min-width: 720px) { .home-settings { right: calc(50% - 296px); } }
 @media (min-width: 1040px) { .home-settings { right: calc(50% - 288px); } }
+
+/* Tab bar (Dec 9, option 1 "Paper"): an opaque white pill; the chosen tab sits on a pale sage key
+   that slides between tabs. Text and icon colours change at once, never on a delay. */
+.tabbar {
+  position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(env(safe-area-inset-bottom) + 12px); z-index: 10;
+  width: min(calc(100% - 32px), 448px); display: flex;
+  gap: 0; padding: 6px; border-radius: 999px; background: #fff; backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.3), 0 0 0 1px rgba(0, 0, 0, 0.06); }
+.tabbar button { position: relative; z-index: 1; flex: 1; border: 0; padding: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 11.5px; height: 54px; border-radius: 999px; background: transparent; color: #5d615c; font-weight: 500; box-shadow: none; transition: none; touch-action: manipulation; }
+.tabbar button[aria-selected='true'] { background: transparent; color: #2f5a37; font-weight: 600; box-shadow: none; }
+.tab-key { position: absolute; z-index: 0; top: 6px; bottom: 6px; left: 6px; width: calc((100% - 12px) / 4); border-radius: 999px; background: #e2ecdf; transition: transform 180ms cubic-bezier(.3, .9, .4, 1); pointer-events: none; }
+:root[data-theme='dark'] .tabbar { background: #2a2b29; box-shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(255, 255, 255, 0.08); }
+:root[data-theme='dark'] .tabbar button { color: rgba(255, 255, 255, 0.7); }
+:root[data-theme='dark'] .tabbar button[aria-selected='true'] { color: #cfe5d1; }
+:root[data-theme='dark'] .tab-key { background: #3a4a3c; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .tabbar { background: #2a2b29; box-shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(255, 255, 255, 0.08); }
+  :root:not([data-theme='light']) .tabbar button { color: rgba(255, 255, 255, 0.7); }
+  :root:not([data-theme='light']) .tabbar button[aria-selected='true'] { color: #cfe5d1; }
+  :root:not([data-theme='light']) .tab-key { background: #3a4a3c; }
+}
+@media (prefers-reduced-motion: reduce) { .tab-key { transition: none; } }
+.tabbar button svg { width: 22px; height: 22px; }
+@media (min-width: 720px) { .tabbar { width: 480px; } }
+
+/* Item homes: the levels as tabs (Dec 9, option F). The bar sticks under the top buttons;
+   the chosen level's grid sits on the page itself. */
+.lv-tabs { position: sticky; top: calc(env(safe-area-inset-top) + 62px); z-index: 5; display: flex; gap: 2px; padding: 4px; margin-top: 2px; background: var(--card); border-radius: 20px; box-shadow: 0 6px 18px -12px rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(29, 27, 23, 0.06); }
+.lv-tabs button { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 10px 0 9px; border: 0; border-radius: 16px; background: transparent; color: var(--muted); font: inherit; font-size: 13px; font-weight: 500; transition: none; touch-action: manipulation; }
+.lv-tabs button > span:last-child { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lv-tabs button[aria-selected='true'] { background: color-mix(in srgb, var(--lv) 13%, var(--card)); color: var(--lv); font-weight: 700; }
+.lv-mark { display: block; width: 34px; height: 34px; flex-shrink: 0; }
+.lv-endless { border-radius: 50%; display: flex; align-items: center; justify-content: center; box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--sage) 35%, var(--line)); color: var(--sage); }
+.lv-endless.locked { box-shadow: inset 0 0 0 2px var(--line); color: var(--muted); }
+.lv-panel { padding: 8px 2px 0; }
+.ge-locked { padding: 6px 6px 0; display: flex; flex-direction: column; gap: 4px; }
+.ge-locked .ge-count { font-size: 17px; font-weight: 600; }
+.ge-locked .muted, .ge-open > p { font-size: 15px; line-height: 1.45; }
+.ge-open { display: flex; flex-direction: column; gap: 10px; }
+.lv-tabs.stuck::before { content: ''; position: absolute; z-index: -1; left: -12px; right: -12px; bottom: calc(100% - 1px); height: 100vh; background: var(--paper); pointer-events: none; }
