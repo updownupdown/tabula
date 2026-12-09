@@ -7,53 +7,63 @@ import { useBig } from '../../app/layout';
 
 const pack = lazyPack<NetworkData>('network', () => import('../../packs/network.json'));
 
-/** Conduits for one mask, drawn in a tile of size s centred at (0, 0): grey when dead, glowing teal once connected to the core. */
-function Pipes({ mask, s, on }: { mask: number; s: number; on: boolean; source?: boolean }) {
+/** Pipes for one mask, drawn in a tile of size s centred at (0, 0): a plain pipe with a darker wall, empty and pale until water from the tower reaches it, then blue. Arms run to the tile edge so neighbouring pipes meet without a seam. */
+function Pipes({ mask, s, on }: { mask: number; s: number; on: boolean }) {
   const arms = [0, 1, 2, 3].filter((d) => mask & (1 << d));
-  const w = Math.max(3, s * 0.135);
+  const w = Math.max(4, s * 0.17), rim = Math.max(1.5, s * 0.03);
   const dirs = [[0, -1], [1, 0], [0, 1], [-1, 0]];
-  const col = on ? 'var(--nw-on)' : 'var(--nw-line)';
+  const wall = on ? 'var(--nw-water-wall)' : 'var(--nw-wall)';
+  const fill = on ? 'var(--nw-water)' : 'var(--nw-pipe)';
+  const t = { transition: 'stroke .3s, fill .3s' };
+  // The water runs a hair past the tile edge, under the next tile's pipe wall, so joins show no seam.
+  const arm = (d: number, sw: number, col: string, k: string, over = 0) => {
+    const [dx, dy] = dirs[d];
+    return <line key={k + d} x1={0} y1={0} x2={(dx * (s / 2 + over))} y2={(dy * (s / 2 + over))} stroke={col} strokeWidth={sw} style={t} />;
+  };
   return (
     <g>
-      {on && arms.map((d) => { const [dx, dy] = dirs[d]; return <line key={`g${d}`} x1={0} y1={0} x2={(dx * s) / 2} y2={(dy * s) / 2} stroke="var(--nw-on)" strokeOpacity={0.18} strokeWidth={w * 2.1} strokeLinecap="round" />; })}
-      {arms.map((d) => { const [dx, dy] = dirs[d]; return <line key={`i${d}`} x1={0} y1={0} x2={(dx * s) / 2} y2={(dy * s) / 2} stroke={col} strokeWidth={w} strokeLinecap="round" style={{ transition: 'stroke .25s' }} />; })}
-      <circle r={w * 0.75} fill={col} style={{ transition: 'fill .25s' }} />
+      {arms.map((d) => arm(d, w + rim * 2, wall, 'w'))}
+      <circle r={w / 2 + rim} fill={wall} style={t} />
+      {arms.map((d) => arm(d, w, fill, 'f', 1))}
+      <circle r={w / 2} fill={fill} style={t} />
     </g>
   );
 }
 
-/** The radiation mark: three blades round a dot. */
-function Trefoil({ R }: { R: number }) {
-  const ri = R * 0.32, pt = (r: number, a: number) => `${(r * Math.cos(a)).toFixed(2)} ${(r * Math.sin(a)).toFixed(2)}`;
+/** The water tower everything is fed from: a blue tank with a slate cap on four legs. Drawn upright, outside the turning tile. */
+function Tower({ s }: { s: number }) {
+  const u = s / 100, lw = Math.max(2, 4.5 * u);
   return (
-    <g fill="var(--nw-core-ink)">
-      {[0, 1, 2].map((k) => {
-        const a = ((-90 + 120 * k) * Math.PI) / 180, a0 = a - Math.PI / 6, a1 = a + Math.PI / 6;
-        return <path key={k} d={`M${pt(ri, a0)}L${pt(R, a0)}A${R} ${R} 0 0 1 ${pt(R, a1)}L${pt(ri, a1)}A${ri} ${ri} 0 0 0 ${pt(ri, a0)}Z`} />;
-      })}
-      <circle r={R * 0.2} />
+    <g pointerEvents="none" strokeLinecap="round">
+      <path d={`M${-17 * u} ${35 * u}L${-12 * u} ${6 * u}M${17 * u} ${35 * u}L${12 * u} ${6 * u}M${-14 * u} ${22 * u}L${14 * u} ${22 * u}`} stroke="var(--nw-leg)" strokeWidth={lw} fill="none" />
+      <rect x={-24 * u} y={-17 * u} width={48 * u} height={28 * u} rx={6 * u} fill="var(--nw-tank)" stroke="var(--nw-tile)" strokeWidth={3 * u} paintOrder="stroke" />
+      <rect x={-24 * u} y={-4 * u} width={48 * u} height={9 * u} fill="var(--nw-water)" />
+      <path d={`M${-29 * u} ${-14 * u}Q0 ${-44 * u} ${29 * u} ${-14 * u}Z`} fill="var(--nw-cap)" stroke="var(--nw-tile)" strokeWidth={3 * u} paintOrder="stroke" />
+      <circle cy={-31 * u} r={3 * u} fill="var(--nw-cap)" />
     </g>
   );
 }
 
-/** The reactor core: a bright yellow disc with the radiation mark and a faint ring. Drawn upright, outside the turning tile. */
-function Core({ s }: { s: number }) {
-  return (
-    <g pointerEvents="none">
-      <circle r={s * 0.46} fill="none" stroke="var(--nw-core)" strokeOpacity={0.35} strokeWidth={Math.max(2, s * 0.05)} />
-      <circle r={s * 0.4} fill="var(--nw-core)" />
-      <Trefoil R={s * 0.3} />
-    </g>
-  );
-}
-
-/** A dead end is an indicator light that comes on once power reaches it. */
+/** A dead end is a cottage; its windows glow once water reaches it. Drawn upright, outside the turning tile. */
 function House({ s, on }: { s: number; on: boolean }) {
-  const R = s * 0.2;
+  const u = s / 100;
+  const win = on ? 'var(--nw-window-on)' : 'var(--nw-window)';
+  const t = { transition: 'fill .3s' };
+  const pane = (x: number) => (
+    <g key={x}>
+      <rect x={x * u} y={3 * u} width={11 * u} height={11 * u} rx={2 * u} fill={win} style={t} />
+      <path d={`M${(x + 5.5) * u} ${3 * u}v${11 * u}M${x * u} ${8.5 * u}h${11 * u}`} stroke="var(--nw-house)" strokeWidth={1.6 * u} />
+    </g>
+  );
   return (
     <g pointerEvents="none">
-      {on && <circle r={R * 2} fill="var(--nw-on)" opacity={0.18} />}
-      <circle r={R} fill={on ? 'var(--nw-end-on)' : 'var(--nw-end)'} stroke={on ? 'var(--nw-on)' : 'var(--nw-line)'} strokeWidth={Math.max(2, s * 0.05)} style={{ transition: 'fill .3s, stroke .3s' }} />
+      <ellipse cx={0} cy={30 * u} rx={28 * u} ry={5 * u} fill="var(--nw-shadow)" />
+      <rect x={10 * u} y={-30 * u} width={8 * u} height={16 * u} rx={1.5 * u} fill="var(--nw-chimney)" />
+      <rect x={-21 * u} y={-7 * u} width={42 * u} height={36 * u} rx={2.5 * u} fill="var(--nw-house)" />
+      <rect x={-21 * u} y={-7 * u} width={42 * u} height={5 * u} fill="var(--nw-eave)" />
+      <path d={`M${-28 * u} ${-4 * u}L${-3 * u} ${-28 * u}Q0 ${-30.5 * u} ${3 * u} ${-28 * u}L${28 * u} ${-4 * u}Z`} fill="var(--nw-roof)" />
+      {pane(-16)}{pane(5)}
+      <path d={`M${-5 * u} ${29 * u}V${22 * u}a${5 * u} ${5 * u} 0 0 1 ${10 * u} 0V${29 * u}Z`} fill="var(--nw-door)" />
     </g>
   );
 }
@@ -91,7 +101,7 @@ function Board({ p, st, commit, marks, width, readOnly, solved }: BoardProps<Net
           <g style={{ transform: `rotate(${ang}deg)`, transition: 'transform .18s ease-out' }}>
             <Pipes mask={p.tiles[i]} s={cell} on={!!on[i]} />
           </g>
-          {i === src && <Core s={cell} />}
+          {i === src && <Tower s={cell} />}
           {i !== src && [1, 2, 4, 8].includes(p.tiles[i]) && <g className={solved ? 'th-piece th-wave' : undefined} style={solved ? { animationDelay: `${(Math.floor(i / N) + (i % N)) * 60}ms` } : undefined}><House s={cell} on={!!on[i]} /></g>}
         </g>
         {marks.hl.has(i) && <rect className="hl" x={x + 2.5} y={y + 2.5} width={cell - 5} height={cell - 5} rx={cell * 0.14} fill="none" stroke="var(--accent)" strokeWidth={3} />}
@@ -113,18 +123,18 @@ function Rules() {
   const draw = (ch: string, s: number, i: number) => {
     const m = ch.toLowerCase().charCodeAt(0) - 96, lit = ch !== ch.toLowerCase();
     const end = [1, 2, 4, 8].includes(m) && i !== SRC;
-    return <g transform={`translate(${s / 2} ${s / 2})`}><Pipes mask={m} s={s} on={lit} />{i === SRC && <Core s={s} />}{end && <House s={s} on={lit} />}</g>;
+    return <g transform={`translate(${s / 2} ${s / 2})`}><Pipes mask={m} s={s} on={lit} />{i === SRC && <Tower s={s} />}{end && <House s={s} on={lit} />}</g>;
   };
   const fill = () => 'var(--nw-tile)';
   return (
     <HowTo
       rules={[
-        { show: <Scene draw={draw} fill={fill} cell={46} frames={['Fd/ld', 'FH/ld', 'FH/id', 'FH/Cd', 'FH/CH']} />, text: 'Turn the tiles so every conduit joins into one network, spreading out from the core.' },
-        { show: <Pair good={<Scene draw={draw} fill={fill} cell={34} frames={['FH/CH']} />} bad={<Scene draw={draw} fill={fill} cell={34} frames={[{ g: 'FH/Cd', m: '../.r' }]} />} />, text: 'No conduit end is left open or points off the board. Lights are dead ends, joined by exactly one conduit.' },
+        { show: <Scene draw={draw} fill={fill} cell={46} frames={['Fd/ld', 'FH/ld', 'FH/id', 'FH/Cd', 'FH/CH']} />, text: 'Turn the tiles so every pipe joins into one network, spreading out from the water tower.' },
+        { show: <Pair good={<Scene draw={draw} fill={fill} cell={34} frames={['FH/CH']} />} bad={<Scene draw={draw} fill={fill} cell={34} frames={[{ g: 'FH/Cd', m: '../.r' }]} />} />, text: 'No pipe end is left open or points off the board. Houses are dead ends, joined by exactly one pipe.' },
         { show: <Pair good={<Scene draw={draw} fill={fill} cell={34} frames={['FH/CH']} />} bad={<Scene draw={draw} fill={fill} cell={34} frames={[{ g: 'FL/CI', m: 'rr/rr' }]} />} />, text: 'No loops: there is exactly one way between any two tiles.' },
       ]}
       controls={[['turn', 'Tap a tile to turn it a quarter turn']]}
-      notes={['Power flows through conduits joined to the core, and each end lights up once it is reached.', 'Lighter tiles are already turned the right way.']}
+      notes={['Water runs through pipes joined to the tower, and a house lights up once it is reached.', 'Lighter tiles are already turned the right way.']}
     />
   );
 }
@@ -151,7 +161,7 @@ function Art() {
         <g key={i} transform={`translate(${ox + (i % N) * s + s / 2} ${oy + Math.floor(i / N) * s + s / 2})`}>
           <rect x={-s / 2 + 2} y={-s / 2 + 2} width={s - 4} height={s - 4} rx="9" fill="var(--nw-tile)" />
           <Pipes mask={m} s={s} on={!!on[i]} />
-          {i === 12 && <Core s={s} />}
+          {i === 12 && <Tower s={s} />}
         </g>
       ))}
     </svg>
@@ -179,6 +189,6 @@ export const network: PuzzleDef<NetworkData, Network> = {
   Art,
   theme: { accent: 'var(--network)', tint: 'var(--network-tint)', ink: 'var(--network-ink)', sky: 'var(--network-sky)', fade: 'var(--network-fade)' },
   kicker: 'Home computers · 1990s',
-  intro: 'Turn the tiles so all the conduits join into one network from the core, with no open ends and no loops.',
+  intro: 'Turn the tiles so all the pipes join into one network from the water tower, with no open ends and no loops.',
   howTo: 'Tap a tile to turn it.',
 };
