@@ -62,7 +62,7 @@ export function PuzzlePlayer({ def, n }: { def: PuzzleDef<any, any>; n: number }
     e,
     get: () => record(getData(), def.id, n),
     set: (fn) => setRecord(def.id, n, fn),
-    opened: () => update((d) => { d.lastPlayed = { type: def.id, n }; }),
+    opened: () => update((d) => { d.lastPlayed = { type: def.id, n }; d.lastN = { ...d.lastN, [def.id]: n }; }),
     title: <PuzzleTitle n={n} grade={e.grade} />,
     back: `#/${def.id}`,
     next: next ? { label: `Next: #${next}`, href: `#/${def.id}/${next}` } : null,

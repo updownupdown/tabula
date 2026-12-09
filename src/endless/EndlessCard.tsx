@@ -44,7 +44,7 @@ export function EndlessCard({ type, solved, total }: { type: string; solved: num
           </>
         )}
       </button>
-      {!open && <p className="muted ge-lock">Solve all {total} puzzles to unlock a fresh puzzle at any level, whenever you like.</p>}
+      {!open && <p className="muted ge-lock">Solve all {total} puzzles to unlock a fresh puzzle at any level.</p>}
       {expanded && (
         <div className="lv-body">
           <p className="muted">A fresh puzzle every time, made on your phone. Pick a level.</p>

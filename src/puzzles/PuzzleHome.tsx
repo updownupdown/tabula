@@ -1,5 +1,4 @@
 import { Techniques } from '../app/Techniques';
-import { PuzzleStats } from '../app/Stats';
 import { EndlessCard } from '../endless/EndlessCard';
 import { PuzzleDemo } from '../app/Demo';
 import { useState } from 'react';
@@ -62,7 +61,6 @@ export function PuzzleHome({ def }: { def: PuzzleDef<any, any> }) {
         onHowTo={() => setModal('how')}
         about={<def.About />}
         settings={def.options?.length ? <PuzzleSettings puzzle={def} /> : undefined}
-        stats={<PuzzleStats puzzles={all} recs={recs} />}
         endless={<EndlessCard type={def.id} solved={solved} total={all.length} />}
       />
       {modal === 'how' && (

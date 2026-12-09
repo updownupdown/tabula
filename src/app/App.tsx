@@ -17,6 +17,7 @@ export function App() {
   const route = useRoute();
   const [updateReady, setUpdateReady] = useState(false);
   const [dismissed, setDismissed] = useState(false);
+  const [reloading, setReloading] = useState(false);
   useEffect(() => applyTheme(getData().settings.theme), []);
   useEffect(keepStorage, []);
   useEffect(() => onUpdateReady(() => setUpdateReady(true)), []);
@@ -50,7 +51,7 @@ export function App() {
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7" /><path d="M20 4v7h-7" /></svg>
           </span>
           <span className="ub-text"><strong>New version ready</strong><span>Takes a second.</span></span>
-          <button className="ub-reload" onClick={applyUpdate}>Reload</button>
+          <button className="ub-reload" disabled={reloading} onClick={() => { setReloading(true); applyUpdate(); }}>{reloading ? 'Reloading…' : 'Reload'}</button>
           <button className="ub-close" aria-label="Not now" onClick={() => setDismissed(true)}>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><path d="M6 6l12 12M18 6L6 18" /></svg>
           </button>

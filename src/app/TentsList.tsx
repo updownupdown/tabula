@@ -1,5 +1,4 @@
 import { EndlessCard } from '../endless/EndlessCard';
-import { PuzzleStats } from './Stats';
 import { Techniques } from './Techniques';
 import { TentsDemo } from './Demo';
 import { useState } from 'react';
@@ -95,7 +94,6 @@ export function TentsList() {
         accent="var(--tents)"
         next={{ label: `#${next}`, href: `#/tents/${next}` }}
         onHowTo={() => setModal('how')}
-        stats={<PuzzleStats puzzles={PACK.puzzles} recs={recs} />}
         endless={<EndlessCard type="tents" solved={solved} total={PACK.puzzles.length} />}
         about={<TentsAbout />}
       />
