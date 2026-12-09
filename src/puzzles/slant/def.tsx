@@ -101,6 +101,7 @@ function Rules() {
   );
   return (
     <HowTo
+      goal="Draw a diagonal in every cell so every corner number is right and the lines never close a loop."
       rules={[
         { show: <Scene draw={draw} cell={46} frames={['../..', 'l./..', 'lr/..', 'lr/r.', 'lr/rr']} over={corners([[1, 1, 3], [0, 1, 0], [2, 2, 0]])} />, text: 'Draw a diagonal in every cell. A number on a corner says how many lines touch it.' },
         { show: <Pair good={<Scene draw={draw} cell={34} frames={['ll/ll']} />} bad={<Scene draw={draw} cell={34} frames={[{ g: 'RL/LR', m: 'rr/rr' }]} />} />, text: 'The lines never close into a loop, of any size.' },

@@ -128,6 +128,7 @@ function Rules() {
   const fill = () => 'var(--nw-tile)';
   return (
     <HowTo
+      goal="Turn the tiles until every pipe joins one network from the water tower, with no open ends and no loops."
       rules={[
         { show: <Scene draw={draw} fill={fill} cell={46} frames={['Fd/ld', 'FH/ld', 'FH/id', 'FH/Cd', 'FH/CH']} />, text: 'Turn the tiles so every pipe joins into one network, spreading out from the water tower.' },
         { show: <Pair good={<Scene draw={draw} fill={fill} cell={34} frames={['FH/CH']} />} bad={<Scene draw={draw} fill={fill} cell={34} frames={[{ g: 'FH/Cd', m: '../.r' }]} />} />, text: 'No pipe end is left open or points off the board. Houses are dead ends, joined by exactly one pipe.' },

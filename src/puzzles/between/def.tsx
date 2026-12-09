@@ -115,6 +115,7 @@ function Rules() {
   const { draw } = std();
   return (
     <HowTo
+      goal="Fill the grid so every row and column has each digit once and every outside sum adds up."
       rules={[
         { show: <Scene draw={draw} cell={36} frames={['3.4.6.', '3a4.6.', '3a4b6e']} />, text: 'Every row and column holds each digit once: 1 to 6 on a 6×6 board.' },
         {

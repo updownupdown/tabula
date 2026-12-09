@@ -142,6 +142,7 @@ function Rules() {
   const { draw } = std();
   return (
     <HowTo
+      goal="Fill every cell with a number so the grid splits into blocks whose sizes match their numbers."
       rules={[
         { show: <Scene draw={draw} fill={tint} cell={38} frames={['3.2/.../...', '3c2/.../...', '3c2/c.b/...', '3c2/cab/...']} />, text: 'Write a number in every cell. Touching cells with the same number form a block, and a block has exactly that many cells.' },
         { show: <Pair good={<Scene draw={draw} fill={tint} cell={34} frames={['bbc/acc']} />} bad={<Scene draw={draw} cell={34} frames={[{ g: 'bb/bb', m: 'rr/rr' }]} />} />, text: 'So two blocks of the same size never touch along a side: they would merge into one too big.' },

@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
 
 /**
- * How to play, in three parts: the rules, each with its own little animation
+ * How to play, in four parts: the goal, in one sentence; the rules, each with its own little animation
  * (or a side-by-side "yes / no" pair); the controls, one gesture icon each;
  * and notes. Text stays short: the pictures do the teaching.
  */
@@ -27,11 +27,17 @@ const GESTURE_LABEL: Record<Gesture, string> = {
 };
 export interface Rule { show?: ReactNode; text: ReactNode }
 
-export function HowTo({ rules, controls, notes, puzzle = true, style }: { rules: Rule[]; controls: Control[]; notes?: ReactNode[]; puzzle?: boolean; style?: React.CSSProperties }) {
+export function HowTo({ goal, rules, controls, notes, puzzle = true, style }: { goal?: ReactNode; rules: Rule[]; controls: Control[]; notes?: ReactNode[]; puzzle?: boolean; style?: React.CSSProperties }) {
   const all = [...(notes ?? [])];
   if (puzzle) all.push('Every puzzle has exactly one answer, reached by logic alone. No guessing needed.');
   return (
     <div className="howto" style={style}>
+      {goal && (
+        <>
+          <h3>Goal</h3>
+          <p className="ht-goal">{goal}</p>
+        </>
+      )}
       <h3>Rules</h3>
       <ol className="ht-rules">
         {rules.map((r, k) => (

@@ -118,6 +118,7 @@ function Rules() {
   const { draw } = std({ extra: clue });
   return (
     <HowTo
+      goal="Fill the white cells so every run adds up to its clue, with no digit repeated in a run."
       rules={[
         { show: <Scene draw={draw} cell={42} frames={['KPQ/R../S..', 'KPQ/Ra./S..', 'KPQ/Rab/S..', 'KPQ/Rab/Sca']} />, text: 'Write 1 to 9 in the white cells. A clue above the line is the sum of the run to its right; below the line, the run underneath.' },
         { show: <Pair good={<Scene draw={draw} cell={40} frames={['Sac']} />} bad={<Scene draw={draw} cell={40} frames={[{ g: 'Sbb', m: '.rr' }]} />} />, text: 'No digit repeats within a run.' },

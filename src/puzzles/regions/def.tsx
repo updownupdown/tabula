@@ -105,6 +105,7 @@ function Rules() {
   const { draw } = std();
   return (
     <HowTo
+      goal="Fill every region with 1 up to its size so the same digit never touches itself."
       rules={[
         { show: <Scene draw={draw} cell={38} over={(_, s) => <Walls map="aaabb" s={s} />} frames={['.3..2', 'a3..2', 'a3ba2']} />, text: 'Each region of N cells holds 1 to N: a three-cell region holds 1, 2 and 3.' },
         { show: <Pair good={<Scene draw={draw} cell={34} frames={['b.b/.a./...']} />} bad={<Scene draw={draw} cell={34} frames={[{ g: 'b../.b./...', m: 'r../.r./...' }]} />} />, text: 'The same digit never touches itself, not even at a corner, and not across a region’s edge.' },

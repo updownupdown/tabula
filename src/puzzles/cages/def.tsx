@@ -134,6 +134,7 @@ function Rules() {
   );
   return (
     <HowTo
+      goal="Fill the grid so every row and column has each digit once and every cage reaches its target."
       rules={[
         { show: <Scene draw={draw} cell={36} frames={['3.4.6.', '3a4.6.', '3a4b6e']} />, text: 'Every row and column holds each digit once: 1 to 6 on a 6×6 board.' },
         { show: <Scene draw={draw} cell={46} over={(_, s) => cages(s)} frames={['.../...', 'bc./...', 'bca/..b', 'bca/dab']} />, text: 'Each cage reaches its target: added (+), multiplied (×), the difference (−), or the larger divided by the smaller (÷).' },

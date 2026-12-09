@@ -149,19 +149,20 @@ function Rules() {
   const ring: [number, number][] = [[0, 0], [0, 1], [0, 2], [0, 3], [1, 3], [2, 3], [2, 2], [2, 1], [2, 0], [1, 0], [0, 0]];
   return (
     <HowTo
+      goal="Draw one closed lane that passes through every field once and matches every field’s number."
       rules={[
-        { show: <Scene bare draw={draw} cell={36} gap={0} frames={['aabb/aabb/aabb']} over={lane(ring, true)} />, text: 'Draw one closed loop from cell to cell, across or down. It passes through each region (shaded here) once: in, along, and out again.' },
-        { show: <Scene bare draw={draw} cell={36} gap={0} frames={['aabb/aabb/aabb']} over={lane([[0, 0], [0, 1], [0, 2], [0, 3], [1, 3], [1, 2], [1, 1], [2, 1], [2, 2], [2, 3]], false, true)} />, text: 'Going in and out of a region twice isn’t allowed. Each region gets exactly one stretch of loop.' },
+        { show: <Scene bare draw={draw} cell={36} gap={0} frames={['aabb/aabb/aabb']} over={lane(ring, true)} />, text: 'Draw one closed lane from cell to cell, across or down. It passes through each field (ringed by hedges) once: in, along, and out again.' },
+        { show: <Scene bare draw={draw} cell={36} gap={0} frames={['aabb/aabb/aabb']} over={lane([[0, 0], [0, 1], [0, 2], [0, 3], [1, 3], [1, 2], [1, 1], [2, 1], [2, 2], [2, 3]], false, true)} />, text: 'Going in and out of a field twice isn’t allowed. Each field gets exactly one stretch of lane.' },
         { show: <Scene bare draw={draw} cell={36} gap={0} frames={['aabb/aabb/aabb']} over={(k, s) => (
           <>
             {lane(ring, true)(k, s)}
             <rect x={3} y={3} width={s * 0.42} height={s * 0.42} rx={s * 0.1} fill="var(--cr-sign)" stroke="var(--cr-hedge)" strokeWidth={1.2} />
             <text x={3 + s * 0.21} y={3 + s * 0.22} textAnchor="middle" dominantBaseline="central" fontSize={s * 0.3} fontWeight={700} fill="var(--cr-sign-ink)">5</text>
           </>
-        )} />, text: 'A number counts how many cells of its region the loop visits. Two cells side by side in different regions can’t both be left empty.' },
+        )} />, text: 'A number counts how many cells of its field the lane visits. Two cells side by side in different fields can’t both be left empty.' },
       ]}
       controls={[['line', 'Tap between two cells: a line, then a cross, then clear'], ['drag', 'Drag from cell to cell for several lines. Start on a line to rub out.']]}
-      notes={['A number turns red when its region has too many cells on the loop.']}
+      notes={['A number turns red when its field has too many cells on the lane.']}
     />
   );
 }

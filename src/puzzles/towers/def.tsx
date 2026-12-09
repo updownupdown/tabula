@@ -145,6 +145,7 @@ function Rules() {
   const { draw } = std({ extra: tower });
   return (
     <HowTo
+      goal="Build a tower in every cell so each row and column has every height once and each edge number sees the right count."
       rules={[
         { show: <Scene draw={draw} cell={40} frames={['a.db', 'acdb']} />, text: 'Each cell holds a tower. Every row and column has each height once.' },
         {

@@ -174,6 +174,7 @@ function Rules() {
   );
   return (
     <HowTo
+      goal="Play every ball into a hole of its own, with paths that never cross."
       rules={[
         { show: <Scene bare draw={draw} cell={34} gap={0} frames={['3..../...../...o.', '3..../...../...o.', '3..../...../...O.']} over={shots([[], [[0, 0, 0, 3]], [[0, 0, 0, 3], [0, 3, 2, 3]]])} />, text: 'Play each ball into a hole. Its first shot goes as many cells as its number, straight across or down; each later shot is one cell shorter.' },
         { show: <Scene bare draw={draw} cell={34} gap={0} frames={['3.~..o', '3.~..O']} over={shots([[], [[0, 0, 0, 3], [0, 3, 0, 5]]])} />, text: 'A shot may fly over water, but it can’t stop in it.' },

@@ -115,6 +115,7 @@ function Rules() {
   const walls = (_: number, s: number) => <Walls map="aabb/cabb/ccdd/ccdd" s={s} color="var(--stars-wall)" />;
   return (
     <HowTo
+      goal="Place stars so every row, column and region has its number of stars, and no two stars touch."
       rules={[
         { show: <Scene draw={draw} cell={34} over={walls} frames={['..../..../..../....', '.*../..../..../....', '.*../...*/..../....', '.*../...*/*.../....', '.*../...*/*.../..*.']} />, text: 'Every row, every column and every outlined region holds the same number of stars: one, or two on the biggest boards.' },
         { show: <Pair good={<Scene draw={draw} cell={30} frames={['*../..*/...']} />} bad={<Scene draw={draw} cell={30} frames={[{ g: '*../.*./...', m: 'r../.r./...' }]} />} />, text: 'Stars never touch, not even at a corner.' },

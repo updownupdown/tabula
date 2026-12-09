@@ -87,6 +87,31 @@ function merge(N: number, rnd: () => number, dots: [number, number][], own: Int1
   dots.push(...kept);
 }
 
+/**
+ * Plain stripes and blocks make a board you solve at a glance: a rectangle
+ * is symmetric round any centre, so it teaches nothing. Turn down boards
+ * where rectangles of three or more cells cover much of the grid, or where
+ * a few huge galaxies fill it.
+ */
+export function dull(N: number, own: ArrayLike<number>, D: number) {
+  const n = N * N;
+  if (D < Math.ceil(n / 7)) return true;
+  const lo = Array.from({ length: D }, () => [N, N]), hi = Array.from({ length: D }, () => [-1, -1]), size = new Array(D).fill(0);
+  for (let i = 0; i < n; i++) {
+    const d = own[i], r = Math.floor(i / N), c = i % N;
+    size[d]++;
+    lo[d][0] = Math.min(lo[d][0], r); lo[d][1] = Math.min(lo[d][1], c);
+    hi[d][0] = Math.max(hi[d][0], r); hi[d][1] = Math.max(hi[d][1], c);
+  }
+  let boxed = 0, shaped = 0;
+  for (let d = 0; d < D; d++) {
+    const rect = (hi[d][0] - lo[d][0] + 1) * (hi[d][1] - lo[d][1] + 1) === size[d];
+    if (rect && size[d] >= 3) boxed += size[d];
+    if (!rect) shaped++;
+  }
+  return boxed > n * 0.3 || shaped < Math.max(2, Math.floor(D / 3));
+}
+
 export function generate(N: number, seed: number, maxTier: number) {
   const rnd = makeRng(seed);
   for (let attempt = 0; attempt < 60; attempt++) {
@@ -95,6 +120,7 @@ export function generate(N: number, seed: number, maxTier: number) {
     const sizes = new Array(dots.length).fill(0);
     for (const d of own) sizes[d]++;
     if (sizes.filter((s) => s === 1).length > Math.floor(N / 4)) continue;
+    if (dull(N, own, dots.length)) continue;
     const p = load({ size: N, dots });
     if (countSolutions(p) !== 1) continue;
     const g = grade(p);

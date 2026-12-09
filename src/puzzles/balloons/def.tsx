@@ -132,6 +132,7 @@ function Rules() {
   );
   return (
     <HowTo
+      goal="Give every region one balloon and one weight, so each balloon floats up against something and each weight rests on something."
       rules={[
         { show: <Scene bare draw={draw} cell={40} gap={0} frames={['www/www', 'bww/www', 'bww/wwk']} />, text: 'Each region (here, the whole box) gets exactly one balloon and one weight. The other cells stay empty.' },
         { show: <Scene bare draw={draw} cell={40} gap={0} frames={['w#w/www/www', 'w#w/wbw/www', 'b#w/wbw/www', 'b#w/wbw/wwx']} />, text: 'A balloon floats up. It must touch the top edge, a black cell or another balloon above it. The red balloon has nothing to stop it.' },

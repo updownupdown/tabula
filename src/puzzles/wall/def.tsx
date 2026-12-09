@@ -141,12 +141,13 @@ function Rules() {
   const { draw, fill } = std({ shade: 'var(--wl-brick)', fillExtra: (ch) => (ch >= '0' && ch <= '9' ? 'var(--wl-clue)' : undefined) });
   return (
     <HowTo
+      goal="Build one joined-up wall so every clue sees exactly its runs of wall around it."
       rules={[
-        { show: <Scene draw={draw} fill={fill} cell={38} frames={[{ g: '.../.3./...', m: 'aaa/a.a/aaa' }, '#../.3./...', '##./.3./...', '###/.3./...']} />, text: 'A clue gives the lengths of the runs of shaded cells in the eight cells around it. Here one run of 3.' },
-        { show: <Pair good={<Scene draw={draw} fill={fill} cell={30} frames={['###/#2./#..']} />} bad={<Scene draw={draw} fill={fill} cell={30} frames={[{ g: '##./##./...', m: 'rr./rr./...' }]} />} />, text: 'All shaded cells join into one wall, and no 2×2 block is fully shaded. Clue cells are never shaded.' },
+        { show: <Scene draw={draw} fill={fill} cell={38} frames={[{ g: '.../.3./...', m: 'aaa/a.a/aaa' }, '#../.3./...', '##./.3./...', '###/.3./...']} />, text: 'A clue gives the lengths of the runs of wall in the eight cells around it. Here one run of 3.' },
+        { show: <Pair good={<Scene draw={draw} fill={fill} cell={30} frames={['###/#2./#..']} />} bad={<Scene draw={draw} fill={fill} cell={30} frames={[{ g: '##./##./...', m: 'rr./rr./...' }]} />} />, text: 'All the wall joins up into one piece, and no 2×2 block is all wall. Clue cells are never wall.' },
       ]}
       controls={SHADE_CONTROLS('wall', 'grass')}
-      notes={['A 0 means nothing around the clue is shaded. Runs are separated by at least one unshaded cell.']}
+      notes={['A 0 means no wall around the clue. Runs are separated by at least one cell of grass.']}
     />
   );
 }

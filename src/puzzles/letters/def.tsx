@@ -133,6 +133,7 @@ function Rules() {
   const { draw } = std({ extra: letter });
   return (
     <HowTo
+      goal="Place each letter once in every row and column so every outside letter is the first one seen from that side."
       rules={[
         { show: <Scene draw={draw} cell={38} frames={['....', 'A...', 'A.x.', 'ACxB']} />, text: 'Each letter goes once in every row and column. The other cells stay blank.' },
         { show: <Scene draw={draw} cell={38} left={['B']} step={900} frames={[{ g: 'xBCA' }, { g: 'xBCA', m: 'a...' }, { g: 'xBCA', m: 'ag..' }]} />, text: 'A letter outside is the first letter you meet looking in from that side. Blanks don’t count.' },

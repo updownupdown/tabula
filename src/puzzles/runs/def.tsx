@@ -112,6 +112,7 @@ function Rules() {
   const fill = (ch: string) => (ch === '#' || (ch >= 'A' && ch <= 'I') ? 'var(--rn-black)' : 'var(--rn-tile)');
   return (
     <HowTo
+      goal="Fill the white cells so every stretch is a run of digits that follow on, with no digit repeated in a row or column."
       rules={[
         {
           show: <Scene draw={draw} fill={fill} cell={40} frames={['#...#', '#d..#', '#db.#', { g: '#dbc#', m: '.ggg.' }]} />,

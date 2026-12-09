@@ -170,13 +170,14 @@ function Rules() {
   const ring: [number, number][] = [[0, 0], [0, 1], [0, 2], [1, 2], [2, 2], [2, 1], [2, 0], [1, 0], [0, 0]];
   return (
     <HowTo
+      goal="Build one closed fence along the grid lines so every number has exactly that many sides fenced."
       rules={[
-        { show: <Scene bare draw={draw} cell={40} frames={['221/..1/110', '221/..1/110', '221/..1/110', '221/..1/110', '221/..1/110']} under={dots(3, 3)} over={(k, s) => line(along(ring.slice(0, 1 + 2 * k), s))} />, text: 'Draw one closed loop along the lines between the dots.' },
-        { show: <Pair good={<Scene bare draw={draw} cell={36} frames={['3.']} under={dots(1, 2)} over={(_k, s) => line(along([[0, 0], [0, 2], [1, 2], [1, 0]], s, true))} />} bad={<Scene bare draw={draw} cell={36} frames={[{ g: '3.', m: 'r.' }]} under={dots(1, 2)} over={(_k, s) => line(along([[0, 0], [0, 1], [1, 1], [1, 0]], s, true), true)} />} />, text: 'A number counts the sides of its cell that the loop uses. Empty cells can have any number.' },
-        { show: <Pair good={<Scene bare cell={30} frames={['...']} under={dots(1, 3)} over={(_k, s) => line(along([[0, 0], [0, 3], [1, 3], [1, 0]], s, true))} />} bad={<Scene bare cell={30} frames={['...']} under={dots(1, 3)} over={(_k, s) => <g>{line(along([[0, 0], [0, 1], [1, 1], [1, 0]], s, true), true)}{line(along([[0, 2], [0, 3], [1, 3], [1, 2]], s, true), true)}</g>} />} />, text: 'Just one loop: it never crosses itself, branches or splits in two.' },
+        { show: <Scene bare draw={draw} cell={40} frames={['221/..1/110', '221/..1/110', '221/..1/110', '221/..1/110', '221/..1/110']} under={dots(3, 3)} over={(k, s) => line(along(ring.slice(0, 1 + 2 * k), s))} />, text: 'Build one closed fence along the lines between the posts.' },
+        { show: <Pair good={<Scene bare draw={draw} cell={36} frames={['3.']} under={dots(1, 2)} over={(_k, s) => line(along([[0, 0], [0, 2], [1, 2], [1, 0]], s, true))} />} bad={<Scene bare draw={draw} cell={36} frames={[{ g: '3.', m: 'r.' }]} under={dots(1, 2)} over={(_k, s) => line(along([[0, 0], [0, 1], [1, 1], [1, 0]], s, true), true)} />} />, text: 'A number counts the sides of its cell that the fence runs along. Empty cells can have any number.' },
+        { show: <Pair good={<Scene bare cell={30} frames={['...']} under={dots(1, 3)} over={(_k, s) => line(along([[0, 0], [0, 3], [1, 3], [1, 0]], s, true))} />} bad={<Scene bare cell={30} frames={['...']} under={dots(1, 3)} over={(_k, s) => <g>{line(along([[0, 0], [0, 1], [1, 1], [1, 0]], s, true), true)}{line(along([[0, 2], [0, 3], [1, 3], [1, 2]], s, true), true)}</g>} />} />, text: 'Just one fence: it never crosses itself, branches or splits in two.' },
       ]}
-      controls={[['line', 'Tap between two dots for a fence; tap it again to clear'], ['drag', 'Drag from dot to dot for several lines. Start on a line to rub out.']]}
-      notes={['A number fades when it has all its lines, and turns red if it has too many.']}
+      controls={[['line', 'Tap between two posts for a fence; tap it again to clear'], ['drag', 'Drag from post to post for a longer fence. Start on a fence to take it down.']]}
+      notes={['A number fades when it has all its fences, and turns red if it has too many.']}
     />
   );
 }

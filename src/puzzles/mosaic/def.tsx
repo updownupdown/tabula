@@ -66,6 +66,7 @@ function Rules() {
   const { draw, fill } = std({ shade: 'var(--mosaic)' });
   return (
     <HowTo
+      goal="Shade cells to reveal the hidden picture, so every number counts the right shaded cells around it."
       rules={[
         { show: <Scene draw={draw} fill={fill} cell={38} frames={[{ g: '.../.4./...', m: 'aaa/aaa/aaa' }, '#../.4./...', '#.#/.4./...', '#.#/.4./#..', '#.#/.4./#.#']} />, text: 'Shade cells to reveal a picture. A number counts the shaded cells in the 3×3 block around it, its own cell included.' },
         { show: <Scene draw={draw} fill={fill} cell={38} frames={['0../.../...', '0+./++./...']} />, text: 'A 0 means nothing around it is shaded. At the edges the block is smaller.' },

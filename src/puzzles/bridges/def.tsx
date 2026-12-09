@@ -177,6 +177,7 @@ function Rules() {
   const G = '3.2/.../1..';
   return (
     <HowTo
+      goal="Join all the islands into one group with bridges, giving each island exactly its number of bridges."
       rules={[
         { show: <Scene bare draw={draw} cell={42} frames={[G, G, G, G]} under={(k, s) => <g>{k >= 1 && br([0, 0], [0, 2], k >= 2 ? 2 : 1, s)}{k >= 3 && br([0, 0], [2, 0], 1, s)}</g>} />, text: 'Each number says how many bridges leave that island.' },
         { show: <Pair good={<Scene bare draw={draw} cell={30} frames={['2.2/.../2.2']} under={(_k, s) => <g>{br([0, 0], [0, 2], 1, s)}{br([0, 2], [2, 2], 1, s)}{br([2, 2], [2, 0], 1, s)}{br([2, 0], [0, 0], 1, s)}</g>} />} bad={<Scene bare draw={draw} cell={30} frames={[{ g: '.1./1.1/.1.', m: '.../.r./...' }]} under={(_k, s) => <g>{br([0, 1], [2, 1], 1, s, true)}{br([1, 0], [1, 2], 1, s, true)}</g>} />} />, text: 'Bridges run straight across or down, at most two between the same pair. They never cross.' },

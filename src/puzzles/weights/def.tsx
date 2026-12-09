@@ -106,11 +106,12 @@ function Rules() {
   const { draw, fill } = std({ shade: 'var(--wg-shade)' });
   return (
     <HowTo
+      goal="Place weights so that every row and every column adds up to its bold number."
       rules={[
-        { show: <Scene draw={draw} fill={fill} cell={36} top={[1, 2, 3, 4]} right={[5]} clue={(side, _k, f) => (side === 'r' && f === 2 ? 'var(--done)' : side === 't' ? 'var(--muted)' : undefined)} frames={['....', '#...', '#..#']} />, text: 'Each cell is worth the small number above it. Shade cells so the row adds up to the bold number: 1 + 4 = 5.' },
+        { show: <Scene draw={draw} fill={fill} cell={36} top={[1, 2, 3, 4]} right={[5]} clue={(side, _k, f) => (side === 'r' && f === 2 ? 'var(--done)' : side === 't' ? 'var(--muted)' : undefined)} frames={['....', '#...', '#..#']} />, text: 'Each cell is worth the small number above it. Place weights so the row adds up to the bold number: 1 + 4 = 5.' },
         { show: <Scene draw={draw} fill={fill} cell={36} left={[1, 2, 3]} bottom={[4]} clue={(side, _k, f) => (side === 'b' && f === 2 ? 'var(--done)' : side === 'l' ? 'var(--muted)' : undefined)} frames={['./././', '#/./.', '#/./#']} />, text: 'Columns work the same way, with each cell worth the small number beside its row: 1 + 3 = 4.' },
       ]}
-      controls={SHADE_CONTROLS('shade', 'a dot')}
+      controls={SHADE_CONTROLS('a weight', 'a cross')}
     />
   );
 }

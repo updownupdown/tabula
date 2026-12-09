@@ -93,6 +93,7 @@ function Rules() {
   return (
     <div className="mi-rules">
       <HowTo
+      goal="Put a monster in every empty cell so every lookout sees exactly its number."
         rules={[
           { show: <Scene draw={draw} fill={fill} cell={40} frames={['..RL..', 'g.RL..', 'gvRL..', 'gvRLz.']} />, text: 'Put a ghost, a vampire or a zombie in every cell without a mirror. How many of each there are is shown above the board.' },
           {

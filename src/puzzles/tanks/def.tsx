@@ -132,6 +132,7 @@ function Rules() {
   const walls = (map: string) => (_: number, s: number) => <Walls map={map} s={s} color="var(--wt-wall)" />;
   return (
     <HowTo
+      goal="Fill the tanks with water so every row and column has its count of water cells."
       rules={[
         { show: <Scene draw={draw} fill={fill} cell={34} over={walls('aa/aa/aa')} step={900} frames={['../../..', '../../##', '../##/##']} />, text: 'Water fills a tank from the bottom up and settles flat. A tank can be empty, full, or anything in between.' },
         { show: <Pair good={<Scene draw={draw} fill={fill} cell={30} over={walls('aa/aa')} frames={['../##']} />} bad={<Scene draw={draw} fill={fill} cell={30} over={walls('aa/aa')} frames={[{ g: '##/.#', m: 'rr/r.' }]} />} />, text: 'In each tank, a row is either all water or all dry.' },

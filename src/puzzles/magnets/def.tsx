@@ -148,6 +148,7 @@ function Rules() {
   const walls = (map: string) => (_: number, s: number) => <Walls map={map} s={s} color="var(--mg-edge)" />;
   return (
     <HowTo
+      goal="Work out which dominoes are magnets, and which way round, so every row and column count is met."
       rules={[
         { show: <Scene draw={draw} fill={fill} cell={36} over={walls('aab/ccb')} frames={['.../...', 'NP./...', 'NPN/..P', 'NPN/nnP']} />, text: 'Each domino is a magnet, with a + end and a − end, or it is blank at both ends.' },
         { show: <Pair good={<Scene draw={draw} fill={fill} cell={32} over={walls('ab/ab')} frames={['PN/NP']} />} bad={<Scene draw={draw} fill={fill} cell={32} over={walls('ab/ab')} frames={[{ g: 'PP/NN', m: 'rr/rr' }]} />} />, text: 'Two + ends, or two − ends, never touch side by side.' },

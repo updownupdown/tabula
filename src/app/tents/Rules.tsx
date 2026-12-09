@@ -14,6 +14,7 @@ const fill = (ch: string) => (ch === 'g' ? 'var(--tents-grass)' : undefined);
 export function TentsRules() {
   return (
     <HowTo
+      goal="Pitch a tent beside every tree so every row and column has its count of tents, and no two tents touch."
       style={{ ['--accent' as string]: 'var(--tents)', ['--accent-tint' as string]: 'var(--tents-tint)', ['--accent-ink' as string]: 'var(--tents-ink)' }}
       rules={[
         {

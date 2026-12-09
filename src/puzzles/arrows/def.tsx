@@ -87,6 +87,7 @@ function Rules() {
   const { draw, fill } = std({ extra: arrow, fillExtra: (ch) => (D[ch] || ch === 's' ? 'var(--ar-slot-on)' : ch === '-' ? 'transparent' : 'var(--ar-tile)') });
   return (
     <HowTo
+      goal="Fill the edge with arrows pointing into the grid so every number has exactly that many arrows aimed at it."
       rules={[
         { show: <Scene draw={draw} fill={fill} cell={34} frames={['-ss-/s21s/s10s/-ss-', '-cs-/s21s/s10s/-ss-', '-cz-/s21s/s10s/-ss-', '-cz-/c21s/e10s/-ss-']} />, text: 'Put an arrow in every cell around the edge. It points into the grid: straight across, or along a diagonal.' },
         { show: <Scene draw={draw} fill={fill} cell={34} step={900} frames={[{ g: '-cz-/c21s/e10s/-ss-', m: '..../.a../..../....' }, { g: '-cz-/c21s/e10s/-ss-', m: '..g./.a../g.../....' }]} />, text: 'Each number counts the arrows pointing at its cell, from any distance.' },

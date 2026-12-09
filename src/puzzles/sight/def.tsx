@@ -116,12 +116,13 @@ function Rules() {
   const sc = (g: string, m?: string) => <Scene draw={draw} fill={fill} cell={30} frames={[{ g, m }]} />;
   return (
     <HowTo
+      goal="Plant trees so every number sees exactly that many open cells, and the open ground stays in one piece."
       rules={[
-        { show: <Scene draw={draw} fill={fill} cell={38} step={1000} frames={[{ g: '.#./.4./...', m: '.../.a./...' }, { g: '.#./.4./...', m: '.../gag/.g.' }]} />, text: 'A number counts the white cells it sees up, down, left and right, itself included. Shaded cells and the edge block the view.' },
-        { show: <Pair good={sc('#.#/.#.')} bad={sc('##./...', 'rr./...')} />, text: 'Shaded cells never touch side by side, and numbered cells are never shaded.' },
-        { show: <Pair good={sc('#../..#')} bad={sc('.#./#..', 'r../...')} />, text: 'All the white cells stay joined in one piece.' },
+        { show: <Scene draw={draw} fill={fill} cell={38} step={1000} frames={[{ g: '.#./.4./...', m: '.../.a./...' }, { g: '.#./.4./...', m: '.../gag/.g.' }]} />, text: 'A number counts the open cells it sees up, down, left and right, itself included. Trees and the edge block the view.' },
+        { show: <Pair good={sc('#.#/.#.')} bad={sc('##./...', 'rr./...')} />, text: 'Trees never touch side by side, and never grow on a number.' },
+        { show: <Pair good={sc('#../..#')} bad={sc('.#./#..', 'r../...')} />, text: 'All the open cells stay joined in one piece.' },
       ]}
-      controls={[['tap', 'Shade, then dot (white), then clear'], ['hold', 'Dot straight away']]}
+      controls={[['tap', 'A tree, then grass (open), then clear'], ['hold', 'Grass straight away']]}
     />
   );
 }

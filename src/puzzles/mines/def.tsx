@@ -154,6 +154,7 @@ function Rules() {
   const { draw, fill } = std({ extra: art, fillExtra: (ch) => (ch === '#' || ch === 'F' ? 'var(--mines-cover)' : 'var(--mines-open)') });
   return (
     <HowTo
+      goal="Open every square that has no mine under it, using the numbers to work out where the mines are."
       rules={[
         { show: <Scene draw={draw} fill={fill} cell={34} frames={[{ g: '###/#2#/###', m: 'aaa/a.a/aaa' }, '#F#/#2#/##F']} />, text: 'A number says how many mines touch it, sideways or diagonally.' },
         { show: <Scene draw={draw} fill={fill} cell={34} step={900} frames={['#F#/#2#/##F', '1F#/#2#/##F', '1F2/#2#/##F', '1F2/12#/##F', '1F2/122/##F']} />, text: 'Open every square without a mine. Digging up a mine counts as a mistake, but you carry on.' },
