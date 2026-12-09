@@ -46,6 +46,8 @@ export interface Data {
   /** type -> technique id -> times used without a hint */
   techniques: Record<string, Record<string, number>>;
   lastPlayed?: { type: string; n: number };
+  /** The numbered puzzle last opened for each type. */
+  lastN?: Record<string, number>;
   favourites: string[];
   /** Pack numbering each type's progress refers to. */
   packVersions?: Record<string, number>;

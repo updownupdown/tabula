@@ -53,7 +53,7 @@ export function TentsGame({ n }: { n: number }) {
     pp,
     get: () => record(getData(), 'tents', n),
     set: (fn) => setRecord('tents', n, fn),
-    opened: () => update((d) => { d.lastPlayed = { type: 'tents', n }; }),
+    opened: () => update((d) => { d.lastPlayed = { type: 'tents', n }; d.lastN = { ...d.lastN, ['tents']: n }; }),
     title: <PuzzleTitle n={n} grade={pp.grade} />,
     label: `Tents puzzle ${n}`,
     back: '#/tents',

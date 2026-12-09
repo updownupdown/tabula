@@ -1,4 +1,4 @@
-import { ReactNode, useEffect, useRef, useState } from 'react';
+import { memo, ReactNode, useEffect, useRef, useState } from 'react';
 import { byId, CATALOG, CatalogEntry } from './catalog';
 import { GridIcon, HomeIcon, Logo, Play, Resume, Sliders, Star, StonesIcon } from './icons';
 import { clearSearches, Data, noteSearch, record, toggleFavourite, update, useData } from './store';
@@ -248,8 +248,16 @@ function JumpBackIn({ d }: { d: Data }) {
     if (!PLAYABLE[type]) continue;
     for (const [n, r] of Object.entries(recs)) if (r.board && !r.solved && !(type === daily.type && +n === daily.n)) open.push({ type, n: +n });
   }
-  open.sort((a, b) => (a.type === last?.type && a.n === last?.n ? -1 : b.type === last?.type && b.n === last?.n ? 1 : 0));
-  for (const o of open.slice(0, 6)) {
+  // One row per puzzle: the number tried last, with the most recently opened puzzles first.
+  const pickN = new Map<string, number>();
+  for (const o of open) {
+    const cur = pickN.get(o.type);
+    const want = d.lastN?.[o.type];
+    if (cur === undefined || o.n === want || (cur !== want && o.n > cur)) pickN.set(o.type, o.n);
+  }
+  const rank = (t: string) => (t === last?.type ? -1 : (d.recentItems ?? []).indexOf(t) + 1 || 99);
+  const firsts = [...pickN].map(([type, n]) => ({ type, n })).sort((a, b) => rank(a.type) - rank(b.type));
+  for (const o of firsts.slice(0, 6)) {
     items.push({ key: `p${o.type}${o.n}`, id: o.type, sub: <><No n={o.n} /> · {gradeOf(o.type, o.n)}</>, href: `#/${o.type}/${o.n}` });
   }
   for (const [id, g] of Object.entries(d.games ?? {})) {
@@ -258,7 +266,7 @@ function JumpBackIn({ d }: { d: Data }) {
   }
   const upType = last && PLAYABLE[last.type] ? last.type : 'tents';
   const nextN = nextUnsolved(d, upType);
-  if (!open.some((o) => o.type === upType && o.n === nextN) && !(upType === daily.type && nextN === daily.n)) {
+  if (!pickN.has(upType) && !(upType === daily.type && nextN === daily.n)) {
     items.push({ key: 'next', kicker: 'Up next', id: upType, sub: <><No n={nextN} /> · {gradeOf(upType, nextN)}</>, href: `#/${upType}/${nextN}` });
   }
   if (!items.length) return null;
@@ -381,7 +389,7 @@ function Today() {
   const d = useData();
   const favs = CATALOG.filter((c) => d.favourites.includes(c.id));
   return (
-    <main className="screen">
+    <main className="screen today">
       <Header title="Tabula" />
       <DailyCard d={d} />
       <JumpBackIn d={d} />
@@ -396,6 +404,13 @@ function Today() {
     </main>
   );
 }
+
+// Pages don't redraw when only the tab changes, so switching is instant.
+const TodayPage = memo(Today);
+const ListPage = memo(function ListPage({ kind }: { kind: 'puzzle' | 'game' }) {
+  return <main className="screen"><Header title={kind === 'puzzle' ? 'Puzzles' : 'Games'} /><Listing kind={kind} /></main>;
+});
+const SearchMemo = memo(SearchPage);
 
 export function Home({ tab }: { tab: Tab }) {
   const [settings, setSettings] = useState(false);
@@ -416,8 +431,9 @@ export function Home({ tab }: { tab: Tab }) {
     const left = idx * el.clientWidth;
     if (Math.abs(el.scrollLeft - left) > 4) {
       // A tapped tab scrolls past the ones between: keep the highlight on the tapped one.
-      jumping.current = !first.current;
-      el.scrollTo({ left, behavior: first.current ? 'instant' : 'smooth' });
+      // A tapped tab switches at once, like any phone app; only swipes glide.
+      jumping.current = false;
+      el.scrollTo({ left, behavior: 'instant' });
     }
     first.current = false;
   }, [idx]);
@@ -452,14 +468,14 @@ export function Home({ tab }: { tab: Tab }) {
   return (
     <>
       <div className="pager" ref={pager}>
-        <div className="page"><Today /></div>
-        <div className="page"><main className="screen"><Header title="Puzzles" /><Listing kind="puzzle" /></main></div>
-        <div className="page"><main className="screen"><Header title="Games" /><Listing kind="game" /></main></div>
-        <div className="page"><main className="screen search-screen"><SearchPage q={q} setQ={setQ} inputRef={searchInput} /></main></div>
+        <div className="page"><TodayPage /></div>
+        <div className="page"><ListPage kind="puzzle" /></div>
+        <div className="page"><ListPage kind="game" /></div>
+        <div className="page"><main className="screen search-screen"><SearchMemo q={q} setQ={setQ} inputRef={searchInput} /></main></div>
       </div>
       <nav className="tabbar" role="tablist" aria-label="Sections">
         {TABS.map((t) => (
-          <button key={t.id} role="tab" aria-selected={t.id === shown} onClick={() => pick(t.id)}>
+          <button key={t.id} role="tab" aria-selected={t.id === shown} onPointerDown={() => setShown(t.id)} onClick={() => pick(t.id)}>
             {t.icon}<span>{t.label}</span>
           </button>
         ))}

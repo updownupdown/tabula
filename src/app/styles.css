@@ -1402,3 +1402,17 @@ input, textarea, [contenteditable='true'] { user-select: text; -webkit-user-sele
 .gh-icons .round-btn, .gh-icons .round-btn.how-pill { background: #fff; color: #1c1d1b; backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: 0 3px 12px -4px rgba(0, 0, 0, 0.35); }
 .gh-icons .round-btn.star-on { color: #d99a1e; }
 .gh-icons .round-btn > span { display: flex; align-items: center; justify-content: center; line-height: 0; }
+
+/* Dec 9: Home sections breathe; no rule under the last row; a firmer, instant tab bar. */
+.page > .screen.today { gap: 28px; }
+.today .rows > .irow:last-child { border-bottom: 0; }
+.tabbar { background: rgba(250, 250, 248, 0.93); }
+.tabbar button { transition: none; }
+.tabbar button span, .tabbar button svg { transition: none; }
+:root[data-theme='dark'] .tabbar { background: rgba(40, 41, 39, 0.93); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme='light']) .tabbar { background: rgba(40, 41, 39, 0.93); } }
+/* Settings sits on the content's right edge at every width (the page's scrollbar no longer shifts it). */
+.page { scrollbar-gutter: stable both-edges; }
+.home-settings { right: max(16px, calc(50% - 224px)); }
+@media (min-width: 720px) { .home-settings { right: calc(50% - 296px); } }
+@media (min-width: 1040px) { .home-settings { right: calc(50% - 288px); } }
