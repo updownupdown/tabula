@@ -50,6 +50,7 @@ export const Info = () => (<svg width="20" height="20" viewBox="0 0 24 24" {...s
 export const Book = () => (<svg width="22" height="22" viewBox="0 0 24 24" {...s} aria-hidden="true"><path d="M4 5.5C6.5 4.5 9.5 4.5 12 6c2.5-1.5 5.5-1.5 8-.5V19c-2.5-1-5.5-1-8 .5-2.5-1.5-5.5-1.5-8-.5z" /><path d="M12 6v13.5" /></svg>);
 export const Play = () => (<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" /></svg>);
 export const Chevron = ({ open }: { open: boolean }) => (<svg width="20" height="20" viewBox="0 0 24 24" {...s} strokeWidth={2} aria-hidden="true" style={{ transition: 'transform 200ms', transform: open ? 'rotate(180deg)' : 'none' }}><path d="M6 9l6 6 6-6" /></svg>);
+export const Lock = ({ size = 18 }: { size?: number }) => (<svg width={size} height={size} viewBox="0 0 24 24" {...s} aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5" /><path d="M8.5 10.5V8a3.5 3.5 0 017 0v2.5" /></svg>);
 export const Reset = () => (<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3" /><path d="M4.5 4.5v3.6h3.6" /></svg>);
 /** A bare "i", for About buttons. */
 export const InfoI = () => (<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M12 10.5v7.5" /><circle cx="12" cy="6.4" r="1.1" fill="currentColor" stroke="none" /></svg>);

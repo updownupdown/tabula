@@ -404,13 +404,21 @@ export function Home({ tab }: { tab: Tab }) {
   const pager = useRef<HTMLDivElement>(null);
   const first = useRef(true);
   const idx = Math.max(0, TABS.findIndex((t) => t.id === tab));
+  // The highlighted tab follows a swipe as it goes; the route catches up once it settles.
+  const [shown, setShown] = useState<Tab>(tab);
+  const jumping = useRef(false);
+  useEffect(() => setShown(tab), [tab]);
 
   // Keep the pager on the routed tab.
   useEffect(() => {
     const el = pager.current;
     if (!el) return;
     const left = idx * el.clientWidth;
-    if (Math.abs(el.scrollLeft - left) > 4) el.scrollTo({ left, behavior: first.current ? 'instant' : 'smooth' });
+    if (Math.abs(el.scrollLeft - left) > 4) {
+      // A tapped tab scrolls past the ones between: keep the highlight on the tapped one.
+      jumping.current = !first.current;
+      el.scrollTo({ left, behavior: first.current ? 'instant' : 'smooth' });
+    }
     first.current = false;
   }, [idx]);
 
@@ -421,7 +429,10 @@ export function Home({ tab }: { tab: Tab }) {
     let t: ReturnType<typeof setTimeout>;
     const onScroll = () => {
       clearTimeout(t);
+      const near = TABS[Math.round(el.scrollLeft / el.clientWidth)]?.id;
+      if (near && !jumping.current) setShown(near);
       t = setTimeout(() => {
+        jumping.current = false;
         const i = Math.round(el.scrollLeft / el.clientWidth);
         const id = TABS[i]?.id;
         if (id && id !== tab) location.replace(tabHref(id));
@@ -432,6 +443,7 @@ export function Home({ tab }: { tab: Tab }) {
   }, [tab]);
 
   const pick = (id: Tab) => {
+    setShown(id);
     location.replace(tabHref(id));
     // Tapping Search opens the keyboard; swiping there does not.
     if (id === 'search') searchInput.current?.focus({ preventScroll: true });
@@ -447,7 +459,7 @@ export function Home({ tab }: { tab: Tab }) {
       </div>
       <nav className="tabbar" role="tablist" aria-label="Sections">
         {TABS.map((t) => (
-          <button key={t.id} role="tab" aria-selected={t.id === tab} onClick={() => pick(t.id)}>
+          <button key={t.id} role="tab" aria-selected={t.id === shown} onClick={() => pick(t.id)}>
             {t.icon}<span>{t.label}</span>
           </button>
         ))}

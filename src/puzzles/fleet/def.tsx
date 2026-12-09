@@ -95,8 +95,11 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<Fl
     const x = ox + (i % N) * cell, y = oy + Math.floor(i / N) * cell;
     const water = isWater(i), fixed = !!p.givens[i];
     // Given cells are square and set in a deeper tone; yours are rounded.
+    // Given sea is a lighter, brass-rimmed plate, like the given ship pieces, so it reads as fixed.
+    const fixedSea = fixed && water;
     els.push(<rect key={`c${i}`} x={x + 1.5} y={y + 1.5} width={cell - 3} height={cell - 3} rx={cell * 0.16}
-      fill="var(--fl-cell)" />);
+      fill={fixedSea ? 'var(--fl-sea-given)' : 'var(--fl-cell)'} />);
+    if (fixedSea) els.push(<rect key={`r${i}`} x={x + 3.5} y={y + 3.5} width={cell - 7} height={cell - 7} rx={cell * 0.13} fill="none" stroke="var(--fl-brass)" strokeWidth={Math.max(1.6, cell * 0.04)} />);
     if (water) {
       const w = cell * 0.17, cx = x + cell / 2, cy = y + cell / 2;
       const wave = (dy: number, k: string) => <path key={k} className={fixed ? undefined : 'fl-wave'} d={`M${cx - w * 1.5} ${cy + dy}q${w * 0.75} ${-w * 0.7} ${w * 1.5} 0t${w * 1.5} 0`} fill="none" stroke={fixed ? 'var(--fl-wave-given)' : 'var(--fl-wave)'} strokeWidth={fixed ? 2.2 : 2} strokeLinecap="round" pointerEvents="none" />;

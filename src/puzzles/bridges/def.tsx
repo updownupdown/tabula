@@ -119,7 +119,7 @@ function Board({ p, st, commit, marks, width, readOnly, solved }: BoardProps<Bri
       <g key={`b${j}-${k}`} className={anim} style={anim ? { transformOrigin: `${ox}px ${oy}px` } : undefined}>
         {v === 1
           ? <Plank x1={x1} y1={y1} x2={x2} y2={y2} w={cell * 0.24} wrong={wrong} />
-          : <><Plank x1={x1 - dx} y1={y1 - dy} x2={x2 - dx} y2={y2 - dy} w={cell * 0.18} wrong={wrong} /><Plank x1={x1 + dx} y1={y1 + dy} x2={x2 + dx} y2={y2 + dy} w={cell * 0.18} wrong={wrong} /></>}
+          : <><Plank x1={x1 - dx} y1={y1 - dy} x2={x2 - dx} y2={y2 - dy} w={cell * 0.24} wrong={wrong} /><Plank x1={x1 + dx} y1={y1 + dy} x2={x2 + dx} y2={y2 + dy} w={cell * 0.24} wrong={wrong} /></>}
       </g>,
     );
   }
@@ -208,8 +208,8 @@ function Art() {
       {[[118, 104], [226, 112], [320, 120], [40, 98]].map(([x, y], k) => <path key={k} d={wave(x, y, 6)} fill="none" stroke="var(--bridges-wave)" strokeWidth="2" strokeLinecap="round" />)}
       <Plank x1={70} y1={132} x2={170} y2={132} w={10} />
       <Plank x1={170} y1={75} x2={170} y2={132} w={10} />
-      <Plank x1={170} y1={68} x2={276} y2={68} w={8} />
-      <Plank x1={170} y1={82} x2={276} y2={82} w={8} />
+      <Plank x1={170} y1={68} x2={276} y2={68} w={10} />
+      <Plank x1={170} y1={82} x2={276} y2={82} w={10} />
       <Plank x1={276} y1={75} x2={276} y2={146} w={10} />
       <I x={70} y={132} n={1} />
       <I x={170} y={132} n={2} />

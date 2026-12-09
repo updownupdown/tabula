@@ -140,9 +140,9 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<No
     const x = left + c * cell, y = top + r * cell;
     const v = st.v[i];
     const wrong = marks.wrong.has(i);
-    if (v === 1) ink.push(<rect key={`v${i}`} className="ink-drop" x={x + inset} y={y + inset} width={cell - inset * 2} height={cell - inset * 2} rx={tileR} fill={wrong ? 'var(--error)' : 'var(--ink-c)'} />);
+    if (v === 1) ink.push(<rect key={`v${i}`} className="ink-fade" x={x + inset} y={y + inset} width={cell - inset * 2} height={cell - inset * 2} rx={tileR} fill={wrong ? 'var(--error)' : 'var(--ink-c)'} />);
     else if (v === 2) {
-      els.push(<circle key={`v${i}`} cx={x + cell / 2} cy={y + cell / 2} r={Math.max(1.8, cell * 0.07)} fill={wrong ? 'var(--error)' : 'var(--ng-dot)'} />);
+      els.push(<circle key={`v${i}`} className="ink-fade" cx={x + cell / 2} cy={y + cell / 2} r={Math.max(1.8, cell * 0.07)} fill={wrong ? 'var(--error)' : 'var(--ng-dot)'} />);
     }
     if (marks.hl.has(i)) els.push(<rect key={`h${i}`} className="hl" x={x + 1.5} y={y + 1.5} width={cell - 3} height={cell - 3} rx={3} fill="none" stroke="var(--accent)" strokeWidth={2.5} />);
   }
