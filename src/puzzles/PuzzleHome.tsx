@@ -1,5 +1,5 @@
 import { Techniques } from '../app/Techniques';
-import { EndlessCard } from '../endless/EndlessCard';
+import { EndlessPanel, endlessOpen } from '../endless/EndlessCard';
 import { PuzzleDemo } from '../app/Demo';
 import { useState } from 'react';
 import { GameHome, Level } from '../app/GameHome';
@@ -61,7 +61,7 @@ export function PuzzleHome({ def }: { def: PuzzleDef<any, any> }) {
         onHowTo={() => setModal('how')}
         about={<def.About />}
         settings={def.options?.length ? <PuzzleSettings puzzle={def} /> : undefined}
-        endless={<EndlessCard type={def.id} solved={solved} total={all.length} />}
+        endless={{ locked: !endlessOpen(solved, all.length), body: <EndlessPanel type={def.id} solved={solved} total={all.length} /> }}
       />
       {modal === 'how' && (
         <Modal onClose={() => setModal(null)} title={`How to play ${def.name}`}>

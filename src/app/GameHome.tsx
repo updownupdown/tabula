@@ -1,5 +1,5 @@
 import { ReactNode, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { Back, Chevron, Close, InfoI, Instructions, Play, Star } from './icons';
+import { Back, Close, InfoI, Instructions, Lock, Play, Star } from './icons';
 import { toggleFavourite, useData } from './store';
 
 /** One difficulty step (a puzzle band or an AI opponent). Index picks its shared colour. */
@@ -26,7 +26,7 @@ export interface GameHomeProps {
   };
   progress: { label: string; right: string; parts: { total: number; done: number }[] };
   levels: Level[];
-  /** Levels open on arrival. */
+  /** The level shown on arrival (first entry). */
   open: number[];
   accent: string;
   next: { label: string; href: string; kicker?: string };
@@ -35,10 +35,8 @@ export interface GameHomeProps {
   about: ReactNode;
   /** The game's own settings, shown above the progress. */
   settings?: ReactNode;
-  /** Personal stats, shown under the levels. */
-  stats?: ReactNode;
-  /** The Endless block, between the levels and the stats. */
-  endless?: ReactNode;
+  /** Endless, the last tab: locked until every numbered puzzle is solved. */
+  endless?: { locked: boolean; body: ReactNode };
 }
 
 /**
@@ -99,15 +97,101 @@ function heroColours(accent: string): React.CSSProperties {
 
 export const LEVEL_COLOURS = ['var(--lv-0)', 'var(--lv-1)', 'var(--lv-2)', 'var(--lv-3)'];
 
+/** A level's mark: a ring that fills as it goes, then a solid disc with a tick once it's all done. */
+function LevelMark({ done, total }: { done: number; total: number }) {
+  if (total > 0 && done >= total) {
+    return (
+      <svg className="lv-mark" width="34" height="34" viewBox="0 0 34 34" aria-hidden="true">
+        <circle cx="17" cy="17" r="16" fill="var(--lv)" />
+        <path d="M10.5 17.5l4.2 4.2 8.8-9" fill="none" stroke="#fff" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+    );
+  }
+  const r = 14;
+  const c = 2 * Math.PI * r;
+  const f = total ? done / total : 0;
+  return (
+    <svg className="lv-mark" width="34" height="34" viewBox="0 0 34 34" aria-hidden="true">
+      <circle cx="17" cy="17" r={r} fill="none" stroke="color-mix(in srgb, var(--lv) 20%, var(--line))" strokeWidth="4" />
+      {f > 0 && <circle cx="17" cy="17" r={r} fill="none" stroke="var(--lv)" strokeWidth="4" strokeLinecap="round" strokeDasharray={`${Math.max(c * f, 0.5)} ${c}`} transform="rotate(-90 17 17)" />}
+    </svg>
+  );
+}
+
+const tabKey = (id: string) => `tabula:level:${id}`;
+
+/**
+ * The levels as tabs, one grid at a time, with Endless as the last tab. The bar
+ * sticks under the top buttons once the page scrolls up to it. The tab you
+ * picked is kept for the session, so coming back from a puzzle lands on it.
+ */
+function LevelTabs({ id, levels, parts, first, endless }: {
+  id: string; levels: Level[]; parts: { total: number; done: number }[]; first: number; endless?: { locked: boolean; body: ReactNode };
+}) {
+  const count = levels.length + (endless ? 1 : 0);
+  const [sel, setSel] = useState<number>(() => {
+    const saved = Number(sessionStorage.getItem(tabKey(id)));
+    return sessionStorage.getItem(tabKey(id)) !== null && saved >= 0 && saved < count ? saved : first;
+  });
+  const bar = useRef<HTMLElement>(null);
+  // Once stuck, the bar gets a band of page colour behind it so the grid doesn't show through above it.
+  const [stuck, setStuck] = useState(false);
+  useEffect(() => {
+    const el = bar.current;
+    if (!el) return;
+    const check = () => setStuck(window.scrollY > 0 && el.getBoundingClientRect().top <= parseFloat(getComputedStyle(el).top || '0') + 0.5);
+    check();
+    window.addEventListener('scroll', check, { passive: true });
+    return () => window.removeEventListener('scroll', check);
+  }, []);
+  const pick = (i: number) => {
+    setSel(i);
+    try { sessionStorage.setItem(tabKey(id), String(i)); } catch { /* private mode */ }
+    // If the bar is stuck at the top, bring the start of the new grid into view.
+    const el = bar.current;
+    if (el) {
+      const top = el.getBoundingClientRect().top + window.scrollY - parseFloat(getComputedStyle(el).top || '0');
+      if (window.scrollY > top) window.scrollTo({ top, behavior: 'instant' });
+    }
+  };
+  const isEndless = endless && sel === levels.length;
+  return (
+    <>
+      <nav ref={bar} className={`lv-tabs${stuck ? ' stuck' : ''}`} role="tablist" aria-label="Levels">
+        {levels.map((lv, i) => {
+          const pt = parts[i] ?? { done: 0, total: 0 };
+          return (
+            <button key={lv.name} role="tab" aria-selected={sel === i} onClick={() => pick(i)} style={{ ['--lv' as string]: LEVEL_COLOURS[i] }}
+              aria-label={`${lv.name}, ${lv.right}`}>
+              <LevelMark done={pt.done} total={pt.total} />
+              <span>{lv.name}</span>
+            </button>
+          );
+        })}
+        {endless && (
+          <button role="tab" aria-selected={!!isEndless} onClick={() => pick(levels.length)} style={{ ['--lv' as string]: 'var(--sage)' }}
+            aria-label={endless.locked ? 'Endless, locked' : 'Endless'}>
+            <span className={`lv-mark lv-endless${endless.locked ? ' locked' : ''}`}>{endless.locked ? <Lock size={16} /> : <InfinityIcon />}</span>
+            <span>Endless</span>
+          </button>
+        )}
+      </nav>
+      <div className="lv-panel" role="tabpanel">
+        {isEndless ? endless.body : levels[Math.min(sel, levels.length - 1)]?.body}
+      </div>
+    </>
+  );
+}
+
+const InfinityIcon = () => (
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M7.5 9a3 3 0 1 0 0 6c3 0 6-6 9-6a3 3 0 1 1 0 6c-3 0-6-6-9-6z" />
+  </svg>
+);
+
 export function GameHome(p: GameHomeProps) {
   const d = useData();
   const fav = d.favourites.includes(p.id);
-  const [open, setOpen] = useState(() => new Set(p.open));
-  const toggle = (i: number) => setOpen((s) => {
-    const n = new Set(s);
-    if (n.has(i)) n.delete(i); else n.add(i);
-    return n;
-  });
   const h = p.hero;
   const heroRef = useRef<HTMLElement>(null);
   const artRef = useRef<HTMLDivElement>(null);
@@ -155,35 +239,7 @@ export function GameHome(p: GameHomeProps) {
 
       <main className="gh-body">
         {p.settings}
-        <section className="gh-progress" aria-label={p.progress.label}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
-            <span style={{ fontSize: 15, fontWeight: 600 }}>{p.progress.label}</span>
-            <span className="num muted" style={{ fontSize: 14 }}>{p.progress.right}</span>
-          </div>
-          <div className="segs">
-            {p.progress.parts.map((x, i) => (
-              <div key={i} style={{ flex: x.total, background: `color-mix(in srgb, ${LEVEL_COLOURS[i]} 18%, var(--chip))` }}>
-                <div style={{ width: `${(100 * x.done) / Math.max(1, x.total)}%`, background: LEVEL_COLOURS[i] }} />
-              </div>
-            ))}
-          </div>
-        </section>
-
-        {p.levels.map((lv, i) => {
-          const isOpen = open.has(i);
-          return (
-            <section key={lv.name} className="gh-level">
-              <button aria-expanded={isOpen} onClick={() => toggle(i)}>
-                <span className="lv-name" style={{ color: LEVEL_COLOURS[i] }}>{lv.name}</span>
-                <span className="lv-right">{lv.right}</span>
-                <span className="muted" style={{ display: 'flex' }}><Chevron open={isOpen} /></span>
-              </button>
-              {isOpen && <div className="lv-body">{lv.body}</div>}
-            </section>
-          );
-        })}
-        {p.endless}
-        {p.stats}
+        <LevelTabs id={p.id} levels={p.levels} parts={p.progress.parts} first={p.open[0] ?? 0} endless={p.endless} />
       </main>
 
       <div className="gh-float">
