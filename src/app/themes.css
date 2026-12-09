@@ -103,13 +103,6 @@
 @media (prefers-reduced-motion: reduce) { .dm-drop { animation: none !important; } }
 
 /* Network: metal water pipes from a pump; houses light up when water arrives */
-:root { --nw-tile: #ece6da; --nw-locked: #ddd5c4; --nw-wall: #5d6670; --nw-pipe: #c3c8cd; --nw-water: #3f8fd6; --nw-ripple: rgba(255, 255, 255, 0.7); --nw-pump: #c8493a; --nw-pump-hi: #f6d9d3;
-  --nw-house: #f8f4ea; --nw-roof: #b4553f; --nw-window: #8d939a; --nw-window-on: #ffd25e; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme='light']) { --nw-tile: #26292e; --nw-locked: #31353b; --nw-wall: #0f1114; --nw-pipe: #5d6570; --nw-water: #4f9fe6; --nw-ripple: rgba(255, 255, 255, 0.45); --nw-house: #d9d3c6; --nw-roof: #a24b38; --nw-window: #50555c; } }
-:root[data-theme='dark'] { --nw-tile: #26292e; --nw-locked: #31353b; --nw-wall: #0f1114; --nw-pipe: #5d6570; --nw-water: #4f9fe6; --nw-ripple: rgba(255, 255, 255, 0.45); --nw-house: #d9d3c6; --nw-roof: #a24b38; --nw-window: #50555c; }
-.nw-flow { animation: nw-flow 1.4s linear infinite; }
-@keyframes nw-flow { to { stroke-dashoffset: -20; } }
-@media (prefers-reduced-motion: reduce) { .nw-flow { animation: none !important; } }
 
 /* Towers: each number stands as a building, so the grid reads as a skyline */
 :root { --tw-bldg: rgba(70, 124, 153, 0.15); --tw-window: rgba(255, 255, 255, 0.7); --tw-window-on: #f6c94f; }
