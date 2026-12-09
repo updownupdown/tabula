@@ -329,6 +329,7 @@ function Rules() {
   const ok = { top: [1, 2, 2], left: [2, 2, 1] };
   return (
     <HowTo
+      goal="Lay one railway from the entrance to the exit so every row and column has its count of track."
       rules={[
         {
           show: <Scene fill={fill} draw={draw} cell={42} {...ok} frames={['H../.../...', 'Hj./.../...', 'Hj./.l./...', 'Hj./.lj/...', 'Hj./.lj/..V']} />,

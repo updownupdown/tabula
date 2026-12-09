@@ -152,6 +152,7 @@ function Rules() {
   };
   return (
     <HowTo
+      goal="Place dark triangles so every white area left is a rectangle and every number counts its triangles."
       rules={[
         { show: <Scene bare draw={draw} cell={38} gap={0} frames={['wwww/wwww/wwww/wwww', 'awww/wwww/wwww/wwww', 'abww/wwww/wwww/wwww', 'abww/dcww/wwww/wwww']} />, text: 'Put dark triangles in some white cells. Each fills half a cell, with its square corner in one corner of the cell.' },
         { show: <Scene bare draw={draw} cell={38} gap={0} frames={['www/www/+++', 'aww/www/+++', 'abw/www/+++', 'ab#/dc#/+++']} />, text: 'Every white area left must be a rectangle. It can stand upright, or be tilted 45° like the diamond made by these four triangles.' },

@@ -188,6 +188,7 @@ function Rules() {
   const set: [number, number, boolean][] = [[0, 0, true], [0, 2, false], [1, 0, true]];
   return (
     <HowTo
+      goal="Find where every domino of the set lies, so that each one appears exactly once and every cell is covered."
       rules={[
         { show: <Scene draw={draw} cell={42} frames={[G, G, G, G]} under={(k, s) => <g>{set.slice(0, k).map(([r, c, h]) => tile(r, c, h, s))}</g>} />, text: 'A full set of dominoes covers the grid, but the lines between them are gone. Find where each one lies.' },
         { show: <Pair good={<Scene draw={draw} cell={30} frames={[G]} under={(_k, s) => <g>{set.map(([r, c, h]) => tile(r, c, h, s))}</g>} />} bad={<Scene draw={draw} cell={30} frames={['0101/1100']} under={(_k, s) => <g>{tile(0, 0, true, s, true)}{tile(0, 2, true, s, true)}{tile(1, 0, true, s)}{tile(1, 2, true, s)}</g>} />} />, text: 'Every pair, from 0–0 up to the highest double, appears exactly once.' },

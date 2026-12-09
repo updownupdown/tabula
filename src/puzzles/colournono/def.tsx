@@ -51,7 +51,8 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<Co
   const apply = (base: St, cells: number[], target: number, paint: boolean) => {
     const next = cloneSt(base);
     for (const i of cells) {
-      if (paint && (next.v[i] === 0 || i === drag.current?.start)) next.v[i] = target;
+      // A colour paints over empty cells and over other colours (not crosses); a cross only fills empty cells.
+      if (paint && (next.v[i] === 0 || i === drag.current?.start || (target !== X && next.v[i] !== X))) next.v[i] = target;
       else if (!paint && next.v[i] === target) next.v[i] = 0;
     }
     return next;
@@ -186,6 +187,7 @@ function Rules() {
   const sc = (g: string, m?: string) => <Scene draw={draw} fill={fill} cell={26} frames={[{ g, m }]} />;
   return (
     <HowTo
+      goal="Colour in the hidden picture so every row and column matches its coloured clues."
       rules={[
         { show: <Scene draw={draw} fill={fill} cell={34} frames={['......', 'RR....', 'RRB...', 'RRB.R.']} />, text: 'Each clue is a run of cells in its colour, in order. Here: 2 red, 1 blue, 1 red.' },
         { show: <Pair good={sc('RRB.R.')} bad={sc('RRR...', 'rrr...')} goodLabel="Colours may touch" badLabel="Same colour needs a gap" />, text: 'Runs of different colours may touch. Runs of the same colour need at least one empty cell between them.' },

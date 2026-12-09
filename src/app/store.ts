@@ -87,7 +87,7 @@ const DEFAULTS: Data = {
   puzzles: {},
   techniques: {},
   favourites: [],
-  packVersions: { tents: 2 },
+  packVersions: { tents: 2, galaxies: 2 },
 };
 
 function load(): Data {
@@ -123,7 +123,12 @@ function migrate(d: Data): Data {
       d.lastPlayed = n ? { type: 'tents', n } : undefined;
     }
   }
-  d.packVersions = { ...d.packVersions, tents: 2 };
+  // Galaxies pack v2 swapped its boards for less obvious ones: a board in progress belongs to the
+  // old puzzle, so it starts afresh. Solved marks and times stay.
+  if ((d.packVersions?.galaxies ?? 1) < 2) {
+    for (const r of Object.values(d.puzzles?.galaxies ?? {})) { delete r.board; delete r.auto; if (!r.solved) r.elapsed = 0; }
+  }
+  d.packVersions = { ...d.packVersions, tents: 2, galaxies: 2 };
   return d;
 }
 

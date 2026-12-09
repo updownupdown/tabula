@@ -118,6 +118,7 @@ function Rules() {
   const sc = (g: string, m?: string) => <Scene draw={draw} fill={fill} cell={28} frames={[{ g, m }]} />;
   return (
     <HowTo
+      goal="Place lamps so that every white cell is lit, no lamp shines on another, and every numbered wall is right."
       rules={[
         { show: <Scene draw={draw} fill={fill} cell={34} frames={['..W./..../....', '.lW./lLll/.l..']} />, text: 'Place lamps in the white cells. A lamp lights its row and column until a wall gets in the way. Light every white cell.' },
         { show: <Pair good={sc('Ll./.lL')} bad={sc('LlL/...', 'r.r/...')} />, text: 'No lamp may shine on another lamp.' },

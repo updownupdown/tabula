@@ -131,6 +131,7 @@ function Rules() {
   const { draw } = std({ extra: therm });
   return (
     <HowTo
+      goal="Fill the thermometers with mercury so every row and column has its count of filled cells."
       rules={[
         { show: <Scene draw={draw} cell={40} gap={0} step={800} frames={['btte', 'Btte', 'BTte', 'BTTe']} />, text: 'Fill thermometers with mercury. It starts at the round bulb and rises without gaps.' },
         { show: <Pair good={<Scene draw={draw} cell={32} gap={0} frames={['BTte']} />} bad={<Scene draw={draw} cell={32} gap={0} frames={[{ g: 'bTte', m: 'r...' }]} />} />, text: 'So a thermometer is filled up to some level: maybe not at all, maybe all the way.' },

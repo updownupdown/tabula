@@ -136,6 +136,7 @@ function Rules() {
   const { draw } = std();
   return (
     <HowTo
+      goal="Fill every region with 1 up to its size so equal digits in a line are always far enough apart."
       rules={[
         { show: <Scene draw={draw} cell={38} over={(_, s) => <Walls map="aaabb" s={s} />} frames={['.3..1', 'b3..1', 'b3ab1']} />, text: 'Each region of N cells holds 1 to N: a three-cell region holds 1, 2 and 3.' },
         { show: <Pair good={<Scene draw={draw} cell={32} frames={[{ g: 'bacb', m: '.gg.' }]} />} bad={<Scene draw={draw} cell={32} frames={[{ g: 'bab.', m: 'r.r.' }]} />} />, text: 'Two of the same digit in a row or column need at least that many cells between them: two 2s need two cells between.' },

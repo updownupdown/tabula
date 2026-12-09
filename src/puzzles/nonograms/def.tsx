@@ -193,6 +193,7 @@ function Rules() {
   const sc = (g: string, m?: string) => <Scene draw={draw} fill={fill} cell={26} left={['2 1']} frames={[{ g, m }]} />;
   return (
     <HowTo
+      goal="Shade cells to reveal the hidden picture, so every row and column matches its clue."
       rules={[
         { show: <Scene draw={draw} fill={fill} cell={34} left={['2 1']} frames={['......', '##....', '##..#.']} />, text: 'Each number is a run of shaded cells in that row or column, in order from left to right or top to bottom.' },
         { show: <Pair good={sc('.##.#.')} bad={sc('.###..', '.rrr..')} />, text: 'Runs are separated by at least one empty cell.' },

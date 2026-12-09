@@ -126,12 +126,13 @@ function Rules() {
   const walls = (map: string) => (_: number, s: number) => <Walls map={map} s={s} color="var(--tt-wall)" />;
   return (
     <HowTo
+      goal="Shade one four-cell shape in every region so all the shapes join up and no two alike touch."
       rules={[
         { show: <Scene draw={draw} fill={fill} cell={32} over={walls('aaab/aabb/aabb')} frames={['..../..../....', '#.../#.../....', '#.../#.../##..', '#..#/#.##/###.']} />, text: 'In every outlined region, shade four cells that join up into one shape: an L, I, T or S.' },
         { show: <Pair good={<Scene draw={draw} fill={fill} cell={26} over={walls('aabb/aabb/aabb')} frames={['#..#/#.##/##.#']} />} bad={<Scene draw={draw} fill={fill} cell={26} over={walls('aabb/aabb/aabb')} frames={[{ g: '#..#/#..#/####', m: 'r..r/r..r/rrrr' }]} />} />, text: 'Two of the same shape never touch across a border. Turned or mirrored shapes count as the same.' },
         { show: <Pair good={<Scene draw={draw} fill={fill} cell={28} frames={['##./.#./.##']} />} bad={<Scene draw={draw} fill={fill} cell={28} frames={[{ g: '##./##./...', m: 'rr./rr./...' }]} />} />, text: 'All the shaded cells join into one piece, and no 2×2 block is fully shaded.' },
       ]}
-      controls={SHADE_CONTROLS('shade', 'a dot')}
+      controls={SHADE_CONTROLS('shade', 'a cross')}
     />
   );
 }

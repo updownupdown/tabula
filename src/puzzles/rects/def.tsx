@@ -179,6 +179,7 @@ function Rules() {
   const all: [number, number, number, number][] = [[0, 0, 2, 2], [0, 2, 3, 1], [2, 0, 1, 2]];
   return (
     <HowTo
+      goal="Split the whole grid into rectangles, each holding one number that equals its area."
       rules={[
         { show: <Scene draw={draw} cell={42} frames={[G, G, G, G]} under={(k, s) => <g>{all.slice(0, k).map(([r, c, h, w]) => box(r, c, h, w, s))}</g>} />, text: 'Split the whole grid into rectangles, each holding exactly one number.' },
         { show: <Pair good={<Scene draw={draw} cell={34} frames={['.2.']} under={(_k, s) => box(0, 0, 1, 2, s)} />} bad={<Scene draw={draw} cell={34} frames={['.2.']} under={(_k, s) => box(0, 0, 1, 3, s, true)} />} />, text: 'The number is the rectangle’s area: a 6 could be 1×6, 2×3, 3×2 or 6×1.' },

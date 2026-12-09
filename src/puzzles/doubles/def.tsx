@@ -169,12 +169,13 @@ function Rules() {
   const walls = (map: string) => (_: number, s: number) => <Walls map={map} s={s} color="var(--db-wall)" />;
   return (
     <HowTo
+      goal="Grow two cells of hedge in every bed, in domino pairs that never touch each other."
       rules={[
-        { show: <Scene draw={draw} fill={fill} cell={32} over={walls('aabb/aabb/ccdd/ccdd')} frames={['..../..../..../....', '#.../#.../..../....', '#.##/#.../..../....', '#.##/#.../...#/##.#']} />, text: 'Shade exactly two cells in every outlined region.' },
-        { show: <Pair good={<Scene draw={draw} fill={fill} cell={30} frames={['##../...#/...#']} />} bad={<Scene draw={draw} fill={fill} cell={30} frames={[{ g: '##../.#../....', m: 'rr../.r../....' }]} />} />, text: 'Shaded cells come in pairs (dominoes), and dominoes never touch side by side. Corners are fine.' },
+        { show: <Scene draw={draw} fill={fill} cell={32} over={walls('aabb/aabb/ccdd/ccdd')} frames={['..../..../..../....', '#.../#.../..../....', '#.##/#.../..../....', '#.##/#.../...#/##.#']} />, text: 'Grow hedge on exactly two cells in every outlined bed.' },
+        { show: <Pair good={<Scene draw={draw} fill={fill} cell={30} frames={['##../...#/...#']} />} bad={<Scene draw={draw} fill={fill} cell={30} frames={[{ g: '##../.#../....', m: 'rr../.r../....' }]} />} />, text: 'Hedge cells come in pairs (dominoes), and two hedges never touch side by side. Corners are fine.' },
       ]}
-      controls={SHADE_CONTROLS('shade', 'a dot')}
-      notes={['A domino may cross from one region into the next, counting one cell in each.']}
+      controls={SHADE_CONTROLS('hedge', 'a cross')}
+      notes={['A hedge may cross from one bed into the next, counting one cell in each.']}
     />
   );
 }

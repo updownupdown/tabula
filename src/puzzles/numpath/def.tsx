@@ -110,6 +110,7 @@ function Rules() {
   const reach = [1, 2, 3, 4, 5, 7, 9];
   return (
     <HowTo
+      goal="Write every number from 1 to the last so they make one path, each number touching the next."
       rules={[
         { show: <Scene draw={draw} cell={42} frames={F} under={(k, s) => line(reach[k])(k, s)} />, text: 'Fill the grid with 1 up to the number of cells, each once. Each number touches the next, side by side or corner to corner.' },
         { show: <Pair good={<Scene draw={draw} cell={34} frames={['1b.']} />} bad={<Scene draw={draw} cell={34} frames={[{ g: '1.b', m: 'r.r' }]} />} />, text: 'So the numbers make one path through the whole grid.' },

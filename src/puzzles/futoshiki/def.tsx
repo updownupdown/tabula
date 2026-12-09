@@ -122,6 +122,7 @@ function Rules() {
   const sign = (s: number, bad?: boolean) => <text x={s} y={s / 2 + 1} textAnchor="middle" dominantBaseline="central" fontSize={s * 0.5} fontWeight={700} fill={bad ? 'var(--error)' : 'var(--accent-ink)'}>&gt;</text>;
   return (
     <HowTo
+      goal="Fill the grid so every row and column has each digit once and every sign between cells holds."
       rules={[
         { show: <Scene draw={draw} cell={38} frames={['2.5.3', '2a5.3', '2a5d3']} />, text: 'Every row and column holds each digit once: 1 to 5 on a 5×5 board.' },
         {

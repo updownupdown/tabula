@@ -124,6 +124,7 @@ function Rules() {
   const pair = (g: string, black: boolean, bad?: boolean) => <Scene draw={draw} cell={40} gap={10} over={(_, s) => dot(s, black)} frames={[{ g, m: bad ? 'rr' : undefined }]} />;
   return (
     <HowTo
+      goal="Fill the grid so every row and column has each digit once and every dot, and every gap without one, is right."
       rules={[
         { show: <Scene draw={draw} cell={36} frames={['3.4.6.', '3a4.6.', '3a4b6e']} />, text: 'Every row and column holds each digit once: 1 to 6 on a 6×6 board.' },
         { show: <Pair good={pair('de', false)} bad={pair('db', false, true)} />, text: 'A white dot joins two digits one apart, like 4 and 5.' },

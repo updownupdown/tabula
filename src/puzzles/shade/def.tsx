@@ -81,12 +81,13 @@ function Rules() {
   const sc = (g: string, m?: string) => <Scene draw={draw} fill={fill} cell={32} frames={[{ g, m }]} />;
   return (
     <HowTo
+      goal="Switch off cells so no number repeats among the lit cells of any row or column, and the lit cells stay in one piece."
       rules={[
-        { show: <Scene draw={draw} fill={fill} cell={38} frames={[{ g: '2312', m: 'a..a' }, 'B312']} />, text: 'Shade cells so that no number appears twice in a row or column among the white cells.' },
-        { show: <Pair good={sc('A3B')} bad={sc('AB3', 'rr.')} />, text: 'Shaded cells never touch side by side. Corners are fine.' },
-        { show: <Pair good={sc('A12/34B')} bad={sc('1A2/B34', 'r../...')} />, text: 'All the white cells stay joined in one piece.' },
+        { show: <Scene draw={draw} fill={fill} cell={38} frames={[{ g: '2312', m: 'a..a' }, 'B312']} />, text: 'Switch off cells so that no number appears twice in a row or column among the cells left lit.' },
+        { show: <Pair good={sc('A3B')} bad={sc('AB3', 'rr.')} />, text: 'Switched-off cells never touch side by side. Corners are fine.' },
+        { show: <Pair good={sc('A12/34B')} bad={sc('1A2/B34', 'r../...')} />, text: 'All the lit cells stay joined in one piece.' },
       ]}
-      controls={[['tap', 'Shade, then circle (stays white), then clear'], ['hold', 'Circle straight away']]}
+      controls={[['tap', 'Off, then lit (stays on), then clear'], ['hold', 'Lit straight away']]}
     />
   );
 }

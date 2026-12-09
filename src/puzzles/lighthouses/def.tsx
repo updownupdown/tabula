@@ -246,6 +246,7 @@ function Rules() {
   const sc = (g: string, m?: string) => <Scene draw={draw} fill={fill} cell={28} frames={[{ g, m }]} />;
   return (
     <HowTo
+      goal="Place boats so every lighthouse sees exactly its number of them along its row and column."
       rules={[
         { show: <Scene draw={draw} fill={fill} cell={34} frames={[{ g: '...../.rrr./.r2r./.rrr./.....', m: '..a../..a../aa.aa/..a../..a..' }, '..b../.rrr./.r2r./.rrr./.....', '..b../.rrr./br2r./.rrr./.....']} />, text: 'Each lighthouse counts the boats in its whole row and column together.' },
         { show: <Pair good={sc('b.b/.../b..')} bad={sc('b../.b./...', 'r../.r./...')} />, text: 'Boats take one cell and never touch each other, not even at a corner.' },

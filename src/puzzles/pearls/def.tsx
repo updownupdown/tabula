@@ -131,6 +131,7 @@ function Rules() {
   const G = '-w-/---/--b';
   return (
     <HowTo
+      goal="Draw one closed loop through every pearl, going straight or turning on each as its colour says."
       rules={[
         { show: <Scene bare draw={draw} cell={42} frames={[G, G, G, G, G]} under={(k, s) => line(through(ring.slice(0, 1 + 2 * k), s))} />, text: 'Draw one closed loop from dot to dot, across or down. It needn’t visit every dot, but it passes through every pearl.' },
         { show: <Pair good={<Scene bare draw={draw} cell={30} frames={['-w-/---/---']} under={under(ring, true)} />} bad={<Scene bare draw={draw} cell={30} frames={[{ g: '-w-/---/---', m: '.r./.../...' }]} under={under([[0, 0], [0, 1], [1, 1], [1, 0]], true, true)} />} />, text: 'On a white pearl the loop goes straight, and turns just before it, just after it, or both.' },

@@ -149,6 +149,7 @@ function Rules() {
   );
   return (
     <HowTo
+      goal="Fill the grid so every row, column and box has each digit once and every cage adds up to its total."
       rules={[
         { show: <Scene draw={draw} cell={30} over={(_, s) => <Walls map="aaabbb/aaabbb" s={s} />} frames={['1.5.../.6..3.', '1c5d../b6..3.', '1c5dfb/b6da3e']} />, text: 'Every row, column and outlined box holds each digit once, as in classic number place.' },
         { show: <Scene draw={draw} cell={40} over={(_, s) => cage(s, 3, 7)} frames={['...', 'd..', 'db.', 'dba']} />, text: 'The digits in a dashed cage add up to the total in its corner. Here 4 + 2 + 1 = 7.' },

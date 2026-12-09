@@ -109,6 +109,7 @@ function Rules() {
   const { draw } = std();
   return (
     <HowTo
+      goal="Fill the grid so every row, column and box has each digit exactly once."
       rules={[
         { show: <Scene draw={draw} cell={36} frames={['1.3.62', '1e3.62', '1e3d62']} />, text: 'Every row and every column holds each digit once: 1 to 9, or 1 to 6 on the small boards.' },
         {

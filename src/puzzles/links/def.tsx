@@ -151,6 +151,7 @@ function Rules() {
   const G = '12./.2./..1';
   return (
     <HowTo
+      goal="Join every pair of matching numbers so the lines, together, fill the whole grid."
       rules={[
         { show: <Scene draw={draw} cell={42} frames={[G, G, G, G, G, G, G, G]} under={(k, s) => <g>{line(one.slice(0, Math.min(5, k + 1)), s, A)}{k >= 5 && line(two.slice(0, k - 3), s, B)}</g>} />, text: 'Join each pair of matching numbers with a line, moving from cell to cell, side to side.' },
         { show: <Pair good={<Scene draw={draw} cell={30} frames={['1.1/2.2/...']} under={(_k, s) => <g>{line([[0, 0], [0, 1], [0, 2]], s, A)}{line([[1, 0], [2, 0], [2, 1], [2, 2], [1, 2]], s, B)}</g>} />} bad={<Scene draw={draw} cell={30} frames={[{ g: '.1./2.2/.1.', m: '.../.r./...' }]} under={(_k, s) => <g>{line([[0, 1], [1, 1], [2, 1]], s, A)}{line([[1, 0], [1, 1], [1, 2]], s, B)}</g>} />} />, text: 'Lines never cross, branch or share a cell.' },

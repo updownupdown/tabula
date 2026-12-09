@@ -44,6 +44,6 @@ for (const spec of PLAN) {
 }
 puzzles.sort((a, b) => a.grade - b.grade || a.d.size - b.d.size);
 puzzles.forEach((p, k) => (p.n = k + 1));
-const pack: Pack<GalaxiesData> = { type: 'galaxies', version: 1, puzzles };
+const pack: Pack<GalaxiesData> = { type: 'galaxies', version: 2, puzzles };
 writeFileSync(OUT, JSON.stringify(pack));
 console.log('wrote', puzzles.length);

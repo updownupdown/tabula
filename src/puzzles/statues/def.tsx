@@ -134,12 +134,13 @@ function Rules() {
   const sc = (g: string, m?: string) => <Scene draw={draw} fill={fill} cell={28} frames={[{ g, m }]} />;
   return (
     <HowTo
+      goal="Place every stone piece on the lawn so the circles are right and the open lawn stays in one piece."
       rules={[
-        { show: <Scene draw={draw} fill={fill} cell={36} frames={['.../.../...', '#../.../...', '#../#../...', '#../#../##.']} />, text: 'Place every piece shown above the grid once, as shaded cells. Pieces may be turned and flipped.' },
-        { show: <Pair good={sc('##../#..#/...#')} bad={sc('##../#.#./..#.', '..../..r./..r.')} />, text: 'Pieces never touch side by side (corners are fine), and all the unshaded cells join up.' },
-        { show: <Pair good={sc('B#o/...')} bad={sc('##W/@..', '..r/r..')} />, text: 'Black circles are always covered by a piece; white circles never are.' },
+        { show: <Scene draw={draw} fill={fill} cell={36} frames={['.../.../...', '#../.../...', '#../#../...', '#../#../##.']} />, text: 'Place every piece shown above the grid once, as stone blocks. Pieces may be turned and flipped.' },
+        { show: <Pair good={sc('##../#..#/...#')} bad={sc('##../#.#./..#.', '..../..r./..r.')} />, text: 'Pieces never touch side by side (corners are fine), and all the open lawn joins up.' },
+        { show: <Pair good={sc('B#o/...')} bad={sc('##W/@..', '..r/r..')} />, text: 'Black circles are always under a stone; white circles never are.' },
       ]}
-      controls={SHADE_CONTROLS('shade', 'a dot')}
+      controls={SHADE_CONTROLS('stone', 'grass')}
     />
   );
 }

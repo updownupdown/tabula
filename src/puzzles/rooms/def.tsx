@@ -118,13 +118,14 @@ function Rules() {
   const sc = (g: string, map: string, m?: string, cell = 30) => <Scene draw={draw} fill={fill} cell={cell} over={walls(map)} frames={[{ g, m }]} />;
   return (
     <HowTo
+      goal="Place potted plants so every room has its number, no plants touch, and the open floor stays in one piece."
       rules={[
-        { show: <Scene draw={draw} fill={fill} cell={36} over={walls('aab/aab/ccc')} frames={['2../.../...', '2#./.../...', '2#./#../...']} />, text: 'Shade some cells. A number in a room says how many of its cells are shaded.' },
-        { show: <Pair good={sc('#.#/.#.', 'aaa/aaa')} bad={sc('##./...', 'aaa/aaa', 'rr./...')} />, text: 'Shaded cells never touch side by side. Corners are fine.' },
-        { show: <Pair good={sc('#../..#', 'aaa/aaa')} bad={sc('.#./#..', 'aaa/aaa', 'r../...')} />, text: 'All the white cells stay joined in one piece.' },
-        { show: <Pair good={sc('..#.', 'abbc')} bad={sc('....', 'abbc', 'rrrr')} />, text: 'A straight run of white cells never crosses two walls.' },
+        { show: <Scene draw={draw} fill={fill} cell={36} over={walls('aab/aab/ccc')} frames={['2../.../...', '2#./.../...', '2#./#../...']} />, text: 'Place potted plants in some cells. A number in a room says how many plants it holds.' },
+        { show: <Pair good={sc('#.#/.#.', 'aaa/aaa')} bad={sc('##./...', 'aaa/aaa', 'rr./...')} />, text: 'Plants never touch side by side. Corners are fine.' },
+        { show: <Pair good={sc('#../..#', 'aaa/aaa')} bad={sc('.#./#..', 'aaa/aaa', 'r../...')} />, text: 'All the open floor stays joined in one piece.' },
+        { show: <Pair good={sc('..#.', 'abbc')} bad={sc('....', 'abbc', 'rrrr')} />, text: 'A straight run of open floor never crosses two walls.' },
       ]}
-      controls={[['tap', 'Shade, then dot (white), then clear'], ['hold', 'Dot straight away']]}
+      controls={[['tap', 'A plant, then a mat (open floor), then clear'], ['hold', 'A mat straight away']]}
     />
   );
 }

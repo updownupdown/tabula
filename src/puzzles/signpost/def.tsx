@@ -160,6 +160,7 @@ function Rules() {
   };
   return (
     <HowTo
+      goal="Link every cell into one chain from 1 to the star, each cell’s arrow pointing the way to the next."
       rules={[
         { show: <Scene draw={draw} cell={46} frames={['1--/-6-', '1-b/-6-', '1-b/-6c', '1-b/d6c', '1eb/d6c']} under={(k, s) => <path d={through(order.slice(0, k + 1), s)} fill="none" stroke="var(--accent)" strokeOpacity={0.45} strokeWidth={s * 0.1} strokeLinecap="round" strokeLinejoin="round" />} />, text: 'Link every cell into one chain, from 1 to the star. Each arrow points to the next cell, near or far.' },
       ]}

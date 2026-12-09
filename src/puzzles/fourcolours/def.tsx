@@ -118,6 +118,7 @@ function Rules() {
   };
   return (
     <HowTo
+      goal="Colour the whole map with four colours so no two neighbouring regions match."
       rules={[
         { show: <Scene bare draw={draw} cell={40} gap={0} frames={['A00/0B0/00C', 'A30/0B0/00C', 'A30/4B0/00C', 'A32/4B1/24C']} />, text: 'Colour every region with one of the four colours. Regions with a white dot start coloured.' },
         { show: <Scene bare draw={draw} cell={40} gap={0} frames={['A0/0B', 'A3/0B', 'A3/3B']} />, text: 'Two regions that share a border must be different colours. Touching only at a corner is fine.' },

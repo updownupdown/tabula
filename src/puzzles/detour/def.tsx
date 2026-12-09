@@ -1,7 +1,7 @@
 import { useRef, type ReactElement } from 'react';
 import { BoardProps, cloneSt, PuzzleDef, St, cyc3 } from '../kit';
 import { lazyPack } from '../lazyPack';
-import { HowTo, Scene, Pair, std, through } from '../../app/HowTo';
+import { HowTo, Scene, Pair, through } from '../../app/HowTo';
 import { deductions, Detour, DetourData, DOT, load, seen, SHADE, TECHNIQUES } from './engine';
 import { useBig } from '../../app/layout';
 
@@ -44,6 +44,20 @@ function Clue({ cx, cy, s, dir, n, faded, over }: { cx: number; cy: number; s: n
       <text x={cx - 7 * u} y={cy - 3 * u + 0.5} textAnchor="middle" dominantBaseline="central" fontSize={20 * u} fontWeight={700} fill={ink} className="num">{n}</text>
       <path d={`M${-7 * u} 0H${5 * u}M${1 * u} ${-4.5 * u}L${6 * u} 0L${1 * u} ${4.5 * u}`} transform={`translate(${cx + 11 * u} ${cy - 3 * u}) rotate(${ang})`} stroke={ink} strokeWidth={2.4 * u} fill="none" strokeLinecap="round" strokeLinejoin="round" />
     </g>
+  );
+}
+
+/** A cottage, centred on (X, Y); u is a 54th of a cell. Roofs take turns through four colours. */
+function House({ X, Y, u, k }: { X: number; Y: number; u: number; k: number }) {
+  const roof = `var(--de-r${k % 4})`;
+  return (
+    <>
+      <ellipse cx={X} cy={Y + 17 * u} rx={17 * u} ry={3.5 * u} fill="#000" opacity={0.15} />
+      <rect x={X - 13 * u} y={Y - 3 * u} width={26 * u} height={19 * u} rx={2 * u} fill="var(--de-wall)" />
+      <path d={`M${X - 17 * u} ${Y - u}L${X} ${Y - 17 * u}L${X + 17 * u} ${Y - u}Z`} fill={roof} stroke={`color-mix(in srgb, ${roof} 75%, #000)`} strokeWidth={1.5} strokeLinejoin="round" />
+      <rect x={X - 9 * u} y={Y + 3 * u} width={6 * u} height={6 * u} rx={u} fill="var(--de-win)" />
+      <rect x={X + 3 * u} y={Y + 3 * u} width={6 * u} height={6 * u} rx={u} fill="var(--de-win)" />
+    </>
   );
 }
 
@@ -113,14 +127,7 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<De
     tiles.push(<rect key={`b${i}`} x={x + 1} y={y + 1} width={cell - 2} height={cell - 2} rx={cell * 0.08} fill={wrong ? 'color-mix(in srgb, var(--error) 30%, var(--de-cell))' : 'var(--de-cell)'} />);
     if (shaded) {
       // A cottage stands where the stream can't go.
-      const roof = `var(--de-r${nh++ % 4})`, X = c.x, Y = c.y;
-      houses.push(<g key={`s${i}`} className="shade-in">
-        <ellipse cx={X} cy={Y + 17 * u} rx={17 * u} ry={3.5 * u} fill="#000" opacity={0.15} />
-        <rect x={X - 13 * u} y={Y - 3 * u} width={26 * u} height={19 * u} rx={2 * u} fill="var(--de-wall)" />
-        <path d={`M${X - 17 * u} ${Y - u}L${X} ${Y - 17 * u}L${X + 17 * u} ${Y - u}Z`} fill={roof} stroke={`color-mix(in srgb, ${roof} 75%, #000)`} strokeWidth={1.5} strokeLinejoin="round" />
-        <rect x={X - 9 * u} y={Y + 3 * u} width={6 * u} height={6 * u} rx={u} fill="var(--de-win)" />
-        <rect x={X + 3 * u} y={Y + 3 * u} width={6 * u} height={6 * u} rx={u} fill="var(--de-win)" />
-      </g>);
+      houses.push(<g key={`s${i}`} className="shade-in"><House X={c.x} Y={c.y} u={u} k={nh++} /></g>);
     }
     if (cl) {
       const k = seen(p, st.v, i);
@@ -153,26 +160,34 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<De
 }
 
 function Rules() {
-  // "R" a clue: 1 shaded cell to its right.
-  const clue = (ch: string, s: number) => ch === 'R' ? (
-    <g>
-      <text x={s * 0.4} y={s / 2 + 1} textAnchor="middle" dominantBaseline="central" fontSize={s * 0.46} fontWeight={650} fill="var(--detour-ink)" className="num">1</text>
-      <path d={`M${s * 0.6} ${s / 2}h${s * 0.24}m-${s * 0.09} -${s * 0.08}l${s * 0.09} ${s * 0.08}l-${s * 0.09} ${s * 0.08}`} fill="none" stroke="var(--detour-ink)" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" />
-    </g>
-  ) : undefined;
-  const { draw, fill } = std({ extra: clue });
+  // "R" a signpost: 1 house to its right ("S" once it sees it, "O" when it sees too many). "#" a house, "+" a dot.
+  const draw = (ch: string, s: number, i: number) => {
+    const u = s / 54;
+    if (ch === '#') return <House X={s / 2} Y={s / 2} u={u} k={i} />;
+    if (ch === 'R' || ch === 'S' || ch === 'O') return <Clue cx={s / 2} cy={s / 2} s={s} dir={1} n={1} faded={ch === 'S'} over={ch === 'O'} />;
+    if (ch === '+') return <circle cx={s / 2} cy={s / 2} r={Math.max(2, s * 0.07)} fill="var(--de-dot)" />;
+    return null;
+  };
+  const fill = () => 'var(--de-cell)';
   const loop: [number, number][] = [[0, 1], [0, 2], [1, 2], [1, 3], [2, 3], [2, 2], [2, 1], [2, 0], [1, 0], [1, 1], [0, 1]];
-  const line = (cells: [number, number][], s: number) => <path d={through(cells, s)} fill="none" stroke="var(--detour-ink)" strokeWidth={s * 0.14} strokeLinecap="round" strokeLinejoin="round" />;
-  const G = 'R..#/..../....';
+  const stream = (cells: [number, number][], s: number) => (
+    <g>
+      <path d={through(cells, s)} fill="none" stroke="var(--de-bank)" strokeWidth={s * 0.56} strokeLinecap="round" strokeLinejoin="round" />
+      <path d={through(cells, s)} fill="none" stroke="var(--de-water)" strokeWidth={s * 0.41} strokeLinecap="round" strokeLinejoin="round" />
+    </g>
+  );
+  const sc = (g: string, m?: string) => <Scene draw={draw} fill={fill} cell={30} frames={[{ g, m }]} />;
+  const G = 'S..#/..../....';
   return (
     <HowTo
+      goal="Lay one stream that loops back to where it started, flowing past houses so that every signpost sees the right number of them."
       rules={[
-        { show: <Scene draw={draw} fill={fill} cell={40} frames={['R.../..../....', G, G, G, G, G, G]} over={(k, s) => (k > 0 ? line(loop.slice(0, Math.min(loop.length, 2 * k)), s) : null)} />, text: 'Draw one closed loop through the centres of the cells. It visits every cell that isn’t shaded or a clue.' },
-        { show: <Scene draw={draw} fill={fill} cell={40} frames={[{ g: 'R...', m: '.aaa' }, { g: 'R..#', m: '.aaa' }]} />, text: 'A clue counts the shaded cells in its arrow’s direction, all the way to the edge.' },
-        { show: <Pair good={<Scene draw={draw} fill={fill} cell={30} frames={['#.#/...']} />} bad={<Scene draw={draw} fill={fill} cell={30} frames={[{ g: '##./...', m: 'rr./...' }]} />} />, text: 'Shaded cells never touch side by side.' },
+        { show: <Scene draw={draw} fill={fill} cell={40} frames={['R.../..../....', G, G, G, G, G, G]} over={(k, s) => (k > 0 ? stream(loop.slice(0, Math.min(loop.length, 2 * k)), s) : null)} />, text: 'The stream is one closed loop, running from cell centre to cell centre, across or down. It flows through every cell that isn’t a house or a signpost.' },
+        { show: <Scene draw={draw} fill={fill} cell={40} frames={['R...', 'S..#']} />, text: 'A signpost counts the houses in its arrow’s direction, all the way to the edge.' },
+        { show: <Pair good={sc('#.#/...')} bad={sc('##./...', 'rr./...')} />, text: 'Houses never touch side by side. Corners are fine.' },
       ]}
-      controls={[['drag', 'Draw the loop. Go back to rub it out.'], ['tap', 'Shade, then a dot (the loop goes here), then clear']]}
-      notes={['A clue fades once it sees exactly enough shaded cells, and turns red if it sees too many.']}
+      controls={[['drag', 'Draw the stream. Go back to rub it out.'], ['tap', 'A house, then a dot (the stream goes here), then clear']]}
+      notes={['A signpost turns green once it sees exactly enough houses, and red if it sees too many.']}
     />
   );
 }

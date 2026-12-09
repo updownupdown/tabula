@@ -178,6 +178,7 @@ function Rules() {
   const dots = (pts: [number, number][]) => (_k: number, s: number) => <g>{pts.map(([r, c]) => dot(c * s, r * s))}</g>;
   return (
     <HowTo
+      goal="Split the whole grid into galaxies, one around each dot, each looking the same turned half way round."
       rules={[
         { show: <Scene fill={fill} cell={42} frames={['.../.../...', '.../A../...', 'A../A../A..', 'A../ABB/A..', 'ABB/ABB/ABB']} over={dots([[1.5, 0.5], [1.5, 2]])} />, text: 'Split the grid into galaxies, one around each dot. Every cell belongs to exactly one.' },
         { show: <Pair good={<Scene fill={fill} cell={34} frames={['AA/AA']} over={dots([[1, 1]])} />} bad={<Scene fill={fill} cell={34} frames={[{ g: 'AA/A.', m: 'rr/r.' }]} over={dots([[1, 1]])} />} />, text: 'Turned half way round its dot, a galaxy looks exactly the same. A dot can sit in a cell, on an edge or on a corner.' },

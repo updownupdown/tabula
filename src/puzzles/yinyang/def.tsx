@@ -97,12 +97,13 @@ function Rules() {
   const sc = (g: string, m?: string) => <Scene draw={draw} cell={30} frames={[{ g, m }]} />;
   return (
     <HowTo
+      goal="Fill every cell with a black or white stone so each colour joins up into one group, with no 2×2 square of one colour."
       rules={[
         { show: <Scene draw={draw} cell={34} frames={['B.W/.../B.W', 'BBW/.../B.W', 'BBW/B.W/B.W', 'BBW/BWW/BBW']} />, text: 'Fill every cell with a black or a white stone. All the black stones join up side by side, and so do all the white ones.' },
         { show: <Pair good={sc('BW/WW')} bad={sc('WW/WW', 'rr/rr')} />, text: 'No 2×2 square is all one colour.' },
       ]}
       controls={[['tap', 'Black, then white, then clear'], ['hold', 'White straight away'], ['drag', 'Paint the same along the way']]}
-      notes={['Stones on darker squares are given.']}
+      notes={['Stones with an engraved ring are given.']}
     />
   );
 }

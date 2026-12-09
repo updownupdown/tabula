@@ -116,17 +116,20 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<Bi
 }
 
 function Rules() {
-  const bits = (ch: string, s: number) => (ch === 'Z' || ch === 'O' ? <text x={s / 2} y={s / 2 + 1} textAnchor="middle" dominantBaseline="central" fontSize={s * 0.5} fontWeight={600} fill={ch === 'Z' ? 'var(--bin-zero-ink)' : 'var(--bin-one-ink)'} className="num">{ch === 'Z' ? 0 : 1}</text> : undefined);
-  const { draw, fill } = std({ extra: bits, fillExtra: (ch) => (ch === 'Z' ? 'var(--bin-zero)' : ch === 'O' ? 'var(--bin-one)' : undefined) });
+  // "O" a copper coin, "Z" a silver one, drawn as on the board.
+  const bits = (ch: string, s: number) => (ch === 'Z' || ch === 'O' ? <Coin cx={s / 2} cy={s / 2} s={s} v={ch === 'O' ? 1 : 2} square={false} /> : undefined);
+  const { draw, fill } = std({ extra: bits });
   const sc = (g: string, m?: string, cell = 32) => <Scene draw={draw} fill={fill} cell={cell} frames={[{ g, m }]} />;
   return (
     <HowTo
+      goal="Fill every cell with a copper or silver coin so every row and column is balanced, with no three alike in a row and no two lines the same."
       rules={[
-        { show: <Scene draw={draw} fill={fill} cell={36} frames={['Z.O..O', 'ZZO..O', 'ZZOZ.O', 'ZZOZOO']} />, text: 'Fill every cell with 0 or 1. Each row and each column has as many 0s as 1s.' },
-        { show: <Pair good={sc('ZZOZ')} bad={sc('ZZZO', 'rrr.')} />, text: 'Never three of the same digit side by side, across or down.' },
+        { show: <Scene draw={draw} fill={fill} cell={36} frames={['Z.O..O', 'ZZO..O', 'ZZOZ.O', 'ZZOZOO']} />, text: 'Fill every cell with a copper or a silver coin. Each row and each column has as many of one as the other.' },
+        { show: <Pair good={sc('ZZOZ')} bad={sc('ZZZO', 'rrr.')} />, text: 'Never three of the same coin side by side, across or down.' },
         { show: <Pair good={sc('ZOZO/OZZO')} bad={sc('ZOOZ/ZOOZ', 'rrrr/rrrr')} />, text: 'No two rows are the same, and no two columns.' },
       ]}
-      controls={[['tap', '0, then 1, then clear'], ['hold', '1 straight away'], ['drag', 'Paint the same digit along the way']]}
+      controls={[['tap', 'Copper, then silver, then clear'], ['hold', 'Silver straight away'], ['drag', 'Paint the same coin along the way']]}
+      notes={['Square-cut coins are given.']}
     />
   );
 }

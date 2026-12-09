@@ -107,12 +107,13 @@ function Rules() {
   const sc = (g: string, m?: string) => <Scene draw={draw} fill={fill} cell={32} frames={[{ g, m }]} />;
   return (
     <HowTo
+      goal="Decide which cells are island and which are sea, so each number sits on an island of its size and the sea joins up."
       rules={[
         { show: <Scene draw={draw} fill={fill} cell={38} frames={['3../.../..1', '3+./+../..1', '3+#/+##/##1']} />, text: 'Each number sits on an island of exactly that many cells. Everything else is sea.' },
         { show: <Pair good={sc('2+#1')} bad={sc('2+1#', '.rr.')} />, text: 'Islands never touch side by side (corners are fine), and all the sea joins up.' },
         { show: <Pair good={sc('##/#1')} bad={sc('##/##', 'rr/rr')} />, text: 'The sea never forms a 2×2 pool.' },
       ]}
-      controls={[['tap', 'Sea, then land (a dot), then clear'], ['hold', 'Land straight away'], ['drag', 'Paint the same along the way']]}
+      controls={[['tap', 'Sea, then land, then clear'], ['hold', 'Land straight away'], ['drag', 'Paint the same along the way']]}
     />
   );
 }
