@@ -5,7 +5,6 @@ import { lazyPack } from '../lazyPack';
 import { HowTo, Scene, Pair, std, Walls, SHADE_CONTROLS } from '../../app/HowTo';
 import { deductions, Doubles, DoublesData, EMPTY, load, SHADED, TECHNIQUES } from './engine';
 import { useBig } from '../../app/layout';
-import { blobCell } from '../theme';
 
 const pack = lazyPack<DoublesData>('doubles', () => import('../../packs/doubles.json'));
 
@@ -23,7 +22,7 @@ function walls(N: number, region: number[], x0: number, y0: number, s: number, w
 
 function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<Doubles>) {
   const N = p.size;
-  const pad = 6;
+  const pad = 0;
   const cell = Math.min(52 * useBig(), (width - pad * 2) / N);
   const W = N * cell + pad * 2;
   const svg = useRef<SVGSVGElement>(null);
@@ -69,34 +68,21 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<Do
   for (const cells of p.regions) if (cells.filter((i) => st.v[i] === SHADED).length > 2) for (const i of cells) if (st.v[i] === SHADED) over.add(i);
   for (let i = 0; i < N * N; i++) if (st.v[i] === SHADED && p.nb[i].filter((j) => st.v[j] === SHADED).length > 1) over.add(i);
 
-  const tiles: ReactElement[] = [], hedges: ReactElement[][] = [[], [], [], []], top: ReactElement[] = [];
+  const tiles: ReactElement[] = [], top: ReactElement[] = [];
   const reg = (r: number, c: number) => (r < 0 || c < 0 || r >= N || c >= N ? -1 : p.region[r * N + c]);
   const sh = (r: number, c: number) => r >= 0 && c >= 0 && r < N && c < N && st.v[r * N + c] === SHADED;
   const u = cell / 54;
+  const tone = bedTones(p);
+  let paths = '';
   for (let i = 0; i < N * N; i++) {
     const c = i % N, r = Math.floor(i / N);
     const x = pad + c * cell, y = pad + r * cell, v = st.v[i];
     const wrong = marks.wrong.has(i);
-    // Stone beds: a fine path shows only where two regions meet.
-    const k = p.region[i], e = 1.5;
-    const l = reg(r, c - 1) !== k ? e : -0.5, rt = reg(r, c + 1) !== k ? e : -0.5, t = reg(r - 1, c) !== k ? e : -0.5, bt = reg(r + 1, c) !== k ? e : -0.5;
-    tiles.push(<rect key={`g${i}`} x={x + l} y={y + t} width={cell - l - rt} height={cell - t - bt} fill={`var(--db-bed${k % 7})`} />);
-    if (v === SHADED) {
-      // A clipped hedge; joined cells grow into one. Hedges that touch too many die back to brown.
-      const dead = over.has(i), tone = wrong ? null : dead ? 'dead' : 'h';
-      const j = { l: sh(r, c - 1), r: sh(r, c + 1), t: sh(r - 1, c), b: sh(r + 1, c) };
-      const d = blobCell(x, y, cell, j, { tl: sh(r - 1, c - 1), tr: sh(r - 1, c + 1), br: sh(r + 1, c + 1), bl: sh(r + 1, c - 1) }, cell * 0.13, cell * 0.18);
-      const d2 = blobCell(x, y, cell, j, { tl: sh(r - 1, c - 1), tr: sh(r - 1, c + 1), br: sh(r + 1, c + 1), bl: sh(r + 1, c - 1) }, cell * 0.13 + 2, cell * 0.16);
-      let seed = i * 9301 + 49297;
-      const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
-      const leaves = Array.from({ length: 9 }, (_, q) => <circle key={q} cx={x + cell * (0.2 + rnd() * 0.6)} cy={y + cell * (0.18 + rnd() * 0.55)} r={(2.5 + rnd() * 2) * u} />);
-      const fl = (part: string) => (tone ? `var(--db-${tone}-${part})` : 'var(--error)');
-      hedges[0].push(<path key={i} className="shade-in" d={d} fill="#000" opacity={0.2} transform={`translate(0 ${4 * u})`} />);
-      hedges[1].push(<path key={i} className="shade-in" d={d} fill={fl('dark')} style={{ transition: 'fill 250ms ease' }} />);
-      hedges[2].push(<path key={i} className="shade-in" d={d2} fill={fl('mid')} transform={`translate(0 ${-1.5 * u})`} style={{ transition: 'fill 250ms ease' }} />);
-      if (tone) hedges[3].push(<g key={i} className="shade-in"><clipPath id={`dbc${i}`}><path d={d2} /></clipPath>
-        <g clipPath={`url(#dbc${i})`} fill={fl('leaf')} opacity={0.85}>{leaves}</g></g>);
-    } else if (v === EMPTY) {
+    // Garden beds fill their cells edge to edge; a gravel path runs only where two beds meet.
+    tiles.push(<rect key={`g${i}`} x={x - 0.5} y={y - 0.5} width={cell + 1} height={cell + 1} fill={`var(--db-bed${tone[p.region[i]]})`} />);
+    if (c + 1 < N && reg(r, c + 1) !== p.region[i]) paths += `M${x + cell} ${y}V${y + cell}`;
+    if (r + 1 < N && reg(r + 1, c) !== p.region[i]) paths += `M${x} ${y + cell}H${x + cell}`;
+    if (v === EMPTY) {
       const q = Math.max(3.5, 5.5 * u);
       tiles.push(<path key={`d${i}`} d={`M${x + cell / 2 - q} ${y + cell / 2 - q}l${2 * q} ${2 * q}M${x + cell / 2 + q} ${y + cell / 2 - q}l${-2 * q} ${2 * q}`} stroke={wrong ? 'var(--error)' : 'var(--db-x)'} strokeWidth={2.2} strokeLinecap="round" />);
     }
@@ -104,16 +90,78 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<Do
     else if (marks.focus.has(i)) top.push(<rect key={`f${i}`} x={x + 3} y={y + 3} width={cell - 6} height={cell - 6} rx={cell * 0.14} fill="var(--accent)" fillOpacity={0.14} />);
   }
 
+  // Hedges: each shaded cell is a clump of round leafy tufts, and joined cells grow into one bush.
+  const shadow: ReactElement[] = [], dark: ReactElement[] = [], mid: ReactElement[] = [], leaf: ReactElement[] = [];
+  for (let i = 0; i < N * N; i++) {
+    if (st.v[i] !== SHADED) continue;
+    const c = i % N, r = Math.floor(i / N);
+    const x = pad + c * cell, y = pad + r * cell;
+    const wrong = marks.wrong.has(i), dead = over.has(i);
+    const t = wrong ? null : dead ? 'dead' : 'h';
+    const fl = (part: string) => (t ? `var(--db-${t}-${part})` : 'var(--error)');
+    const blobs = tufts(x, y, cell, i, sh(r, c + 1), sh(r + 1, c));
+    const tr = { transition: 'fill 250ms ease' };
+    shadow.push(<g key={i} className="shade-in">{blobs.map(([cx, cy, rr], k) => <circle key={k} cx={cx} cy={cy} r={rr} />)}</g>);
+    dark.push(<g key={i} className="shade-in" fill={fl('dark')} style={tr}>{blobs.map(([cx, cy, rr], k) => <circle key={k} cx={cx} cy={cy} r={rr} />)}</g>);
+    mid.push(<g key={i} className="shade-in" fill={fl('mid')} style={tr}>{blobs.map(([cx, cy, rr], k) => <circle key={k} cx={cx - rr * 0.08} cy={cy - rr * 0.16} r={rr * 0.8} />)}</g>);
+    if (t) leaf.push(<g key={i} className="shade-in" fill={fl('leaf')}>{blobs.map(([cx, cy, rr], k) => (k % 2 ? null : <circle key={k} cx={cx - rr * 0.3} cy={cy - rr * 0.4} r={rr * 0.26} />))}</g>);
+  }
+
+  const R = 12;
   return (
-    <div className="pz-board" style={{ width: W, padding: 0, background: 'var(--db-board)' }}>
+    <div className="pz-board" style={{ width: W, padding: 0, background: 'var(--db-path)' }}>
       <svg ref={svg} className="pz-svg" width={W} height={W} viewBox={`0 0 ${W} ${W}`} onPointerDown={down} onPointerMove={move} onPointerUp={up}
         onPointerCancel={() => { g.current = null; preview(null); }} role="group" aria-label={`${N} by ${N} doubles puzzle`} style={{ touchAction: 'none' }}>
-        <rect width={W} height={W} rx={cell * 0.24} fill="var(--db-board)" />
-        <rect x={pad} y={pad} width={N * cell} height={N * cell} rx={cell * 0.08} fill="var(--db-path)" />
-        {tiles}{hedges}<g pointerEvents="none">{top}</g>
+        <clipPath id="db-clip"><rect width={W} height={W} rx={R} /></clipPath>
+        <g clipPath="url(#db-clip)">
+          {tiles}
+          <path d={paths} fill="none" stroke="var(--db-path)" strokeWidth={Math.max(2.5, 3.2 * u)} strokeLinecap="round" strokeLinejoin="round" />
+          <g fill="#000" opacity={0.18} transform={`translate(0 ${3.5 * u})`}>{shadow}</g>{dark}{mid}<g opacity={0.75}>{leaf}</g>
+        </g>
+        <g pointerEvents="none">{top}</g>
       </svg>
     </div>
   );
+}
+
+/** Bed colours: neighbouring regions never share one. */
+const toneCache = new WeakMap<Doubles, number[]>();
+function bedTones(p: Doubles) {
+  let t = toneCache.get(p);
+  if (t) return t;
+  const N = p.size, R = p.regions.length, adj = Array.from({ length: R }, () => new Set<number>());
+  p.region.forEach((g, i) => { for (const j of p.nb[i]) if (p.region[j] !== g) adj[g].add(p.region[j]); });
+  void N;
+  t = [];
+  for (let g = 0; g < R; g++) {
+    const used = new Set([...adj[g]].filter((h) => h < g).map((h) => t![h]));
+    // Start each region at a different tone so the board doesn't lean on the first few.
+    let k = (g * 3) % 7;
+    while (used.has(k)) k = (k + 1) % 7;
+    t.push(k);
+  }
+  toneCache.set(p, t);
+  return t;
+}
+
+/** Leafy tufts for one hedge cell: a ring round the middle, plus tufts bridging to a shaded cell right or below. */
+function tufts(x: number, y: number, s: number, i: number, right: boolean, down: boolean): [number, number, number][] {
+  let seed = i * 9301 + 49297;
+  const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  const cx = x + s / 2, cy = y + s / 2, out: [number, number, number][] = [[cx, cy, s * 0.27]];
+  const a0 = rnd() * Math.PI;
+  for (let k = 0; k < 6; k++) {
+    const a = a0 + (k / 6) * Math.PI * 2 + (rnd() - 0.5) * 0.3;
+    out.push([cx + Math.cos(a) * s * 0.2, cy + Math.sin(a) * s * 0.2, s * (0.17 + rnd() * 0.025)]);
+  }
+  // The bridge to a neighbour is as full as the cells, so a domino reads as one hedge.
+  for (const t of [0.3, 0.5, 0.7]) {
+    if (right) for (const f of [-0.2, 0.2]) out.push([cx + t * s, cy + f * s, s * 0.18]);
+    if (down) for (const f of [-0.2, 0.2]) out.push([cx + f * s, cy + t * s, s * 0.18]);
+  }
+  if (right) out.push([cx + s / 2, cy, s * 0.24]);
+  if (down) out.push([cx, cy + s / 2, s * 0.24]);
+  return out;
 }
 
 function Rules() {

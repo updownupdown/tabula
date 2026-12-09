@@ -1,8 +1,8 @@
 import { useRef, type ReactElement } from 'react';
-import { BoardProps, PuzzleDef } from '../kit';
-import { PaintToggle, usePaintMode } from '../paintMode';
+import { BoardProps, cloneSt, cyc3, PuzzleDef, St } from '../kit';
+import { holdMark } from '../marks';
 import { lazyPack } from '../lazyPack';
-import { HowTo, Scene, Pair, std, PAINT_CONTROLS } from '../../app/HowTo';
+import { HowTo, Scene, Pair, std, SHADE_CONTROLS } from '../../app/HowTo';
 import { deductions, EMPTY, load, runs, SHADED, TECHNIQUES, Wall, WallData } from './engine';
 import { useBig } from '../../app/layout';
 import { joinedCell, tuftPath } from '../theme';
@@ -36,7 +36,35 @@ function Board({ p, st, commit, preview, marks, width, readOnly, solved }: Board
     const c = Math.floor(x / cell), rr = Math.floor(y / cell);
     return c < 0 || rr < 0 || c >= N || rr >= N ? -1 : rr * N + c;
   };
-  const { mode, setMode, handlers } = usePaintMode({ st, shaded: SHADED, empty: EMPTY, readOnly, cellAt, skip: isClue, commit, preview });
+  // One control, as in the other shading puzzles: a tap cycles wall, grass, unknown; hold for grass; drag to paint.
+  const gr = useRef<{ start: number; val: number; painting: boolean; long: boolean; timer?: ReturnType<typeof setTimeout>; next: St } | null>(null);
+  const down = (e: React.PointerEvent) => {
+    if (readOnly) return;
+    const i = cellAt(e);
+    if (i < 0 || isClue(i)) return;
+    (e.target as Element).setPointerCapture?.(e.pointerId);
+    const cur = { start: i, val: cyc3(st.v[i], SHADED, EMPTY), painting: false, long: false, timer: undefined as ReturnType<typeof setTimeout> | undefined, next: cloneSt(st) };
+    cur.timer = holdMark(() => gr.current === cur && !cur.painting, () => { cur.long = true; const nx = cloneSt(st); nx.v[i] = st.v[i] === EMPTY ? 0 : EMPTY; commit(nx, 'soft'); });
+    gr.current = cur;
+  };
+  const move = (e: React.PointerEvent) => {
+    const cur = gr.current;
+    if (!cur || cur.long) return;
+    const i = cellAt(e);
+    if (i < 0 || isClue(i) || (i === cur.start && !cur.painting)) return;
+    if (!cur.painting) { cur.painting = true; clearTimeout(cur.timer); cur.next.v[cur.start] = cur.val; }
+    if (cur.next.v[i] !== cur.val) { cur.next.v[i] = cur.val; preview(cloneSt(cur.next)); }
+  };
+  const up = () => {
+    const cur = gr.current;
+    gr.current = null;
+    if (!cur) return;
+    clearTimeout(cur.timer);
+    if (cur.long) return;
+    if (!cur.painting) cur.next.v[cur.start] = cur.val;
+    commit(cur.next, cur.val === SHADED ? 'place' : 'soft');
+  };
+  const handlers = { onPointerDown: down, onPointerMove: move, onPointerUp: up, onPointerCancel: () => { if (gr.current) clearTimeout(gr.current.timer); gr.current = null; preview(null); } };
 
   const tiles: ReactElement[] = [], bricks: ReactElement[] = [], over: ReactElement[] = [], nums: ReactElement[] = [];
   const g = Math.max(1.5, cell * 0.055), rx = cell * 0.16;
@@ -63,7 +91,16 @@ function Board({ p, st, commit, preview, marks, width, readOnly, solved }: Board
     const x = pad + c * cell, y = pad + r * cell, v = st.v[i];
     const wrong = marks.wrong.has(i);
     if (isClue(i)) {
-      tiles.push(<rect key={`b${i}`} x={x + g} y={y + g} width={cell - 2 * g} height={cell - 2 * g} rx={rx} fill="var(--wl-plaque)" />);
+      // Clues sit on dressed stone blocks: a lit top face over a darker lip.
+      tiles.push(
+        <g key={`b${i}`}>
+          <rect x={x + g} y={y + g} width={cell - 2 * g} height={cell - 2 * g} rx={rx} fill="var(--wl-stone-lip)" />
+          <rect x={x + g} y={y + g} width={cell - 2 * g} height={cell - 2 * g - cell * 0.07} rx={rx} fill="var(--wl-stone)" />
+          <path d={`M${x + g + rx} ${y + g + cell * 0.07}H${x + cell - g - rx}`} stroke="var(--wl-stone-hi)" strokeWidth={Math.max(1, cell * 0.03)} strokeLinecap="round" />
+          <circle cx={x + cell * 0.24} cy={y + cell * 0.72} r={cell * 0.025} fill="var(--wl-stone-lip)" opacity={0.6} />
+          <circle cx={x + cell * 0.78} cy={y + cell * 0.3} r={cell * 0.02} fill="var(--wl-stone-lip)" opacity={0.5} />
+        </g>,
+      );
       let m = 0, open = false;
       p.ring[i].forEach((j, k) => { if (j >= 0 && st.v[j] === SHADED) m |= 1 << k; if (j >= 0 && !st.v[j] && !p.clues[j]) open = true; });
       nums.push(<ClueText key={`n${i}`} x={x} y={y} s={cell} nums={p.clues[i]!} faded={!open && runs(m).join(',') === p.clues[i]!.join(',')} />);
@@ -90,17 +127,12 @@ function Board({ p, st, commit, preview, marks, width, readOnly, solved }: Board
 
   return (
     <>
-      <div className="pz-board" style={{ width: W, padding: 0, background: 'var(--wl-board)' }}>
+      <div className="pz-board" style={{ width: W, padding: 0, background: 'var(--wl-board)', overflow: 'hidden' }}>
         <svg ref={svg} className="pz-svg" width={W} height={W} viewBox={`0 0 ${W} ${W}`} {...handlers}
           role="group" aria-label={`${N} by ${N} wall puzzle`} style={{ touchAction: 'none' }}>
           <rect width={W} height={W} fill="var(--wl-board)" />{tiles}{bricks}{over}<g pointerEvents="none">{nums}</g>
         </svg>
       </div>
-      {!readOnly && (
-        <PaintToggle width={W} mode={mode} setMode={setMode} shaded={SHADED} empty={EMPTY}
-          shadeIcon={<svg width="18" height="16" viewBox="0 0 18 16" aria-hidden="true"><rect x="1" y="2" width="16" height="12" rx="3" fill="var(--wl-brick)" /><path d="M1.5 8h15M9 2.5v5.5M5 8v5.5M13 8v5.5" stroke="var(--wl-mortar)" strokeWidth="1.2" /></svg>}
-          emptyIcon={<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="1.5" width="13" height="13" rx="4" fill="var(--wl-grass)" /><path d={tuftPath(6, 12, 0.32) + tuftPath(11, 8.5, 0.22)} fill="var(--wl-blade)" /></svg>} />
-      )}
     </>
   );
 }
@@ -113,7 +145,7 @@ function Rules() {
         { show: <Scene draw={draw} fill={fill} cell={38} frames={[{ g: '.../.3./...', m: 'aaa/a.a/aaa' }, '#../.3./...', '##./.3./...', '###/.3./...']} />, text: 'A clue gives the lengths of the runs of shaded cells in the eight cells around it. Here one run of 3.' },
         { show: <Pair good={<Scene draw={draw} fill={fill} cell={30} frames={['###/#2./#..']} />} bad={<Scene draw={draw} fill={fill} cell={30} frames={[{ g: '##./##./...', m: 'rr./rr./...' }]} />} />, text: 'All shaded cells join into one wall, and no 2×2 block is fully shaded. Clue cells are never shaded.' },
       ]}
-      controls={PAINT_CONTROLS}
+      controls={SHADE_CONTROLS('wall', 'grass')}
       notes={['A 0 means nothing around the clue is shaded. Runs are separated by at least one unshaded cell.']}
     />
   );
@@ -170,5 +202,5 @@ export const wall: PuzzleDef<WallData, Wall> = {
   theme: { accent: 'var(--wall)', tint: 'var(--wall-tint)', ink: 'var(--wall-ink)', sky: 'var(--wall-sky)', fade: 'var(--wall-fade)' },
   kicker: 'Puzzle contests · 2000s',
   intro: 'Shade one joined wall with no 2×2 blocks. Each clue lists the runs of shaded cells around it.',
-  howTo: 'Tap to set the mark chosen below the board. Drag to paint, hold for the other mark.',
+  howTo: 'Tap for wall, again for grass. Hold for grass, drag to paint.',
 };

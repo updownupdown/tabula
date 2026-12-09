@@ -136,7 +136,7 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<Co
     const v = st.v[i];
     const wrong = marks.wrong.has(i);
     if (v && v !== X) {
-      tiles.push(<rect key={`v${i}`} className="ink-drop" x={x + inset} y={y + inset} width={cell - inset * 2} height={cell - inset * 2} rx={tileR} fill={`color-mix(in srgb, ${ink(pal, v)} var(--cnn-wash), var(--cnn-paper))`} />);
+      tiles.push(<rect key={`v${i}`} className="ink-fade" x={x + inset} y={y + inset} width={cell - inset * 2} height={cell - inset * 2} rx={tileR} fill={`color-mix(in srgb, ${ink(pal, v)} var(--cnn-wash), var(--cnn-paper))`} />);
       if (wrong) tiles.push(<rect key={`w${i}`} x={x + inset + 1} y={y + inset + 1} width={cell - inset * 2 - 2} height={cell - inset * 2 - 2} rx={tileR} fill="none" stroke="var(--error)" strokeWidth={2.5} />);
     } else if (v === X) {
       els.push(<circle key={`v${i}`} cx={x + cell / 2} cy={y + cell / 2} r={Math.max(1.8, cell * 0.07)} fill={wrong ? 'var(--error)' : 'var(--cnn-dot)'} />);

@@ -1,14 +1,15 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
+import { Chevron, Lock } from '../app/icons';
 import { LEVEL_COLOURS } from '../app/GameHome';
 import { endlessRecord, useData } from '../app/store';
 import { prepare } from './client';
 import { LEVELS } from './types';
 
 /**
- * Endless opens once every numbered puzzle of a type is solved. While it is
- * being tried out it is open for everyone: flip this to lock it.
+ * Endless opens once every numbered puzzle of a type is solved (clean or
+ * not). Flip this to false to open it for everyone while testing.
  */
-export const ENDLESS_LOCKED = false;
+export const ENDLESS_LOCKED = true;
 
 export const endlessOpen = (solved: number, total: number) => !ENDLESS_LOCKED || (total > 0 && solved >= total);
 
@@ -25,14 +26,27 @@ export function EndlessCard({ type, solved, total }: { type: string; solved: num
   useEffect(() => { if (open) prepare(type, LEVELS.map((l) => l.grade)); }, [type, open]);
   const recs = LEVELS.map((l) => endlessRecord(d, type, l.grade));
   const all = recs.reduce((a, r) => a + r.solved, 0);
+  const [shown, setShown] = useState(false);
+  const expanded = open && shown;
   return (
-    <section className={`gh-endless${open ? '' : ' locked'}`} aria-label="Endless">
-      <div className="ge-head">
-        <h2>Endless</h2>
-        {open && all > 0 && <span className="muted num">{all} solved</span>}
-      </div>
-      {open ? (
-        <>
+    <section className={`gh-level gh-endless${open ? '' : ' locked'}`} aria-label="Endless">
+      <button aria-expanded={open ? expanded : undefined} disabled={!open} onClick={() => setShown((x) => !x)}>
+        <span className="lv-name">Endless</span>
+        {open ? (
+          <>
+            {all > 0 && <span className="lv-right num">{all} solved</span>}
+            <span className="muted" style={{ display: 'flex' }}><Chevron open={expanded} /></span>
+          </>
+        ) : (
+          <>
+            <span className="lv-right num">{solved} of {total}</span>
+            <span className="muted" style={{ display: 'flex' }} aria-label="Locked"><Lock /></span>
+          </>
+        )}
+      </button>
+      {!open && <p className="muted ge-lock">Solve all {total} puzzles to unlock a fresh puzzle at any level, whenever you like.</p>}
+      {expanded && (
+        <div className="lv-body">
           <p className="muted">A fresh puzzle every time, made on your phone. Pick a level.</p>
           <div className="ge-levels">
             {LEVELS.map((l, i) => {
@@ -48,9 +62,7 @@ export function EndlessCard({ type, solved, total }: { type: string; solved: num
               );
             })}
           </div>
-        </>
-      ) : (
-        <p className="muted">Solve all {total} puzzles to unlock a fresh puzzle at any level, whenever you like. <span className="num">{solved} of {total}</span> so far.</p>
+        </div>
       )}
     </section>
   );

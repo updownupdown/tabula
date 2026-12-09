@@ -9,8 +9,8 @@ import { useBig } from '../../app/layout';
 const pack = lazyPack<StarsData>('stars', () => import('../../packs/stars.json'));
 
 /** A five-pointed star centred at (cx, cy). */
-export function starPath(cx: number, cy: number, R: number) {
-  const r = R * 0.45;
+export function starPath(cx: number, cy: number, R: number, inner = 0.45) {
+  const r = R * inner;
   let d = '';
   for (let k = 0; k < 10; k++) {
     const a = -Math.PI / 2 + (k * Math.PI) / 5;
@@ -73,13 +73,13 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<St
       const bad = marks.wrong.has(i) || clash.has(i), cx = x + cell / 2, cy = y + cell / 2;
       els.push(
         <g key={`s${i}`} className="star-pop">
-          <circle cx={cx} cy={cy} r={cell * 0.46} fill={`url(#${uid}${bad ? 'e' : 'g'})`} />
-          <path d={starPath(cx, cy + cell * 0.02, cell * 0.3)} fill={bad ? 'var(--st-clash)' : 'var(--st-star)'} />
-          <path d={starPath(cx, cy + cell * 0.02, cell * 0.13)} fill="var(--st-core)" opacity={0.9} />
+          <circle cx={cx} cy={cy} r={cell * 0.42} fill={`url(#${uid}${bad ? 'e' : 'g'})`} />
+          <path d={starPath(cx, cy + cell * 0.025, cell * 0.29, 0.42)} fill={bad ? 'var(--st-clash)' : `url(#${uid}f)`}
+            stroke={bad ? 'var(--st-clash)' : 'var(--st-star)'} strokeWidth={cell * 0.035} strokeLinejoin="round" />
         </g>,
       );
     }
-    if (v === DOT) { const d = Math.max(4, cell * 0.1); els.push(<path key={`d${i}`} d={`M${x + cell / 2 - d} ${y + cell / 2}h${2 * d}M${x + cell / 2} ${y + cell / 2 - d}v${2 * d}`} stroke="var(--st-no)" strokeWidth={Math.max(2, cell * 0.04)} strokeLinecap="round" />); }
+    if (v === DOT) { const d = Math.max(3.5, cell * 0.0875); els.push(<path key={`d${i}`} d={`M${x + cell / 2 - d} ${y + cell / 2}h${2 * d}M${x + cell / 2} ${y + cell / 2 - d}v${2 * d}`} stroke="var(--st-no)" strokeWidth={Math.max(1.9, cell * 0.032)} strokeLinecap="round" />); }
     if (marks.hl.has(i)) els.push(<rect key={`h${i}`} className="hl" x={x + 2.5} y={y + 2.5} width={cell - 5} height={cell - 5} rx={6} fill="none" stroke="var(--accent)" strokeWidth={3} />);
     // A faint chart grid inside a region, pale-blue lines between regions.
     if (c + 1 < N) {
@@ -97,7 +97,8 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<St
       <svg ref={svg} className="pz-svg" width={W} height={W} viewBox={`0 0 ${W} ${W}`} {...gesture} role="group" aria-label={`${N} by ${N} star puzzle, ${p.k} per line`} style={{ touchAction: 'none' }}>
         <defs>
           <clipPath id={`${uid}c`}><rect x={pad} y={pad} width={N * cell} height={N * cell} rx={cell * 0.16} /></clipPath>
-          <radialGradient id={`${uid}g`}><stop offset="0" stopColor="var(--st-glow)" stopOpacity="0.7" /><stop offset="1" stopColor="var(--st-glow)" stopOpacity="0" /></radialGradient>
+          <radialGradient id={`${uid}g`}><stop offset="0" stopColor="var(--st-glow)" stopOpacity="0.38" /><stop offset="1" stopColor="var(--st-glow)" stopOpacity="0" /></radialGradient>
+          <linearGradient id={`${uid}f`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="var(--st-core)" /><stop offset="1" stopColor="var(--st-star)" /></linearGradient>
           <radialGradient id={`${uid}e`}><stop offset="0" stopColor="var(--st-clash)" stopOpacity="0.6" /><stop offset="1" stopColor="var(--st-clash)" stopOpacity="0" /></radialGradient>
         </defs>
         <rect width={W} height={W} fill="var(--st-sky)" />
