@@ -152,11 +152,7 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<Fl
   const left = tray.length - tray.filter((L, k) => (done.get(L) ?? 0) > tray.slice(0, k).filter((x) => x === L).length).length;
   return (
     <>
-      <div className="pz-board" style={{ width: W, padding: 0 }}>
-        <svg ref={svg} className="pz-svg" width={W} height={W} viewBox={`0 0 ${W} ${W}`} role="group" aria-label={`${N} by ${N} sea`}
-          style={{ touchAction: 'none', cursor: readOnly ? 'default' : 'pointer' }} {...gesture}>{els}</svg>
-      </div>
-      <div className="fl-tray" aria-label={`Ships to find: ${left} left`} style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: '10px 12px', marginTop: 16, maxWidth: W }}>
+      <div className="fl-tray" aria-label={`Ships to find: ${left} left`} style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: '10px 12px', marginBottom: 14, maxWidth: W }}>
         {tray.map((L, k) => {
           const n = (used.get(L) ?? 0) + 1;
           used.set(L, n);
@@ -168,6 +164,10 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<Fl
             </svg>
           );
         })}
+      </div>
+      <div className="pz-board" style={{ width: W, padding: 0 }}>
+        <svg ref={svg} className="pz-svg" width={W} height={W} viewBox={`0 0 ${W} ${W}`} role="group" aria-label={`${N} by ${N} sea`}
+          style={{ touchAction: 'none', cursor: readOnly ? 'default' : 'pointer' }} {...gesture}>{els}</svg>
       </div>
     </>
   );
@@ -188,7 +188,7 @@ function Rules() {
     <HowTo
       goal="Find every ship of the fleet hidden in the sea, matching the counts beside each row and column."
       rules={[
-        { show: <Scene draw={draw} fill={fill} cell={34} top={[1, 1, 1, 1]} left={[3, 0, 1]} frames={['..../..../....', '<=>./..../....', '<=>./..../...o']} />, text: 'A fleet of straight ships is hidden in the sea; the tray under the grid lists them. The numbers count the ship cells in each row and column.' },
+        { show: <Scene draw={draw} fill={fill} cell={34} top={[1, 1, 1, 1]} left={[3, 0, 1]} frames={['..../..../....', '<=>./..../....', '<=>./..../...o']} />, text: 'A fleet of straight ships is hidden in the sea; the tray above the grid lists them. The numbers count the ship cells in each row and column.' },
         { show: <Pair good={sc('<>../...o/A.../V...')} bad={sc('<>./..o/.o./...', '.../..r/.r./...')} />, text: 'Ships never touch each other, not side by side and not at a corner.' },
         { show: <Scene draw={draw} fill={fill} cell={36} frames={['G...', 'G=..', 'G=>.', 'G=>~']} />, text: 'Some pieces are given. A round side means the ship stops there; a square side means it carries on.' },
       ]}
