@@ -20,6 +20,8 @@ export interface GateRules {
   fixed: (i: number) => boolean;
   /** Doorways shown on the board; a press near a side without one counts as the cell's middle. */
   door: (k: number) => boolean;
+  /** Every drag draws line, wherever it starts (no painting crosses). */
+  dragDraws?: boolean;
 }
 
 type Mode = 'press' | 'extend' | 'cross' | 'uncross';
@@ -29,7 +31,8 @@ type Mode = 'press' | 'extend' | 'cross' | 'uncross';
  * - Tap a doorway: lay line through it, or take it away. Hold (or right-click) a doorway: close it.
  * - Tap the middle of a cell: take away its line; else cycle cross, line, nothing.
  *   Hold (or right-click) the middle: cross, or clear it.
- * - Drag from line: extend it, cell to cell (go back to undo). Drag from anywhere else: cross cells.
+ * - Drag from line: extend it, cell to cell (go back to undo). Drag from anywhere else: cross cells,
+ *   unless the puzzle says every drag draws.
  */
 export function useGates(svg: RefObject<SVGSVGElement | null>, r: GateRules, st: St, commit: (s: St, sound?: 'place' | 'soft') => void, preview: (s: St | null) => void, readOnly?: boolean) {
   const { net, N, cell, E } = { ...r, E: r.net.E };
@@ -117,7 +120,7 @@ export function useGates(svg: RefObject<SVGSVGElement | null>, r: GateRules, st:
     const v = cur.next.v;
     if (cur.mode === 'press') {
       const s = cur.trail[0];
-      cur.mode = hasLine(st.v, s) ? 'extend' : st.v[E + s] === r.cross ? 'uncross' : 'cross';
+      cur.mode = r.dragDraws || hasLine(st.v, s) ? 'extend' : st.v[E + s] === r.cross ? 'uncross' : 'cross';
       if (cur.mode !== 'extend') paint(v, s, cur.mode);
     }
     for (let guard = 0; at.i !== last && guard < 2 * N; guard++) {

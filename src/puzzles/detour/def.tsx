@@ -1,6 +1,6 @@
 import { useRef, type ReactElement } from 'react';
 import { BoardProps, PuzzleDef } from '../kit';
-import { isolated, Net, TRACK, WALL } from '../gates';
+import { isolated, Net, other, TRACK, WALL } from '../gates';
 import { Doorways, useGates } from '../gateBoard';
 import { lazyPack } from '../lazyPack';
 import { HowTo, Scene, Pair, through } from '../../app/HowTo';
@@ -42,6 +42,21 @@ function House({ X, Y, u, k }: { X: number; Y: number; u: number; k: number }) {
   );
 }
 
+const DIRV = [[0, -1], [1, 0], [0, 1], [-1, 0]];
+/** Which side of cell i its neighbour j is on (0 up, 1 right, 2 down, 3 left). */
+const dirTo = (N: number, i: number, j: number) => (j === i - N ? 0 : j === i + 1 ? 1 : j === i + N ? 2 : 3);
+/** The road through one cell: straight across, a quarter bend round the shared corner, or half a straight to a dead end. */
+function roadPath(cx: number, cy: number, s: number, ends: number[]) {
+  const mid = (d: number) => [cx + (DIRV[d][0] * s) / 2, cy + (DIRV[d][1] * s) / 2];
+  const [x1, y1] = mid(ends[0]);
+  if (ends.length === 1) return { d: `M${x1} ${y1}L${cx} ${cy}`, len: s / 2 };
+  const [x2, y2] = mid(ends[1]);
+  if ((ends[0] + 2) % 4 === ends[1]) return { d: `M${x1} ${y1}L${x2} ${y2}`, len: s };
+  const kx = cx + ((DIRV[ends[0]][0] + DIRV[ends[1]][0]) * s) / 2, ky = cy + ((DIRV[ends[0]][1] + DIRV[ends[1]][1]) * s) / 2;
+  const sweep = (x1 - kx) * (y2 - ky) - (y1 - ky) * (x2 - kx) > 0 ? 1 : 0;
+  return { d: `M${x1} ${y1}A${s / 2} ${s / 2} 0 0 ${sweep} ${x2} ${y2}`, len: (Math.PI * s) / 4 };
+}
+
 function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<Detour>) {
   const N = p.size, E = p.edge.length;
   const pad = 5;
@@ -49,12 +64,12 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<De
   const W = N * cell + pad * 2;
   const svg = useRef<SVGSVGElement>(null);
   const net = netOf(p);
-  // Houses play the part of crosses (no stream here), and dots say the stream goes here.
+  // Houses play the part of crosses (no road here), and dots say the road goes here. Every drag draws road.
   const door = (k: number) => !p.clues[p.edge[k][0]] && !p.clues[p.edge[k][1]];
-  const gesture = useGates(svg, { net, N, cell, ox: pad, oy: pad, W, H: W, cross: SHADE, mark: DOT, fixed: (i) => !!p.clues[i], door }, st, commit, preview, readOnly);
+  const gesture = useGates(svg, { net, N, cell, ox: pad, oy: pad, W, H: W, cross: SHADE, mark: DOT, fixed: (i) => !!p.clues[i], door, dragDraws: true }, st, commit, preview, readOnly);
 
   const centre = (i: number) => ({ x: pad + (i % N) * cell + cell / 2, y: pad + Math.floor(i / N) * cell + cell / 2 });
-  const marksEls: ReactElement[] = [], banks: ReactElement[] = [], lines: ReactElement[] = [], houses: ReactElement[] = [], over: ReactElement[] = [], clues: ReactElement[] = [];
+  const marksEls: ReactElement[] = [], banks: ReactElement[] = [], lines: ReactElement[] = [], paint: ReactElement[] = [], houses: ReactElement[] = [], over: ReactElement[] = [], clues: ReactElement[] = [];
   const u = cell / 54;
   const iso = isolated(net, st.v);
   for (let i = 0; i < N * N; i++) {
@@ -63,7 +78,7 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<De
     const hasLine = p.around[i].some((k) => st.v[k] === TRACK);
     const shaded = v === SHADE && !hasLine && !cl;
     if (shaded) {
-      // A cottage stands where the stream can't go.
+      // A cottage stands where the road can't go.
       houses.push(<g key={`s${i}`} className="shade-in"><House X={c.x} Y={c.y} u={u} k={Math.floor(i / N) + (i % N) * 3} /></g>);
     }
     if (cl) {
@@ -75,15 +90,22 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<De
     if (marks.hl.has(E + i)) over.push(<rect key={`h${i}`} className="hl" x={x + 2} y={y + 2} width={cell - 4} height={cell - 4} rx={cell * 0.14} fill="none" stroke="var(--accent)" strokeWidth={3} />);
     else if (marks.focus.has(E + i)) over.push(<rect key={`f${i}`} x={x + 2.5} y={y + 2.5} width={cell - 5} height={cell - 5} rx={cell * 0.14} fill="none" stroke="var(--accent)" strokeOpacity={0.55} strokeWidth={2} strokeDasharray="4 4" />);
   }
+  // The road, cell by cell so bends are round: a kerb, tarmac and a faint broken centre line.
+  // A stretch not joined to the rest is paler.
+  for (let i = 0; i < N * N; i++) {
+    const ks = p.around[i].filter((k) => st.v[k] === TRACK);
+    if (!ks.length) continue;
+    const c = centre(i), dirs = ks.map((k) => dirTo(N, i, other(net, k, i))).slice(0, 2).sort();
+    const { d, len } = roadPath(c.x, c.y, cell, dirs);
+    const alone = ks.some((k) => iso.has(k)), wrong = ks.some((k) => marks.wrong.has(k)), cap = dirs.length === 1 ? 'round' : 'butt';
+    banks.push(<path key={`k${i}`} d={d} fill="none" stroke={alone ? 'var(--de-kerb-iso)' : 'var(--de-kerb)'} strokeWidth={cell * 0.54} strokeLinecap={cap} />);
+    lines.push(<path key={`l${i}`} d={d} fill="none" stroke={wrong ? 'var(--error)' : alone ? 'var(--de-road-iso)' : 'var(--de-road)'} strokeWidth={cell * 0.44} strokeLinecap={cap} />);
+    paint.push(<path key={`m${i}`} d={d} fill="none" stroke="var(--de-paint)" strokeOpacity={alone ? 0.4 : 0.85} strokeWidth={Math.max(1.4, cell * 0.035)} strokeDasharray={`0 ${len * 0.1} ${len * 0.3} ${len * 0.2} ${len * 0.3} ${len * 0.1}`} />);
+  }
   p.edge.forEach(([a, b], k) => {
+    if (!marks.hl.has(k)) return;
     const A = centre(a), B = centre(b);
-    // The stream: a grassy bank under running water. A stretch not joined to the rest runs paler.
-    if (st.v[k] === TRACK) {
-      const alone = iso.has(k);
-      banks.push(<line key={`k${k}`} x1={A.x} y1={A.y} x2={B.x} y2={B.y} stroke={alone ? 'var(--de-bank-iso)' : 'var(--de-bank)'} strokeWidth={cell * 0.56} strokeLinecap="round" />);
-      lines.push(<line key={`l${k}`} x1={A.x} y1={A.y} x2={B.x} y2={B.y} stroke={marks.wrong.has(k) ? 'var(--error)' : alone ? 'var(--de-water-iso)' : 'var(--de-water)'} strokeWidth={cell * 0.41} strokeLinecap="round" />);
-    }
-    if (marks.hl.has(k)) over.push(<line key={`h${k}`} className="hl" x1={A.x} y1={A.y} x2={B.x} y2={B.y} stroke="var(--accent)" strokeWidth={cell * 0.14} strokeLinecap="round" strokeDasharray={`${cell * 0.1} ${cell * 0.16}`} />);
+    over.push(<line key={`h${k}`} className="hl" x1={A.x} y1={A.y} x2={B.x} y2={B.y} stroke="var(--accent)" strokeWidth={cell * 0.14} strokeLinecap="round" strokeDasharray={`${cell * 0.1} ${cell * 0.16}`} />);
   });
   const tile = (i: number) => (marks.wrong.has(E + i) ? 'color-mix(in srgb, var(--error) 30%, var(--de-cell))' : 'var(--de-cell)');
 
@@ -92,13 +114,13 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<De
       <svg ref={svg} className="pz-svg" width={W} height={W} viewBox={`0 0 ${W} ${W}`} {...gesture} role="group" aria-label={`${N} by ${N} detour puzzle`} style={{ touchAction: 'none' }}>
         <rect width={W} height={W} rx={cell * 0.24} fill="var(--de-grass)" />
         <Doorways net={net} N={N} cell={cell} ox={pad} oy={pad} v={st.v} tile={tile} door={door} wall="var(--de-hedge)" />
-        <g pointerEvents="none">{marksEls}{banks}{lines}{houses}{over}{clues}</g>
+        <g pointerEvents="none">{marksEls}{banks}{lines}{paint}{houses}{over}{clues}</g>
       </svg>
     </div>
   );
 }
 
-/** The grid as the shared doorway controls see it: signposts are closed to the stream. */
+/** The grid as the shared doorway controls see it: signposts are closed to the road. */
 const nets = new WeakMap<Detour, Net>();
 function netOf(p: Detour): Net {
   let n = nets.get(p);
@@ -120,24 +142,25 @@ function Rules() {
   };
   const fill = () => 'var(--de-cell)';
   const loop: [number, number][] = [[0, 1], [0, 2], [1, 2], [1, 3], [2, 3], [2, 2], [2, 1], [2, 0], [1, 0], [1, 1], [0, 1]];
-  const stream = (cells: [number, number][], s: number) => (
+  const road = (cells: [number, number][], s: number) => (
     <g>
-      <path d={through(cells, s)} fill="none" stroke="var(--de-bank)" strokeWidth={s * 0.56} strokeLinecap="round" strokeLinejoin="round" />
-      <path d={through(cells, s)} fill="none" stroke="var(--de-water)" strokeWidth={s * 0.41} strokeLinecap="round" strokeLinejoin="round" />
+      <path d={through(cells, s)} fill="none" stroke="var(--de-kerb)" strokeWidth={s * 0.54} strokeLinecap="round" strokeLinejoin="round" />
+      <path d={through(cells, s)} fill="none" stroke="var(--de-road)" strokeWidth={s * 0.44} strokeLinecap="round" strokeLinejoin="round" />
+      <path d={through(cells, s)} fill="none" stroke="var(--de-paint)" strokeOpacity={0.85} strokeWidth={Math.max(1.2, s * 0.035)} strokeDasharray={`${s * 0.14} ${s * 0.11}`} />
     </g>
   );
   const sc = (g: string, m?: string) => <Scene draw={draw} fill={fill} cell={30} frames={[{ g, m }]} />;
   const G = 'S..#/..../....';
   return (
     <HowTo
-      goal="Lay one stream that loops back to where it started, flowing past houses so that every signpost sees the right number of them."
+      goal="Lay one road that loops back to where it started, running past houses so that every signpost sees the right number of them."
       rules={[
-        { show: <Scene draw={draw} fill={fill} cell={40} frames={['R.../..../....', G, G, G, G, G, G]} over={(k, s) => (k > 0 ? stream(loop.slice(0, Math.min(loop.length, 2 * k)), s) : null)} />, text: 'The stream is one closed loop, running from cell centre to cell centre, across or down. It flows through every cell that isn’t a house or a signpost.' },
+        { show: <Scene draw={draw} fill={fill} cell={40} frames={['R.../..../....', G, G, G, G, G, G]} over={(k, s) => (k > 0 ? road(loop.slice(0, Math.min(loop.length, 2 * k)), s) : null)} />, text: 'The road is one closed loop, running from cell centre to cell centre, across or down. It passes through every cell that isn’t a house or a signpost.' },
         { show: <Scene draw={draw} fill={fill} cell={40} frames={['R...', 'S..#']} />, text: 'A signpost counts the houses in its arrow’s direction, all the way to the edge.' },
         { show: <Pair good={sc('#.#/...')} bad={sc('##./...', 'rr./...')} />, text: 'Houses never touch side by side. Corners are fine.' },
       ]}
-      controls={[['tap', 'A doorway between cells: run the stream through it, or take it away. The middle of a cell: a house, then the stream, then clear (or take its stream away).'], ['hold', 'A doorway: close it with a hedge. The middle of a cell: a house.'], ['drag', 'From the stream: draw it on, cell to cell. From anywhere else: houses.']]}
-      notes={['A signpost turns green once it sees exactly enough houses, and red if it sees too many.', 'The stream never branches, and a stretch not joined to the rest runs paler.']}
+      controls={[['drag', 'Draw the road, cell to cell. Go back to undo.'], ['tap', 'A doorway between cells: run the road through it, or take it away. The middle of a cell: a house, then the road, then clear (or take its road away).'], ['hold', 'A doorway: close it with a hedge. The middle of a cell: a house.']]}
+      notes={['A signpost turns green once it sees exactly enough houses, and red if it sees too many.', 'The road never branches, and a stretch not joined to the rest is paler.']}
     />
   );
 }
@@ -204,5 +227,5 @@ export const detour: PuzzleDef<DetourData, Detour> = {
   theme: { accent: 'var(--detour)', tint: 'var(--detour-tint)', ink: 'var(--detour-ink)', sky: 'var(--detour-sky)', fade: 'var(--detour-fade)' },
   kicker: 'Japanese puzzle magazines · 1990s',
   intro: 'Shade some cells and draw one loop through all the rest. Arrow clues count the shaded cells in their direction.',
-  howTo: 'Tap a doorway for the stream. Tap a cell for a house, then the stream. Drag from the stream to draw.',
+  howTo: 'Drag to draw the road. Tap a doorway to join or split it. Tap a cell for a house, then road.',
 };
