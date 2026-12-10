@@ -8,6 +8,7 @@
   --sage: #4f7a55;
   --sage-tint: rgba(79, 122, 85, 0.13);
   --done: #8e8c88; /* finished clues: faded, but still 3:1 */
+  --tents-done: #aaa8a3;
   --line: #e5e6e1;
   --chip: #eceee8;
   --sunk: #f1f2ee;
@@ -69,7 +70,9 @@
     --muted: #a39d92;
     --faint: #6c685f;
   --done: #888886;
+  --tents-done: #6c6b68;
     --done: #888886;
+    --tents-done: #6c6b68;
     --line: #33373d;
     --chip: #2a2e33;
     --sunk: #2a2e33;
@@ -250,7 +253,7 @@ h1, h2, h3, p { margin: 0; }
 .pop { animation: pop 200ms cubic-bezier(.3, 1.6, .5, 1); }
 @keyframes pop { from { transform: scale(0.4); opacity: 0; } }
 .clue { font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; display: flex; align-items: center; justify-content: center; transition: color 200ms; }
-.clue.done { color: var(--done); }
+.clue.done { color: var(--tents-done, var(--done)); }
 .clue.over { color: var(--error); }
 .hl { animation: glow 1.4s ease-in-out infinite; }
 @keyframes glow { 50% { box-shadow: inset 0 0 0 3px var(--tents); } }
@@ -691,8 +694,8 @@ section:last-of-type > .set-card { border-bottom: 0; }
 @keyframes mines-ring { 0% { transform: scale(0.5); opacity: 0.55; } 100% { transform: scale(2.1); opacity: 0; } }
 .mines-burst { animation: mines-burst 420ms ease-out; transform-box: fill-box; transform-origin: center; }
 @keyframes mines-burst { from { transform: scale(0.3); opacity: 0; } 60% { transform: scale(1.15); } }
-.star-pop { animation: star-pop 280ms cubic-bezier(.2, 1.4, .4, 1); transform-box: fill-box; transform-origin: center; }
-@keyframes star-pop { from { transform: scale(0.3) rotate(-40deg); opacity: 0; } }
+.stars-place { animation: stars-place 320ms ease-out; transform-box: fill-box; transform-origin: center; }
+@keyframes stars-place { 0% { transform: scale(0.86); opacity: 0; } 60% { transform: scale(1.05); opacity: 1; } 100% { transform: none; } }
 
 .gomoku-drop { animation: zoom 180ms ease-out; transform-box: fill-box; transform-origin: center; }
 .gomoku-win { animation: gomoku-win 1.4s ease-in-out infinite alternate; }
@@ -738,7 +741,7 @@ section:last-of-type > .set-card { border-bottom: 0; }
 .tree-sway { animation: tree-sway 620ms ease-in-out; transform-origin: 50% 92%; }
 @keyframes tree-sway { 25% { transform: rotate(-4deg); } 55% { transform: rotate(2.5deg); } 80% { transform: rotate(-1deg); } }
 .tree-wave { animation: tree-sway 820ms ease-in-out both; transform-origin: 50% 92%; }
-@media (prefers-reduced-motion: reduce) { .tent-pitch, .grass-grow, .tree-sway, .tree-wave, .mines-flag, .mines-ring, .star-pop { animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { .tent-pitch, .grass-grow, .tree-sway, .tree-wave, .mines-flag, .mines-ring, .stars-place { animation: none !important; } }
 /* Game home: room to breathe. Sections 25px apart, difficulty blocks 15px. */
 .gh-body { gap: 15px; padding-top: 25px; }
 .gh-hero .text { border: 0; background: transparent; text-align: left; padding: 0; color: inherit; font: inherit; right: 64px; cursor: pointer; }

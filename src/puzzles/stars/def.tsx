@@ -72,7 +72,7 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<St
     if (v === STAR) {
       const bad = marks.wrong.has(i) || clash.has(i), cx = x + cell / 2, cy = y + cell / 2;
       els.push(
-        <g key={`s${i}`} className="star-pop">
+        <g key={`s${i}`} className="stars-place">
           <circle cx={cx} cy={cy} r={cell * 0.42} fill={`url(#${uid}${bad ? 'e' : 'g'})`} />
           <path d={starPath(cx, cy + cell * 0.025, cell * 0.29, 0.42)} fill={bad ? 'var(--st-clash)' : `url(#${uid}f)`}
             stroke={bad ? 'var(--st-clash)' : 'var(--st-star)'} strokeWidth={cell * 0.035} strokeLinejoin="round" />

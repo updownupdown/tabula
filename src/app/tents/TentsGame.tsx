@@ -429,7 +429,7 @@ export function Game({ slot }: { slot: TentsSlot }) {
                 const bg = wrong.has(i) ? 'color-mix(in srgb, var(--error) 22%, var(--card))'
                   : highlight.has(i) ? 'color-mix(in srgb, var(--tents) 20%, var(--card))'
                     : focus.has(i) ? 'color-mix(in srgb, var(--tents) 9%, var(--card))'
-                      : v === GRASS ? 'var(--tents-grass)' : 'var(--card)';
+                      : v === GRASS || v === TREE || v === TENT ? 'var(--tents-grass)' : 'var(--card)';
                 return (
                   <div
                     key={i}
