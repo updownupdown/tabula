@@ -76,6 +76,7 @@ function Rules() {
   return (
     <HowTo
       puzzle={false}
+      goal="Collect 82 of the 162 stones."
       rules={[
         { text: "Each side owns nine holes with nine stones each. Pick up every stone in one of your holes and sow them one by one anticlockwise. The first stone goes back into the hole you emptied; a lone stone just moves on to the next hole." },
         { text: "If your last stone lands on the other side and leaves an even number there, you take them all." },

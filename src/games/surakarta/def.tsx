@@ -103,6 +103,7 @@ function Rules() {
   return (
     <HowTo
       puzzle={false}
+      goal="Take every enemy piece by riding the circuits."
       rules={[
         { text: "Twelve pieces each start on the two back rows. Cowries move first." },
         { text: "A piece steps one point in any direction, straight or diagonal, to an empty point. A step never takes anything." },

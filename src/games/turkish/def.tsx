@@ -84,6 +84,7 @@ function Rules() {
   return (
     <HowTo
       puzzle={false}
+      goal="Take all your opponent’s pieces, or leave them with no move."
       rules={[
         { text: "Sixteen pieces each, on every square of the board. Pieces step one square forward or sideways, never diagonally or back. White moves first." },
         { show: <div className="ht-icon"><svg width="44" height="22" viewBox="0 0 44 22" aria-hidden="true"><Piece x={8} y={11} r={6} side={0} king={false} /><Piece x={22} y={11} r={6} side={1} king={false} /><path d="M10 4H36" stroke="var(--turk-ink)" strokeWidth="1.6" strokeDasharray="2 2" /></svg></div>, text: "Jump an enemy piece straight ahead or to the side to take it. It's lifted at once. Taking is compulsory, and you must take the most pieces you can." },

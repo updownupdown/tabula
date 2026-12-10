@@ -77,6 +77,7 @@ function Rules() {
   return (
     <HowTo
       puzzle={false}
+      goal="Hounds: trap the hare. Hare: slip past every hound to the left."
       rules={[
         { text: "Three hounds start at the left and move first. A hound steps along a line to an empty point, forwards or up and down, but never back to the left." },
         { text: "The hare starts at the far right and steps along a line in any direction. Nobody jumps and nobody is taken." },

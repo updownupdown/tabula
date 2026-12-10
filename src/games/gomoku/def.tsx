@@ -73,6 +73,7 @@ function Rules() {
   return (
     <HowTo
       puzzle={false}
+      goal="Be the first to get five stones in an unbroken line."
       rules={[
         { show: <Scene bare draw={draw} cell={34} step={700} frames={F} under={lines(5)} />, text: 'Take turns placing a stone on any empty crossing. Black goes first. Five or more in an unbroken line wins: across, down or diagonally.' },
       ]}

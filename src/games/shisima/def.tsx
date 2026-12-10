@@ -78,6 +78,7 @@ function Rules() {
   return (
     <HowTo
       puzzle={false}
+      goal="Get three of your pieces in a straight line through the centre."
       rules={[
         { text: "Each side starts with three pieces on its own side of the octagon. The centre and the two points between the sides are empty." },
         { show: <div className="ht-icon"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><Octagon c={15} R={12} w={1.6} /><circle cx="15" cy="15" r="3.5" fill="var(--accent)" /></svg></div>, text: "On your turn, move one piece along a line to the next point, if it is empty: round the octagon, or in or out of the centre. There is no jumping." },

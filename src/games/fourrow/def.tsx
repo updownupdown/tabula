@@ -66,6 +66,7 @@ function Rules() {
   return (
     <HowTo
       puzzle={false}
+      goal="Be the first to line up four of your discs."
       rules={[
         { show: <Scene draw={draw} fill={fill} cell={36} frames={['..../..../..../....', '..../..../..../.a..', '..../..../..../.ab.', '..../..../.a../.ab.', '..../..../.ab./.ab.']} />, text: 'Take turns dropping a disc into a column. It falls to the lowest empty space.' },
         { show: <Scene draw={draw} fill={fill} cell={36} frames={['..../..../.ab./aba.', '..../..a./.ab./aba.', { g: '...a/..a./.ab./aba.', m: '...g/..g./.g../g...' }]} />, text: 'Four of yours in a line wins: across, up and down, or diagonally.' },

@@ -139,6 +139,7 @@ function Rules() {
   return (
     <HowTo
       puzzle={false}
+      goal="Be the first to race all seven of your pieces round the board and off the end."
       rules={[
         { text: "Each player has seven pieces to bring round the board and off the end. You enter on your own row, run along the shared middle row, and come back onto your own row to finish." },
         { show: <div className="ht-icon"><Dice n={2} seed={1} size={14} /></div>, text: "Roll four pyramid dice: count the white tips, 0 to 4. Move one piece exactly that many squares. You can’t land on your own piece. Taking a piece off needs the exact count." },

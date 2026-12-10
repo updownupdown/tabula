@@ -106,6 +106,7 @@ function Rules() {
   return (
     <HowTo
       puzzle={false}
+      goal="Be the first to bring all five of your pieces off the board."
       rules={[
         { text: "Five pieces each start on the first ten squares, alternating. They travel along all thirty squares in an S, and leave the board at the end." },
         { show: <div className="ht-icon"><Sticks n={3} seed={2} size={0.5} /></div>, text: "Throw four sticks and count the light sides, 1 to 4; none light counts 5. Move one piece forward that many. After a 1, 4 or 5, throw again." },

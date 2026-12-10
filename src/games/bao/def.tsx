@@ -111,6 +111,7 @@ function Rules() {
   return (
     <HowTo
       puzzle={false}
+      goal="Empty your rival’s inner row, or leave them no pit with two or more seeds."
       rules={[
         { text: "Your sixteen pits are the two rows nearest you: the inner row facing your rival and the outer row behind it. Together they make a loop, and you only ever sow round your own loop." },
         { text: <><Ic>⇄</Ic>Pick up a pit of two or more seeds and sow them one per pit, either way round.</> },

@@ -111,6 +111,7 @@ function Rules() {
   return (
     <HowTo
       puzzle={false}
+      goal="Take every one of your opponent’s pieces, on the board and in hand."
       rules={[
         { text: "The board starts empty. Each side holds twelve pieces in hand; pebbles go first." },
         { text: "On your turn, do one thing: place a piece from your hand on any empty square, or step a piece one square up, down, left or right." },

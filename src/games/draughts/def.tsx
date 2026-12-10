@@ -87,6 +87,7 @@ function Rules() {
   return (
     <HowTo
       puzzle={false}
+      goal="Take all your opponent’s pieces, or leave them with no move."
       rules={[
         { show: <Scene draw={draw} fill={fill} cell={38} gap={0} step={1200} frames={['..../..../..../r...', '..../..../.r../....', '..../..r./..../....']} />, text: 'Pieces move one square diagonally forward, on the dark squares. Red moves first.' },
         { show: <Scene draw={draw} fill={fill} cell={38} gap={0} step={1300} frames={['..../..../.w../r...', '..../..r./..../....']} />, text: 'Jump an opposing piece to the empty square beyond to take it. Taking is compulsory, and you keep jumping while you can.' },

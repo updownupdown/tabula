@@ -81,6 +81,7 @@ function Rules() {
   return (
     <HowTo
       puzzle={false}
+      goal="Get three of your pieces in a row along any line."
       rules={[
         { text: "Each player has four pieces. Take turns placing them on the empty points of the board." },
         { show: <div className="ht-icon"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><path d="M4 4L26 26M26 4L4 26M4 15h22M15 4v22" stroke="var(--ac-line)" strokeWidth="2" strokeLinecap="round" /><circle cx="15" cy="15" r="4" fill="var(--accent)" /></svg></div>, text: "When all eight are down, one point is left empty. On your turn, slide one of your pieces along a line into it." },

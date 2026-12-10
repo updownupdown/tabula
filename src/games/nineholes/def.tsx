@@ -71,6 +71,7 @@ function Rules() {
   return (
     <HowTo
       puzzle={false}
+      goal="Get your three stones in a row, across or down."
       rules={[
         { show: <Scene {...nh} cell={40} step={900} frames={['.../.../...', 'l../.../...', 'l../.../d..', 'l.l/.../d..', 'l.l/.../d.d', 'l.l/.l./d.d', 'l.l/.ld/d.d']} />, text: 'Each player has three stones. Take turns placing them on empty holes.' },
         { show: <Scene {...nh} cell={40} step={1300} frames={['l.l/.ld/d.d', { g: 'lll/..d/d.d', m: 'ggg/.../...' }]} />, text: 'Then a turn moves one of your stones to an empty hole next to it, across or up and down.' },

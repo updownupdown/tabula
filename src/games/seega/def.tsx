@@ -86,6 +86,7 @@ function Rules() {
   return (
     <HowTo
       puzzle={false}
+      goal="Capture every enemy piece by trapping them between two of yours."
       rules={[
         { text: "Each side has twelve pieces. Take turns placing two at a time on any empty square except the centre, until only the centre is left." },
         { text: "The second player moves first. A turn moves one piece one square up, down, left or right, onto an empty square." },

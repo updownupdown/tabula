@@ -101,6 +101,7 @@ function Rules() {
   return (
     <HowTo
       puzzle={false}
+      goal="Make lines of three to remove enemy pieces until your opponent is down to two."
       rules={[
         { text: "Each side has twelve pieces. First, take turns dropping them on empty squares. While dropping, you may not make three in a row." },
         { text: "Once all are down, a turn moves one piece one square up, down, left or right, onto an empty square." },

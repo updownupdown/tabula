@@ -18,7 +18,7 @@ function Board({ p, st, commit, marks, width, readOnly, opts }: BoardProps<Cages
   const N = p.size;
   const [sel, setSel] = useState<number | null>(null);
   const [notes, setNotes] = useState(false);
-  const pad = 5;
+  const pad = 0;
   const cell = Math.min(58 * useBig(), (width - pad * 2) / N);
   const W = N * cell + pad * 2;
   const at = (i: number) => ({ x: pad + (i % N) * cell, y: pad + Math.floor(i / N) * cell });
@@ -44,29 +44,22 @@ function Board({ p, st, commit, marks, width, readOnly, opts }: BoardProps<Cages
     notes: () => setNotes((x) => !x),
   });
 
-  const selV = sel !== null ? st.v[sel] : 0;
   const counts = new Array(N + 1).fill(0);
   for (const x of st.v) if (x) counts[x]++;
   const done = new Set<number>();
   for (let d = 1; d <= N; d++) if (counts[d] >= N) done.add(d);
-  const selCage = sel !== null && !readOnly ? p.cageOf[sel] : -1;
   const same = (a: number, b: number) => b >= 0 && b < N * N && p.cageOf[a] === p.cageOf[b];
 
-  // Blueprint: one blue sheet, fine grid lines, bold pale cage walls.
+  // Blueprint: one blue sheet, fine grid lines, pale cage walls, no outer frame.
   const els = [];
   els.push(<rect key="bg" width={W} height={W} fill="var(--cg-sheet)" />);
   for (let i = 0; i < N * N; i++) {
     const { x, y } = at(i);
-    const r = Math.floor(i / N), c = i % N;
     const v = st.v[i];
     const isSel = !readOnly && sel === i;
-    const inLine = !readOnly && sel !== null && (Math.floor(sel / N) === r || sel % N === c);
-    const sameD = !readOnly && selV && v === selV;
     const wrong = marks.wrong.has(i);
     let fill = 'var(--cg-cell)';
-    if (p.cageOf[i] === selCage) fill = 'color-mix(in srgb, var(--cg-pen) 7%, var(--cg-cell))';
-    if (inLine) fill = 'color-mix(in srgb, var(--cg-pen) 10%, var(--cg-cell))';
-    if (sameD || isSel) fill = 'color-mix(in srgb, var(--cg-pen) 22%, var(--cg-cell))';
+    if (isSel) fill = 'color-mix(in srgb, var(--cg-pen) 22%, var(--cg-cell))';
     if (wrong) fill = 'color-mix(in srgb, var(--error) 35%, var(--cg-cell))';
     els.push(
       <g key={i} onPointerDown={readOnly ? undefined : () => setSel(i)} style={{ cursor: readOnly ? 'default' : 'pointer' }}>
@@ -90,11 +83,10 @@ function Board({ p, st, commit, marks, width, readOnly, opts }: BoardProps<Cages
     if (c < N - 1 && !same(i, i + 1)) walls += `M${x + cell} ${y}V${y + cell}`;
     if (r < N - 1 && !same(i, i + N)) walls += `M${x} ${y + cell}H${x + cell}`;
   }
-  els.push(<path key="walls" d={walls} stroke="var(--cg-wall)" strokeWidth={Math.max(2.5, cell * 0.06)} strokeLinecap="round" fill="none" pointerEvents="none" />);
-  els.push(<rect key="frame" x={pad} y={pad} width={N * cell} height={N * cell} rx={cell * 0.06} fill="none" stroke="var(--cg-wall)" strokeWidth={Math.max(2.5, cell * 0.06)} pointerEvents="none" />);
+  els.push(<path key="walls" d={walls} stroke="var(--cg-wall)" strokeWidth={Math.max(1.5, cell * 0.032)} strokeLinecap="square" fill="none" pointerEvents="none" />);
   for (let i = 0; i < N * N; i++) {
     const { x, y } = at(i);
-    if (!readOnly && sel === i) els.push(<rect key="sel" x={x + 4} y={y + 4} width={cell - 8} height={cell - 8} rx={cell * 0.14} fill="none" stroke="var(--cg-pen)" strokeWidth={2.5} pointerEvents="none" />);
+    if (!readOnly && sel === i) els.push(<rect key="sel" x={x + 1.25} y={y + 1.25} width={cell - 2.5} height={cell - 2.5} fill="none" stroke="var(--cg-pen)" strokeWidth={2.5} pointerEvents="none" />);
     if (marks.hl.has(i)) els.push(<rect key={`h${i}`} className="hl" x={x + 3.5} y={y + 3.5} width={cell - 7} height={cell - 7} rx={cell * 0.14} fill="none" stroke="var(--cg-pen)" strokeWidth={3} pointerEvents="none" />);
     else if (marks.focus.has(i)) els.push(<rect key={`f${i}`} x={x + 3.5} y={y + 3.5} width={cell - 7} height={cell - 7} rx={cell * 0.14} fill="none" stroke="var(--cg-pen)" strokeOpacity={0.6} strokeWidth={2} strokeDasharray="4 4" pointerEvents="none" />);
   }
