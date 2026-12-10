@@ -24,17 +24,14 @@ type Lamp = 'open' | 'done' | 'over';
 export const Tower = ({ x, y, s, n, state }: { x: number; y: number; s: number; n: number; state: Lamp }) => (
   <g pointerEvents="none">
     <circle cx={x} cy={y} r={s * 0.46} fill="var(--lh-gallery)" />
-    {state !== 'open' && <circle cx={x} cy={y} r={s * 0.46} fill="none" stroke={state === 'over' ? 'var(--lh-lamp-over)' : 'var(--lh-rail)'} strokeWidth={Math.max(1, s * 0.03)} strokeDasharray={`${s * 0.045} ${s * 0.062}`} />}
     <circle cx={x} cy={y} r={s * 0.365} fill={state === 'over' ? 'var(--lh-lamp-over)' : state === 'done' ? 'var(--lh-lamp-lit)' : 'var(--lh-lamp)'} style={{ transition: 'fill .3s' }} />
     <text x={x} y={y + 1} textAnchor="middle" dominantBaseline="central" fontSize={s * 0.46} fontWeight={700} fill={state === 'over' ? 'var(--lh-num-over)' : state === 'done' ? 'var(--lh-num-lit)' : 'var(--lh-num)'} className="num">{n}</text>
   </g>
 );
 
-/** A lit lighthouse: a soft halo, and beams along its row and column. */
-const Glow = ({ x, y, s, id, W, H, pad }: { x: number; y: number; s: number; id: string; W: number; H: number; pad: number }) => (
+/** A lit lighthouse: a soft halo around it. */
+const Glow = ({ x, y, s, id }: { x: number; y: number; s: number; id: string }) => (
   <g className="lh-glow" pointerEvents="none" style={{ transformOrigin: `${x}px ${y}px` }}>
-    <rect x={pad} y={y - s * 0.24} width={W - pad * 2} height={s * 0.48} fill={`url(#${id}h)`} opacity={0.45} />
-    <rect x={x - s * 0.24} y={pad} width={s * 0.48} height={H - pad * 2} fill={`url(#${id}v)`} opacity={0.45} />
     <circle cx={x} cy={y} r={s * 0.75} fill={`url(#${id}g)`} />
   </g>
 );
@@ -47,25 +44,8 @@ const GlowDefs = ({ id }: { id: string }) => (
       <stop offset="0.6" stopColor="var(--lh-glow)" stopOpacity="0.18" />
       <stop offset="1" stopColor="var(--lh-glow)" stopOpacity="0" />
     </radialGradient>
-    <linearGradient id={`${id}h`} x1="0" x2="1"><stop offset="0" stopColor="var(--lh-glow)" stopOpacity="0" /><stop offset="0.5" stopColor="var(--lh-glow)" stopOpacity="0.55" /><stop offset="1" stopColor="var(--lh-glow)" stopOpacity="0" /></linearGradient>
-    <linearGradient id={`${id}v`} x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor="var(--lh-glow)" stopOpacity="0" /><stop offset="0.5" stopColor="var(--lh-glow)" stopOpacity="0.55" /><stop offset="1" stopColor="var(--lh-glow)" stopOpacity="0" /></linearGradient>
   </defs>
 );
-
-/** A few tufts of grass on an island cell, placed the same way every time. */
-function Tufts({ x, y, s, i }: { x: number; y: number; s: number; i: number }) {
-  const h = (k: number) => { const t = Math.sin(i * 12.9898 + k * 78.233) * 43758.5453; return t - Math.floor(t); };
-  const spots = [[[0.5, 0.56]], [[0.34, 0.42], [0.66, 0.66]], [[0.66, 0.4], [0.36, 0.66]]][i % 3];
-  const w = Math.max(1.2, s * 0.032);
-  return (
-    <g pointerEvents="none" fill="none" stroke="var(--lh-blade)" strokeWidth={w} strokeLinecap="round">
-      {spots.map(([px, py], k) => {
-        const cx = x + s * (px + (h(k + 5) - 0.5) * 0.14), cy = y + s * (py + (h(k + 9) - 0.5) * 0.14), t = s * (0.08 + h(k) * 0.03);
-        return <path key={k} d={`M${cx - t * 0.7} ${cy}q${t * 0.1} ${-t * 0.6} ${-t * 0.25} ${-t * 1.1}M${cx} ${cy}v${-t * 1.4}M${cx + t * 0.7} ${cy}q${-t * 0.1} ${-t * 0.6} ${t * 0.25} ${-t * 1.1}`} />;
-      })}
-    </g>
-  );
-}
 
 /** Islands: each lighthouse and the rocks around it, drawn as one shape. */
 function Islands({ p, cell, pad, grow, fill }: { p: LH; cell: number; pad: number; grow: number; fill: string }) {
@@ -79,34 +59,6 @@ function Islands({ p, cell, pad, grow, fill }: { p: LH; cell: number; pad: numbe
     if (land(r, c + 1)) out.push(<rect key={`h${r}-${c}`} x={x + cell / 2} y={y - grow} width={cell} height={cell + grow * 2} fill={fill} />);
     if (land(r + 1, c)) out.push(<rect key={`v${r}-${c}`} x={x - grow} y={y + cell / 2} width={cell + grow * 2} height={cell} fill={fill} />);
     if (land(r, c + 1) && land(r + 1, c) && land(r + 1, c + 1)) out.push(<rect key={`q${r}-${c}`} x={x + cell / 2} y={y + cell / 2} width={cell} height={cell} fill={fill} />);
-  }
-  return <g pointerEvents="none">{out}</g>;
-}
-
-/** Rocks along the shore: a few stones on each island side that meets the sea. */
-function Rocks({ p, cell, pad }: { p: LH; cell: number; pad: number }) {
-  const { rows: R, cols: C } = p;
-  const land = (r: number, c: number) => r >= 0 && c >= 0 && r < R && c < C && (p.light[r * C + c] >= 0 || p.shore[r * C + c]);
-  const out: React.ReactElement[] = [];
-  const h = (k: number) => { const t = Math.sin(k * 12.9898) * 43758.5453; return t - Math.floor(t); };
-  const at = cell * 0.13;
-  for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) {
-    if (!land(r, c)) continue;
-    const x = pad + c * cell, y = pad + r * cell, i = r * C + c;
-    // Sides: up, right, down, left. Each open side gets stones at a third and two thirds.
-    const sides: [boolean, (t: number) => [number, number]][] = [
-      [!land(r - 1, c), (t) => [x + t * cell, y + at]],
-      [!land(r, c + 1), (t) => [x + cell - at, y + t * cell]],
-      [!land(r + 1, c), (t) => [x + t * cell, y + cell - at]],
-      [!land(r, c - 1), (t) => [x + at, y + t * cell]],
-    ];
-    sides.forEach(([open, pt], k) => {
-      if (!open) return;
-      [0.3, 0.7].forEach((t, j) => {
-        const n = i * 8 + k * 2 + j, [cx, cy] = pt(t + (h(n) - 0.5) * 0.12), rr = cell * (0.045 + h(n + 99) * 0.025);
-        out.push(<ellipse key={n} cx={cx} cy={cy} rx={rr * 1.25} ry={rr} fill="var(--lh-stone)" />);
-      });
-    });
   }
   return <g pointerEvents="none">{out}</g>;
 }
@@ -176,7 +128,7 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<LH
     commit(next, next.v[g.start] === BOAT ? 'place' : 'soft');
   };
 
-  const sea = [], land = [], glow = [], top = [];
+  const sea = [], glow = [], top = [];
   for (let i = 0; i < R * C; i++) {
     const x = pad + (i % C) * cell, y = pad + Math.floor(i / C) * cell;
     const L = p.light[i];
@@ -184,7 +136,7 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<LH
     if (L >= 0) {
       const seen = p.cross.get(i)!.flat().filter((j) => st.v[j] === BOAT).length;
       const state: Lamp = seen > L ? 'over' : seen === L ? 'done' : 'open';
-      if (state === 'done') glow.push(<Glow key={`g${i}`} x={x + cell / 2} y={y + cell / 2} s={cell} id={gid} W={W} H={H} pad={pad} />);
+      if (state === 'done') glow.push(<Glow key={`g${i}`} x={x + cell / 2} y={y + cell / 2} s={cell} id={gid} />);
       top.push(<Tower key={`t${i}`} x={x + cell / 2} y={y + cell / 2} s={cell} n={L} state={state} />);
       if (marks.focus.has(i) || marks.hl.has(i)) top.push(ring(`f${i}`));
       continue;
@@ -192,7 +144,6 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<LH
     const v = st.v[i];
     const wrong = marks.wrong.has(i);
     if (p.shore[i]) {
-      land.push(<Tufts key={`p${i}`} x={x} y={y} s={cell} i={i} />);
       if (v === BOAT) top.push(<Boat key={`b${i}`} x={x + cell / 2} y={y + cell / 2} s={cell} wrong />);
       if (marks.focus.has(i) || marks.hl.has(i)) top.push(ring(`f${i}`));
       continue;
@@ -220,12 +171,9 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<LH
         <rect width={W} height={H} fill="var(--lh-bed)" />
         <g>
           {sea}
-          {/* A rocky shore, then grass, both still in the dark. */}
-          <Islands p={p} cell={cell} pad={pad} grow={-cell * 0.04} fill="var(--lh-rock-dark)" />
-          <Islands p={p} cell={cell} pad={pad} grow={-cell * 0.09} fill="var(--lh-shore)" />
-          <Islands p={p} cell={cell} pad={pad} grow={-cell * 0.2} fill="var(--lh-grass)" />
-          <Rocks p={p} cell={cell} pad={pad} />
-          {land}
+          {/* A plain rocky rim, then smooth grass, both still in the dark. */}
+          <Islands p={p} cell={cell} pad={pad} grow={-cell * 0.05} fill="var(--lh-shore)" />
+          <Islands p={p} cell={cell} pad={pad} grow={-cell * 0.12} fill="var(--lh-grass)" />
           {glow}
         </g>
         {top}
