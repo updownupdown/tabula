@@ -1,30 +1,28 @@
 import { useEffect, useRef, type ReactElement } from 'react';
-import { BoardProps, cloneSt, holdMs, PuzzleDef, St } from '../kit';
-import { haptic } from '../../app/sound';
+import { BoardProps, PuzzleDef } from '../kit';
+import { isolated, Net, on, TRACK, WALL } from '../gates';
+import { Doorways, useGates } from '../gateBoard';
 import { lazyPack } from '../lazyPack';
 import { HowTo, Scene, Pair } from '../../app/HowTo';
-import { deductions, givenEdge, load, NOTRACK, Tracks, TracksData, trackCells, TECHNIQUES } from './engine';
+import { deductions, givenEdge, load, NOTRACK, stubs, Tracks, TracksData, trackCells, TECHNIQUES } from './engine';
 import { useBig } from '../../app/layout';
 
 const pack = lazyPack<TracksData>('tracks', () => import('../../packs/tracks.json'));
-
-function edgeOf(p: Tracks, a: number, b: number) {
-  return p.around[a].find((k) => p.edge[k][0] === b || p.edge[k][1] === b) ?? -1;
-}
 
 /** Cells marked as surely having track, before its direction is known. */
 const HAS = 1;
 
 /** Wooden toy track: a dark edge, the wood, then two grooves. Layers are drawn board-wide in turn so joins between cells are seamless. */
 type Layer = 0 | 1 | 2;
-const woodVars = (given?: boolean, wrong?: boolean) => wrong
+const woodVars = (given?: boolean, wrong?: boolean, iso?: boolean) => wrong
   ? { edge: 'var(--error)', wood: 'var(--tr-wood-wrong)', groove: 'var(--error)' }
+  : iso ? { edge: 'var(--tr-iso-edge)', wood: 'var(--tr-iso)', groove: 'var(--tr-iso-groove)' }
   : given ? { edge: 'var(--tr-wood-given-edge)', wood: 'var(--tr-wood-given)', groove: 'var(--tr-groove-given)' }
     : { edge: 'var(--tr-wood-edge)', wood: 'var(--tr-wood)', groove: 'var(--tr-groove)' };
 
 /** Paths for one layer of a run of track, given a function that draws the centre line moved sideways by o. */
-function layerOf(at: (o: number) => string, s: number, layer: Layer, given?: boolean, wrong?: boolean, round?: boolean) {
-  const c = woodVars(given, wrong), cap = round ? 'round' : 'butt';
+function layerOf(at: (o: number) => string, s: number, layer: Layer, given?: boolean, wrong?: boolean, round?: boolean, iso?: boolean) {
+  const c = woodVars(given, wrong, iso), cap = round ? 'round' : 'butt';
   if (layer === 0) return <path d={at(0)} stroke={c.edge} strokeWidth={s * 0.5} strokeLinecap={cap} fill="none" />;
   if (layer === 1) return <path d={at(0)} stroke={c.wood} strokeWidth={s * 0.42} strokeLinecap={cap} fill="none" />;
   const g = s * 0.1;
@@ -49,7 +47,7 @@ const DIRV = [[0, -1], [1, 0], [0, 1], [-1, 0]];
  * across, or a quarter curve round the corner between them. One end only draws
  * half a straight, up to the centre, with a rounded end.
  */
-function Piece({ cx, cy, s, ends, given, wrong, layer }: { cx: number; cy: number; s: number; ends: number[]; given?: boolean; wrong?: boolean; open?: boolean; layer?: Layer }) {
+function Piece({ cx, cy, s, ends, given, wrong, layer, iso }: { cx: number; cy: number; s: number; ends: number[]; given?: boolean; wrong?: boolean; open?: boolean; layer?: Layer; iso?: boolean }) {
   const mid = (d: number) => [cx + (DIRV[d][0] * s) / 2, cy + (DIRV[d][1] * s) / 2];
   let at: (o: number) => string, round = false;
   if (ends.length === 1 || (ends.length === 2 && (ends[0] + 2) % 4 === ends[1])) {
@@ -68,7 +66,7 @@ function Piece({ cx, cy, s, ends, given, wrong, layer }: { cx: number; cy: numbe
     };
   }
   const ls: Layer[] = layer === undefined ? [0, 1, 2] : [layer];
-  return <>{ls.map((l) => <g key={l}>{layerOf(at, s, l, given, wrong, round && l < 2)}</g>)}</>;
+  return <>{ls.map((l) => <g key={l}>{layerOf(at, s, l, given, wrong, round && l < 2, iso)}</g>)}</>;
 }
 
 function routePath(p: Tracks, v: ArrayLike<number>, centre: (i: number) => { x: number; y: number }, cell: number, inX: number, outY: number) {
@@ -137,99 +135,26 @@ function Board({ p, st, commit, preview, marks, width, readOnly, solved }: Board
   const ox = pad + edge, oy = pad + edge;
   const W = N * cell + edge + pad * 2, H = N * cell + edge * 1.5 + pad * 2;
   const svg = useRef<SVGSVGElement>(null);
-  /**
-   * One gesture. A drag lays exactly the joins it crosses, or, when its first
-   * join already has track, rubs out the joins it crosses. A hold turns the
-   * gesture into painting crosses (or clearing them, when the hold starts on a cross).
-   */
-  const g = useRef<{ trail: number[]; next: St; moved: boolean; mode: 'tap' | 'lay' | 'erase' | 'cross' | 'uncross'; x: number; y: number; timer?: ReturnType<typeof setTimeout> } | null>(null);
-
-  const posOf = (e: React.PointerEvent) => {
-    const r = svg.current!.getBoundingClientRect();
-    return { x: ((e.clientX - r.left) * W) / r.width - ox, y: ((e.clientY - r.top) * H) / r.height - oy };
-  };
-  const cellAt = (x: number, y: number) => {
-    const c = Math.floor(x / cell), rr = Math.floor(y / cell);
-    return c < 0 || rr < 0 || c >= N || rr >= N ? -1 : rr * N + c;
-  };
+  const net = netOf(p);
   const fixedCell = (i: number) => !!p.given[i] || i === p.start || i === p.end;
-  const hasTrack = (v: Uint8Array, i: number) => p.around[i].some((k) => v[k] || givenEdge(p, k));
-  /** Cross or uncross one cell while painting crosses. Cells with track keep it. */
-  const paint = (cur: NonNullable<typeof g.current>, i: number) => {
-    if (fixedCell(i) || hasTrack(cur.next.v, i)) return;
-    cur.next.v[E + i] = cur.mode === 'cross' ? NOTRACK : 0;
-  };
-  const down = (e: React.PointerEvent) => {
-    if (readOnly) return;
-    const { x, y } = posOf(e), i = cellAt(x, y);
-    if (i < 0) return;
-    (e.target as Element).setPointerCapture?.(e.pointerId);
-    const cur: NonNullable<typeof g.current> = { trail: [i], next: cloneSt(st), moved: false, mode: 'tap', x, y };
-    cur.timer = setTimeout(() => {
-      if (g.current !== cur || cur.moved) return;
-      cur.mode = st.v[E + i] === NOTRACK ? 'uncross' : 'cross';
-      // A hold on a cell with your own track clears it and crosses it.
-      if (cur.mode === 'cross' && !fixedCell(i)) for (const k of p.around[i]) if (!givenEdge(p, k)) cur.next.v[k] = 0;
-      paint(cur, i);
-      haptic(15);
-      preview(cloneSt(cur.next));
-    }, holdMs(420));
-    g.current = cur;
-  };
-  const move = (e: React.PointerEvent) => {
-    const cur = g.current;
-    if (!cur) return;
-    const { x, y } = posOf(e), i = cellAt(x, y);
-    if (i < 0) return;
-    let last = cur.trail[cur.trail.length - 1];
-    if (i === last) return;
-    clearTimeout(cur.timer);
-    for (let guard = 0; i !== last && guard < 2 * N; guard++) {
-      const lr = Math.floor(last / N), lc = last % N, r = Math.floor(i / N), c = i % N;
-      const b = r !== lr && Math.abs(r - lr) >= Math.abs(c - lc) ? last + Math.sign(r - lr) * N : last + Math.sign(c - lc);
-      const k = edgeOf(p, last, b);
-      if (cur.mode === 'cross' || cur.mode === 'uncross') { paint(cur, b); }
-      else if (k >= 0 && !givenEdge(p, k)) {
-        if (cur.mode === 'tap') cur.mode = st.v[k] ? 'erase' : 'lay';
-        const prev = cur.trail[cur.trail.length - 2];
-        if (cur.mode === 'lay' && b === prev && !st.v[k]) { cur.next.v[k] = 0; cur.trail.pop(); last = cur.trail[cur.trail.length - 1]; continue; }
-        if (cur.mode === 'lay') {
-          cur.next.v[k] = 1;
-          for (const j of [last, b]) if (cur.next.v[E + j]) cur.next.v[E + j] = 0;
-        } else cur.next.v[k] = 0;
-      } else if (cur.mode === 'tap') cur.mode = 'lay';
-      cur.trail.push(b);
-      cur.moved = true;
-      last = b;
-    }
-    preview(cloneSt(cur.next));
-  };
-  const up = () => {
-    const cur = g.current;
-    g.current = null;
-    if (!cur) return;
-    clearTimeout(cur.timer);
-    if (cur.mode !== 'tap') return commit(cur.next, cur.mode === 'cross' || cur.mode === 'uncross' ? 'soft' : 'place');
-    const next = tapAt(p, st, cur.trail[0], (cur.x % cell) / cell - 0.5, (cur.y % cell) / cell - 0.5);
-    if (next) commit(next, 'place');
-    else preview(null);
-  };
+  // A given piece only has doorways where its track runs.
+  const door = (k: number) => { const [a, b] = p.edge[k]; return net.locked(k) || (!p.given[a] && !p.given[b]); };
+  const gesture = useGates(svg, { net, N, cell, ox, oy, W, H, cross: NOTRACK, mark: HAS, fixed: fixedCell, door }, st, commit, preview, readOnly);
 
   const cells = trackCells(p, st.v);
   for (let i = 0; i < N * N; i++) if (st.v[E + i] === HAS) cells[i] = 1;
   const centre = (i: number) => ({ x: ox + (i % N) * cell + cell / 2, y: oy + Math.floor(i / N) * cell + cell / 2 });
-  const tiles: ReactElement[] = [], xs: ReactElement[] = [], over: ReactElement[] = [], clues: ReactElement[] = [];
+  const iso = isolated(net, st.v, [p.start, p.end]);
+  const xs: ReactElement[] = [], over: ReactElement[] = [], clues: ReactElement[] = [];
   const layers: ReactElement[][] = [[], [], []];
   for (let i = 0; i < N * N; i++) {
-    const x = ox + (i % N) * cell, y = oy + Math.floor(i / N) * cell, fx = fixedCell(i);
-    // Open ground is a soft playmat tile; given pieces, the entrance and the exit sit on a deeper tile.
-    tiles.push(<rect key={`b${i}`} x={x + 1.5} y={y + 1.5} width={cell - 3} height={cell - 3} rx={cell * 0.16} fill={fx ? 'var(--tr-stone)' : 'var(--tr-tile)'} />);
+    const x = ox + (i % N) * cell, y = oy + Math.floor(i / N) * cell;
     if (st.v[E + i] === NOTRACK && !cells[i]) {
       const c = centre(i), d = cell * 0.12;
       xs.push(<path key={`x${i}`} d={`M${c.x - d} ${c.y - d}L${c.x + d} ${c.y + d}M${c.x + d} ${c.y - d}L${c.x - d} ${c.y + d}`} stroke={marks.wrong.has(E + i) ? 'var(--error)' : 'var(--tr-x)'} strokeWidth={Math.max(2.4, cell * 0.06)} strokeLinecap="round" />);
     }
-    if (st.v[E + i] === HAS && !p.around[i].some((k) => st.v[k] || givenEdge(p, k)) && i !== p.start && i !== p.end) {
-      // Track here, direction not known yet (from older saves): a small wooden block.
+    if (st.v[E + i] === HAS && !p.around[i].some((k) => on(net, st.v, k)) && i !== p.start && i !== p.end) {
+      // Track goes here, but which way isn't known yet: a small wooden block.
       const c = centre(i), h = cell * 0.14;
       xs.push(<rect key={`m${i}`} className="shade-in" x={c.x - h} y={c.y - h} width={2 * h} height={2 * h} rx={h * 0.4} fill={marks.wrong.has(E + i) ? 'var(--error)' : 'var(--tr-wood)'} stroke="var(--tr-wood-edge)" strokeWidth={1.5} />);
     }
@@ -238,18 +163,19 @@ function Board({ p, st, commit, preview, marks, width, readOnly, solved }: Board
   // Each cell draws its own piece, a layer at a time, so curves join cleanly.
   for (let i = 0; i < N * N; i++) {
     const ends: number[] = [];
-    let wrong = false;
+    let wrong = false, alone = false;
     for (let d = 0; d < 4; d++) {
       const k = p.dirs[i][d];
       const stub = (i === p.start && d === 3) || (i === p.end && d === 2);
-      if (stub || (k >= 0 && (st.v[k] || givenEdge(p, k)))) ends.push(d);
-      if (k >= 0 && st.v[k] && marks.wrong.has(k)) wrong = true;
+      if (stub || (k >= 0 && on(net, st.v, k))) ends.push(d);
+      if (k >= 0 && st.v[k] === TRACK && marks.wrong.has(k)) wrong = true;
+      if (k >= 0 && iso.has(k)) alone = true;
     }
     if (!ends.length) continue;
-    const c = centre(i);
-    // A cell with three or four ends (a slip) shows each pair it can, so nothing you laid disappears.
+    const c = centre(i), given = fixedCell(i);
+    // Older saves may hold a cell with three ends: show each pair, so nothing laid disappears.
     const pairs = ends.length > 2 ? ends.slice(1).map((d) => [ends[0], d]) : [ends];
-    pairs.forEach((e, n) => ([0, 1, 2] as Layer[]).forEach((l) => layers[l].push(<Piece key={`p${i}-${n}`} layer={l} cx={c.x} cy={c.y} s={cell} ends={e} given={fixedCell(i)} wrong={wrong} />)));
+    pairs.forEach((e, n) => ([0, 1, 2] as Layer[]).forEach((l) => layers[l].push(<Piece key={`p${i}-${n}`} layer={l} cx={c.x} cy={c.y} s={cell} ends={e} given={given} wrong={wrong} iso={alone && !given} />)));
   }
   // Short stubs out of the grid at the entrance (left) and exit (bottom), each closed by a buffer.
   const S = centre(p.start), X = centre(p.end);
@@ -270,14 +196,12 @@ function Board({ p, st, commit, preview, marks, width, readOnly, solved }: Board
     clues.push(<text key={`c${k}`} x={ox + k * cell + cell / 2} y={pad + edge / 2} textAnchor="middle" dominantBaseline="central" fontSize={cell * 0.4} fontWeight={650} className="num" {...style(c, p.cols[k])} style={{ transition: 'fill .25s' }}>{p.cols[k]}</text>);
     clues.push(<text key={`r${k}`} x={pad + edge * 0.3} y={oy + k * cell + cell / 2} textAnchor="middle" dominantBaseline="central" fontSize={cell * 0.4} fontWeight={650} className="num" {...style(r, p.rows[k])} style={{ transition: 'fill .25s' }}>{p.rows[k]}</text>);
   }
-
   return (
     <div className="pz-board" style={{ width: W, padding: 0 }}>
-      <svg ref={svg} className="pz-svg" width={W} height={H} viewBox={`0 0 ${W} ${H}`} onPointerDown={down} onPointerMove={move} onPointerUp={up}
-        onPointerCancel={() => { if (g.current) clearTimeout(g.current.timer); g.current = null; preview(null); }} onContextMenu={(e) => e.preventDefault()} role="group" aria-label={`${N} by ${N} tracks puzzle`} style={{ touchAction: 'none' }}>
+      <svg ref={svg} className="pz-svg" width={W} height={H} viewBox={`0 0 ${W} ${H}`} {...gesture} role="group" aria-label={`${N} by ${N} tracks puzzle`} style={{ touchAction: 'none' }}>
         <rect width={W} height={H} rx={12} fill="var(--tr-board)" />
-        {tiles}
-        {xs}<g pointerEvents="none">{layers[0]}{layers[1]}{layers[2]}</g>
+        <Doorways net={net} N={N} cell={cell} ox={ox} oy={oy} v={st.v} tile={(i) => (fixedCell(i) ? 'var(--tr-stone)' : 'var(--tr-tile)')} door={door} wall="var(--tr-wall)" />
+        <g pointerEvents="none">{xs}{layers[0]}{layers[1]}{layers[2]}</g>
         <g pointerEvents="none"><Buffer x={inEnd} y={S.y} s={cell} /><Buffer x={X.x} y={outEnd} s={cell} />{over}{clues}</g>
         {solved && (() => { const d = routePath(p, st.v, centre, cell, ox - edge * 0.2 - cell, H + cell); return d ? <Train path={d} s={cell} cells={cells.reduce((a, x) => a + x, 0)} /> : null; })()}
       </svg>
@@ -285,32 +209,22 @@ function Board({ p, st, commit, preview, marks, width, readOnly, solved }: Board
   );
 }
 
-/**
- * A tap at (fx, fy) within cell i, each from -0.5 to 0.5. Near a side, it adds
- * or removes the join through that side; in the middle of a cell with no track
- * it puts down a cross, or takes it away. Returns null when nothing changes.
- */
-function tapAt(p: Tracks, st: St, i: number, fx: number, fy: number): St | null {
-  const E = p.edge.length, next = cloneSt(st);
-  const fixed = !!p.given[i] || i === p.start || i === p.end;
-  const own = p.around[i].some((k) => st.v[k] || givenEdge(p, k));
-  if (Math.max(Math.abs(fx), Math.abs(fy)) < 0.2 && !own && !fixed) {
-    next.v[E + i] = st.v[E + i] ? 0 : NOTRACK;
-    return next;
+/** The grid as the shared doorway controls see it. */
+const nets = new WeakMap<Tracks, Net>();
+function netOf(p: Tracks): Net {
+  let n = nets.get(p);
+  if (!n) {
+    n = { E: p.edge.length, edge: p.edge, around: p.around, stubs: (i) => stubs(p, i), locked: (k) => givenEdge(p, k), blocked: () => false };
+    nets.set(p, n);
   }
-  const d = Math.abs(fx) > Math.abs(fy) ? (fx > 0 ? 1 : 3) : (fy > 0 ? 2 : 0);
-  const k = p.dirs[i][d];
-  if (k < 0 || givenEdge(p, k)) return null;
-  next.v[k] = st.v[k] ? 0 : 1;
-  if (next.v[k]) for (const j of p.edge[k]) next.v[E + j] = 0;
-  return next;
+  return n;
 }
 
 /** Ends of the line in each direction at cell i (N, E, S, W): placed or given track, or a border stub. */
 function endsAt(p: Tracks, v: ArrayLike<number>, i: number) {
   return [0, 1, 2, 3].filter((d) => {
     const k = p.dirs[i][d];
-    return (i === p.start && d === 3) || (i === p.end && d === 2) || (k >= 0 && (v[k] || givenEdge(p, k)));
+    return (i === p.start && d === 3) || (i === p.end && d === 2) || (k >= 0 && (v[k] === TRACK || givenEdge(p, k)));
   });
 }
 
@@ -337,8 +251,8 @@ function Rules() {
           text: 'A number outside the grid counts the cells in its row or column that the track runs through.',
         },
       ]}
-      controls={[['drag', 'Lay track from cell to cell. Drag over track to remove it.'], ['tap', 'Near a side: add or remove track through it. In the middle: a cross, no track here.'], ['hold', 'Then drag to put down crosses along the way']]}
-      notes={['Darker pieces on darker tiles are given, and so are the entrance and exit.', 'A number fades when its row or column has exactly enough track.']}
+      controls={[['tap', 'A doorway between cells: lay track through it, or take it away. The middle of a cell: a cross, then track, then clear (or take its track away).'], ['hold', 'A doorway: close it. The middle of a cell: a cross.'], ['drag', 'From track: lay it on, cell to cell. From anywhere else: crosses.']]}
+      notes={['Darker pieces on darker tiles are given, and so are the entrance and exit.', 'Track never branches: laying a piece that would split it takes away the piece that leaves the line most joined up.', 'Track not yet joined to the entrance or exit is paler.', 'A number fades when its row or column has exactly enough track.']}
     />
   );
 }
@@ -380,12 +294,12 @@ export const tracks: PuzzleDef<TracksData, Tracks> = {
   empty: (p) => ({ v: new Uint8Array(p.edge.length + p.size * p.size) }),
   wrong: (p, st, sol) => {
     const w: number[] = [], E = p.edge.length, on = trackCells(p, sol);
-    p.edge.forEach((_, k) => { if (st.v[k] && !sol[k]) w.push(k); });
+    p.edge.forEach((_, k) => { if ((st.v[k] === TRACK && !sol[k]) || (st.v[k] === WALL && sol[k])) w.push(k); });
     // Cell marks count too: "track here" where the line doesn't go, or a cross where it does.
     for (let i = 0; i < p.size * p.size; i++) if ((st.v[E + i] === HAS && !on[i]) || (st.v[E + i] === NOTRACK && on[i])) w.push(E + i);
     return w;
   },
-  solved: (p, st, sol) => p.edge.every((_, k) => !!(st.v[k] || givenEdge(p, k)) === !!sol[k]),
+  solved: (p, st, sol) => p.edge.every((_, k) => (st.v[k] === TRACK || givenEdge(p, k)) === !!sol[k]),
   finish: (p, _st, sol) => ({ v: Uint8Array.from({ length: p.edge.length + p.size * p.size }, (_, k) => (k < p.edge.length ? sol[k] : 0)) }),
   deductions: (p, st) => deductions(p, st.v),
   creditMax: 8,
@@ -397,5 +311,5 @@ export const tracks: PuzzleDef<TracksData, Tracks> = {
   theme: { accent: 'var(--tracks)', tint: 'var(--tracks-tint)', ink: 'var(--tracks-ink)', sky: 'var(--tracks-sky)', fade: 'var(--tracks-fade)' },
   kicker: 'Puzzle magazines · 2000s',
   intro: 'Lay one railway line from the entrance to the exit. The numbers say how many cells of each row and column it passes through.',
-  howTo: 'Drag to lay track, drag over it to remove. Tap a side to join it, the middle for a cross.',
+  howTo: 'Tap a doorway for track. Tap a cell for a cross, then track. Drag from track to lay more.',
 };

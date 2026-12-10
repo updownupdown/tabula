@@ -1,32 +1,13 @@
 import { useRef, type ReactElement } from 'react';
-import { BoardProps, cloneSt, PuzzleDef, St, cyc3 } from '../kit';
+import { BoardProps, PuzzleDef } from '../kit';
+import { isolated, Net, TRACK, WALL } from '../gates';
+import { Doorways, useGates } from '../gateBoard';
 import { lazyPack } from '../lazyPack';
 import { HowTo, Scene, Pair, through } from '../../app/HowTo';
 import { deductions, Detour, DetourData, DOT, load, seen, SHADE, TECHNIQUES } from './engine';
 import { useBig } from '../../app/layout';
 
 const pack = lazyPack<DetourData>('detour', () => import('../../packs/detour.json'));
-
-function edgeOf(p: Detour, a: number, b: number) {
-  return p.around[a].find((k) => p.edge[k][0] === b || p.edge[k][1] === b) ?? -1;
-}
-
-/** Draw loop from a to b; a cell that already has two ends gives up its older one. */
-function step(p: Detour, v: Uint8Array, a: number, b: number, keep: number) {
-  const k = edgeOf(p, a, b);
-  if (k < 0 || v[k] || p.clues[a] || p.clues[b]) return;
-  v[k] = 1;
-  const E = p.edge.length;
-  if (v[E + a] === SHADE) v[E + a] = 0;
-  if (v[E + b] === SHADE) v[E + b] = 0;
-  for (const [cell, spare] of [[b, k], [a, keep]] as const) {
-    let on = p.around[cell].filter((x) => v[x]).length;
-    for (const x of p.around[cell]) {
-      if (on <= 2) break;
-      if (v[x] && x !== k && x !== spare) { v[x] = 0; on--; }
-    }
-  }
-}
 
 const ARROW = [[0, -1], [1, 0], [0, 1], [-1, 0]];
 
@@ -67,63 +48,20 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<De
   const cell = Math.min(50 * useBig(), (width - pad * 2) / N);
   const W = N * cell + pad * 2;
   const svg = useRef<SVGSVGElement>(null);
-  const g = useRef<{ trail: number[]; next: St; moved: boolean } | null>(null);
-
-  const cellAt = (e: React.PointerEvent) => {
-    const r = svg.current!.getBoundingClientRect();
-    const x = ((e.clientX - r.left) * W) / r.width - pad, y = ((e.clientY - r.top) * W) / r.height - pad;
-    const c = Math.floor(x / cell), rr = Math.floor(y / cell);
-    return c < 0 || rr < 0 || c >= N || rr >= N ? -1 : rr * N + c;
-  };
-  const down = (e: React.PointerEvent) => {
-    if (readOnly) return;
-    const i = cellAt(e);
-    if (i < 0 || p.clues[i]) return;
-    (e.target as Element).setPointerCapture?.(e.pointerId);
-    g.current = { trail: [i], next: cloneSt(st), moved: false };
-  };
-  const move = (e: React.PointerEvent) => {
-    const cur = g.current;
-    if (!cur) return;
-    const i = cellAt(e);
-    if (i < 0) return;
-    let last = cur.trail[cur.trail.length - 1];
-    for (let guard = 0; i !== last && guard < 2 * N; guard++) {
-      const lr = Math.floor(last / N), lc = last % N, r = Math.floor(i / N), c = i % N;
-      const b = r !== lr && Math.abs(r - lr) >= Math.abs(c - lc) ? last + Math.sign(r - lr) * N : last + Math.sign(c - lc);
-      if (p.clues[b]) break;
-      const prev = cur.trail[cur.trail.length - 2];
-      const k = edgeOf(p, last, b);
-      if (b === prev && k >= 0 && cur.next.v[k]) { cur.next.v[k] = 0; cur.trail.pop(); }
-      else { step(p, cur.next.v, last, b, prev !== undefined ? edgeOf(p, prev, last) : -1); cur.trail.push(b); }
-      cur.moved = true;
-      last = cur.trail[cur.trail.length - 1];
-    }
-    preview(cloneSt(cur.next));
-  };
-  const up = () => {
-    const cur = g.current;
-    g.current = null;
-    if (!cur) return;
-    if (cur.moved) return commit(cur.next, 'place');
-    // A tap clears the loop through a cell, or cycles shaded → dot → blank.
-    const i = cur.trail[0];
-    const mine = p.around[i].filter((k) => st.v[k]);
-    if (mine.length) { for (const k of mine) cur.next.v[k] = 0; return commit(cur.next, 'soft'); }
-    const x = st.v[E + i];
-    cur.next.v[E + i] = cyc3(x, SHADE, DOT); // a right-click dots straight away
-    commit(cur.next, x === 0 ? 'place' : 'soft');
-  };
+  const net = netOf(p);
+  // Houses play the part of crosses (no stream here), and dots say the stream goes here.
+  const door = (k: number) => !p.clues[p.edge[k][0]] && !p.clues[p.edge[k][1]];
+  const gesture = useGates(svg, { net, N, cell, ox: pad, oy: pad, W, H: W, cross: SHADE, mark: DOT, fixed: (i) => !!p.clues[i], door }, st, commit, preview, readOnly);
 
   const centre = (i: number) => ({ x: pad + (i % N) * cell + cell / 2, y: pad + Math.floor(i / N) * cell + cell / 2 });
-  const tiles: ReactElement[] = [], banks: ReactElement[] = [], lines: ReactElement[] = [], houses: ReactElement[] = [], over: ReactElement[] = [], clues: ReactElement[] = [];
+  const marksEls: ReactElement[] = [], banks: ReactElement[] = [], lines: ReactElement[] = [], houses: ReactElement[] = [], over: ReactElement[] = [], clues: ReactElement[] = [];
   const u = cell / 54;
+  const iso = isolated(net, st.v);
   for (let i = 0; i < N * N; i++) {
     const x = pad + (i % N) * cell, y = pad + Math.floor(i / N) * cell, c = centre(i);
     const v = st.v[E + i], cl = p.clues[i], wrong = marks.wrong.has(E + i);
-    const hasLine = p.around[i].some((k) => st.v[k]);
+    const hasLine = p.around[i].some((k) => st.v[k] === TRACK);
     const shaded = v === SHADE && !hasLine && !cl;
-    tiles.push(<rect key={`b${i}`} x={x + 1} y={y + 1} width={cell - 2} height={cell - 2} rx={cell * 0.08} fill={wrong ? 'color-mix(in srgb, var(--error) 30%, var(--de-cell))' : 'var(--de-cell)'} />);
     if (shaded) {
       // A cottage stands where the stream can't go.
       houses.push(<g key={`s${i}`} className="shade-in"><House X={c.x} Y={c.y} u={u} k={Math.floor(i / N) + (i % N) * 3} /></g>);
@@ -132,30 +70,43 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<De
       const k = seen(p, st.v, i);
       clues.push(<Clue key={`c${i}`} cx={c.x} cy={c.y} s={cell} dir={cl[0]} n={cl[1]} faded={k === cl[1]} over={k > cl[1]} />);
     } else if (v === DOT && !hasLine) {
-      tiles.push(<circle key={`d${i}`} cx={c.x} cy={c.y} r={Math.max(2, cell * 0.07)} fill={wrong ? 'var(--error)' : 'var(--de-dot)'} />);
+      marksEls.push(<circle key={`d${i}`} cx={c.x} cy={c.y} r={Math.max(2, cell * 0.07)} fill={wrong ? 'var(--error)' : 'var(--de-dot)'} />);
     }
     if (marks.hl.has(E + i)) over.push(<rect key={`h${i}`} className="hl" x={x + 2} y={y + 2} width={cell - 4} height={cell - 4} rx={cell * 0.14} fill="none" stroke="var(--accent)" strokeWidth={3} />);
     else if (marks.focus.has(E + i)) over.push(<rect key={`f${i}`} x={x + 2.5} y={y + 2.5} width={cell - 5} height={cell - 5} rx={cell * 0.14} fill="none" stroke="var(--accent)" strokeOpacity={0.55} strokeWidth={2} strokeDasharray="4 4" />);
   }
   p.edge.forEach(([a, b], k) => {
     const A = centre(a), B = centre(b);
-    // The stream: a grassy bank under running water.
-    if (st.v[k]) {
-      banks.push(<line key={`k${k}`} x1={A.x} y1={A.y} x2={B.x} y2={B.y} stroke="var(--de-bank)" strokeWidth={cell * 0.56} strokeLinecap="round" />);
-      lines.push(<line key={`l${k}`} x1={A.x} y1={A.y} x2={B.x} y2={B.y} stroke={marks.wrong.has(k) ? 'var(--error)' : 'var(--de-water)'} strokeWidth={cell * 0.41} strokeLinecap="round" />);
+    // The stream: a grassy bank under running water. A stretch not joined to the rest runs paler.
+    if (st.v[k] === TRACK) {
+      const alone = iso.has(k);
+      banks.push(<line key={`k${k}`} x1={A.x} y1={A.y} x2={B.x} y2={B.y} stroke={alone ? 'var(--de-bank-iso)' : 'var(--de-bank)'} strokeWidth={cell * 0.56} strokeLinecap="round" />);
+      lines.push(<line key={`l${k}`} x1={A.x} y1={A.y} x2={B.x} y2={B.y} stroke={marks.wrong.has(k) ? 'var(--error)' : alone ? 'var(--de-water-iso)' : 'var(--de-water)'} strokeWidth={cell * 0.41} strokeLinecap="round" />);
     }
     if (marks.hl.has(k)) over.push(<line key={`h${k}`} className="hl" x1={A.x} y1={A.y} x2={B.x} y2={B.y} stroke="var(--accent)" strokeWidth={cell * 0.14} strokeLinecap="round" strokeDasharray={`${cell * 0.1} ${cell * 0.16}`} />);
   });
+  const tile = (i: number) => (marks.wrong.has(E + i) ? 'color-mix(in srgb, var(--error) 30%, var(--de-cell))' : 'var(--de-cell)');
 
   return (
     <div className="pz-board" style={{ width: W, padding: 0, background: 'var(--de-grass)' }}>
-      <svg ref={svg} className="pz-svg" width={W} height={W} viewBox={`0 0 ${W} ${W}`} onPointerDown={down} onPointerMove={move} onPointerUp={up}
-        onPointerCancel={() => { g.current = null; preview(null); }} role="group" aria-label={`${N} by ${N} detour puzzle`} style={{ touchAction: 'none' }}>
+      <svg ref={svg} className="pz-svg" width={W} height={W} viewBox={`0 0 ${W} ${W}`} {...gesture} role="group" aria-label={`${N} by ${N} detour puzzle`} style={{ touchAction: 'none' }}>
         <rect width={W} height={W} rx={cell * 0.24} fill="var(--de-grass)" />
-        {tiles}{banks}{lines}{houses}<g pointerEvents="none">{over}{clues}</g>
+        <Doorways net={net} N={N} cell={cell} ox={pad} oy={pad} v={st.v} tile={tile} door={door} wall="var(--de-hedge)" />
+        <g pointerEvents="none">{marksEls}{banks}{lines}{houses}{over}{clues}</g>
       </svg>
     </div>
   );
+}
+
+/** The grid as the shared doorway controls see it: signposts are closed to the stream. */
+const nets = new WeakMap<Detour, Net>();
+function netOf(p: Detour): Net {
+  let n = nets.get(p);
+  if (!n) {
+    n = { E: p.edge.length, edge: p.edge, around: p.around, stubs: () => 0, locked: () => false, blocked: (i) => !!p.clues[i] };
+    nets.set(p, n);
+  }
+  return n;
 }
 
 function Rules() {
@@ -185,8 +136,8 @@ function Rules() {
         { show: <Scene draw={draw} fill={fill} cell={40} frames={['R...', 'S..#']} />, text: 'A signpost counts the houses in its arrow’s direction, all the way to the edge.' },
         { show: <Pair good={sc('#.#/...')} bad={sc('##./...', 'rr./...')} />, text: 'Houses never touch side by side. Corners are fine.' },
       ]}
-      controls={[['drag', 'Draw the stream. Go back to rub it out.'], ['tap', 'A house, then a dot (the stream goes here), then clear']]}
-      notes={['A signpost turns green once it sees exactly enough houses, and red if it sees too many.']}
+      controls={[['tap', 'A doorway between cells: run the stream through it, or take it away. The middle of a cell: a house, then the stream, then clear (or take its stream away).'], ['hold', 'A doorway: close it with a hedge. The middle of a cell: a house.'], ['drag', 'From the stream: draw it on, cell to cell. From anywhere else: houses.']]}
+      notes={['A signpost turns green once it sees exactly enough houses, and red if it sees too many.', 'The stream never branches, and a stretch not joined to the rest runs paler.']}
     />
   );
 }
@@ -228,20 +179,20 @@ export const detour: PuzzleDef<DetourData, Detour> = {
   sizeLabel: (p) => `${p.size}×${p.size}`,
   count: (p, st) => {
     const on = new Set<number>();
-    p.edge.forEach(([a, b], k) => { if (st.v[k]) { on.add(a); on.add(b); } });
+    p.edge.forEach(([a, b], k) => { if (st.v[k] === TRACK) { on.add(a); on.add(b); } });
     return `${on.size} of ${p.size * p.size - p.shaded - p.sight.size} loop cells`;
   },
   empty: (p) => ({ v: new Uint8Array(p.edge.length + p.size * p.size) }),
   wrong: (p, st, sol) => {
     const E = p.edge.length, w: number[] = [];
     st.v.forEach((x, k) => {
-      if (k < E) { if (x && !sol[k]) w.push(k); }
-      else if (x === SHADE && sol[k] !== SHADE && !p.around[k - E].some((e) => st.v[e])) w.push(k);
+      if (k < E) { if ((x === TRACK && !sol[k]) || (x === WALL && sol[k])) w.push(k); }
+      else if (x === SHADE && sol[k] !== SHADE && !p.around[k - E].some((e) => st.v[e] === TRACK)) w.push(k);
       else if (x === DOT && sol[k] === SHADE) w.push(k);
     });
     return w;
   },
-  solved: (p, st, sol) => p.edge.every((_, k) => !!st.v[k] === !!sol[k]),
+  solved: (p, st, sol) => p.edge.every((_, k) => (st.v[k] === TRACK) === !!sol[k]),
   finish: (_p, _st, sol) => ({ v: Uint8Array.from(sol) }),
   deductions: (p, st) => deductions(p, st.v),
   creditMax: 8,
@@ -253,5 +204,5 @@ export const detour: PuzzleDef<DetourData, Detour> = {
   theme: { accent: 'var(--detour)', tint: 'var(--detour-tint)', ink: 'var(--detour-ink)', sky: 'var(--detour-sky)', fade: 'var(--detour-fade)' },
   kicker: 'Japanese puzzle magazines · 1990s',
   intro: 'Shade some cells and draw one loop through all the rest. Arrow clues count the shaded cells in their direction.',
-  howTo: 'Drag to draw the loop. Tap to shade, again for a dot.',
+  howTo: 'Tap a doorway for the stream. Tap a cell for a house, then the stream. Drag from the stream to draw.',
 };
