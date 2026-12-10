@@ -92,6 +92,7 @@ function Rules() {
   return (
     <HowTo
       puzzle={false}
+      goal="Join your two edges of the board with one unbroken chain before your opponent joins theirs."
       rules={[
         { show: <div className="ht-icon"><Mini cells={{ 1: 1, 5: 1, 8: 1, 13: 1, 6: 2, 10: 2 }} /></div>, text: "Take turns colouring one empty cell. Red tries to join the top and bottom edges with an unbroken chain; blue joins left and right." },
         { show: <div className="ht-icon"><Mini cells={{ 4: 2, 5: 2, 6: 2, 7: 2, 1: 1, 9: 1 }} /></div>, text: "The first chain to connect wins. Someone always does, so a game of Hex can never be drawn." },

@@ -116,6 +116,7 @@ function Rules() {
   return (
     <HowTo
       puzzle={false}
+      goal="Be the first to bring all four of your pieces round the cross and home."
       rules={[
         { text: "Four pieces each, starting in the centre. Each piece runs down the middle of your arm, once round the outside of the whole cross anticlockwise, and back up the middle into home. Getting home needs the exact count." },
         { show: <div className="ht-icon"><Cowries roll={3} seed={2} size={12} /></div>, text: "Throw six cowries and count the open mouths: 2 to 5 move that many, 6 moves 6, one alone moves 10, and none moves 25." },

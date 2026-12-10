@@ -13,6 +13,7 @@ function Rules() {
   return (
     <HowTo
       puzzle={false}
+      goal="Form mills to take stones until your opponent is down to two, or leave them no move."
       rules={[
         { text: "Take turns placing your nine stones on the points. Then take turns moving one stone along a line to the next empty point." },
         { show: <div className="ht-icon"><svg width="34" height="14" viewBox="0 0 34 14" aria-hidden="true"><path d="M5 7H29" stroke="var(--morris-line)" strokeWidth="2" /><circle cx="5" cy="7" r="5" fill="var(--morris-black)" /><circle cx="17" cy="7" r="5" fill="var(--morris-black)" /><circle cx="29" cy="7" r="5" fill="var(--morris-black)" /></svg></div>, text: "Three in a row along a line is a mill. Each new mill takes one of the other side’s stones, though not one in a mill unless they all are." },

@@ -84,6 +84,7 @@ function Rules() {
   return (
     <HowTo
       puzzle={false}
+      goal="Take all your opponent’s pieces, or leave them with no move."
       rules={[
         { text: "Twenty pieces each on a 10×10 board. Pieces step one square diagonally forward. White moves first." },
         { show: <div className="ht-icon"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><Piece x={8} y={22} r={6} side={0} king={false} /><Piece x={16} y={14} r={6} side={1} king={false} /><path d="M10 20L22 8" stroke="var(--intdr-ink)" strokeWidth="1.6" strokeDasharray="2 2" /></svg></div>, text: "Jump an enemy piece to take it, forwards or backwards. Taking is compulsory, and you must choose the capture that takes the most pieces." },

@@ -63,6 +63,7 @@ function Rules() {
   return (
     <HowTo
       puzzle={false}
+      goal="Finish with more discs of your colour on the board."
       rules={[
         { show: <Scene draw={draw} fill={fill} cell={44} step={1300} frames={['dll.', 'dlld', 'dddd']} />, text: 'Place a disc so it traps a straight line of the other colour between it and one of yours. Every trapped disc flips.' },
         { show: <Scene draw={draw} fill={fill} cell={42} step={1300} frames={['d.d/.ll/dl.', 'd.d/.ll/dld', 'd.d/.dd/ddd']} />, text: 'Lines run across, up and down, or diagonally, and one move can flip several at once. Dark moves first.' },

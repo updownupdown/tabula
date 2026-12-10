@@ -76,6 +76,7 @@ function Rules() {
   return (
     <HowTo
       puzzle={false}
+      goal="Make the last jump: the first player who can’t jump loses."
       rules={[
         { text: 'The board starts full, black and white in a checker pattern. Black lifts one stone from the centre or a corner, then White lifts one next to the gap.' },
         { show: <Pair good={<Scene draw={draw} fill={fill} cell={34} step={1200} frames={['bw./.../...', '..b/.../...']} />} bad={<Scene draw={draw} fill={fill} cell={34} frames={[{ g: 'b../.w./...', m: 'r../.../..r' }]} />} />, text: 'Every move jumps a neighbouring enemy stone into an empty point, across or down, never diagonally. The jumped stone is taken.' },

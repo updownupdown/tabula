@@ -81,6 +81,7 @@ function Rules() {
   return (
     <HowTo
       puzzle={false}
+      goal="Complete more of the 25 boxes than your opponent."
       rules={[
         { show: <Scene bare fill={fill} cell={50} step={1100} frames={['../..', '../..', '../..', 'B./..', 'B./..', 'B./..', 'BB/..']} over={over} />, text: 'Take turns drawing a line between two neighbouring dots. Draw the fourth side of a box and it’s yours, and you draw again straight away.' },
         { text: 'When every line is drawn, whoever has more of the 25 boxes wins.' },

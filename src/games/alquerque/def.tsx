@@ -80,6 +80,7 @@ function Rules() {
   return (
     <HowTo
       puzzle={false}
+      goal="Take every enemy piece, or leave your opponent with no move."
       rules={[
         { text: "Twelve pieces each fill the board, leaving only the centre point empty. Red moves first." },
         { show: <div className="ht-icon"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><path d="M3 15h24M15 3v24M6 6l18 18M24 6L6 24" stroke="var(--alq-line)" strokeWidth="1.6" strokeLinecap="round" /></svg></div>, text: "A piece steps to the next empty point along a line, forwards or sideways, never back." },

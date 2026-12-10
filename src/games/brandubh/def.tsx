@@ -15,6 +15,7 @@ function Rules() {
   return (
     <HowTo
       puzzle={false}
+      goal="Defenders: get the king to a corner. Attackers: capture the king first."
       rules={[
         { text: 'The king starts on the throne in the middle with four defenders. Eight attackers surround them and move first.' },
         { show: <Scene draw={draw} cell={36} step={1200} frames={['a..../...../.....', '....a/...../.....']} />, text: 'Every piece moves any distance in a straight line, like a rook, without jumping. Only the king may stop on the throne or a corner.' },

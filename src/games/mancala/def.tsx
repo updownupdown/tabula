@@ -91,6 +91,7 @@ function Rules() {
   return (
     <HowTo
       puzzle={false}
+      goal="Finish with more seeds in your store than your opponent."
       rules={[
         { text: "Your six pits run down the left side. Pick one and sow its seeds one by one anticlockwise: down your side, into your store at the bottom, then up the other side (skipping their store at the top)." },
         { text: "Last seed in your store? Take another turn." },

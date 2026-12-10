@@ -13,6 +13,7 @@ function Rules() {
   return (
     <HowTo
       puzzle={false}
+      goal="Defenders: get the king to a corner. Attackers: capture the king first."
       rules={[
         { text: "The king starts on the throne with twelve defenders in a diamond around him. Twenty-four attackers wait in groups at the four edges and move first." },
         { show: <div className="ht-icon"><svg width="34" height="20" viewBox="0 0 34 20" aria-hidden="true"><Piece x={7} y={10} r={6} kind={A} /><path d="M15 10h16M27 6l4 4-4 4" fill="none" stroke="var(--hnefatafl-ink)" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg></div>, text: "Every piece moves any distance in a straight line, like a rook, without jumping. Only the king may stop on the throne or a corner, and only he may cross the throne." },

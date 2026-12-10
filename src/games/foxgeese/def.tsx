@@ -86,6 +86,7 @@ function Rules() {
   return (
     <HowTo
       puzzle={false}
+      goal={`Geese: hem the fox in so it can’t move. Fox: take ${FOX_TAKES} geese.`}
       rules={[
         { text: "Thirteen geese start along the top and move first. A goose steps one point along a line, forwards or sideways, never back. Geese cannot jump." },
         { text: "The fox steps one point along a line in any direction, or jumps a goose to the empty point straight beyond it and takes it. It may chain jumps in one move." },

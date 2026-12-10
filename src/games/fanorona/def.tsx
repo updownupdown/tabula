@@ -142,6 +142,7 @@ function Rules() {
   return (
     <HowTo
       puzzle={false}
+      goal="Take every enemy piece by approaching or withdrawing."
       rules={[
         { text: "Twenty-two pieces each fill the board, all but the centre point. Light moves first. A piece steps one point along a line to an empty point." },
         { show: <div className="ht-icon"><Diagram kind="approach" /></div>, text: <><span><b>Approach.</b> Step straight towards an enemy piece just beyond where you land, and you take it and every enemy piece right behind it in that line.</span></> },

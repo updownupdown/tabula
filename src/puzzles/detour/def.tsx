@@ -47,7 +47,7 @@ function Clue({ cx, cy, s, dir, n, faded, over }: { cx: number; cy: number; s: n
   );
 }
 
-/** A cottage, centred on (X, Y); u is a 54th of a cell. Roofs take turns through four colours. */
+/** A cottage, centred on (X, Y); u is a 54th of a cell. Roofs take turns through four colours, fixed by the house's cell. */
 function House({ X, Y, u, k }: { X: number; Y: number; u: number; k: number }) {
   const roof = `var(--de-r${k % 4})`;
   return (
@@ -118,7 +118,6 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<De
   const centre = (i: number) => ({ x: pad + (i % N) * cell + cell / 2, y: pad + Math.floor(i / N) * cell + cell / 2 });
   const tiles: ReactElement[] = [], banks: ReactElement[] = [], lines: ReactElement[] = [], houses: ReactElement[] = [], over: ReactElement[] = [], clues: ReactElement[] = [];
   const u = cell / 54;
-  let nh = 0;
   for (let i = 0; i < N * N; i++) {
     const x = pad + (i % N) * cell, y = pad + Math.floor(i / N) * cell, c = centre(i);
     const v = st.v[E + i], cl = p.clues[i], wrong = marks.wrong.has(E + i);
@@ -127,7 +126,7 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<De
     tiles.push(<rect key={`b${i}`} x={x + 1} y={y + 1} width={cell - 2} height={cell - 2} rx={cell * 0.08} fill={wrong ? 'color-mix(in srgb, var(--error) 30%, var(--de-cell))' : 'var(--de-cell)'} />);
     if (shaded) {
       // A cottage stands where the stream can't go.
-      houses.push(<g key={`s${i}`} className="shade-in"><House X={c.x} Y={c.y} u={u} k={nh++} /></g>);
+      houses.push(<g key={`s${i}`} className="shade-in"><House X={c.x} Y={c.y} u={u} k={Math.floor(i / N) + (i % N) * 3} /></g>);
     }
     if (cl) {
       const k = seen(p, st.v, i);

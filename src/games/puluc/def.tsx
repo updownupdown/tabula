@@ -95,6 +95,7 @@ function Rules() {
   return (
     <HowTo
       puzzle={false}
+      goal="Leave your rival with no warriors at home and no stack of their own on the board."
       rules={[
         { show: <div className="ht-icon"><Kernels n={2} seed={3} size={14} /></div>, text: "Throw four kernels. Each marked face up moves one space; with none marked, move five. A 4 or a 5 earns another throw." },
         { text: "Five warriors each. On each throw, send a new warrior in from your end or march one of your stacks towards the far end." },

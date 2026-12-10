@@ -1,7 +1,7 @@
 import { useRef } from 'react';
 import { BoardProps, cloneSt, PuzzleDef, St, cyc3 } from '../kit';
 import { lazyPack } from '../lazyPack';
-import { HowTo, Scene, through } from '../../app/HowTo';
+import { HowTo, Pair, Scene, through } from '../../app/HowTo';
 import { CountryRoad, CountryRoadData, deductions, isSolved, load, TECHNIQUES } from './engine';
 import { useBig } from '../../app/layout';
 
@@ -146,20 +146,26 @@ function Rules() {
       <path d={through(cells, s, close)} fill="none" stroke={bad ? 'var(--error)' : 'var(--cr-lane)'} strokeWidth={s * 0.13} strokeLinecap="round" strokeLinejoin="round" />
     </>
   );
-  const ring: [number, number][] = [[0, 0], [0, 1], [0, 2], [0, 3], [1, 3], [2, 3], [2, 2], [2, 1], [2, 0], [1, 0], [0, 0]];
+  // A good lane: it leaves (1,1) and (2,3) empty, and each has a lane cell next to it across the hedge.
+  const ring: [number, number][] = [[0, 0], [0, 1], [0, 2], [0, 3], [1, 3], [1, 2], [2, 2], [2, 1], [2, 0], [1, 0], [0, 0]];
+  // A bad one: it leaves (1,1) and (1,2) empty, side by side across the hedge.
+  const hollow: [number, number][] = [[0, 0], [0, 1], [0, 2], [0, 3], [1, 3], [2, 3], [2, 2], [2, 1], [2, 0], [1, 0], [0, 0]];
+  const fields = 'aabb/aabb/aabb';
   return (
     <HowTo
-      goal="Draw one closed lane that passes through every field once and matches every field’s number."
+      goal="Draw one closed lane that passes through every field once, matches every field’s number, and never leaves two cells side by side across a hedge both empty."
       rules={[
-        { show: <Scene bare draw={draw} cell={36} gap={0} frames={['aabb/aabb/aabb']} over={lane(ring, true)} />, text: 'Draw one closed lane from cell to cell, across or down. It passes through each field (ringed by hedges) once: in, along, and out again.' },
-        { show: <Scene bare draw={draw} cell={36} gap={0} frames={['aabb/aabb/aabb']} over={lane([[0, 0], [0, 1], [0, 2], [0, 3], [1, 3], [1, 2], [1, 1], [2, 1], [2, 2], [2, 3]], false, true)} />, text: 'Going in and out of a field twice isn’t allowed. Each field gets exactly one stretch of lane.' },
-        { show: <Scene bare draw={draw} cell={36} gap={0} frames={['aabb/aabb/aabb']} over={(k, s) => (
+        { show: <Scene bare draw={draw} cell={36} gap={0} frames={[fields]} over={lane(ring, true)} />, text: 'Draw one closed lane from cell to cell, across or down. It passes through each field (ringed by hedges) once: in, along, and out again.' },
+        { show: <Scene bare draw={draw} cell={36} gap={0} frames={[fields]} over={lane([[0, 0], [0, 1], [0, 2], [0, 3], [1, 3], [1, 2], [1, 1], [2, 1], [2, 2], [2, 3]], false, true)} />, text: 'Going in and out of a field twice isn’t allowed. Each field gets exactly one stretch of lane.' },
+        { show: <Scene bare draw={draw} cell={36} gap={0} frames={[fields]} over={(k, s) => (
           <>
             {lane(ring, true)(k, s)}
             <rect x={3} y={3} width={s * 0.42} height={s * 0.42} rx={s * 0.1} fill="var(--cr-sign)" stroke="var(--cr-hedge)" strokeWidth={1.2} />
             <text x={3 + s * 0.21} y={3 + s * 0.22} textAnchor="middle" dominantBaseline="central" fontSize={s * 0.3} fontWeight={700} fill="var(--cr-sign-ink)">5</text>
           </>
-        )} />, text: 'A number counts how many cells of its field the lane visits. Two cells side by side in different fields can’t both be left empty.' },
+        )} />, text: 'A number counts how many cells of its field the lane visits.' },
+        { show: <Pair good={<Scene bare draw={draw} cell={26} gap={0} frames={[fields]} over={lane(ring, true)} />} bad={<Scene bare draw={draw} cell={26} gap={0} frames={[{ g: fields, m: '..../.rr./....' }]} over={lane(hollow, true)} />} />,
+          text: 'Two cells side by side across a hedge can’t both be left empty. Skip a cell, and its neighbours across the hedge must be on the lane.' },
       ]}
       controls={[['line', 'Tap between two cells: a line, then a cross, then clear'], ['drag', 'Drag from cell to cell for several lines. Start on a line to rub out.']]}
       notes={['A number turns red when its field has too many cells on the lane.']}

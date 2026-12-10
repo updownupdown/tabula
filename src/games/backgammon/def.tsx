@@ -137,6 +137,7 @@ function Rules() {
   return (
     <HowTo
       puzzle={false}
+      goal="Race all fifteen of your checkers round to your home corner and bear them off first."
       rules={[
         { text: "Each side has fifteen checkers. Roll two dice and move checkers that many points, one die at a time, round the board toward your home corner. Doubles count four times." },
         { show: <div className="ht-icon"><Die n={5} size={26} /></div>, text: "A checker may land on an empty point, on your own, or on a single enemy checker, which is hit and goes to the bar. Two or more enemy checkers block the point." },

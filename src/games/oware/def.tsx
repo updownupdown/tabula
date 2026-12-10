@@ -63,6 +63,7 @@ function Rules() {
   return (
     <HowTo
       puzzle={false}
+      goal="Capture 25 of the 48 seeds."
       rules={[
         { text: "Each side owns the six pits nearest them. Pick one of yours and sow its seeds one by one into the following pits, anticlockwise." },
         { text: "If your last seed lands on the other side and makes 2 or 3, you capture them, plus any 2s and 3s just before it on that side." },

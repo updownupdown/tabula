@@ -98,6 +98,7 @@ function Rules() {
   return (
     <HowTo
       puzzle={false}
+      goal="Surround more of the board than your opponent, counting your stones and the empty points they enclose."
       rules={[
         { text: 'Take turns placing a stone on any empty crossing. Black goes first. Stones never move once placed.' },
         { show: <Scene bare draw={draw} cell={40} step={1300} frames={['.b./bwb/...', { g: '.b./bwb/.b.', m: '.../.r./...' }, '.b./b.b/.b.']} under={lines(3)} />, text: 'A stone or joined group needs at least one empty point beside it. Take its last one and the whole group is captured.' },

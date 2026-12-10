@@ -82,6 +82,7 @@ function Rules() {
   return (
     <HowTo
       puzzle={false}
+      goal="Block your opponent so they have no move."
       rules={[
         { text: "The board is an eight-pointed star. Each player has four pieces, starting on four neighbouring points. Only one spot is ever empty." },
         { show: <div className="ht-icon"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="5" fill="var(--mt-arm)" stroke="var(--mt-line)" strokeWidth="1.4" /><path d="M15 3v7M15 20v7M3 15h7M20 15h7" stroke="var(--mt-line)" strokeWidth="1.4" /></svg></div>, text: "On your turn, move a piece into the empty spot: to the next point round the star, out from the centre, or into the centre." },
