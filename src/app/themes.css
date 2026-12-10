@@ -142,9 +142,9 @@
 :root[data-theme='dark'] { --sp-board: #b8864a; --sp-board-edge: #5e3d1a; --sp-board-done: #3f3a33; --sp-grain: rgba(60, 35, 10, 0.45); --sp-trail: #c7a172; }
 
 /* Tracks: a train runs the finished line */
-:root { --tr-engine: #b8463a; --tr-cab: #6b2a22; --tr-car: #2f6a8f; --tr-window: #f3e7c4; --tr-train-edge: #2b2522; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme='light']) { --tr-engine: #d05a4c; --tr-cab: #7a3328; --tr-car: #4a8db8; --tr-window: #f3e7c4; --tr-train-edge: #0f0d0c; } }
-:root[data-theme='dark'] { --tr-engine: #d05a4c; --tr-cab: #7a3328; --tr-car: #4a8db8; --tr-window: #f3e7c4; --tr-train-edge: #0f0d0c; }
+:root { --tr-engine: #d9534a; --tr-cab: #2f6fae; --tr-car: #2f6fae; --tr-window: #f2c14e; --tr-train-edge: rgba(30, 40, 50, 0.35); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme='light']) { --tr-engine: #e0645a; --tr-cab: #4a8bcc; --tr-car: #4a8bcc; --tr-window: #f2c14e; --tr-train-edge: rgba(0, 0, 0, 0.45); } }
+:root[data-theme='dark'] { --tr-engine: #e0645a; --tr-cab: #4a8bcc; --tr-car: #4a8bcc; --tr-window: #f2c14e; --tr-train-edge: rgba(0, 0, 0, 0.45); }
 
 /* Loop: a wooden fence with posts; the finished field becomes a pasture with sheep */
 :root { --loop-line: #9b6a3c; --loop-rail: #d2a874; --loop-post: #6c4524; --loop-pasture: #cfe3b5; --loop-wool: #fbf8f1; --loop-sheep-face: #3b3430; }
