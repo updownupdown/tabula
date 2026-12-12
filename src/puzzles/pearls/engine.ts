@@ -299,3 +299,34 @@ export function countSolutions(p: Pearls, limit = 2, budget = Infinity, out?: Ui
   rec(new Uint8Array(p.nE));
   return found > limit ? -1 : found;
 }
+
+/**
+ * Dots whose drawn lines already break a simple local rule, judged from the
+ * lines alone (never the answer): a dot with three or more lines, a white
+ * pearl that turns or runs straight on both sides, a black pearl that goes
+ * straight or whose leg turns or stops at the board's edge one step out.
+ */
+export function brokenDots(p: Pearls, s: S): Set<number> {
+  const N = p.size, out = new Set<number>();
+  const step = [-N, 1, N, -1];
+  const line = (e: number) => e >= 0 && s[e] === 1;
+  for (let v = 0; v < p.dir.length; v++) {
+    const on = [0, 1, 2, 3].filter((k) => line(p.dir[v][k]));
+    if (on.length > 2) { out.add(v); continue; }
+    const t = p.pearls[v];
+    if (!t || !on.length) continue;
+    const has = (k: number) => on.includes(k);
+    if (t === WHITE) {
+      if (on.some((k) => has((k + 1) % 4))) out.add(v);
+      else if (on.some((k) => p.dir[v][(k + 2) % 4] < 0)) out.add(v);
+      else if (on.length === 2 && on.every((k) => line(p.dir[v + step[k]][k]))) out.add(v);
+    } else {
+      if (on.some((k) => has((k + 2) % 4))) out.add(v);
+      else if (on.some((k) => {
+        const u = v + step[k];
+        return p.dir[u][k] < 0 || line(p.dir[u][(k + 1) % 4]) || line(p.dir[u][(k + 3) % 4]);
+      })) out.add(v);
+    }
+  }
+  return out;
+}

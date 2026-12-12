@@ -809,7 +809,9 @@ section:last-of-type > .set-card { border-bottom: 0; }
 
 .pe-shine { animation: pe-shine 700ms ease-out both; transform-box: fill-box; transform-origin: center; }
 @keyframes pe-shine { 0% { transform: scale(1); } 40% { transform: scale(1.18); } 100% { transform: scale(1); } }
-@media (prefers-reduced-motion: reduce) { .pe-shine { animation: none; } }
+.pe-broken { animation: pe-nudge 320ms ease-out both; transform-box: fill-box; transform-origin: center; }
+@keyframes pe-nudge { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-2px); } 75% { transform: translateX(2px); } }
+@media (prefers-reduced-motion: reduce) { .pe-shine, .pe-broken { animation: none; } }
 
 .ur-die { animation: ur-tumble 420ms cubic-bezier(.3,1.4,.6,1) both; transform-box: fill-box; transform-origin: center; }
 @keyframes ur-tumble { from { transform: rotate(-60deg) scale(.6); opacity: .3; } to { transform: none; opacity: 1; } }
