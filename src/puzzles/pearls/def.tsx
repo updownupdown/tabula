@@ -2,7 +2,7 @@ import { useRef } from 'react';
 import { BoardProps, cloneSt, PuzzleDef, St, cyc3 } from '../kit';
 import { lazyPack } from '../lazyPack';
 import { HowTo, Scene, Pair, through } from '../../app/HowTo';
-import { BLACK, deductions, isSolved, load, Pearls, PearlsData, TECHNIQUES } from './engine';
+import { BLACK, brokenDots, deductions, isSolved, load, Pearls, PearlsData, TECHNIQUES } from './engine';
 import { useBig } from '../../app/layout';
 
 const pack = lazyPack<PearlsData>('pearls', () => import('../../packs/pearls.json'));
@@ -82,6 +82,8 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<Pe
   // Soft tiles behind each dot: the loop runs from cell to cell.
   for (let v = 0; v < (R + 1) * (C + 1); v++) els.unshift(<rect key={`t${v}`} x={vx(v) - cell / 2 + 1.5} y={vy(v) - cell / 2 + 1.5} width={cell - 3} height={cell - 3} rx={cell * 0.18} fill="var(--pe-tile)" />);
   const done = isSolved(p, st.v);
+  // Gentle nudge: a dot whose own lines already break its rule turns red.
+  const broken = readOnly ? new Set<number>() : brokenDots(p, st.v);
   const lw = Math.max(4.5, cell * 0.16);
   const lines: React.ReactNode[] = [];
   const lit = new Set<number>();
@@ -101,10 +103,12 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<Pe
   els.push(<g key="ln">{lines}</g>);
   for (let v = 0; v < (R + 1) * (C + 1); v++) {
     const t = p.pearls[v];
+    if (!t && broken.has(v)) { els.push(<circle key={`v${v}`} cx={vx(v)} cy={vy(v)} r={lw * 0.95} fill="var(--pe-tile)" stroke="var(--error)" strokeWidth={Math.max(2, lw * 0.45)} />); continue; }
     if (!t) { if (!lit.has(v)) els.push(<circle key={`v${v}`} cx={vx(v)} cy={vy(v)} r={Math.max(1.6, cell * 0.04)} fill="var(--pe-dot)" />); continue; }
     const r = cell * 0.3, bw = Math.max(2.5, cell * 0.065);
-    els.push(<g key={`p${v}`} className={done ? 'pe-shine' : undefined} style={{ animationDelay: `${(v % (C + 1) + Math.floor(v / (C + 1))) * 35}ms` }}>
-      <circle cx={vx(v)} cy={vy(v)} r={r - bw / 2} fill={t === BLACK ? 'var(--pe-black)' : 'var(--pe-white)'} stroke={t === BLACK ? 'var(--pe-black-ring)' : 'var(--pe-line)'} strokeWidth={bw} />
+    const bad = broken.has(v);
+    els.push(<g key={`p${v}`} className={done ? 'pe-shine' : bad ? 'pe-broken' : undefined} style={{ animationDelay: `${(v % (C + 1) + Math.floor(v / (C + 1))) * 35}ms` }}>
+      <circle cx={vx(v)} cy={vy(v)} r={r - bw / 2} fill={t === BLACK ? 'var(--pe-black)' : 'var(--pe-white)'} stroke={bad ? 'var(--error)' : t === BLACK ? 'var(--pe-black-ring)' : 'var(--pe-line)'} strokeWidth={bad ? bw * 1.35 : bw} />
     </g>);
   }
 
@@ -137,6 +141,7 @@ function Rules() {
         { show: <Pair good={<Scene bare draw={draw} cell={30} frames={['-w-/---/---']} under={under(ring, true)} />} bad={<Scene bare draw={draw} cell={30} frames={[{ g: '-w-/---/---', m: '.r./.../...' }]} under={under([[0, 0], [0, 1], [1, 1], [1, 0]], true, true)} />} />, text: 'On a white pearl the loop goes straight, and turns just before it, just after it, or both.' },
         { show: <Pair good={<Scene bare draw={draw} cell={30} frames={['b--/---/---']} under={under(ring, true)} />} bad={<Scene bare draw={draw} cell={30} frames={[{ g: 'b--/---/---', m: 'r../.../...' }]} under={under([[0, 0], [0, 1], [1, 1], [1, 0]], true, true)} />} />, text: 'On a black pearl the loop turns, then runs straight through the next dot both ways.' },
       ]}
+      notes={['A pearl turns red when the lines next to it already break its rule, and so does a dot with three lines. Nothing else is flagged until you Check.']}
       controls={[['line', 'Tap between two dots: a line, then a cross, then clear'], ['drag', 'Drag from dot to dot for several lines. Start on a line to rub out.']]}
     />
   );
