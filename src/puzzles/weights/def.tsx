@@ -170,5 +170,4 @@ export const weights: PuzzleDef<WeightsData, Weights> = {
   theme: { accent: 'var(--weights)', tint: 'var(--weights-tint)', ink: 'var(--weights-ink)', sky: 'var(--wg-sky)', fade: 'var(--weights-fade)' },
   kicker: 'Japan · modern',
   intro: 'Shade cells so every row and column adds up. Each cell is worth its column number to its row, and its row number to its column.',
-  howTo: 'Tap to shade, again to dot as empty. Hold to dot, drag to paint.',
 };

@@ -178,5 +178,4 @@ export const rooms: PuzzleDef<RoomsData, Rooms> = {
   theme: { accent: 'var(--rooms)', tint: 'var(--rooms-tint)', ink: 'var(--rooms-ink)', sky: 'var(--rm-sky)', fade: 'var(--rooms-fade)' },
   kicker: 'Japan · 1990s',
   intro: 'Shade cells room by room. No white line may run through three rooms.',
-  howTo: 'Tap to shade, again to dot as white. Hold to dot straight away.',
 };

@@ -149,5 +149,4 @@ export const arrows: PuzzleDef<ArrowsData, Arrows> = {
   theme: { accent: 'var(--arrows)', tint: 'var(--arrows-tint)', ink: 'var(--arrows-ink)', sky: 'var(--arrows-sky)', fade: 'var(--arrows-fade)' },
   kicker: 'Puzzle contests · 2000s',
   intro: 'Point an arrow from every edge cell into the grid, so that each number counts exactly the arrows aimed at it.',
-  howTo: 'Tap an edge cell for an arrow; tap again to turn it.',
 };

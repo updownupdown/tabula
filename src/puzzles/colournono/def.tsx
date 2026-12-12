@@ -266,5 +266,4 @@ export const colourNono: PuzzleDef<ColourNonoData, ColourNono> = {
   theme: { accent: 'var(--colournono)', tint: 'var(--colournono-tint)', ink: 'var(--colournono-ink)', sky: 'var(--colournono-sky)', fade: 'var(--colournono-fade)' },
   kicker: 'Netherlands · 1990s',
   intro: 'Nonograms in colour: each clue is a run of its colour, and runs of different colours can touch. Solve it and a picture appears.',
-  howTo: 'Pick a colour, then tap or drag to paint. Hold a cell to cross it.',
 };

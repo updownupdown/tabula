@@ -217,5 +217,4 @@ export const links: PuzzleDef<LinksData, Links> = {
   theme: { accent: 'var(--links)', tint: 'var(--links-tint)', ink: 'var(--links-ink)', sky: 'var(--links-sky)', fade: 'var(--links-fade)' },
   kicker: 'Newspapers · 1900s',
   intro: 'Join each pair of matching numbers with a line. Lines never cross, and together they fill every cell.',
-  howTo: 'Drag from cell to cell to draw. Go back to rub out.',
 };

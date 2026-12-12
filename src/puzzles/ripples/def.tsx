@@ -206,5 +206,4 @@ export const ripples: PuzzleDef<RipplesData, Ripples> = {
   theme: { accent: 'var(--ripples)', tint: 'var(--ripples-tint)', ink: 'var(--ripples-ink)', sky: 'var(--ripples-sky)', fade: 'var(--ripples-fade)', pen: 'var(--rp-pen)' },
   kicker: 'Japan · 1990s',
   intro: 'Fill each region with 1 up to its size. Two copies of a digit in a row or column need at least that many cells between them.',
-  howTo: 'Tap a cell, then a digit. Notes let you pencil in candidates.',
 };

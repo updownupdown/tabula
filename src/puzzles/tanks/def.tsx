@@ -197,5 +197,4 @@ export const tanks: PuzzleDef<TanksData, Tanks> = {
   theme: { accent: 'var(--tanks)', tint: 'var(--tanks-tint)', ink: 'var(--tanks-ink)', sky: 'var(--wt-sky)', fade: 'var(--tanks-fade)' },
   kicker: 'Online · modern',
   intro: 'Fill the tanks with water so every row and column holds the right amount. Water always settles flat.',
-  howTo: 'Tap to fill, again to dot as dry. Hold to dot, drag to paint.',
 };

@@ -174,5 +174,4 @@ export const stars: PuzzleDef<StarsData, Stars> = {
   theme: { accent: 'var(--stars)', tint: 'var(--stars-tint)', ink: 'var(--stars-ink)', sky: 'var(--stars-sky)', fade: 'var(--stars-fade)' },
   kicker: 'Netherlands · 2003',
   intro: 'One star in every row, column and region (two on the big boards), and no two stars touching. Simple to say, satisfying to crack.',
-  howTo: 'Tap for a star, again to rule it out. Hold or drag to rule out.',
 };

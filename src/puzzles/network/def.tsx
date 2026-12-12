@@ -191,5 +191,4 @@ export const network: PuzzleDef<NetworkData, Network> = {
   theme: { accent: 'var(--network)', tint: 'var(--network-tint)', ink: 'var(--network-ink)', sky: 'var(--network-sky)', fade: 'var(--network-fade)' },
   kicker: 'Home computers · 1990s',
   intro: 'Turn the tiles so all the pipes join into one network from the water tower, with no open ends and no loops.',
-  howTo: 'Tap a tile to turn it.',
 };

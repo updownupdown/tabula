@@ -270,5 +270,4 @@ export const nonograms: PuzzleDef<NonogramData, Nonogram> = {
   theme: { accent: 'var(--nonograms)', tint: 'var(--nonograms-tint)', ink: 'var(--nonograms-ink)', sky: 'var(--nonograms-sky)', fade: 'var(--nonograms-fade)' },
   kicker: 'Japan · 1987',
   intro: 'Numbers at the edge of each line tell you how its shaded cells run. Follow them, line by line, and a picture appears.',
-  howTo: 'Tap or drag to shade. Switch to Cross to mark empty cells.',
 };

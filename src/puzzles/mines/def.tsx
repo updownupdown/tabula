@@ -229,5 +229,4 @@ export const mines: PuzzleDef<MinesData, Mines> = {
   theme: { accent: 'var(--mines)', tint: 'var(--mines-tint)', ink: 'var(--mines-ink)', sky: 'var(--mines-sky)', fade: 'var(--mines-fade)' },
   kicker: 'United States · 1990',
   intro: 'Clear the field without touching a mine. The numbers tell you how many are hiding next door, and there’s never a guess to make.',
-  howTo: 'Tap to open, hold to flag. Tap a finished number to clear around it.',
 };

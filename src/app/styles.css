@@ -654,8 +654,6 @@ h1, h2, h3, p { margin: 0; }
 @keyframes fall { from { transform: translateY(var(--fall)); } }
 
 /* Controls reminder: fades and folds away once the player knows it. */
-.help-line { text-align: center; font-size: 13px; max-height: 40px; overflow: hidden; transition: opacity 600ms ease, max-height 500ms ease 400ms, margin 500ms ease 400ms; }
-.help-line.out { opacity: 0; max-height: 0; margin-block: -7px; pointer-events: none; }
 .set-card { padding: 0 2px 4px; border-bottom: 1px solid var(--line); }
 section:last-of-type > .set-card { border-bottom: 0; }
 .set-card > button[role='switch'] + button[role='switch'] { border-top: 1px solid var(--line) !important; }
@@ -972,14 +970,6 @@ section:last-of-type > .set-card { border-bottom: 0; }
 .play-nav .title { font-size: 18px; font-weight: 600; margin-top: 1px; white-space: nowrap; }
 .play-nav .timer { font-size: 14px; color: var(--muted); font-variant-numeric: tabular-nums; margin-right: 2px; }
 /* The how-to card at the bottom: soft beige, a close button, and it can be swiped away. */
-.help-card { position: relative; display: flex; gap: 10px; align-items: flex-start; padding: 10px 6px 10px 12px; border-radius: 16px; background: color-mix(in srgb, var(--chip) 60%, var(--card)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 7%, transparent); color: var(--ink); font-size: 13.5px; line-height: 1.35; touch-action: pan-y; user-select: none; -webkit-user-select: none; max-height: 120px; overflow: hidden; transition: transform 260ms cubic-bezier(.2,.8,.2,1), opacity 260ms ease, max-height 300ms ease 140ms, margin 300ms ease 140ms, padding 300ms ease 140ms; }
-.help-card.drag { transition: none; }
-.help-card.gone { opacity: 0; max-height: 0; padding-block: 0; margin-block: -7px; pointer-events: none; }
-.help-card > svg { flex-shrink: 0; color: var(--muted); margin-top: 1px; }
-.help-card > span { flex: 1; padding-top: 1px; }
-.help-card .x { flex-shrink: 0; width: 28px; height: 28px; margin: -4px 0 -4px 0; border: 0; background: transparent; color: var(--muted); display: flex; align-items: center; justify-content: center; border-radius: 14px; }
-.help-card .x svg { width: 16px; height: 16px; }
-.help-card > svg { width: 18px; height: 18px; }
 
 /* UI pass 2 (James, 2026-12-01) */
 .seg { border-radius: 10px; }
@@ -1144,8 +1134,6 @@ a.item-card:active { transform: scale(0.985); }
 .board-group { display: flex; flex-direction: column; align-items: center; }
 .dock { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
 .screen.play:not(.wide) .dock { position: relative; }
-.screen.play:not(.wide) .dock > .help-card { position: absolute; left: 0; right: 0; bottom: calc(100% + 8px); z-index: 3; }
-.screen.play:not(.wide) .dock > .help-card.gone { max-height: none; padding-block: 10px; margin: 0; transform: translateY(6px); }
 .screen.play:not(.wide) > .board-wrap.fit { flex: 1 1 0; min-height: 0; }
 
 /* Game homes: the "i" alone opens About; favourite and How to play sit together at the top right. */

@@ -178,5 +178,4 @@ export const sight: PuzzleDef<SightData, Sight> = {
   theme: { accent: 'var(--sight)', tint: 'var(--sight-tint)', ink: 'var(--sight-ink)', sky: 'var(--sg-sky)', fade: 'var(--sight-fade)' },
   kicker: 'Japan · 1990s',
   intro: 'Shade cells so every number sees exactly that many white cells in its four straight lines.',
-  howTo: 'Tap to shade, again to dot as white. Hold to dot straight away.',
 };

@@ -124,5 +124,4 @@ export const mosaic: PuzzleDef<MosaicData, Mosaic> = {
   theme: { accent: 'var(--mosaic)', tint: 'var(--mosaic-tint)', ink: 'var(--mosaic-ink)', sky: 'var(--mosaic-sky)', fade: 'var(--mosaic-fade)' },
   kicker: 'Puzzle magazines · 2000s',
   intro: 'Shade cells to reveal a picture. Each number counts the shaded cells in the 3×3 block around it.',
-  howTo: 'Tap to set the mark chosen below the board. Drag to paint, hold for the other mark.',
 };

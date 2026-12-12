@@ -1,16 +1,14 @@
 import { PuzzleDemo } from '../app/Demo';
 import { ReactNode, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Back, Bulb, Check, Help, Redo, Reset, Undo } from '../app/icons';
-import { HelpLine } from '../app/HelpLine';
 import { PlayHeader, PuzzleTitle } from '../app/PlayHeader';
 import { ResultCard, useWinFlip } from '../app/win';
-import { getData, knows, noteUse, PuzzleRecord, record, setRecord, update, useData } from '../app/store';
+import { getData, noteUse, PuzzleRecord, record, setRecord, update, useData } from '../app/store';
 import { Confirm, Modal } from '../app/Settings';
 import { buzz, haptic, sound } from '../app/sound';
 import { cloneSt, dec, Deduction, deferAltUp, enc, Marks, optsFor, PackEntry, press, PuzzleDef, sameSt, St } from './kit';
 import { cellPx, makeHover } from '../app/hover';
 import { BigCtx, PHONE_GROW, playLayout, useBoardRoom, useFit, useViewport } from '../app/layout';
-import { HELP_ROOM } from '../app/HelpLine';
 import { useShortcuts } from '../app/keys';
 import { ComputerTips } from '../app/ComputerTips';
 
@@ -262,8 +260,7 @@ export function Game({ def, slot }: { def: PuzzleDef<any, any>; slot: Slot }) {
   // card floats just above the toolbar, so room for it is kept on both sides from the start.
   const wrapRef = useRef<HTMLDivElement>(null);
   const groupRef = useRef<HTMLDivElement>(null);
-  const [helpAtStart] = useState(() => !knows(getData(), def.id, { move: 12 }));
-  const room = useBoardRoom(wrapRef, vp, lay.wide) - (helpAtStart && !lay.wide ? 2 * HELP_ROOM : 0);
+  const room = useBoardRoom(wrapRef, vp, lay.wide);
   const marks: Marks = { hl: new Set(), focus: new Set(), wrong };
   if (hint?.kind === 'mistake') hint.cells.forEach((i) => marks.hl.add(i));
   if (hint?.kind === 'step') {
@@ -348,7 +345,6 @@ export function Game({ def, slot }: { def: PuzzleDef<any, any>; slot: Slot }) {
 
       {!hint && !solved && (
         <div className="dock">
-          <HelpLine text={def.howTo} known={knows(data, def.id, { move: 12 })} />
           {zoom && (
             <div className="zoom-pad" role="group" aria-label="Move around the board">
               <button className="round-btn" aria-label="Left" onClick={() => pan(-1, 0)}><Back /></button>

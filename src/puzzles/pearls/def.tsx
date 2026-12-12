@@ -192,5 +192,4 @@ export const pearls: PuzzleDef<PearlsData, Pearls> = {
   theme: { accent: 'var(--pearls)', tint: 'var(--pearls-tint)', ink: 'var(--pearls-ink)', sky: 'var(--pearls-sky)', fade: 'var(--pearls-fade)' },
   kicker: 'Japan · 1999',
   intro: 'Thread one loop through every pearl. It runs straight through white pearls and turns hard on black ones.',
-  howTo: 'Tap between dots for a line, again for a cross. Drag to draw.',
 };

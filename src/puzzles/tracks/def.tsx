@@ -311,5 +311,4 @@ export const tracks: PuzzleDef<TracksData, Tracks> = {
   theme: { accent: 'var(--tracks)', tint: 'var(--tracks-tint)', ink: 'var(--tracks-ink)', sky: 'var(--tracks-sky)', fade: 'var(--tracks-fade)' },
   kicker: 'Puzzle magazines · 2000s',
   intro: 'Lay one railway line from the entrance to the exit. The numbers say how many cells of each row and column it passes through.',
-  howTo: 'Tap a doorway for track. Tap a cell for a cross, then track. Drag from track to lay more.',
 };

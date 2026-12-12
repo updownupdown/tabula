@@ -173,5 +173,4 @@ export const balloons: PuzzleDef<BalloonsData, Balloons> = {
   theme: { accent: 'var(--balloons)', tint: 'var(--balloons-tint)', ink: 'var(--balloons-ink)', sky: 'var(--balloons-sky)', fade: 'var(--balloons-fade)' },
   kicker: 'Japan · 2000s',
   intro: 'Every region holds one balloon and one weight. Balloons float up until something stops them; weights sink down until something holds them.',
-  howTo: 'Tap for a balloon, again for a weight. Hold to mark a cell empty.',
 };

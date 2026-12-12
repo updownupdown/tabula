@@ -184,5 +184,4 @@ export const regions: PuzzleDef<RegionsData, Regions> = {
   theme: { accent: 'var(--regions)', tint: 'var(--regions-tint)', ink: 'var(--regions-ink)', sky: 'var(--regions-sky)', fade: 'var(--regions-fade)' },
   kicker: 'Japan · 2000s',
   intro: 'Fill each region with 1 up to its size, so that no digit ever touches a copy of itself, not even at a corner.',
-  howTo: 'Tap a cell, then a digit. Notes let you pencil in candidates.',
 };

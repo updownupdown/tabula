@@ -206,5 +206,4 @@ export const letters: PuzzleDef<LettersData, Letters> = {
   theme: { accent: 'var(--letters)', tint: 'var(--letters-tint)', ink: 'var(--letters-ink)', sky: 'var(--letters-sky)', fade: 'var(--letters-fade)' },
   kicker: 'Japan · 1990s',
   intro: 'Place each letter once in every row and column, leaving the rest blank. The letters around the edge say which comes first.',
-  howTo: 'Tap a cell, then a letter, or × for blank.',
 };

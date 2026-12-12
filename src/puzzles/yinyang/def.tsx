@@ -154,5 +154,4 @@ export const yinyang: PuzzleDef<YinYangData, YinYang> = {
   theme: { accent: 'var(--yinyang)', tint: 'var(--yinyang-tint)', ink: 'var(--yinyang-ink)', sky: 'var(--yinyang-sky)', fade: 'var(--yinyang-fade)' },
   kicker: 'Japan · 2000s',
   intro: 'Fill the grid with black and white so each colour stays in one joined group, with no 2×2 square of a single colour.',
-  howTo: 'Tap for black, again for white. Hold for white, drag to paint.',
 };

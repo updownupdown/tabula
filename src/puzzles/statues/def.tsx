@@ -190,5 +190,4 @@ export const statues: PuzzleDef<StatuesData, Statues> = {
   theme: { accent: 'var(--statues)', tint: 'var(--statues-tint)', ink: 'var(--statues-ink)', sky: 'var(--statues-sky)', fade: 'var(--statues-fade)' },
   kicker: 'Puzzle contests · 2000s',
   intro: 'Place every piece of the set as shaded cells, apart from each other, keeping the open ground joined.',
-  howTo: 'Tap to shade, again for a dot. Hold for a dot, drag to paint.',
 };

@@ -190,6 +190,5 @@ export const tetro: PuzzleDef<TetroData, Tetro> = {
   theme: { accent: 'var(--tetro)', tint: 'var(--tetro-tint)', ink: 'var(--tetro-ink)', sky: 'var(--tt-sky)', fade: 'var(--tetro-fade)' },
   kicker: 'Japan · 2000s',
   intro: 'Shade one tetromino in every region. Same shapes never touch, and all the shading joins up.',
-  howTo: 'Tap to shade, again to dot as white. Drag to paint several cells.',
 };
 

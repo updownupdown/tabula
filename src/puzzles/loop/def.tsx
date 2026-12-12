@@ -229,5 +229,4 @@ export const loop: PuzzleDef<LoopData, Loop> = {
   theme: { accent: 'var(--loop)', tint: 'var(--loop-tint)', ink: 'var(--loop-ink)', sky: 'var(--loop-sky)', fade: 'var(--loop-fade)' },
   kicker: 'Japan · 1989',
   intro: 'One closed loop, drawn between the dots. Each number counts the sides of its cell that the loop runs along.',
-  howTo: 'Tap between dots for a fence, again to clear. Drag to draw.',
 };

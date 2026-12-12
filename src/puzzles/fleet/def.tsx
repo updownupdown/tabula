@@ -242,5 +242,4 @@ export const fleet: PuzzleDef<FleetData, Fleet> = {
   theme: { accent: 'var(--fleet)', tint: 'var(--fleet-tint)', ink: 'var(--fleet-ink)', sky: 'var(--fleet-sky)', fade: 'var(--fleet-fade)' },
   kicker: 'Europe · 1980s',
   intro: 'Find the hidden fleet from the counts on the edges. Ships are straight and never touch, not even at a corner.',
-  howTo: 'Tap for a ship, again for water. Hold or drag for water.',
 };

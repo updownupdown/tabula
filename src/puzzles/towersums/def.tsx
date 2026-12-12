@@ -202,5 +202,4 @@ export const towersums: PuzzleDef<TowerSumsData, TowerSums> = {
   theme: { accent: 'var(--towersums)', tint: 'var(--towersums-tint)', ink: 'var(--towersums-ink)', sky: 'var(--towersums-sky)', fade: 'var(--towersums-fade)', pen: 'var(--tw-ink)' },
   kicker: 'Puzzle contests · 2000s',
   intro: 'Fill the grid so every row and column has each height once. Each number outside adds up the towers you can see from there.',
-  howTo: 'Tap a cell, then a digit. Notes let you pencil in candidates.',
 };

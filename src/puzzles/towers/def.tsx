@@ -219,5 +219,4 @@ export const towers: PuzzleDef<TowersData, Towers> = {
   theme: { accent: 'var(--towers)', tint: 'var(--towers-tint)', ink: 'var(--towers-ink)', sky: 'var(--towers-sky)', fade: 'var(--towers-fade)', pen: 'var(--tw-ink)' },
   kicker: 'Japan · 1990s',
   intro: 'Fill the city with towers, each height once per row and column. The numbers outside count the rooftops you can see.',
-  howTo: 'Tap a cell, then a height. Notes let you pencil in candidates.',
 };

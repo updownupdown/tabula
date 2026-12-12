@@ -68,6 +68,9 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<Do
   for (const cells of p.regions) if (cells.filter((i) => st.v[i] === SHADED).length > 2) for (const i of cells) if (st.v[i] === SHADED) over.add(i);
   for (let i = 0; i < N * N; i++) if (st.v[i] === SHADED && p.nb[i].filter((j) => st.v[j] === SHADED).length > 1) over.add(i);
 
+  // A bed holding exactly two hedge cells turns lawn green, so the beds still to do stand out.
+  const full = p.regions.map((cells) => cells.filter((i) => st.v[i] === SHADED).length === 2);
+
   const tiles: ReactElement[] = [], top: ReactElement[] = [];
   const reg = (r: number, c: number) => (r < 0 || c < 0 || r >= N || c >= N ? -1 : p.region[r * N + c]);
   const sh = (r: number, c: number) => r >= 0 && c >= 0 && r < N && c < N && st.v[r * N + c] === SHADED;
@@ -79,7 +82,8 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<Do
     const x = pad + c * cell, y = pad + r * cell, v = st.v[i];
     const wrong = marks.wrong.has(i);
     // Garden beds fill their cells edge to edge; a gravel path runs only where two beds meet.
-    tiles.push(<rect key={`g${i}`} x={x - 0.5} y={y - 0.5} width={cell + 1} height={cell + 1} fill={`var(--db-bed${tone[p.region[i]]})`} />);
+    const bed = `var(--db-bed${tone[p.region[i]]})`;
+    tiles.push(<rect key={`g${i}`} x={x - 0.5} y={y - 0.5} width={cell + 1} height={cell + 1} style={{ fill: full[p.region[i]] ? `color-mix(in srgb, ${bed} 35%, var(--db-done))` : bed, transition: 'fill 300ms ease' }} />);
     if (c + 1 < N && reg(r, c + 1) !== p.region[i]) paths += `M${x + cell} ${y}V${y + cell}`;
     if (r + 1 < N && reg(r + 1, c) !== p.region[i]) paths += `M${x} ${y + cell}H${x + cell}`;
     if (v === EMPTY) {
@@ -169,13 +173,14 @@ function Rules() {
   const walls = (map: string) => (_: number, s: number) => <Walls map={map} s={s} color="var(--db-wall)" />;
   return (
     <HowTo
-      goal="Grow two cells of hedge in every bed, in domino pairs that never touch each other."
+      goal="Grow exactly two hedge cells in every bed. Hedges are two cells long and never touch each other."
       rules={[
-        { show: <Scene draw={draw} fill={fill} cell={32} over={walls('aabb/aabb/ccdd/ccdd')} frames={['..../..../..../....', '#.../#.../..../....', '#.##/#.../..../....', '#.##/#.../...#/##.#']} />, text: 'Grow hedge on exactly two cells in every outlined bed.' },
-        { show: <Pair good={<Scene draw={draw} fill={fill} cell={30} frames={['##../...#/...#']} />} bad={<Scene draw={draw} fill={fill} cell={30} frames={[{ g: '##../.#../....', m: 'rr../.r../....' }]} />} />, text: 'Hedge cells come in pairs (dominoes), and two hedges never touch side by side. Corners are fine.' },
+        { show: <Scene draw={draw} fill={fill} cell={32} over={walls('aabb/aabb/ccdd/ccdd')} frames={['..../..../..../....', '#.../#.../..../....', '#.##/#.../..../....', '#.##/#.../...#/##.#']} />, text: 'Every outlined bed holds exactly two hedge cells: no more, no fewer.' },
+        { show: <Pair good={<Scene draw={draw} fill={fill} cell={30} frames={['##../...#/...#']} />} bad={<Scene draw={draw} fill={fill} cell={30} frames={[{ g: '##../.#../....', m: 'rr../.r../....' }]} />} />, text: 'Each hedge is two cells long. Two hedges never touch side by side. Corners are fine.' },
+        { show: <Scene draw={draw} fill={fill} cell={32} over={walls('aabb/aabb')} frames={['..../....', { g: '.##./....', m: '.gg./....' }]} />, text: 'A hedge may cross from one bed into the next. Then it counts one cell in each bed, and each of those beds needs just one more hedge cell.' },
       ]}
       controls={SHADE_CONTROLS('hedge', 'a cross')}
-      notes={['A hedge may cross from one bed into the next, counting one cell in each.']}
+      notes={['A bed turns green once it holds two hedge cells.']}
     />
   );
 }
@@ -234,6 +239,5 @@ export const doubles: PuzzleDef<DoublesData, Doubles> = {
   Art,
   theme: { accent: 'var(--doubles)', tint: 'var(--doubles-tint)', ink: 'var(--doubles-ink)', sky: 'var(--doubles-sky)', fade: 'var(--doubles-fade)' },
   kicker: 'Japanese puzzle magazines · 2000s',
-  intro: 'Shade two cells in every region. Shaded cells pair up into dominoes that never touch each other.',
-  howTo: 'Tap to shade, again for a dot. Hold for a dot, drag to paint.',
+  intro: 'Grow two hedge cells in every bed. Hedges are two cells long, never touch each other, and may cross from one bed into the next.',
 };

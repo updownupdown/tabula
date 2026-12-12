@@ -190,5 +190,4 @@ export const numberPlace: PuzzleDef<NPData, NP> = {
   theme: { accent: 'var(--np)', tint: 'var(--np-tint)', ink: 'var(--np-ink)', sky: 'var(--np-sky)', fade: 'var(--np-fade)', pen: 'var(--ps-pen)' },
   kicker: 'United States · 1979',
   intro: 'The classic: every row, column and box holds each digit once. Pure placement logic, no arithmetic and no guessing.',
-  howTo: 'Tap a cell, then a digit. Notes let you pencil in candidates.',
 };

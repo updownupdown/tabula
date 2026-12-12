@@ -215,5 +215,4 @@ export const blocks: PuzzleDef<BlocksData, Blocks> = {
   theme: { accent: 'var(--blocks)', tint: 'var(--blocks-tint)', ink: 'var(--blocks-ink)', sky: 'var(--blocks-sky)', fade: 'var(--blocks-fade)' },
   kicker: 'Japan · 1980s',
   intro: 'Fill every cell with a number so that each block of matching numbers has exactly that many cells.',
-  howTo: 'Tap a cell, then a number. Drag out of a filled cell to paint its number along.',
 };

@@ -224,5 +224,4 @@ export const magnets: PuzzleDef<MagnetsData, Magnets> = {
   theme: { accent: 'var(--magnets)', tint: 'var(--magnets-tint)', ink: 'var(--magnets-ink)', sky: 'var(--magnets-sky)', fade: 'var(--magnets-fade)' },
   kicker: 'Europe · 1990s',
   intro: 'Every domino is a magnet or a blank. Match the + and − counts on each line, and never let like poles touch.',
-  howTo: 'Tap an end for +, again for −, again for blank.',
 };

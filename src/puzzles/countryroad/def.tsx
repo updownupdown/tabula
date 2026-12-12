@@ -202,5 +202,4 @@ export const countryroad: PuzzleDef<CountryRoadData, CountryRoad> = {
   theme: { accent: 'var(--countryroad)', tint: 'var(--countryroad-tint)', ink: 'var(--countryroad-ink)', sky: 'var(--countryroad-sky)', fade: 'var(--countryroad-fade)' },
   kicker: 'Japan · 1990s',
   intro: 'Drive one loop through every field exactly once. Numbers say how many of a field’s cells the road uses, and no two empty cells may sit side by side across a hedge.',
-  howTo: 'Tap between cells for a road, again for a cross. Drag to draw.',
 };

@@ -199,5 +199,4 @@ export const cages: PuzzleDef<CagesData, Cages> = {
   theme: { accent: 'var(--cages)', tint: 'var(--cages-tint)', ink: 'var(--cages-ink)', sky: 'var(--cages-sky)', fade: 'var(--cages-fade)' },
   kicker: 'Japan · 2004',
   intro: 'A Latin square with arithmetic: every row and column holds each digit once, and each cage’s digits must reach its target.',
-  howTo: 'Tap a cell, then a digit. Notes let you pencil in candidates.',
 };

@@ -203,5 +203,4 @@ export const wall: PuzzleDef<WallData, Wall> = {
   theme: { accent: 'var(--wall)', tint: 'var(--wall-tint)', ink: 'var(--wall-ink)', sky: 'var(--wall-sky)', fade: 'var(--wall-fade)' },
   kicker: 'Puzzle contests · 2000s',
   intro: 'Shade one joined wall with no 2×2 blocks. Each clue lists the runs of shaded cells around it.',
-  howTo: 'Tap for wall, again for grass. Hold for grass, drag to paint.',
 };

@@ -142,5 +142,4 @@ export const shade: PuzzleDef<ShadeData, Shade> = {
   theme: { accent: 'var(--hush)', tint: 'var(--hush-tint)', ink: 'var(--hush-ink-text)', sky: 'var(--hush-sky)', fade: 'var(--hush-fade)' },
   kicker: 'Japan · 1990',
   intro: 'Black out the repeats. No number twice in a line, no two shaded cells side by side, and the white cells all in one piece.',
-  howTo: 'Tap to shade, again to circle. Hold to circle straight away.',
 };
