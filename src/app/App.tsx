@@ -1,8 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useState } from 'react';
 import { Home } from './Home';
 import { TentsList } from './TentsList';
 import { TentsGame } from './tents/TentsGame';
-import { useRoute } from './router';
+import { restoreScroll, useRoute } from './router';
 import { GAMES, KIT } from './registry';
 import { GameHomePage } from '../games/GameHomePage';
 import { GamePlayer } from '../games/GamePlayer';
@@ -30,6 +30,9 @@ export function App() {
   // Search lists what was opened lately.
   const opened = route.name === 'home' ? null : route.type;
   useEffect(() => { if (opened) noteOpened(opened); }, [opened]);
+
+  // Coming back up from a puzzle or game lands exactly where the list was left.
+  useLayoutEffect(restoreScroll, [route]);
 
   let screen;
   if (route.name === 'endless') screen = <EndlessPlayer key={`${route.type}/${route.level}`} type={route.type} level={route.level} />;
