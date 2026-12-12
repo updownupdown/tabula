@@ -47,6 +47,25 @@ export function Zombie({ x, y, s }: { x: number; y: number; s: number }) {
 export const Monster = ({ v, x, y, s }: { v: number; x: number; y: number; s: number }) =>
   v === 1 ? <Ghost x={x} y={y} s={s} /> : v === 2 ? <Vampire x={x} y={y} s={s} /> : v === 3 ? <Zombie x={x} y={y} s={s} /> : null;
 
+/** Grey stone for a given monster: every monster colour swapped for carved stone (James picked "stone statues", 2026-12-12). */
+const STONE = {
+  ['--mi-ghost' as string]: 'var(--mi-stone-1)', ['--mi-vamp' as string]: 'var(--mi-stone-2)', ['--mi-zomb' as string]: 'var(--mi-stone-3)',
+  ['--mi-ghost-eye' as string]: 'var(--mi-stone-eye)', ['--mi-vamp-eye' as string]: 'var(--mi-stone-eye)', ['--mi-zomb-eye' as string]: 'var(--mi-stone-eye)',
+};
+
+/** A given monster: a stone statue on a raised stone block filling the cell at (x, y). */
+export function Statue({ v, x, y, s }: { v: number; x: number; y: number; s: number }) {
+  const b = s * 0.06;
+  return (
+    <g>
+      <rect x={x + 1.5} y={y + 1.5} width={s - 3} height={s - 3} rx={s * 0.14} fill="var(--mi-stone-side)" />
+      <rect x={x + 1.5} y={y + 1.5} width={s - 3} height={s - 3 - b} rx={s * 0.14} fill="var(--mi-stone-rim)" />
+      <rect x={x + 1.5 + b * 0.6} y={y + 1.5 + b * 0.6} width={s - 3 - b * 1.2} height={s - 3 - b * 2} rx={s * 0.11} fill="var(--mi-stone-top)" />
+      <g style={STONE}><Monster v={v} x={x + s / 2} y={y + s / 2 - b * 0.3} s={s * 0.94} /></g>
+    </g>
+  );
+}
+
 /** A two-way mirror across the cell: 1 is "/", 2 is "\". */
 export function Glass({ m, x, y, s }: { m: number; x: number; y: number; s: number }) {
   const [x1, y1, x2, y2] = m === 1 ? [x + s * 0.18, y + s * 0.82, x + s * 0.82, y + s * 0.18] : [x + s * 0.18, y + s * 0.18, x + s * 0.82, y + s * 0.82];

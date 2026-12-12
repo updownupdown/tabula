@@ -3,7 +3,7 @@ import { BoardProps, cloneSt, press, PuzzleDef } from '../kit';
 import { lazyPack } from '../lazyPack';
 import { HowTo, Scene } from '../../app/HowTo';
 import { deductions, entry, load, Mirrors, MirrorsData, seenBy, TECHNIQUES } from './engine';
-import { Glass, Monster } from './icons';
+import { Glass, Monster, Statue } from './icons';
 import { useBig } from '../../app/layout';
 
 const pack = lazyPack<MirrorsData>('mirrors', () => import('../../packs/mirrors.json'));
@@ -45,10 +45,11 @@ function Board({ p, st, commit, marks, width, readOnly }: BoardProps<Mirrors>) {
     const x = ox + (i % C) * cell, y = oy + Math.floor(i / C) * cell;
     const m = p.mirror[i], v = st.v[i];
     const wrong = marks.wrong.has(i);
-    els.push(<rect key={`b${i}`} x={x + 1.5} y={y + 1.5} width={cell - 3} height={cell - 3} rx={cell * 0.17}
-      fill={wrong ? 'color-mix(in srgb, var(--error) 30%, var(--mi-cell))' : m ? 'var(--mi-cell-m)' : p.givens[i] ? 'var(--mi-cell-given)' : 'var(--mi-cell)'} />);
+    if (p.givens[i]) els.push(<Statue key={`s${i}`} v={p.givens[i]} x={x} y={y} s={cell} />);
+    else els.push(<rect key={`b${i}`} x={x + 1.5} y={y + 1.5} width={cell - 3} height={cell - 3} rx={cell * 0.17}
+      fill={wrong ? 'color-mix(in srgb, var(--error) 30%, var(--mi-cell))' : m ? 'var(--mi-cell-m)' : 'var(--mi-cell)'} />);
     if (m) els.push(<Glass key={`g${i}`} m={m} x={x} y={y} s={cell} />);
-    else if (v) els.push(<g key={`m${i}-${v}`} className="ink-drop"><Monster v={v} x={x + cell / 2} y={y + cell / 2} s={cell} /></g>);
+    else if (v && !p.givens[i]) els.push(<g key={`m${i}-${v}`} className="ink-drop"><Monster v={v} x={x + cell / 2} y={y + cell / 2} s={cell} /></g>);
     if (marks.focus.has(i) && !marks.hl.has(i)) els.push(<rect key={`f${i}`} x={x + 3} y={y + 3} width={cell - 6} height={cell - 6} rx={cell * 0.15} fill="none" stroke="var(--accent)" strokeOpacity={0.6} strokeWidth={2} strokeDasharray="4 4" />);
     if (marks.hl.has(i)) els.push(<rect key={`h${i}`} className="hl" x={x + 2.5} y={y + 2.5} width={cell - 5} height={cell - 5} rx={cell * 0.15} fill="none" stroke="var(--accent)" strokeWidth={3} />);
   }
@@ -103,7 +104,7 @@ function Rules() {
           { show: <Scene draw={draw} fill={fill} cell={42} frames={['vgz']} />, text: 'Vampires count only before the first mirror. Ghosts count only after it. Zombies always count, and a monster passed twice counts twice.' },
         ]}
         controls={[['tap', 'Ghost, then vampire, then zombie, then clear']]}
-        notes={['A lookout dims once its line is full and right, and turns red if it already sees too many.']}
+        notes={['Stone statues are given monsters and can’t be changed.', 'A lookout dims once its line is full and right, and turns red if it already sees too many.']}
       />
     </div>
   );
