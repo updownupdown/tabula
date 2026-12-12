@@ -1,5 +1,5 @@
 import { ReactNode, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { Back, InfoI, Instructions, Lock, Play, Star } from './icons';
+import { Back, Instructions, Lock, Play, Star } from './icons';
 import { toggleFavourite, useData } from './store';
 
 /** One difficulty step (a puzzle band or an AI opponent). Index picks its shared colour. */
@@ -235,7 +235,6 @@ export function GameHome(p: GameHomeProps) {
       <div className="gh-icons">
         <button className="round-btn how-pill" onClick={p.onHowTo}><Instructions />How to play</button>
         <div className="gh-icons-r">
-          <button className={`round-btn${about ? ' on' : ''}`} aria-label={`About ${h.title}`} aria-pressed={about} onClick={() => setAbout((x) => !x)}><InfoI /></button>
           <button className={`round-btn${fav ? ' star-on' : ''}`} aria-pressed={fav} aria-label={fav ? 'Remove from favourites' : 'Add to favourites'} onClick={() => { setSpin((n) => n + 1); toggleFavourite(p.id); }}>
             <span key={spin} className={spin ? (fav ? 'star-spin on' : 'star-spin') : undefined}><Star filled={fav} /></span>
             {spin > 0 && fav && <span key={`r${spin}`} className="star-ring" />}

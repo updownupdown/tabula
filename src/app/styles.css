@@ -1374,9 +1374,9 @@ input, textarea, [contenteditable='true'] { user-select: text; -webkit-user-sele
    rule's words and picture in one card. Colour only on small labels and numbers. */
 .howto-modal { background: var(--paper); }
 .howto-modal .modal-body { padding-top: 0; }
-.ht-tabs { position: sticky; top: 0; z-index: 2; margin: 2px 0 14px; }
-.ht-tabs::before { content: ''; position: absolute; inset: -6px -22px -10px; background: var(--paper); z-index: -1; }
-.ht-tabs button { height: 38px; font-size: 15px; }
+.ht-tabs { position: sticky; top: 0; z-index: 2; margin: 0 -22px 4px; padding: 2px 22px 10px; background: var(--paper); }
+.ht-head { display: inline-flex; align-items: center; gap: 10px; }
+.ht-head svg { width: 24px; height: 24px; flex: none; }
 .howto-tab { display: flex; flex-direction: column; gap: 10px; animation: fade 160ms ease; }
 .howto { display: flex; flex-direction: column; gap: 10px; }
 .ht-card { background: var(--card); border-radius: 20px; padding: 16px; box-shadow: 0 1px 2px rgba(29, 27, 23, 0.06), 0 0 0 1px rgba(29, 27, 23, 0.04); }

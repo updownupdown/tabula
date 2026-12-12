@@ -41,8 +41,10 @@ export function HowToSheet({ example, controlsExtra, exampleExtra, children }: {
   const tabs: [HowToTab, string][] = [['rules', 'Rules'], ['example', 'Example'], ['controls', 'Controls']];
   return (
     <div className="ht-sheet">
-      <div className="seg ht-tabs" role="tablist">
-        {tabs.map(([t, l]) => <button key={t} role="tab" aria-selected={tab === t} aria-pressed={tab === t} onClick={() => setTab(t)}>{l}</button>)}
+      <div className="ht-tabs">
+        <div className="seg" role="tablist">
+          {tabs.map(([t, l]) => <button key={t} role="tab" aria-selected={tab === t} aria-pressed={tab === t} onClick={() => setTab(t)}>{l}</button>)}
+        </div>
       </div>
       <TabCtx.Provider value={tab}>
         <div className="howto-tab" key={tab}>
