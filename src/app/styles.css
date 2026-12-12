@@ -989,6 +989,18 @@ section:last-of-type > .set-card { border-bottom: 0; }
 .gh-settings > button[role='switch'] { padding-block: 14px !important; }
 .gp-result { position: fixed; z-index: 12; left: max(12px, calc(50% - 228px)); right: max(12px, calc(50% - 228px)); bottom: calc(env(safe-area-inset-bottom) + 12px); }
 .pz-count { font-size: 14px; color: var(--muted); margin-bottom: 10px; text-align: center; }
+/* Mirrors tally: monster icon, small progress bar, count */
+.mi-tally { display: flex; justify-content: center; gap: 18px; }
+.mi-tally-item { display: flex; align-items: center; gap: 7px; }
+.mi-tally-item svg { flex-shrink: 0; }
+.mi-tally-bar { width: 38px; height: 5px; border-radius: 3px; background: color-mix(in srgb, var(--muted) 22%, transparent); overflow: hidden; }
+.mi-tally-bar i { display: block; height: 100%; border-radius: inherit; background: var(--mirrors); transition: width 250ms ease, background-color 250ms ease; }
+.mi-tally-n { font-size: 13px; min-width: 2.4em; font-variant-numeric: tabular-nums; }
+.mi-tally-item { transition: opacity 250ms ease; }
+.mi-tally-item.done { opacity: 0.5; }
+.mi-tally-item.over .mi-tally-bar i { background: var(--error); }
+.mi-tally-item.over .mi-tally-n { color: var(--error); }
+@media (prefers-reduced-motion: reduce) { .mi-tally-bar i { transition: none; } }
 /* Solved card (James picked option 1, pale plate) */
 .rc-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .rc-top h2 { font-size: 30px; font-weight: 600; letter-spacing: -0.02em; }

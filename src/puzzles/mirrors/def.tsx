@@ -109,6 +109,28 @@ function Rules() {
   );
 }
 
+const KINDS = ['ghosts', 'vampires', 'zombies'];
+
+/** Above the board: each monster's picture with a small bar of how many are placed (James 2026-12-12: icons + bars, no names). */
+function Tally({ p, v }: { p: Mirrors; v: ArrayLike<number> }) {
+  const n = [0, 0, 0, 0];
+  for (const i of p.open) n[v[i]]++;
+  return (
+    <div className="mi-tally">
+      {p.totals.map((t, k) => {
+        const got = n[k + 1], state = got > t ? 'over' : got === t ? 'done' : 'open';
+        return (
+          <div key={k} className={`mi-tally-item ${state}`} aria-label={`${KINDS[k]} ${got} of ${t}`} role="img">
+            <svg width={22} height={22} viewBox="0 0 22 22" aria-hidden><rect width={22} height={22} rx={6} fill="var(--mi-cell)" /><Monster v={k + 1} x={11} y={11.5} s={22} /></svg>
+            <div className="mi-tally-bar"><i style={{ width: `${t ? Math.min(1, got / t) * 100 : 100}%` }} /></div>
+            <span className="mi-tally-n num">{got}/{t}</span>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
 function About() {
   return (
     <>
@@ -124,11 +146,7 @@ export const mirrors: PuzzleDef<MirrorsData, Mirrors> = {
   pack,
   load: (e) => load(e.d),
   sizeLabel: (p) => `${p.rows}×${p.cols}`,
-  count: (p, st) => {
-    const n = [0, 0, 0, 0];
-    for (const i of p.open) n[st.v[i]]++;
-    return `Ghosts ${n[1]} of ${p.totals[0]} · Vampires ${n[2]} of ${p.totals[1]} · Zombies ${n[3]} of ${p.totals[2]}`;
-  },
+  count: (p, st) => <Tally p={p} v={st.v} />,
   empty: (p) => ({ v: Uint8Array.from(p.givens) }),
   wrong: (p, st, sol) => p.open.filter((i) => st.v[i] && !p.givens[i] && st.v[i] !== sol[i]),
   solved: (p, st, sol) => p.open.every((i) => st.v[i] === sol[i]),
