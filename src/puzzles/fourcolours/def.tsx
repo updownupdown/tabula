@@ -85,23 +85,25 @@ function Board({ p, st, commit, marks, width, readOnly }: BoardProps<FourColours
     }
   }
 
-  const sw = Math.min(54, (W - 30) / 4);
   return (
-    <div className="pz-board" style={{ width: W, padding: 0 }}>
-      <svg ref={svg} className="pz-svg" width={W} height={H} viewBox={`0 0 ${W} ${H}`} onPointerDown={down} onPointerUp={up} onPointerCancel={() => { g.current = null; }}
-        role="group" aria-label={`map of ${p.n} regions`} style={{ touchAction: 'none' }}>
-        <rect width={W} height={H} rx={10} fill="var(--fc-edge)" />
-        {els}
-      </svg>
+    <>
+      <div className="pz-board" style={{ width: W, padding: 0 }}>
+        <svg ref={svg} className="pz-svg" width={W} height={H} viewBox={`0 0 ${W} ${H}`} onPointerDown={down} onPointerUp={up} onPointerCancel={() => { g.current = null; }}
+          role="group" aria-label={`map of ${p.n} regions`} style={{ touchAction: 'none' }}>
+          <rect width={W} height={H} rx={10} fill="var(--fc-edge)" />
+          {els}
+        </svg>
+      </div>
       {!readOnly && (
-        <div role="radiogroup" aria-label="Colour" style={{ display: 'flex', justifyContent: 'center', gap: 10, padding: '12px 0 2px' }}>
+        // The colour picker sits under the board, outside its card, as wide as the board so each colour is a big target.
+        <div role="radiogroup" aria-label="Colour" style={{ display: 'flex', gap: 10, width: W, marginTop: 22 }}>
           {[1, 2, 3, 4].map((k) => (
             <button key={k} type="button" role="radio" aria-checked={pen === k} aria-label={NAMES[k]} onClick={() => setPen(k)}
-              style={{ width: sw, height: sw * 0.72, borderRadius: 12, border: 'none', background: INK[k], cursor: 'pointer', outline: pen === k ? '3px solid var(--fc-pick)' : '1px solid rgba(0,0,0,0.12)', outlineOffset: pen === k ? 2 : -1, transform: pen === k ? 'translateY(-2px)' : 'none', transition: 'transform 150ms ease' }} />
+              style={{ flex: 1, minWidth: 0, height: 52, borderRadius: 14, border: 'none', background: INK[k], cursor: 'pointer', outline: pen === k ? '3px solid var(--fc-pick)' : '1px solid rgba(0,0,0,0.12)', outlineOffset: pen === k ? 2 : -1, transform: pen === k ? 'translateY(-2px)' : 'none', transition: 'transform 150ms ease' }} />
           ))}
         </div>
       )}
-    </div>
+    </>
   );
 }
 

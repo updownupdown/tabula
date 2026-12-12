@@ -18,10 +18,50 @@ function parse(hash: string): Route {
   return Number.isInteger(n) && n > 0 ? { name: 'play', type: parts[0], n } : { name: 'type', type: parts[0] };
 }
 
+/*
+ * Scroll memory. Leaving a screen notes where it was scrolled to (the window,
+ * plus each Home tab's own scroller); coming back up to it puts it back exactly,
+ * once it has drawn. Going deeper always starts at the top.
+ */
+type Spot = { y: number; pages: number[] };
+const spots = new Map<string, Spot>();
+const level = (r: Route) => (r.name === 'home' ? 0 : r.name === 'type' ? 1 : 2);
+const spotKey = (r: Route) => (r.name === 'home' ? 'home' : r.name === 'type' ? `type/${r.type}` : null);
+let pending: Spot | null = null;
+
+/** Put a returning screen back where it was. App calls this once the new screen has drawn. */
+export function restoreScroll() {
+  const s = pending;
+  pending = null;
+  if (!s) return;
+  const apply = () => {
+    document.querySelectorAll<HTMLElement>('.pager > .page').forEach((p, i) => { if (s.pages[i]) p.scrollTop = s.pages[i]; });
+    window.scrollTo({ top: s.y, behavior: 'instant' });
+  };
+  apply();
+  // Late layout (fonts, art) can make the page taller after the first draw; try again briefly.
+  let n = 0;
+  const again = () => {
+    if (++n > 6) return;
+    const short = Math.round(window.scrollY) < Math.round(s.y) || [...document.querySelectorAll<HTMLElement>('.pager > .page')].some((p, i) => Math.round(p.scrollTop) < Math.round(s.pages[i] ?? 0));
+    if (!short) return;
+    apply();
+    requestAnimationFrame(again);
+  };
+  requestAnimationFrame(again);
+}
+
 let current = parse(location.hash);
 window.addEventListener('hashchange', () => {
   const next = parse(location.hash);
-  if (!(next.name === 'home' && current.name === 'home')) window.scrollTo(0, 0);
+  const from = spotKey(current);
+  if (from) spots.set(from, { y: window.scrollY, pages: [...document.querySelectorAll<HTMLElement>('.pager > .page')].map((p) => p.scrollTop) });
+  if (!(next.name === 'home' && current.name === 'home')) {
+    const to = spotKey(next);
+    pending = to && level(next) < level(current) ? spots.get(to) ?? null : null;
+    if (to && !pending) spots.delete(to);
+    window.scrollTo(0, 0);
+  }
   current = next;
   subs.forEach((s) => s());
 });
