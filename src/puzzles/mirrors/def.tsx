@@ -141,5 +141,4 @@ export const mirrors: PuzzleDef<MirrorsData, Mirrors> = {
   theme: { accent: 'var(--mirrors)', tint: 'var(--mirrors-tint)', ink: 'var(--mirrors-ink)', sky: 'var(--mirrors-sky)', fade: 'var(--mirrors-fade)' },
   kicker: 'Puzzle magazines · 2000s',
   intro: 'Fill a haunted room with ghosts, vampires and zombies. Lookouts count what they see, and their lines bounce off mirrors.',
-  howTo: 'Tap a cell to place a ghost, then a vampire, then a zombie.',
 };

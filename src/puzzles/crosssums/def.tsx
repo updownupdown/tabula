@@ -200,5 +200,4 @@ export const crossSums: PuzzleDef<CrossSumsData, CrossSums> = {
   theme: { accent: 'var(--kakuro)', tint: 'var(--crosssums-tint)', ink: 'var(--crosssums-ink)', sky: 'var(--crosssums-sky)', fade: 'var(--crosssums-fade)', pen: 'var(--crosssums-pen)' },
   kicker: 'United States · 1950',
   intro: 'A crossword made of numbers. Each run of cells adds up to its clue, and no digit repeats within a run.',
-  howTo: 'Tap a cell, then a digit. Notes let you pencil in candidates.',
 };

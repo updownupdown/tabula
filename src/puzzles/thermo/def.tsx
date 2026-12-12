@@ -205,6 +205,5 @@ export const thermo: PuzzleDef<ThermoData, Thermo> = {
   theme: { accent: 'var(--thermo)', tint: 'var(--thermo-tint)', ink: 'var(--thermo-ink)', sky: 'var(--thermo-sky)', fade: 'var(--thermo-fade)' },
   kicker: 'Europe · 2000s',
   intro: 'Fill the thermometers from the bulb up so each row and column has the right number of filled cells.',
-  howTo: 'Tap to fill up to a cell. Tap the top to lower it.',
 };
 

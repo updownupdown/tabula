@@ -227,5 +227,4 @@ export const detour: PuzzleDef<DetourData, Detour> = {
   theme: { accent: 'var(--detour)', tint: 'var(--detour-tint)', ink: 'var(--detour-ink)', sky: 'var(--detour-sky)', fade: 'var(--detour-fade)' },
   kicker: 'Japanese puzzle magazines · 1990s',
   intro: 'Shade some cells and draw one loop through all the rest. Arrow clues count the shaded cells in their direction.',
-  howTo: 'Drag to draw the road. Tap a doorway to join or split it. Tap a cell for a house, then road.',
 };

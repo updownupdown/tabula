@@ -244,5 +244,4 @@ export const rects: PuzzleDef<RectsData, Rects> = {
   theme: { accent: 'var(--rects)', tint: 'var(--rects-tint)', ink: 'var(--rects-ink)', sky: 'var(--rects-sky)', fade: 'var(--rects-fade)' },
   kicker: 'Japan · 1980s',
   intro: 'Divide the grid into rectangles, each holding one number equal to its area.',
-  howTo: 'Drag from corner to corner to draw a box. Tap a box to remove it.',
 };

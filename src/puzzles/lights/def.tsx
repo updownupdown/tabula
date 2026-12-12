@@ -184,5 +184,4 @@ export const lights: PuzzleDef<LightsData, Lights> = {
   theme: { accent: 'var(--lights)', tint: 'var(--lights-tint)', ink: 'var(--lights-ink)', sky: 'var(--lights-sky)', fade: 'var(--lights-fade)' },
   kicker: 'Japan · 2001',
   intro: 'Put lamps in the white cells until the whole board is lit. Lamps can’t shine on each other, and numbers count the lamps beside them.',
-  howTo: 'Tap for a lamp, again for a “no lamp” dot. Hold or drag to dot.',
 };

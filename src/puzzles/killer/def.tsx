@@ -244,5 +244,4 @@ export const killer: PuzzleDef<KSData, KS> = {
   theme: { accent: 'var(--killer)', tint: 'var(--killer-tint)', ink: 'var(--killer-ink)', sky: 'var(--killer-sky)', fade: 'var(--killer-fade)', pen: 'var(--ks-pen)' },
   kicker: 'United Kingdom · 2005',
   intro: 'Number Place with no printed digits: dashed cages add up to their totals, and digits never repeat in a cage.',
-  howTo: 'Tap a cell, then a digit. Notes let you pencil in candidates.',
 };

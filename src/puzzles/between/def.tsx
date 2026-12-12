@@ -191,5 +191,4 @@ export const between: PuzzleDef<BetweenData, Between> = {
   theme: { accent: 'var(--between)', tint: 'var(--between-tint)', ink: 'var(--between-ink)', sky: 'var(--between-sky)', fade: 'var(--between-fade)' },
   kicker: 'Europe · 2010s',
   intro: 'A Latin square with sums outside. Each sum adds up the digits lying between the 1 and the biggest digit in that line.',
-  howTo: 'Tap a cell, then a digit. Notes let you pencil in candidates.',
 };

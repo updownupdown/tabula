@@ -97,7 +97,6 @@ export interface PuzzleDef<D, P> {
   theme: { accent: string; tint: string; ink: string; sky: string; fade: string; pen?: string };
   kicker: string;
   intro: string;
-  howTo: string;
   /** Most changes one move can make and still earn technique credit (default 3). */
   creditMax?: number;
   /** Applying a hint: some puzzles also want to clear notes etc. */

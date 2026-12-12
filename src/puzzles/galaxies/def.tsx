@@ -241,5 +241,4 @@ export const galaxies: PuzzleDef<GalaxiesData, Galaxies> = {
   theme: { accent: 'var(--galaxies)', tint: 'var(--galaxies-tint)', ink: 'var(--galaxies-ink)', sky: 'var(--galaxies-sky)', fade: 'var(--galaxies-fade)' },
   kicker: 'Japan · 2000s',
   intro: 'Split the grid into galaxies, one around each dot. Each galaxy is one piece and looks the same turned half way round its dot.',
-  howTo: 'Tap a dot, then tap or drag cells to add them.',
 };

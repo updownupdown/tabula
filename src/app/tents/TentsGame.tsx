@@ -5,8 +5,7 @@ import { AUTO, Mask } from '../../engine/tents/autograss';
 import { attribute, Deduction, nextDeduction, TECHNIQUE_BY_ID } from '../../engine/tents/solver';
 import { Back, Bulb, Help, Check, Grass, Redo, Reset, Tent, Tree, Undo } from '../icons';
 import { ResultCard, useWinFlip } from '../win';
-import { getData, knows, noteUse, record, setRecord, update, useData } from '../store';
-import { HelpLine } from '../HelpLine';
+import { getData, noteUse, record, setRecord, update, useData } from '../store';
 import { PlayHeader, PuzzleTitle } from '../PlayHeader';
 import { Confirm, Modal } from '../Settings';
 import { buzz, sound, haptic } from '../sound';
@@ -18,7 +17,6 @@ import { TentsRules } from './Rules';
 import { deferAltUp, holdMs, press } from '../../puzzles/kit';
 import { makeHover } from '../hover';
 import { playLayout, useBoardRoom, useViewport } from '../layout';
-import { HELP_ROOM } from '../HelpLine';
 import { useShortcuts } from '../keys';
 import { ComputerTips } from '../ComputerTips';
 
@@ -354,8 +352,7 @@ export function Game({ slot }: { slot: TentsSlot }) {
   // The board fills the room between the header and the toolbar (less the count line, the clue
   // row and the board's padding), keeping clear of the controls card while it may show.
   const wrapRef = useRef<HTMLDivElement>(null);
-  const [helpAtStart] = useState(() => !knows(getData(), 'tents', { tap: 4, grass: 2 }));
-  const room = useBoardRoom(wrapRef, vp, lay.wide) - (helpAtStart && !lay.wide ? 2 * HELP_ROOM : 0);
+  const room = useBoardRoom(wrapRef, vp, lay.wide);
   const tall = Math.floor((room - 30 - 28 - 10) / p.rows);
   const cell = Math.max(22, Math.min(60 * lay.big, Math.floor(avail / p.cols), tall));
   const clueSize = cell >= 34 ? 15 : 13;
@@ -466,7 +463,6 @@ export function Game({ slot }: { slot: TentsSlot }) {
 
       {!hint && !solved && (
         <div className="dock">
-          <HelpLine text="Tap to cycle. Hold or drag for grass." known={knows(data, 'tents', { tap: 4, grass: 2 })} />
           <div className="toolbar">
             <button className="tool" onClick={undo} disabled={!past.length}><Undo />Undo</button>
             <button className="tool" onClick={redo} disabled={!future.length}><Redo />Redo</button>

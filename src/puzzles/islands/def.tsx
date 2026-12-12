@@ -170,5 +170,4 @@ export const islands: PuzzleDef<IslandsData, Islands> = {
   theme: { accent: 'var(--isl)', tint: 'var(--isl-tint)', ink: 'var(--isl-ink)', sky: 'var(--isl-sky)', fade: 'var(--isl-fade)' },
   kicker: 'Japan · 1991',
   intro: 'Every number is an island of that size. Shade the sea around them: one connected sea, no islands touching, and no 2×2 pools.',
-  howTo: 'Tap for sea, again for land. Hold for land, drag to paint.',
 };

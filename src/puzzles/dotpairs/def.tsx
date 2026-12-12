@@ -196,5 +196,4 @@ export const dotPairs: PuzzleDef<DotsData, Dots> = {
   theme: { accent: 'var(--dotpairs)', tint: 'var(--dotpairs-tint)', ink: 'var(--dotpairs-ink)', sky: 'var(--dotpairs-sky)', fade: 'var(--dotpairs-fade)', pen: 'var(--dt-pen)' },
   kicker: 'Poland · modern',
   intro: 'A Latin square where every pair of neighbours tells you something: one apart, one double the other, or neither.',
-  howTo: 'Tap a cell, then a digit. Notes let you pencil in candidates.',
 };

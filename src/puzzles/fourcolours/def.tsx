@@ -158,5 +158,4 @@ export const fourcolours: PuzzleDef<FourColoursData, FourColours> = {
   theme: { accent: 'var(--fourcolours)', tint: 'var(--fourcolours-tint)', ink: 'var(--fourcolours-ink)', sky: 'var(--fourcolours-sky)', fade: 'var(--fourcolours-fade)' },
   kicker: 'Mapmaking · 1852',
   intro: 'Colour the map with four colours so that no two neighbouring regions match. A few regions start coloured, and only one way finishes.',
-  howTo: 'Pick a colour, then tap regions to paint them.',
 };

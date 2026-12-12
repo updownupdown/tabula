@@ -198,5 +198,4 @@ export const futoshiki: PuzzleDef<FutoshikiData, Futoshiki> = {
   theme: { accent: 'var(--futoshiki)', tint: 'var(--futoshiki-tint)', ink: 'var(--futoshiki-ink)', sky: 'var(--futoshiki-sky)', fade: 'var(--futoshiki-fade)' },
   kicker: 'Japan · 2001',
   intro: 'A Latin square with signs between some cells. A few well-placed signs are enough to fix every digit.',
-  howTo: 'Tap a cell, then a digit. Notes let you pencil in candidates.',
 };

@@ -180,5 +180,4 @@ export const numPath: PuzzleDef<NumPathData, NumPath> = {
   theme: { accent: 'var(--numpath)', tint: 'var(--numpath-tint)', ink: 'var(--numpath-ink)', sky: 'var(--np-sky)', fade: 'var(--numpath-fade)' },
   kicker: 'Israel · 2000s',
   intro: 'Fill the grid with one long chain of numbers, each touching the next.',
-  howTo: 'Tap a number, then a cell for the next one. Switch direction to count down.',
 };

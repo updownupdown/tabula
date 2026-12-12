@@ -171,5 +171,4 @@ export const slant: PuzzleDef<SlantData, Slant> = {
   theme: { accent: 'var(--slant)', tint: 'var(--slant-tint)', ink: 'var(--slant-ink)', sky: 'var(--sl-sky)', fade: 'var(--slant-fade)' },
   kicker: 'Japan · modern',
   intro: 'Draw a diagonal in every cell. Corner numbers count the lines that touch them, and no lines may close a loop.',
-  howTo: 'Tap a cell to draw a line, again to turn it, once more to clear it.',
 };

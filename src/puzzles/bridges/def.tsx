@@ -240,5 +240,4 @@ export const bridges: PuzzleDef<BridgesData, Bridges> = {
   theme: { accent: 'var(--bridges)', tint: 'var(--bridges-tint)', ink: 'var(--bridges-ink)', sky: 'var(--bridges-sky)', fade: 'var(--bridges-fade)' },
   kicker: 'Japan · 1990',
   intro: 'Islands want a set number of bridges. Build them straight, never crossing, until every island can reach every other.',
-  howTo: 'Drag from an island to a neighbour, or tap the water between them.',
 };

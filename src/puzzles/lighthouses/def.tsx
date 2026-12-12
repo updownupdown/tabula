@@ -263,5 +263,4 @@ export const lighthouses: PuzzleDef<LHData, LH> = {
   theme: { accent: 'var(--lighthouses)', tint: 'var(--lighthouses-tint)', ink: 'var(--lighthouses-ink)', sky: 'var(--lighthouses-sky)', fade: 'var(--lighthouses-fade)' },
   kicker: 'Puzzle contests · 2000s',
   intro: 'Moor single-cell boats so each lighthouse sees its number across its row and column. Boats never touch.',
-  howTo: 'Tap for a boat, again for water. Hold or drag for water.',
 };

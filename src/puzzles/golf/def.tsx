@@ -215,5 +215,4 @@ export const golf: PuzzleDef<GolfData, Golf> = {
   theme: { accent: 'var(--golf)', tint: 'var(--golf-tint)', ink: 'var(--golf-ink)', sky: 'var(--golf-sky)', fade: 'var(--golf-fade)' },
   kicker: 'Japan · 2000s',
   intro: 'Sink every ball. Each shot runs straight, and each is one cell shorter than the last; no landing in water, and no crossing paths.',
-  howTo: 'Swipe from a ball to play a shot. Tap a ball to take its shots back.',
 };

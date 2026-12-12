@@ -250,5 +250,4 @@ export const dominoes: PuzzleDef<DominoesData, Dominoes> = {
   theme: { accent: 'var(--dominoes)', tint: 'var(--dominoes-tint)', ink: 'var(--dominoes-ink)', sky: 'var(--dm-sky)', fade: 'var(--dominoes-fade)' },
   kicker: 'Europe · classic',
   intro: 'A full set of dominoes covers the grid, but the lines between them are gone. Every pair appears once: find where each one lies.',
-  howTo: 'Drag between two numbers to lay a domino. Tap near a side to draw a line.',
 };

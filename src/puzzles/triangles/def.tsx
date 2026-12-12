@@ -193,5 +193,4 @@ export const triangles: PuzzleDef<TrianglesData, Triangles> = {
   theme: { accent: 'var(--triangles)', tint: 'var(--triangles-tint)', ink: 'var(--triangles-ink)', sky: 'var(--triangles-sky)', fade: 'var(--triangles-fade)' },
   kicker: 'Japan · 2000s',
   intro: 'Fill half-cells with dark triangles so every white space left over is a rectangle, upright or tilted. Numbers count the triangles beside them.',
-  howTo: 'Tap near a corner to place a triangle there. Hold to mark a cell white.',
 };

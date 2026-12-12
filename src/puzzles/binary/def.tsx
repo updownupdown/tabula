@@ -186,5 +186,4 @@ export const binary: PuzzleDef<BinaryData, Binary> = {
   theme: { accent: 'var(--bin)', tint: 'var(--bin-tint)', ink: 'var(--bin-ink)', sky: 'var(--bin-sky)', fade: 'var(--bin-fade)' },
   kicker: 'Netherlands · 2000s',
   intro: 'Zeros and ones, half and half in every line, never three alike in a row. Simple rules, and the bigger grids get deep.',
-  howTo: 'Tap for 0, again for 1. Hold for 1, drag to paint.',
 };

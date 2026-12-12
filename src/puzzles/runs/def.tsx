@@ -176,5 +176,4 @@ export const runs: PuzzleDef<RunsData, Runs> = {
   theme: { accent: 'var(--runs)', tint: 'var(--runs-tint)', ink: 'var(--runs-ink)', sky: 'var(--runs-sky)', fade: 'var(--runs-fade)' },
   kicker: 'Europe · 2000s',
   intro: 'Fill the white cells so no digit repeats in a line. Every unbroken stretch of white cells holds digits that follow on, in any order.',
-  howTo: 'Tap a cell, then a digit. Notes let you pencil in candidates.',
 };

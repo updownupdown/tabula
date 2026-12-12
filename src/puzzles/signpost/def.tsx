@@ -225,5 +225,4 @@ export const signpost: PuzzleDef<SignpostData, Signpost> = {
   theme: { accent: 'var(--signpost)', tint: 'var(--signpost-tint)', ink: 'var(--signpost-ink)', sky: 'var(--signpost-sky)', fade: 'var(--signpost-fade)', pen: 'var(--sp-pen)' },
   kicker: 'Europe · 2000s',
   intro: 'Every cell points the way. Link them all into one chain from 1 to the star, each step following its cell’s arrow.',
-  howTo: 'Drag from a cell to the next, or tap one then the other.',
 };
