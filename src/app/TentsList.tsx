@@ -3,7 +3,7 @@ import { Techniques } from './Techniques';
 import { TentsDemo } from './Demo';
 import { useState } from 'react';
 import { GameHome, Level } from './GameHome';
-import { Modal } from './Settings';
+import { HowToModal, TENTS_THEME } from './HowToModal';
 import { useData } from './store';
 import { PACK } from './tents/pack';
 import { GRADE_NAMES } from '../packs/types';
@@ -98,11 +98,10 @@ export function TentsList() {
         about={<TentsAbout />}
       />
       {modal === 'how' && (
-        <Modal onClose={() => setModal(null)} title="How to play Tents">
-          <TentsDemo />
+        <HowToModal name="Tents" theme={TENTS_THEME} kind="puzzle" onClose={() => setModal(null)} example={<TentsDemo />}
+          techniques={<Techniques techniques={TECHNIQUES} used={used} accent={'var(--tents)'} />}>
           <TentsRules />
-          <Techniques techniques={TECHNIQUES} used={used} accent={'var(--tents)'} />
-        </Modal>
+        </HowToModal>
       )}
     </>
   );

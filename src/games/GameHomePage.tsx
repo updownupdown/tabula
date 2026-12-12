@@ -1,7 +1,7 @@
 import { GameDemo } from '../app/Demo';
 import { useState } from 'react';
 import { GameHome, Level, LEVEL_COLOURS } from '../app/GameHome';
-import { Modal } from '../app/Settings';
+import { HowToModal } from '../app/HowToModal';
 import { gameRecord, useData } from '../app/store';
 import { GameDef, LEVELS } from './kit';
 
@@ -53,7 +53,7 @@ export function GameHomePage({ def }: { def: GameDef<any, any> }) {
         onHowTo={() => setModal('how')}
         about={<def.About />}
       />
-      {modal === 'how' && <Modal onClose={() => setModal(null)} title={`How to play ${def.name}`}><div style={{ ['--accent' as string]: def.theme.accent, ['--accent-tint' as string]: def.theme.tint, ['--accent-ink' as string]: def.theme.ink }}><GameDemo def={def} /><def.Rules /></div></Modal>}
+      {modal === 'how' && <HowToModal name={def.name} theme={def.theme} kind="game" onClose={() => setModal(null)} example={<GameDemo def={def} />}><def.Rules /></HowToModal>}
     </>
   );
 }

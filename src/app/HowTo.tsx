@@ -1,7 +1,7 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 
 /**
- * How to play, in four parts: the goal, in one sentence; the rules, each with its own little animation
+ * How to play: the goal, in one sentence; the rules, each with its own little animation
  * (or a side-by-side "yes / no" pair); the controls, one gesture icon each;
  * and notes. Text stays short: the pictures do the teaching.
  */
@@ -27,44 +27,96 @@ const GESTURE_LABEL: Record<Gesture, string> = {
 };
 export interface Rule { show?: ReactNode; text: ReactNode }
 
+export type HowToTab = 'rules' | 'example' | 'controls';
+const TabCtx = createContext<HowToTab | null>(null);
+
+/**
+ * How to play, split into three tabs: the rules (goal, then one card per
+ * rule), a worked example to step through, and the controls. The rules
+ * component (each puzzle's own <HowTo>) reads the open tab and draws only
+ * its part; the example and anything extra are passed in here.
+ */
+export function HowToSheet({ example, controlsExtra, exampleExtra, children }: { example?: ReactNode; controlsExtra?: ReactNode; exampleExtra?: ReactNode; children: ReactNode }) {
+  const [tab, setTab] = useState<HowToTab>('rules');
+  const tabs: [HowToTab, string][] = [['rules', 'Rules'], ['example', 'Example'], ['controls', 'Controls']];
+  return (
+    <div className="ht-sheet">
+      <div className="seg ht-tabs" role="tablist">
+        {tabs.map(([t, l]) => <button key={t} role="tab" aria-selected={tab === t} aria-pressed={tab === t} onClick={() => setTab(t)}>{l}</button>)}
+      </div>
+      <TabCtx.Provider value={tab}>
+        <div className="howto-tab" key={tab}>
+          {tab === 'example' && <>{example}{exampleExtra}</>}
+          {children}
+          {tab === 'controls' && controlsExtra}
+        </div>
+      </TabCtx.Provider>
+    </div>
+  );
+}
+
 export function HowTo({ goal, rules, controls, notes, puzzle = true, style }: { goal?: ReactNode; rules: Rule[]; controls: Control[]; notes?: ReactNode[]; puzzle?: boolean; style?: React.CSSProperties }) {
+  const tab = useContext(TabCtx);
   const all = [...(notes ?? [])];
   if (puzzle) all.push('Every puzzle has exactly one answer, reached by logic alone. No guessing needed.');
+  const showRules = tab === null || tab === 'rules';
+  const showControls = tab === null || tab === 'controls';
+  if (!showRules && !showControls) return null;
   return (
     <div className="howto" style={style}>
-      {goal && (
+      {showRules && (
         <>
-          <h3>Goal</h3>
-          <p className="ht-goal">{goal}</p>
+          {goal && (
+            <div className="ht-card ht-goal">
+              <div className="ht-label">Goal</div>
+              <p>{goal}</p>
+            </div>
+          )}
+          <ol className="ht-rules">
+            {rules.map((r, k) => (
+              <li key={k} className="ht-card">
+                <div className="ht-rule-text"><span className="ht-num num">{k + 1}</span><p>{r.text}</p></div>
+                {r.show && <div className="ht-stage">{r.show}</div>}
+              </li>
+            ))}
+          </ol>
+          {all.length > 0 && <div className="ht-notes">{all.map((n, k) => <p key={k}>{n}</p>)}</div>}
         </>
       )}
-      <h3>Rules</h3>
-      <ol className="ht-rules">
-        {rules.map((r, k) => (
-          <li key={k}>
-            {r.show && <div className="ht-stage">{r.show}</div>}
-            <p>{r.text}</p>
-          </li>
-        ))}
-      </ol>
-      <h3>Controls</h3>
-      <ul className="ht-controls">
-        {controls.map(([g, t], k) => (
-          <li key={k}>
-            <span className="ht-gesture" aria-hidden="true"><GestureIcon g={g} /></span>
-            <span className="ht-control-text"><b>{GESTURE_LABEL[g]}</b><span>{typeof t === 'string' ? t.replace(new RegExp(`^${GESTURE_LABEL[g]}: `), '') : t}</span></span>
-          </li>
-        ))}
-      </ul>
-      {all.length > 0 && (
-        <>
-          <h3>Notes</h3>
-          <ul className="ht-notes">{all.map((n, k) => <li key={k}>{n}</li>)}</ul>
-        </>
+      {showControls && (
+        <ul className="ht-card ht-controls">
+          {controls.map(([g, t], k) => (
+            <li key={k}>
+              <span className="ht-gesture" aria-hidden="true"><GestureIcon g={g} /></span>
+              <span className="ht-control-text"><b>{GESTURE_LABEL[g]}</b><span>{typeof t === 'string' ? t.replace(new RegExp(`^${GESTURE_LABEL[g]}: `), '') : t}</span></span>
+            </li>
+          ))}
+        </ul>
       )}
     </div>
   );
 }
+
+/** A worked example: a board you step through, with what each step did. */
+export function Stepper({ n, caption, label = 'Step', children }: { n: number; caption: (k: number) => ReactNode; label?: string; children: (k: number) => ReactNode }) {
+  const [k, setK] = useState(0);
+  const last = n - 1;
+  return (
+    <div className="ht-card ht-stepper">
+      <div className="ht-step-board">{children(k)}</div>
+      <p className="ht-step-caption" aria-live="polite">{caption(k)}</p>
+      <div className="ht-step-nav">
+        <button className="ht-step-btn" aria-label={`Previous ${label.toLowerCase()}`} disabled={k === 0} onClick={() => setK(k - 1)}><Chevron d="l" /></button>
+        <span className="num">{k === 0 ? 'Start' : `${label} ${k} of ${last}`}</span>
+        {k < last
+          ? <button className="ht-step-btn next" aria-label={`Next ${label.toLowerCase()}`} onClick={() => setK(k + 1)}><Chevron d="r" /></button>
+          : <button className="ht-step-btn" aria-label="Start again" onClick={() => setK(0)}><Again /></button>}
+      </div>
+    </div>
+  );
+}
+const Chevron = ({ d }: { d: 'l' | 'r' }) => <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d={d === 'r' ? 'M9 5l7 7-7 7' : 'M15 5l-7 7 7 7'} fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" /></svg>;
+const Again = () => <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3M4.5 4v4h4" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" /></svg>;
 
 /** A right way and a wrong way, side by side. */
 export function Pair({ good, bad, goodLabel = 'Yes', badLabel = 'No' }: { good: ReactNode; bad: ReactNode; goodLabel?: string; badLabel?: string }) {
