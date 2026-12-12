@@ -5,7 +5,7 @@ import { optsFor, type PuzzleDef } from '../puzzles/kit';
 import { applyTheme, backupText, readBackup, restore, Settings, update, useData, type Data } from './store';
 
 /** Full-screen modal with a margin all round; a close button, Escape, or a tap outside closes it. */
-export function Modal({ onClose, children, title, className }: { onClose: () => void; children: ReactNode; title: string; className?: string }) {
+export function Modal({ onClose, children, title, heading, className }: { onClose: () => void; children: ReactNode; title: string; heading?: ReactNode; className?: string }) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
     window.addEventListener('keydown', onKey);
@@ -20,7 +20,7 @@ export function Modal({ onClose, children, title, className }: { onClose: () => 
     <div className="modal-layer" onClick={onClose}>
       <section className={className ? `modal ${className}` : 'modal'} role="dialog" aria-modal="true" aria-label={title} onClick={(e) => e.stopPropagation()}>
         <header className="modal-head">
-          <h2>{title}</h2>
+          <h2>{heading ?? title}</h2>
           <button className="modal-x" aria-label="Close" onClick={onClose}><Close size={28} /></button>
         </header>
         <div className="modal-body">{children}</div>
