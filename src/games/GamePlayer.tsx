@@ -2,7 +2,6 @@ import { PlayHeader } from '../app/PlayHeader';
 import { GameDemo } from '../app/Demo';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Arrow, Back, Help, Undo } from '../app/icons';
-import { Modal } from '../app/Settings';
 import { buzz, haptic, sound } from '../app/sound';
 import { useKeepAwake } from '../app/wake';
 import { gameRecord, getData, setGame } from '../app/store';
@@ -11,7 +10,7 @@ import { assess, chooseMove, GameDef, LEVELS, rollDice, Side, swings } from './k
 import { ENGINES } from './engines';
 import { BigCtx, playLayout, useViewport } from '../app/layout';
 import { useShortcuts } from '../app/keys';
-import { ComputerTips } from '../app/ComputerTips';
+import { HowToModal } from '../app/HowToModal';
 
 let worker: Worker | null | undefined;
 let seq = 0;
@@ -317,7 +316,7 @@ function Match({ def, level }: { def: GameDef<any, any>; level: number }) {
         </div>
       )}
       </div>
-      {modal === 'rules' && <Modal onClose={() => setModal(null)} title={`How to play ${def.name}`}><GameDemo def={def} /><def.Rules /><ComputerTips kind="game" /></Modal>}
+      {modal === 'rules' && <HowToModal name={def.name} theme={def.theme} kind="game" onClose={() => setModal(null)} example={<GameDemo def={def} />}><def.Rules /></HowToModal>}
     </main>
   );
 }

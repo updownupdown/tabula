@@ -4,13 +4,13 @@ import { Back, Bulb, Check, Help, Redo, Reset, Undo } from '../app/icons';
 import { PlayHeader, PuzzleTitle } from '../app/PlayHeader';
 import { ResultCard, useWinFlip } from '../app/win';
 import { getData, noteUse, PuzzleRecord, record, setRecord, update, useData } from '../app/store';
-import { Confirm, Modal } from '../app/Settings';
+import { Confirm } from '../app/Settings';
 import { buzz, haptic, sound } from '../app/sound';
 import { cloneSt, dec, Deduction, deferAltUp, enc, Marks, optsFor, PackEntry, press, PuzzleDef, sameSt, St } from './kit';
 import { cellPx, makeHover } from '../app/hover';
 import { BigCtx, PHONE_GROW, playLayout, useBoardRoom, useFit, useViewport } from '../app/layout';
 import { useShortcuts } from '../app/keys';
-import { ComputerTips } from '../app/ComputerTips';
+import { HowToModal } from '../app/HowToModal';
 
 /** Boards drawn on lines and edges, where a cell outline would mislead. */
 const LINE_BOARDS = new Set(['loop', 'pearls', 'tracks', 'links', 'bridges', 'detour', 'signpost', 'numpath', 'rects', 'dominoes']);
@@ -366,7 +366,7 @@ export function Game({ def, slot }: { def: PuzzleDef<any, any>; slot: Slot }) {
 
       {hint && <HintPanel def={def} hint={hint} setStage={(s) => setHint({ ...hint, stage: s })} onApply={applyHint} onClose={() => setHint(null)} />}
       </div>
-      {modal === 'rules' && <Modal onClose={() => setModal(null)} title={`How to play ${def.name}`}><PuzzleDemo def={def} /><def.Rules /><ComputerTips kind="puzzle" /></Modal>}
+      {modal === 'rules' && <HowToModal name={def.name} theme={def.theme} kind="puzzle" onClose={() => setModal(null)} example={<PuzzleDemo def={def} />}><def.Rules /></HowToModal>}
       {modal === 'reset' && <Confirm title="Start over?" body="This clears everything on the board and restarts the timer. You can still undo it." yes="Start over" onYes={reset} onClose={() => setModal(null)} />}
     </main>
   );

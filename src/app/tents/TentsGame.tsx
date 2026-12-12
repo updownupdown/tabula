@@ -7,7 +7,7 @@ import { Back, Bulb, Help, Check, Grass, Redo, Reset, Tent, Tree, Undo } from '.
 import { ResultCard, useWinFlip } from '../win';
 import { getData, noteUse, record, setRecord, update, useData } from '../store';
 import { PlayHeader, PuzzleTitle } from '../PlayHeader';
-import { Confirm, Modal } from '../Settings';
+import { Confirm } from '../Settings';
 import { buzz, sound, haptic } from '../sound';
 import { MASTERY } from '../TentsList';
 import { getPuzzle, PACK, solutionBoard, toPuzzle } from './pack';
@@ -18,7 +18,7 @@ import { deferAltUp, holdMs, press } from '../../puzzles/kit';
 import { makeHover } from '../hover';
 import { playLayout, useBoardRoom, useViewport } from '../layout';
 import { useShortcuts } from '../keys';
-import { ComputerTips } from '../ComputerTips';
+import { HowToModal, TENTS_THEME } from '../HowToModal';
 
 const encode = (b: Board) => Array.from(b).join('');
 const decode = (s: string) => Uint8Array.from(s, (c) => Number(c));
@@ -475,7 +475,7 @@ export function Game({ slot }: { slot: TentsSlot }) {
 
       {hint && <HintPanel hint={hint} setStage={(s) => setHint({ ...hint, stage: s })} onApply={applyHint} onClose={() => setHint(null)} />}
       </div>
-      {rules && <Modal onClose={() => setRules(false)} title="How to play Tents"><TentsDemo /><TentsRules /><ComputerTips kind="puzzle" /></Modal>}
+      {rules && <HowToModal name="Tents" theme={TENTS_THEME} kind="puzzle" onClose={() => setRules(false)} example={<TentsDemo />}><TentsRules /></HowToModal>}
       {confirmReset && <Confirm title="Start over?" body="This clears everything on the board and restarts the timer. You can still undo it." yes="Start over" onYes={reset} onClose={() => setConfirmReset(false)} />}
     </main>
   );

@@ -671,9 +671,6 @@ section:last-of-type > .set-card { border-bottom: 0; }
 .loop-fill { opacity: 0.12; animation: loopfill 700ms ease both; }
 @keyframes loopfill { from { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .loop-seg, .loop-fill { animation: none; } }
-.demo { margin: 4px 0 8px; display: flex; flex-direction: column; align-items: center; gap: 10px; }
-.demo-stage { width: 100%; display: flex; flex-direction: column; align-items: center; padding: 16px 0; border-radius: 22px; background: var(--accent-tint, var(--sunk)); }
-.demo figcaption { font-size: 14px; color: var(--muted); text-align: center; }
 .rules .ic { width: 60px; height: 60px; border-radius: 16px; }
 .rules .ic > svg { width: 78%; height: 78%; }
 .rules .ic.num { font-size: 18px; }
@@ -745,19 +742,6 @@ section:last-of-type > .set-card { border-bottom: 0; }
 .gh-hero .text { border: 0; background: transparent; text-align: left; padding: 0; color: inherit; font: inherit; right: 64px; cursor: pointer; }
 .gh-info { position: absolute; right: 16px; bottom: 18px; width: 36px; height: 36px; border-radius: 18px; color: #fff; display: flex; align-items: center; justify-content: center; pointer-events: none; box-shadow: 0 6px 16px -6px rgba(0, 0, 0, 0.35); }
 .gh-info svg { width: 20px; height: 20px; }
-.about-layer { position: fixed; inset: 0; z-index: 60; background: rgba(20, 18, 15, 0); transition: background 380ms ease; display: flex; padding: calc(env(safe-area-inset-top) + 12px) 12px calc(env(safe-area-inset-bottom) + 12px); }
-.about-layer.on { background: rgba(20, 18, 15, 0.38); }
-.about-card { position: relative; flex: 1; max-width: 480px; margin: 0 auto; border-radius: 28px; overflow: hidden auto; transform-origin: 0 0; box-shadow: 0 30px 70px -24px rgba(0, 0, 0, 0.5); overscroll-behavior: contain; }
-.about-art { position: relative; height: 260px; overflow: hidden; }
-.about-art > svg { position: absolute; inset: 0; width: 100%; height: 300px; }
-.about-art .fade { position: absolute; inset: 0; }
-.about-close { position: absolute; top: 12px; right: 12px; background: color-mix(in srgb, var(--card) 72%, transparent); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
-.about-text { padding: 0 24px 32px; margin-top: -54px; position: relative; opacity: 0; transform: translateY(10px); transition: opacity 320ms ease 120ms, transform 420ms cubic-bezier(.2, .85, .25, 1) 120ms; }
-.about-text.on { opacity: 1; transform: none; }
-.about-text .kicker { font-size: 12px; letter-spacing: .12em; text-transform: uppercase; font-weight: 600; }
-.about-text h2 { font-size: 40px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.05; margin: 2px 0 16px; }
-.about-text .about { color: var(--ink); }
-.about-text .about p:first-child { font-size: 19px; line-height: 1.45; color: var(--about-lead); font-weight: 500; }
 .techs { margin-top: 26px; padding-top: 22px; border-top: 1px solid var(--line); }
 .techs h3 { font-size: 18px; font-weight: 600; }
 .techs > p { font-size: 14px; margin-top: 4px; }
@@ -943,8 +927,6 @@ section:last-of-type > .set-card { border-bottom: 0; }
 .gh-info { pointer-events: auto; cursor: pointer; border: 0; padding: 0; width: 30px; height: 30px; border-radius: 15px; right: 16px; bottom: 20px; background: color-mix(in srgb, var(--ink) 10%, transparent); color: var(--ink-2); box-shadow: none; }
 .gh-info svg { width: 18px; height: 18px; }
 /* About card: close button top right; art always spans the card. */
-.round-btn.about-close { position: absolute; top: 12px; right: 12px; z-index: 3; background: rgba(24, 22, 19, 0.42); color: #fff; }
-.about-art > * { position: absolute; left: 0; right: 0; top: 0; width: 100%; min-width: 100%; height: 300px; }
 /* Sizes. */
 .gh-float .next .line { font-size: 22px; }
 .board, .pz-board { border-radius: 12px; }
@@ -1027,7 +1009,7 @@ section:last-of-type > .set-card { border-bottom: 0; }
 @media (prefers-reduced-motion: reduce) { .sa-drop, .sa-gone, .sa-dot { animation: none; } }
 
 /* Header buttons (review, 2026-12-02): solid card circles so they read on every art and over the page while scrolling. */
-.gh-icons .round-btn, .round-btn.about-close { background: var(--card); color: var(--ink); backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: 0 2px 8px -2px rgba(0, 0, 0, 0.3), 0 0 0 1px rgba(29, 27, 23, 0.06); }
+.gh-icons .round-btn { background: var(--card); color: var(--ink); backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: 0 2px 8px -2px rgba(0, 0, 0, 0.3), 0 0 0 1px rgba(29, 27, 23, 0.06); }
 .gh-icons .round-btn.star-on { color: #d99a1e; }
 .gh-hero .text { right: 104px; }
 .gh-info { width: auto; height: 32px; padding: 0 12px 0 8px; gap: 5px; border-radius: 16px; background: var(--card); color: var(--ink); font: inherit; font-size: 13.5px; font-weight: 600; box-shadow: 0 2px 8px -3px rgba(0, 0, 0, 0.25), 0 0 0 1px rgba(29, 27, 23, 0.06); }
@@ -1120,8 +1102,6 @@ a.item-card:active { transform: scale(0.985); }
 @media (min-width: 900px) and (min-height: 560px) {
   .modal-layer { align-items: center; padding: 40px; }
   .modal { height: auto; max-height: min(82vh, 780px); max-width: 600px; margin: 0; }
-  .about-layer { align-items: center; justify-content: center; padding: 40px; }
-  .about-card { flex: 0 1 auto; width: 100%; max-width: 560px; max-height: min(84vh, 820px); }
 }
 
 /* Zoomed board on a phone: the board at twice the size, in a window you move around. */
@@ -1144,16 +1124,6 @@ a.item-card:active { transform: scale(0.985); }
 .gh-float .next { height: 60px; }
 
 /* About: its top is the header, in the same place; the story follows on a plain card. */
-.about-layer.on { background: rgba(20, 18, 15, 0.38); transition: none; }
-.about-card { background: var(--card); transform: none !important; }
-.about-top { position: relative; overflow: hidden; flex-shrink: 0; }
-.about-top > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-.about-top .fade { position: absolute; inset: 0; }
-.about-head { position: absolute; left: 20px; right: 64px; bottom: 18px; }
-.about-head .kicker { font-size: 12px; letter-spacing: .12em; text-transform: uppercase; font-weight: 600; }
-.about-head h2 { font-size: 40px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.05; margin-top: 2px; }
-.about-head p { font-size: 14px; line-height: 1.42; margin-top: 6px; }
-.about-text, .about-text.on { margin-top: 0; padding: 20px 24px 32px; opacity: 1; transform: none; transition: none; }
 
 /* Bottom bars blur what scrolls under them, so their labels stay easy to read. */
 .gh-float { background: none; }
@@ -1169,13 +1139,6 @@ input, textarea, [contenteditable='true'] { user-select: text; -webkit-user-sele
 .seg.mode-seg button svg { transform: scale(1.15); }
 
 /* How to play: each rule has its own little animation; controls are a gesture icon and a few words. */
-.howto h3 { font-size: 18px; font-weight: 600; margin-top: 22px; }
-.howto h3:first-child { margin-top: 6px; }
-.ht-goal { margin: 10px 0 0; padding: 14px 16px; border-radius: 16px; background: var(--accent-tint, var(--sunk)); font-size: 17px; line-height: 1.4; font-weight: 550; color: var(--ink); }
-.ht-rules { list-style: none; padding: 0; margin: 10px 0 0; display: flex; flex-direction: column; gap: 34px; }
-.ht-rules li { display: flex; flex-direction: column; gap: 10px; }
-.ht-rules p { font-size: 16.5px; line-height: 1.4; color: var(--ink); margin: 0; }
-.ht-stage { border-radius: 18px; background: var(--accent-tint, var(--sunk)); padding: 12px; display: flex; justify-content: center; align-items: center; min-height: 96px; overflow: hidden; }
 .ht-scene { display: block; max-width: 100%; height: auto; }
 .ht-icon { display: flex; justify-content: center; align-items: center; }
 .ht-icon > svg { width: auto; height: 84px; max-width: 100%; overflow: visible; }
@@ -1188,12 +1151,8 @@ input, textarea, [contenteditable='true'] { user-select: text; -webkit-user-sele
 .ht-pair figcaption { display: flex; align-items: center; gap: 5px; font-size: 13.5px; font-weight: 600; }
 .ht-pair figcaption.ok { color: var(--ok); }
 .ht-pair figcaption.no { color: var(--error); }
-.ht-controls { list-style: none; padding: 0; margin: 10px 0 0; display: flex; flex-direction: column; gap: 10px; }
 .ht-control-text { display: flex; flex-direction: column; gap: 1px; }
 .ht-control-text b { font-size: 13px; font-weight: 650; letter-spacing: 0.04em; text-transform: uppercase; color: var(--accent-ink, var(--ink-2)); }
-.ht-controls li { display: flex; align-items: center; gap: 12px; font-size: 16px; line-height: 1.3; }
-.ht-gesture { width: 48px; height: 48px; border-radius: 14px; background: var(--accent-tint, var(--sunk)); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
-.ht-notes { margin: 8px 0 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; font-size: 15px; line-height: 1.45; color: var(--muted); }
 .ht-pop { animation: ht-pop 380ms cubic-bezier(.3, 1.4, .5, 1) both; }
 @keyframes ht-pop { from { opacity: 0; transform: scale(.4); } to { opacity: 1; transform: none; } }
 .gi-ripple { transform-box: fill-box; transform-origin: center; animation: gi-ripple 1.8s ease-out infinite; }
@@ -1220,7 +1179,6 @@ input, textarea, [contenteditable='true'] { user-select: text; -webkit-user-sele
 /* Modal close: a bare, slightly larger X. */
 .modal-x { width: 44px; height: 44px; border: 0; padding: 0; background: transparent; color: var(--ink); display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; border-radius: 22px; cursor: pointer; }
 .modal-x:active { opacity: 0.6; }
-.modal-x.about-close { position: absolute; top: 10px; right: 10px; z-index: 3; color: var(--ink); background: transparent; backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: none; }
 /* Tab bar: a touch taller, more solid and more blurred, so it reads over the list. */
 .page > .screen { padding-bottom: calc(env(safe-area-inset-bottom) + 108px); }
 /* Item home (2026-12-08): How to play top left, About and favourite top right, Back beside Next at the bottom. */
@@ -1228,7 +1186,6 @@ input, textarea, [contenteditable='true'] { user-select: text; -webkit-user-sele
 .gh-hero .text { right: 20px; }
 .gh-float .how.back { flex: none; gap: 4px; padding: 0 20px 0 14px; font-weight: 600; color: var(--ink); }
 /* The About card's X sits on the board art, so a soft halo of the card colour keeps it readable on dark boards. */
-.modal-x.about-close svg { filter: drop-shadow(0 0 1.5px var(--card)) drop-shadow(0 0 5px var(--card)); }
 
 /* Endless: a fresh puzzle at any level (endless/EndlessCard, EndlessPlayer). */
 .ge-levels { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 4px; }
@@ -1323,9 +1280,6 @@ input, textarea, [contenteditable='true'] { user-select: text; -webkit-user-sele
 .gh-icons .round-btn { background: rgba(20, 18, 15, 0.42); color: #fff; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); box-shadow: 0 4px 14px -8px rgba(0, 0, 0, 0.4); }
 .gh-icons .round-btn.star-on { color: #f2c14e; }
 .gh-body { padding-top: 18px; }
-.about-top.gh-hero { max-width: none; }
-.about-top .gh-art { height: 220px; }
-.about-head.text { position: static; padding: 2px 22px 20px; cursor: default; }
 .gh-tiles a { position: relative; }
 .gh-tiles .clean-dot { position: absolute; top: 6px; right: 6px; width: 5px; height: 5px; border-radius: 50%; background: #fff; opacity: 0.9; }
 
@@ -1415,3 +1369,53 @@ input, textarea, [contenteditable='true'] { user-select: text; -webkit-user-sele
 .ge-locked .muted, .ge-open > p { font-size: 15px; line-height: 1.45; }
 .ge-open { display: flex; flex-direction: column; gap: 10px; }
 .lv-tabs.stuck::before { content: ''; position: absolute; z-index: -1; left: -12px; right: -12px; bottom: calc(100% - 1px); height: 100vh; background: var(--paper); pointer-events: none; }
+
+/* How to play (2026-12-12): Rules / Example / Controls tabs; white cards on the page colour, each
+   rule's words and picture in one card. Colour only on small labels and numbers. */
+.howto-modal { background: var(--paper); }
+.howto-modal .modal-body { padding-top: 0; }
+.ht-tabs { position: sticky; top: 0; z-index: 2; margin: 2px 0 14px; }
+.ht-tabs::before { content: ''; position: absolute; inset: -6px -22px -10px; background: var(--paper); z-index: -1; }
+.ht-tabs button { height: 38px; font-size: 15px; }
+.howto-tab { display: flex; flex-direction: column; gap: 10px; animation: fade 160ms ease; }
+.howto { display: flex; flex-direction: column; gap: 10px; }
+.ht-card { background: var(--card); border-radius: 20px; padding: 16px; box-shadow: 0 1px 2px rgba(29, 27, 23, 0.06), 0 0 0 1px rgba(29, 27, 23, 0.04); }
+.ht-label { font-size: 12.5px; font-weight: 650; letter-spacing: 0.09em; text-transform: uppercase; color: var(--accent-ink, var(--ink-2)); }
+.ht-goal p { margin-top: 6px; font-size: 18px; line-height: 1.4; font-weight: 550; color: var(--ink); }
+.ht-rules { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 10px; }
+.ht-rule-text { display: flex; gap: 12px; align-items: flex-start; }
+.ht-rule-text p { margin: 0; padding-top: 1px; font-size: 16.5px; line-height: 1.42; color: var(--ink); }
+.ht-num { flex: none; width: 26px; height: 26px; border-radius: 13px; background: var(--accent); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 650; }
+.ht-stage { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); display: flex; justify-content: center; align-items: center; min-height: 80px; overflow: hidden; }
+.ht-notes { display: flex; flex-direction: column; gap: 6px; margin: 4px 4px 0; font-size: 14.5px; line-height: 1.45; color: var(--muted); }
+.ht-notes p { margin: 0; }
+.ht-controls { list-style: none; margin: 0; padding: 4px 16px; display: flex; flex-direction: column; }
+.ht-controls li { display: flex; align-items: center; gap: 12px; padding: 10px 0; font-size: 16px; line-height: 1.3; }
+.ht-controls li + li { border-top: 1px solid var(--line); }
+.ht-gesture { width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.ht-computer p { margin: 6px 0 0; font-size: 15px; line-height: 1.45; color: var(--ink-2); }
+.ht-techs .techs { margin: 0; padding: 0; border: 0; }
+.ht-stepper { display: flex; flex-direction: column; align-items: center; gap: 14px; }
+.ht-step-board { display: flex; justify-content: center; max-width: 100%; }
+.ht-step-caption { margin: 0; min-height: 66px; font-size: 15.5px; line-height: 1.4; text-align: center; color: var(--ink); }
+.ht-step-caption b { font-weight: 600; color: var(--accent-ink, var(--ink)); }
+.ht-step-nav { width: 100%; display: flex; align-items: center; justify-content: space-between; font-size: 14px; font-weight: 600; color: var(--ink-2); }
+.ht-step-btn { width: 44px; height: 44px; border-radius: 22px; border: 0; background: var(--sunk); color: var(--ink); display: flex; align-items: center; justify-content: center; cursor: pointer; transition: opacity 160ms ease; }
+.ht-step-btn.next { background: var(--accent); color: #fff; }
+.ht-step-btn:disabled { opacity: 0.35; cursor: default; }
+.ht-step-btn:active:not(:disabled) { transform: scale(0.94); }
+
+/* Game info opens in place (2026-12-12): the header grows and the story follows the intro. */
+.gh-more { display: inline-flex; align-items: center; gap: 2px; font-weight: 600; color: #fff; white-space: nowrap; vertical-align: -1px; }
+.gh-story { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 360ms cubic-bezier(.2, .85, .25, 1); }
+.gh-story.open { grid-template-rows: 1fr; }
+.gh-story-in { overflow: hidden; min-height: 0; padding: 0 22px; opacity: 0; transition: opacity 240ms ease; }
+.gh-story.open .gh-story-in { opacity: 1; padding-bottom: 20px; transition: opacity 300ms ease 120ms; }
+.gh-story .about { gap: 12px; padding-top: 14px; border-top: 1px solid rgba(255, 255, 255, 0.16); color: rgba(255, 255, 255, 0.86); font-size: 15.5px; line-height: 1.5; }
+.gh-story .about p { color: inherit; font-size: inherit; margin: 0; }
+.gh-story .about p:first-child { color: #fff; font-size: 17px; font-weight: 500; }
+.gh-story .about a { color: #fff; }
+.gh-story .about h3, .gh-story .about h4, .gh-story .about b, .gh-story .about strong { color: #fff; }
+.gh-less { margin-top: 14px; border: 0; background: transparent; padding: 6px 0; font: inherit; font-size: 14.5px; cursor: pointer; }
+.gh-icons .round-btn.on { background: var(--ink); color: var(--card); }
+@media (prefers-reduced-motion: reduce) { .gh-story, .gh-story-in { transition: none; } }

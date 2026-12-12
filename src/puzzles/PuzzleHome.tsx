@@ -3,7 +3,8 @@ import { EndlessPanel, endlessOpen } from '../endless/EndlessCard';
 import { PuzzleDemo } from '../app/Demo';
 import { useState } from 'react';
 import { GameHome, Level } from '../app/GameHome';
-import { Modal, PuzzleSettings } from '../app/Settings';
+import { PuzzleSettings } from '../app/Settings';
+import { HowToModal } from '../app/HowToModal';
 import { useData } from '../app/store';
 import { GRADE_NAMES } from '../packs/types';
 import type { PuzzleDef } from './kit';
@@ -64,13 +65,10 @@ export function PuzzleHome({ def }: { def: PuzzleDef<any, any> }) {
         endless={{ locked: !endlessOpen(solved, all.length), body: <EndlessPanel type={def.id} solved={solved} total={all.length} /> }}
       />
       {modal === 'how' && (
-        <Modal onClose={() => setModal(null)} title={`How to play ${def.name}`}>
-          <div style={{ ['--accent' as string]: def.theme.accent, ['--accent-tint' as string]: def.theme.tint, ['--accent-ink' as string]: def.theme.ink, ['--pen' as string]: def.theme.pen ?? def.theme.accent }}>
-            <PuzzleDemo def={def} />
-            <def.Rules />
-            <Techniques techniques={def.techniques} used={used} accent={def.theme.accent} />
-          </div>
-        </Modal>
+        <HowToModal name={def.name} theme={def.theme} kind="puzzle" onClose={() => setModal(null)} example={<PuzzleDemo def={def} />}
+          techniques={<Techniques techniques={def.techniques} used={used} accent={def.theme.accent} />}>
+          <def.Rules />
+        </HowToModal>
       )}
     </>
   );

@@ -1,5 +1,5 @@
 import { ReactNode, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { Back, Close, InfoI, Instructions, Lock, Play, Star } from './icons';
+import { Back, InfoI, Instructions, Lock, Play, Star } from './icons';
 import { toggleFavourite, useData } from './store';
 
 /** One difficulty step (a puzzle band or an AI opponent). Index picks its shared colour. */
@@ -218,24 +218,30 @@ export function GameHome(p: GameHomeProps) {
           {h.art}
           <div className="fade" />
         </div>
-        <button className="text" onClick={() => setAbout(true)} aria-label={`About ${h.title}`}>
+        <button className="text" onClick={() => setAbout((x) => !x)} aria-expanded={about} aria-controls="gh-story">
           <div className="kicker">{h.kicker}</div>
           <h1>{h.title}</h1>
-          <p>{h.intro}</p>
+          <p>{h.intro}{!about && <>{' '}<span className="gh-more">More<Chev up={false} /></span></>}</p>
         </button>
+        {/* The story opens in place under the intro: the header simply grows. */}
+        <div id="gh-story" className={`gh-story${about ? ' open' : ''}`} aria-hidden={!about}>
+          <div className="gh-story-in">
+            <div className="about">{p.about}</div>
+            <button className="gh-more gh-less" onClick={() => setAbout(false)} tabIndex={about ? 0 : -1}>Less<Chev up /></button>
+          </div>
+        </div>
       </section>
       {/* How to play on the left; About and favourite on the right. They stay on top while the page scrolls. */}
       <div className="gh-icons">
         <button className="round-btn how-pill" onClick={p.onHowTo}><Instructions />How to play</button>
         <div className="gh-icons-r">
-          <button className="round-btn" aria-label={`About ${h.title}`} onClick={() => setAbout(true)}><InfoI /></button>
+          <button className={`round-btn${about ? ' on' : ''}`} aria-label={`About ${h.title}`} aria-pressed={about} onClick={() => setAbout((x) => !x)}><InfoI /></button>
           <button className={`round-btn${fav ? ' star-on' : ''}`} aria-pressed={fav} aria-label={fav ? 'Remove from favourites' : 'Add to favourites'} onClick={() => { setSpin((n) => n + 1); toggleFavourite(p.id); }}>
             <span key={spin} className={spin ? (fav ? 'star-spin on' : 'star-spin') : undefined}><Star filled={fav} /></span>
             {spin > 0 && fav && <span key={`r${spin}`} className="star-ring" />}
           </button>
         </div>
       </div>
-      {about && <AboutCard hero={h} accent={p.accent} onClose={() => setAbout(false)}>{p.about}</AboutCard>}
 
       <main className="gh-body">
         {p.settings}
@@ -255,37 +261,6 @@ export function GameHome(p: GameHomeProps) {
   );
 }
 
-/**
- * The intro card opens into the full story: a card with the same header on
- * top and the story below. No grow or slide: the panel simply appears.
- */
-function AboutCard({ hero, accent, onClose, children }: { hero: GameHomeProps['hero']; accent: string; onClose: () => void; children: ReactNode }) {
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
-    window.addEventListener('keydown', onKey);
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    return () => { window.removeEventListener('keydown', onKey); document.body.style.overflow = prev; };
-  }, [onClose]);
-  return (
-    <div className="about-layer on" onClick={onClose}>
-      <div className="about-card" role="dialog" aria-modal="true" aria-label={`About ${hero.title}`} onClick={(e) => e.stopPropagation()}>
-        <div className="about-top gh-hero" style={heroColours(accent)}>
-          <div className="gh-art">
-            {hero.art}
-            <div className="fade" />
-          </div>
-          <div className="about-head text">
-            <div className="kicker">{hero.kicker}</div>
-            <h2>{hero.title}</h2>
-            <p>{hero.intro}</p>
-          </div>
-        </div>
-        <button className="modal-x about-close" aria-label="Close" onClick={onClose}><Close size={28} /></button>
-        <div className="about-text on">
-          <div className="about" style={{ ['--about-lead' as string]: hero.sub }}>{children}</div>
-        </div>
-      </div>
-    </div>
-  );
-}
+const Chev = ({ up }: { up: boolean }) => (
+  <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d={up ? 'M5 15l7-7 7 7' : 'M5 9l7 7 7-7'} fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
+);
