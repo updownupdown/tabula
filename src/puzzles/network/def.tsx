@@ -34,7 +34,7 @@ function Pipes({ mask, s, on }: { mask: number; s: number; on: boolean }) {
   );
 }
 
-/** The water tower everything is fed from: a slate-blue tank under a conical roof, on four splayed legs with a cross brace. Drawn upright, outside the turning tile. */
+/** The water tower everything is fed from: a wooden tank with iron hoops under a conical roof, on four splayed legs with a cross brace. Drawn upright, outside the turning tile. */
 function Tower({ s }: { s: number }) {
   const u = s / 100, lw = Math.max(1.6, 3.6 * u);
   return (
@@ -43,7 +43,7 @@ function Tower({ s }: { s: number }) {
       <path d={`M${-19 * u} ${36 * u}L${-12 * u} ${8 * u}M${19 * u} ${36 * u}L${12 * u} ${8 * u}M${-6 * u} ${36 * u}L${-4 * u} ${8 * u}M${6 * u} ${36 * u}L${4 * u} ${8 * u}M${-16 * u} ${22 * u}L${16 * u} ${22 * u}M${-14 * u} ${22 * u}L${-6 * u} ${33 * u}M${14 * u} ${22 * u}L${6 * u} ${33 * u}`} stroke="var(--nw-leg)" strokeWidth={lw} fill="none" />
       <path d={`M${-22 * u} ${-12 * u}H${22 * u}V${4 * u}Q${22 * u} ${11 * u} ${15 * u} ${11 * u}H${-15 * u}Q${-22 * u} ${11 * u} ${-22 * u} ${4 * u}Z`} fill="var(--nw-tank)" />
       <path d={`M${-22 * u} ${-5 * u}H${22 * u}M${-22 * u} ${3 * u}H${22 * u}`} stroke="var(--nw-tank-band)" strokeWidth={1.6 * u} />
-      <rect x={-15 * u} y={-12 * u} width={6 * u} height={23 * u} fill="#fff" opacity={0.14} />
+      <path d={`M${-11 * u} ${-12 * u}V${11 * u}M0 ${-12 * u}V${11 * u}M${11 * u} ${-12 * u}V${11 * u}`} stroke="var(--nw-tank-band)" strokeWidth={0.8 * u} opacity={0.45} />
       <path d={`M${-26 * u} ${-11 * u}L${-2 * u} ${-33 * u}Q0 ${-34.5 * u} ${2 * u} ${-33 * u}L${26 * u} ${-11 * u}Q${26 * u} ${-9 * u} ${24 * u} ${-9 * u}H${-24 * u}Q${-26 * u} ${-9 * u} ${-26 * u} ${-11 * u}Z`} fill="var(--nw-cap)" />
       <circle cy={-36 * u} r={2.6 * u} fill="var(--nw-cap)" />
     </g>
@@ -51,8 +51,10 @@ function Tower({ s }: { s: number }) {
 }
 
 /** A dead end is a cottage; its windows glow once water reaches it. Drawn upright, outside the turning tile. */
-function House({ s, on }: { s: number; on: boolean }) {
+function House({ s, on, k = 0 }: { s: number; on: boolean; k?: number }) {
   const u = s / 100;
+  // Roofs take turns through Detour's four colours, fixed by the house's cell.
+  const roof = `var(--de-r${k % 4})`;
   const win = on ? 'var(--nw-window-on)' : 'var(--nw-window)';
   const t = { transition: 'fill .3s' };
   const pane = (x: number) => (
@@ -64,10 +66,10 @@ function House({ s, on }: { s: number; on: boolean }) {
   return (
     <g pointerEvents="none">
       <ellipse cx={0} cy={30 * u} rx={28 * u} ry={5 * u} fill="var(--nw-shadow)" />
-      <rect x={10 * u} y={-30 * u} width={8 * u} height={16 * u} rx={1.5 * u} fill="var(--nw-chimney)" />
+      <rect x={10 * u} y={-30 * u} width={8 * u} height={16 * u} rx={1.5 * u} fill={`color-mix(in srgb, ${roof} 80%, #000)`} />
       <rect x={-21 * u} y={-7 * u} width={42 * u} height={36 * u} rx={2.5 * u} fill="var(--nw-house)" />
       <rect x={-21 * u} y={-7 * u} width={42 * u} height={5 * u} fill="var(--nw-eave)" />
-      <path d={`M${-28 * u} ${-4 * u}L${-3 * u} ${-28 * u}Q0 ${-30.5 * u} ${3 * u} ${-28 * u}L${28 * u} ${-4 * u}Z`} fill="var(--nw-roof)" />
+      <path d={`M${-28 * u} ${-4 * u}L${-3 * u} ${-28 * u}Q0 ${-30.5 * u} ${3 * u} ${-28 * u}L${28 * u} ${-4 * u}Z`} fill={roof} />
       {pane(-16)}{pane(5)}
       <path d={`M${-5 * u} ${29 * u}V${22 * u}a${5 * u} ${5 * u} 0 0 1 ${10 * u} 0V${29 * u}Z`} fill="var(--nw-door)" />
     </g>
@@ -123,7 +125,7 @@ function Board({ p, st, commit, marks, width, readOnly, solved }: BoardProps<Net
             <Pipes mask={p.tiles[i]} s={cell} on={!!on[i]} />
           </g>
           {i === src && <Tower s={cell} />}
-          {i !== src && [1, 2, 4, 8].includes(p.tiles[i]) && <g className={solved ? 'th-piece th-wave' : undefined} style={solved ? { animationDelay: `${(r + c) * 60}ms` } : undefined}><House s={cell} on={!!on[i]} /></g>}
+          {i !== src && [1, 2, 4, 8].includes(p.tiles[i]) && <g className={solved ? 'th-piece th-wave' : undefined} style={solved ? { animationDelay: `${(r + c) * 60}ms` } : undefined}><House s={cell} on={!!on[i]} k={r + c * 3} /></g>}
         </g>
       </g>,
     );
@@ -143,7 +145,6 @@ function Board({ p, st, commit, marks, width, readOnly, solved }: BoardProps<Net
         <defs><clipPath id="nw-clip"><rect width={W} height={W} rx={12} /></clipPath></defs>
         <g clipPath="url(#nw-clip)">
           <rect width={W} height={W} fill="var(--nw-room)" />
-          {Array.from({ length: N }, (_, k) => k % 2 ? <rect key={'s' + k} x={k * cell} width={cell} height={W} fill="var(--nw-stripe)" /> : null)}
           {ground}
           <path d={seams} stroke="var(--nw-seam)" strokeWidth={1} />
           {els}
@@ -160,7 +161,7 @@ function Rules() {
   const draw = (ch: string, s: number, i: number) => {
     const m = ch.toLowerCase().charCodeAt(0) - 96, lit = ch !== ch.toLowerCase();
     const end = [1, 2, 4, 8].includes(m) && i !== SRC;
-    return <g transform={`translate(${s / 2} ${s / 2})`}><Pipes mask={m} s={s} on={lit} />{i === SRC && <Tower s={s} />}{end && <House s={s} on={lit} />}</g>;
+    return <g transform={`translate(${s / 2} ${s / 2})`}><Pipes mask={m} s={s} on={lit} />{i === SRC && <Tower s={s} />}{end && <House s={s} on={lit} k={i * 3} />}</g>;
   };
   const fill = () => 'var(--nw-tile)';
   return (
@@ -197,7 +198,7 @@ function Art() {
       <rect width="366" height="300" fill="var(--network-sky)" />
       {ms.map((m, i) => (
         <g key={i} transform={`translate(${ox + (i % N) * s + s / 2} ${oy + Math.floor(i / N) * s + s / 2})`}>
-          <rect x={-s / 2} y={-s / 2} width={s} height={s} fill={(i % N) % 2 ? 'var(--nw-stripe)' : 'var(--nw-room)'} stroke="var(--nw-seam)" strokeWidth={1} />
+          <rect x={-s / 2} y={-s / 2} width={s} height={s} fill="var(--nw-room)" stroke="var(--nw-seam)" strokeWidth={1} />
           <Pipes mask={m} s={s} on={!!on[i]} />
           {i === 12 && <Tower s={s} />}
         </g>
