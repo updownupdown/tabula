@@ -1,4 +1,4 @@
-import { useMemo, useRef } from 'react';
+import { useId, useMemo, useRef } from 'react';
 import { haptic } from '../../app/sound';
 import { BoardProps, cloneSt, PuzzleDef, holdMs } from '../kit';
 import { lazyPack } from '../lazyPack';
@@ -10,7 +10,8 @@ const pack = lazyPack<RoomsData>('rooms', () => import('../../packs/rooms.json')
 
 function Board({ p, st, commit, marks, width, readOnly }: BoardProps<Rooms>) {
   const R = p.rows, C = p.cols;
-  const pad = 8;
+  const pad = 5;
+  const id = useId().replace(/:/g, '');
   const cell = Math.min(54 * useBig(), (width - pad * 2) / C);
   const W = C * cell + pad * 2, H = R * cell + pad * 2;
   const svg = useRef<SVGSVGElement>(null);
@@ -52,8 +53,7 @@ function Board({ p, st, commit, marks, width, readOnly }: BoardProps<Rooms>) {
   };
 
   const els: React.ReactNode[] = [], props: React.ReactNode[] = [], lines: React.ReactNode[] = [], nums: React.ReactNode[] = [];
-  const u = cell / 54, wt = Math.max(3, cell * 0.09);
-  let nPl = 0;
+  const u = cell / 54, wt = Math.max(2, cell * 0.05);
   const KINDS = ['wood', 'tile', 'wood', 'carpet', 'tile', 'wood', 'carpet', 'tile'];
   for (let i = 0; i < R * C; i++) {
     const c = i % C, r = Math.floor(i / C);
@@ -67,17 +67,10 @@ function Board({ p, st, commit, marks, width, readOnly }: BoardProps<Rooms>) {
     if (kind === 'tile') els.push(<path key={`t${i}`} d={`M${x + cell / 2} ${y}V${y + cell}M${x} ${y + cell / 2}H${x + cell}`} stroke="var(--rm-pattern)" strokeWidth={1} />);
     if (wrong) els.push(<rect key={`x${i}`} x={x + 3} y={y + 3} width={cell - 6} height={cell - 6} rx={cell * 0.14} fill="var(--error)" fillOpacity={0.25} stroke="var(--error)" strokeWidth={2} />);
     if (v === SHADED) {
-      const kindP = nPl++ % 4, g1 = 'var(--rm-leaf)', g2 = 'var(--rm-leaf2)', Y = cy - 2 * u;
-      const pl: React.ReactNode[] = [<ellipse key="sh" cx={cx} cy={Y + 21 * u} rx={12 * u} ry={2.5 * u} fill="#000" opacity={0.15} />];
-      if (kindP === 0) pl.push(<circle key="a" cx={cx} cy={Y - 6 * u} r={12 * u} fill={g1} />, <circle key="b" cx={cx - 6 * u} cy={Y - 2 * u} r={7 * u} fill={g2} />, <circle key="c" cx={cx + 6 * u} cy={Y - 9 * u} r={7 * u} fill={g2} />);
-      else if (kindP === 1) ([[-6, 20, g1], [0, 26, g2], [6, 18, g1], [-2, 16, g2]] as [number, number, string][]).forEach(([dx, h, col], q) => pl.push(<path key={q} d={`M${cx + (dx - 3) * u} ${Y + 5 * u}Q${cx + dx * u} ${Y + (5 - h) * u} ${cx + (dx + 1) * u} ${Y + (5 - h) * u}Q${cx + (dx + 3) * u} ${Y + (5 - h / 2) * u} ${cx + (dx + 3) * u} ${Y + 5 * u}Z`} fill={col} />));
-      else if (kindP === 2) pl.push(<rect key="a" x={cx - 5 * u} y={Y - 18 * u} width={10 * u} height={25 * u} rx={5 * u} fill={g1} />,
-        <path key="b" d={`M${cx - 5 * u} ${Y - 4 * u}h${-5 * u}a${3 * u} ${3 * u} 0 0 1 ${-3 * u} ${-3 * u}v${-6 * u}M${cx + 5 * u} ${Y - 8 * u}h${4 * u}a${3 * u} ${3 * u} 0 0 0 ${3 * u} ${-3 * u}v${-5 * u}`} stroke={g1} strokeWidth={5 * u} fill="none" strokeLinecap="round" />,
-        <line key="c" x1={cx} y1={Y - 15 * u} x2={cx} y2={Y + 4 * u} stroke={g2} strokeWidth={1.4 * u} />);
-      else [-50, 0, 50].forEach((a, q) => pl.push(<g key={q} transform={`rotate(${a} ${cx} ${Y + 4 * u})`}><ellipse cx={cx} cy={Y - 9 * u} rx={7 * u} ry={11 * u} fill={q === 1 ? g2 : g1} /><path d={`M${cx} ${Y - 19 * u}V${Y + 2 * u}`} stroke="rgba(0,0,0,.2)" strokeWidth={1} /></g>));
-      pl.push(<path key="pot" d={`M${cx - 9 * u} ${Y + 6 * u}L${cx + 9 * u} ${Y + 6 * u}L${cx + 7 * u} ${Y + 20 * u}L${cx - 7 * u} ${Y + 20 * u}Z`} fill="var(--rm-pot)" />,
-        <rect key="rim" x={cx - 10.5 * u} y={Y + 4 * u} width={21 * u} height={4 * u} rx={1.5 * u} fill="color-mix(in srgb, var(--rm-pot) 85%, #000)" />);
-      props.push(<g key={`s${i}`} className="shade-in">{pl}</g>);
+      // The look comes from the cell's own spot, so it never changes when another plant does.
+      // Diagonal neighbours (the closest plants can be) always get different kinds.
+      const kindP = (r + 2 * c) % 4, flip = (Math.imul(i + 7, 0x9e3779b1) >>> 15) & 1;
+      props.push(<g key={`s${i}`} className="shade-in"><g transform={`translate(${cx} ${cy}) scale(${flip ? -u : u} ${u})`}><Plant kind={kindP} id={id} /></g></g>);
     }
     if (v === WHITE) props.push(<g key={`k${i}`} className="th-pop th-piece"><circle cx={cx} cy={cy} r={8 * u} fill="var(--rm-mat)" opacity={0.9} /><circle cx={cx} cy={cy} r={5 * u} fill="none" stroke="var(--rm-mat-ring)" strokeWidth={1.3} /></g>);
     if (marks.focus.has(i) && !marks.hl.has(i)) props.push(<rect key={`f${i}`} x={x + 3} y={y + 3} width={cell - 6} height={cell - 6} rx={6} fill="var(--accent)" fillOpacity={0.14} />);
@@ -104,11 +97,96 @@ function Board({ p, st, commit, marks, width, readOnly }: BoardProps<Rooms>) {
     <div className="pz-board" style={{ width: W, padding: 0, background: 'var(--rm-beam)' }}>
       <svg ref={svg} className="pz-svg" width={W} height={H} viewBox={`0 0 ${W} ${H}`} onPointerDown={down} onPointerUp={up}
         onPointerCancel={() => { if (g.current) clearTimeout(g.current.timer); g.current = null; }} role="group" aria-label={`${R} by ${C} rooms puzzle`} style={{ touchAction: 'none' }}>
-        <rect width={W} height={H} rx={cell * 0.2} fill="var(--rm-beam)" />
-        <defs><clipPath id="rm-clip"><rect x={pad} y={pad} width={C * cell} height={R * cell} rx={cell * 0.06} /></clipPath></defs>
+        <rect width={W} height={H} rx={cell * 0.14} fill="var(--rm-beam)" />
+        <defs><PlantDefs id={id} /><clipPath id="rm-clip"><rect x={pad} y={pad} width={C * cell} height={R * cell} rx={cell * 0.06} /></clipPath></defs>
         <g clipPath="url(#rm-clip)">{els}{props}{lines}{nums}</g>
       </svg>
     </div>
+  );
+}
+
+/** Gradients shared by every plant on the board. */
+function PlantDefs({ id }: { id: string }) {
+  const st = (o: string, c: string) => <stop offset={o} style={{ stopColor: c }} />;
+  return (
+    <>
+      <linearGradient id={`${id}lf`} x1="0" y1="0" x2="1" y2="1">{st('0', 'var(--rm-leaf-hi)')}{st('0.55', 'var(--rm-leaf)')}{st('1', 'var(--rm-leaf-dk)')}</linearGradient>
+      <radialGradient id={`${id}bu`} cx="0.35" cy="0.3" r="0.75">{st('0', 'var(--rm-leaf-hi)')}{st('0.6', 'var(--rm-leaf)')}{st('1', 'var(--rm-leaf-dk)')}</radialGradient>
+      <linearGradient id={`${id}cc`} x1="0" y1="0" x2="1" y2="0">{st('0', 'var(--rm-leaf-hi)')}{st('0.45', 'var(--rm-leaf2)')}{st('1', 'var(--rm-leaf-dk)')}</linearGradient>
+      <linearGradient id={`${id}pt`} x1="0" y1="0" x2="1" y2="0">{st('0', 'var(--rm-pot-hi)')}{st('0.4', 'var(--rm-pot)')}{st('1', 'var(--rm-pot-dk)')}</linearGradient>
+    </>
+  );
+}
+
+const LEAF = 'M0 0C7 -3 8.5 -13 0 -19C-8.5 -13 -7 -3 0 0Z';
+
+/** A potted plant drawn in a 54-unit cell, centred on 0,0. */
+function Plant({ kind, id }: { kind: number; id: string }) {
+  const lf = `url(#${id}lf)`, dk = 'var(--rm-leaf-dk)', vein = 'var(--rm-vein)';
+  let fol: React.ReactNode;
+  if (kind === 0) {
+    // A round, leafy shrub.
+    const balls: [number, number, number][] = [[-7, -5, 7.5], [7, -6, 7.5], [-4, -13, 8], [5, -15, 7.5], [0, -6, 8.5]];
+    fol = (
+      <>
+        {balls.map(([x, y, r], q) => <circle key={q} cx={x} cy={y} r={r} fill={`url(#${id}bu)`} stroke={dk} strokeWidth={0.7} strokeOpacity={0.6} />)}
+        {[[-8, -8], [3, -18], [-5, -16], [4, -9], [9, -9]].map(([x, y], q) => <ellipse key={`l${q}`} cx={x} cy={y} rx={1.8} ry={1} transform={`rotate(-30 ${x} ${y})`} fill="var(--rm-leaf-hi)" opacity={0.55} />)}
+      </>
+    );
+  } else if (kind === 1) {
+    // Snake plant: tall sword leaves with pale edges.
+    const ls: [number, number, number, number][] = [[-4, -11, -20, 3.4], [4, 10, -19, 3.4], [-1, -4, -26, 3.8], [2, 4, -23, 3.6]];
+    fol = ls.map(([bx, tx, ty, w], q) => {
+      const my = ty * 0.45;
+      const d = (k: number) => `M${bx - w * k} 3Q${bx - w * 1.3 * k + (tx - bx) * 0.3} ${my} ${tx} ${ty}Q${bx + w * 1.3 * k + (tx - bx) * 0.3} ${my} ${bx + w * k} 3Z`;
+      return (
+        <g key={q}>
+          <path d={d(1)} fill="var(--rm-leaf-edge)" />
+          <path d={d(0.62)} fill={lf} />
+          {[0.3, 0.5, 0.7].map((t) => <path key={t} d={`M${bx + (tx - bx) * t * 0.6 - w * 0.5} ${3 + ty * t}l${w} -1.2`} stroke={dk} strokeWidth={0.8} opacity={0.35} />)}
+        </g>
+      );
+    });
+  } else if (kind === 2) {
+    // A ribbed cactus with a small flower.
+    const arm = `url(#${id}cc)`;
+    fol = (
+      <>
+        <path d="M-5 -3H-9.5a3 3 0 0 1 -3 -3V-11" fill="none" stroke={`url(#${id}cc)`} strokeWidth={5} strokeLinecap="round" strokeLinejoin="round" />
+        <path d="M5 -8H9a3 3 0 0 0 3 -3V-15" fill="none" stroke={arm} strokeWidth={5} strokeLinecap="round" strokeLinejoin="round" />
+        <rect x={-6} y={-20} width={12} height={24} rx={6} fill={`url(#${id}cc)`} />
+        {[-2.6, 0, 2.6].map((x) => <path key={x} d={`M${x} -17.5V2`} stroke={dk} strokeWidth={0.8} opacity={0.45} />)}
+        {[[-4, -12], [3.8, -7], [-3.8, -3], [4, -15], [-13, -9], [11.5, -12]].map(([x, y], q) => <circle key={q} cx={x} cy={y} r={0.6} fill="var(--rm-spine)" />)}
+        {[0, 72, 144, 216, 288].map((a) => <ellipse key={a} cx={0} cy={-22.3} rx={1.6} ry={2.6} fill="var(--rm-flower)" transform={`rotate(${a} 0 -20.5)`} />)}
+        <circle cx={0} cy={-20.5} r={1.2} fill="#f6d66b" />
+      </>
+    );
+  } else {
+    // Broad leaves on stems, each with a midrib and veins.
+    const ls: [number, number, number, number][] = [[-9, -7, -50, 0.85], [9, -8, 48, 0.85], [0, -11, 0, 1]];
+    fol = (
+      <>
+        {ls.map(([x, y], q) => <path key={`s${q}`} d={`M0 3Q${x * 0.3} ${y * 0.5} ${x} ${y}`} fill="none" stroke={dk} strokeWidth={1.3} strokeLinecap="round" />)}
+        {ls.map(([x, y, a, sc], q) => (
+          <g key={q} transform={`translate(${x} ${y}) rotate(${a}) scale(${sc})`}>
+            <path d={LEAF} fill={lf} stroke={dk} strokeWidth={0.6} strokeOpacity={0.5} />
+            <path d="M0 -1V-17" stroke={vein} strokeWidth={0.9} strokeLinecap="round" />
+            {[-5, -9, -13].map((vy) => <path key={vy} d={`M0 ${vy}l-4 -2.6M0 ${vy}l4 -2.6`} stroke={vein} strokeWidth={0.7} strokeLinecap="round" opacity={0.8} />)}
+          </g>
+        ))}
+      </>
+    );
+  }
+  return (
+    <>
+      <ellipse cx={0} cy={21.5} rx={12} ry={2.4} fill="#000" opacity={0.16} />
+      <path d="M-9 5.5H9L7.3 19.6Q7.1 21 5.7 21H-5.7Q-7.1 21 -7.3 19.6Z" fill={`url(#${id}pt)`} />
+      <path d="M-6 8.5L-5 18.5" stroke="#fff" strokeWidth={1.4} strokeLinecap="round" opacity={0.18} />
+      <rect x={-10.5} y={1.6} width={21} height={4.8} rx={1.6} fill={`url(#${id}pt)`} />
+      <path d="M-9.2 2.6H9.2" stroke="#fff" strokeWidth={0.8} strokeLinecap="round" opacity={0.25} />
+      <ellipse cx={0} cy={2.2} rx={8.6} ry={1.3} fill="var(--rm-soil)" />
+      {fol}
+    </>
   );
 }
 
