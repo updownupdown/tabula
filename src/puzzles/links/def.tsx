@@ -2,7 +2,7 @@ import { useRef, type ReactElement } from 'react';
 import { BoardProps, cloneSt, PuzzleDef, St } from '../kit';
 import { lazyPack } from '../lazyPack';
 import { HowTo, Scene, Pair, through } from '../../app/HowTo';
-import { colours, deductions, Links, LinksData, linked, load, need, TECHNIQUES } from './engine';
+import { colours, deductions, Links, LinksData, load, need, TECHNIQUES } from './engine';
 import { useBig } from '../../app/layout';
 
 const pack = lazyPack<LinksData>('links', () => import('../../packs/links.json'));
@@ -202,7 +202,6 @@ export const links: PuzzleDef<LinksData, Links> = {
   pack,
   load: (e) => load(e.d),
   sizeLabel: (p) => `${p.size}×${p.size}`,
-  count: (p, st) => `${linked(p, st.v)} of ${p.pairs} pairs linked`,
   empty: (p) => ({ v: new Uint8Array(p.edge.length) }),
   wrong: (_p, st, sol) => { const w: number[] = []; st.v.forEach((x, k) => { if (x && !sol[k]) w.push(k); }); return w; },
   solved: (_p, st, sol) => st.v.every((x, k) => !!x === !!sol[k]),

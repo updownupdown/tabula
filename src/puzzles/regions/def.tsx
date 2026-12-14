@@ -159,7 +159,6 @@ export const regions: PuzzleDef<RegionsData, Regions> = {
   pack,
   load: (e) => load(e.d),
   sizeLabel: (p) => `${p.cols}×${p.rows}`,
-  count: (p, st) => `${st.v.filter((x) => x > 0).length} of ${p.rows * p.cols} cells filled`,
   empty: (p) => ({ v: Uint8Array.from(p.givens), notes: new Uint16Array(p.rows * p.cols) }),
   wrong: (p, st, sol) => { const w: number[] = []; st.v.forEach((x, i) => { if (x && !p.givens[i] && x !== sol[i]) w.push(i); }); return w; },
   solved: (_p, st, sol) => st.v.every((x, i) => x === sol[i]),

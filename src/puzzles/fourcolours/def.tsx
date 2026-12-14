@@ -146,7 +146,6 @@ export const fourcolours: PuzzleDef<FourColoursData, FourColours> = {
   pack,
   load: (e) => load(e.d),
   sizeLabel: (p) => `${p.rows}×${p.cols}`,
-  count: (p, st) => `Regions ${p.givens.filter((x, k) => x || st.v[k]).length} of ${p.n}`,
   empty: (p) => ({ v: new Uint8Array(p.n) }),
   wrong: (p, st, sol) => [...Array(p.n).keys()].filter((k) => !p.givens[k] && st.v[k] && st.v[k] !== sol[k]),
   solved: (p, st, sol) => sol.every((x, k) => (p.givens[k] || st.v[k]) === x),

@@ -159,7 +159,6 @@ export const balloons: PuzzleDef<BalloonsData, Balloons> = {
   pack,
   load: (e) => load(e.d),
   sizeLabel: (p) => `${p.rows}×${p.cols}`,
-  count: (p, st) => `Regions ${doneRegions(p, st.v).size} of ${p.regions.length}`,
   empty: (p) => ({ v: new Uint8Array(p.rows * p.cols) }),
   wrong: (p, st, sol) => p.whites.filter((i) => !p.givens[i] && st.v[i] && (st.v[i] === DOT ? sol[i] !== 0 : st.v[i] !== sol[i])),
   solved: (p, st, sol) => p.whites.every((i) => p.givens[i] || (sol[i] ? st.v[i] === sol[i] : st.v[i] === 0 || st.v[i] === DOT)),

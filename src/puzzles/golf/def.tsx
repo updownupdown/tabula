@@ -201,7 +201,6 @@ export const golf: PuzzleDef<GolfData, Golf> = {
   pack,
   load: (e) => load(e.d),
   sizeLabel: (p) => `${p.rows}×${p.cols}`,
-  count: (p, st) => `Holes ${trace(p, st.v).filter((b) => b.holed).length} of ${p.holes.length}`,
   empty: (p) => ({ v: new Uint8Array(p.rows * p.cols) }),
   wrong: (_p, st, sol) => { const w: number[] = []; st.v.forEach((x, i) => { if (x && x !== sol[i]) w.push(i); }); return w; },
   solved: (_p, st, sol) => sol.every((x, i) => (st.v[i] || 0) === x),

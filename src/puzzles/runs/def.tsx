@@ -148,10 +148,6 @@ export const runs: PuzzleDef<RunsData, Runs> = {
   pack,
   load: (e) => load(e.d),
   sizeLabel: (p) => `${p.size}×${p.size}`,
-  count: (p, st) => {
-    const total = p.black.filter((b) => !b).length;
-    return `${st.v.filter((x, i) => x > 0 && !p.black[i]).length} of ${total} cells filled`;
-  },
   empty: (p) => ({ v: Uint8Array.from(p.givens, (g, i) => (p.black[i] ? 0 : g)), notes: new Uint16Array(p.size * p.size) }),
   wrong: (p, st, sol) => { const w: number[] = []; st.v.forEach((x, i) => { if (x && !p.black[i] && !p.givens[i] && x !== sol[i]) w.push(i); }); return w; },
   solved: (p, st, sol) => st.v.every((x, i) => p.black[i] || x === sol[i]),

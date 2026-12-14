@@ -188,7 +188,6 @@ export const countryroad: PuzzleDef<CountryRoadData, CountryRoad> = {
   pack,
   load: (e) => load(e.d),
   sizeLabel: (p) => `${p.R}×${p.C}`,
-  count: (p, st) => { const vis = visitedCells(p, st.v); return `Regions ${p.regions.filter((cells) => cells.some((i) => vis[i])).length} of ${p.regions.length} on the road`; },
   empty: (p) => ({ v: new Uint8Array(p.nE) }),
   wrong: (_p, st, sol) => { const w: number[] = []; st.v.forEach((x, e) => { if ((x === 1 && sol[e] !== 1) || (x === 2 && sol[e] === 1)) w.push(e); }); return w; },
   solved: (_p, st, sol) => st.v.every((x, e) => (x === 1) === (sol[e] === 1)),

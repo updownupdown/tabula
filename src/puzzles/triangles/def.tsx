@@ -179,7 +179,6 @@ export const triangles: PuzzleDef<TrianglesData, Triangles> = {
   pack,
   load: (e) => load(e.d),
   sizeLabel: (p) => `${p.rows}×${p.cols}`,
-  count: (p, st) => { const n = areas(p, st.v).length; return `${n} white ${n === 1 ? 'area' : 'areas'} finished`; },
   empty: (p) => ({ v: new Uint8Array(p.rows * p.cols) }),
   wrong: (p, st, sol) => p.whites.filter((i) => st.v[i] && (st.v[i] === DOT ? sol[i] !== 0 : st.v[i] !== sol[i])),
   solved: (p, st, sol) => p.whites.every((i) => (sol[i] ? st.v[i] === sol[i] : st.v[i] === 0 || st.v[i] === DOT)),
