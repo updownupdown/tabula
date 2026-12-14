@@ -22,3 +22,12 @@ describe('network pack', () => {
     }
   }, 60000);
 });
+
+describe('network finish', () => {
+  it('keeps tiles that already look right, so a straight pipe never spins half way round', async () => {
+    const { network } = await import('./def');
+    const p = load({ size: 2, tiles: [5, 5, 5, 5], locked: [0, 0, 0, 0] });
+    const out = network.finish!(p, { v: Uint8Array.from([2, 3, 0, 1]) }, Uint8Array.from([0, 1, 2, 1]));
+    expect(Array.from(out.v)).toEqual([2, 3, 0, 1]);
+  });
+});
