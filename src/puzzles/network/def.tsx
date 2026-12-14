@@ -7,39 +7,45 @@ import { useBig } from '../../app/layout';
 
 const pack = lazyPack<NetworkData>('network', () => import('../../packs/network.json'));
 
-/** Pipes for one mask, drawn in a tile of size s centred at (0, 0): a plain pipe with a darker wall, empty and pale until water from the tower reaches it, then blue. Arms run to the tile edge so neighbouring pipes meet without a seam. */
-function Pipes({ mask, s, on }: { mask: number; s: number; on: boolean }) {
+/** The pipe's centre line for one mask, in a tile of size s centred at (0, 0). Two arms at right angles join in a smooth bend; arms run to the tile edge so neighbouring pipes meet without a seam. */
+function pipePath(mask: number, s: number, over = 0) {
+  const h = s / 2 + over, r = s * 0.24;
+  const end = [[0, -h], [h, 0], [0, h], [-h, 0]];
   const arms = [0, 1, 2, 3].filter((d) => mask & (1 << d));
-  const w = Math.max(4, s * 0.17), rim = Math.max(1.5, s * 0.03);
-  const dirs = [[0, -1], [1, 0], [0, 1], [-1, 0]];
-  const wall = on ? 'var(--nw-water-wall)' : 'var(--nw-wall)';
-  const fill = on ? 'var(--nw-water)' : 'var(--nw-pipe)';
-  const t = { transition: 'stroke .3s, fill .3s' };
+  if (arms.length === 2 && (arms[1] - arms[0]) % 2 === 1) {
+    const [a, c] = arms[0] === 0 && arms[1] === 3 ? [3, 0] : arms;
+    const p = (d: number, k: number) => `${end[d][0] && Math.sign(end[d][0]) * k} ${end[d][1] && Math.sign(end[d][1]) * k}`;
+    return `M${p(a, h)}L${p(a, r)}Q0 0 ${p(c, r)}L${p(c, h)}`;
+  }
+  return arms.map((d) => `M0 0L${end[d][0]} ${end[d][1]}`).join('');
+}
+
+/** Pipes for one mask, drawn in a tile of size s centred at (0, 0): a plain pipe with a darker wall on a soft shadow, pale until water from the tower reaches it, then blue. */
+function Pipes({ mask, s, on }: { mask: number; s: number; on: boolean }) {
+  const w = Math.max(4, s * 0.16), rim = Math.max(1.2, s * 0.028);
+  const t = { transition: 'stroke .35s' };
   // The water runs a hair past the tile edge, under the next tile's pipe wall, so joins show no seam.
-  const arm = (d: number, sw: number, col: string, k: string, over = 0) => {
-    const [dx, dy] = dirs[d];
-    return <line key={k + d} x1={0} y1={0} x2={(dx * (s / 2 + over))} y2={(dy * (s / 2 + over))} stroke={col} strokeWidth={sw} style={t} />;
-  };
   return (
-    <g>
-      {arms.map((d) => arm(d, w + rim * 2, wall, 'w'))}
-      <circle r={w / 2 + rim} fill={wall} style={t} />
-      {arms.map((d) => arm(d, w, fill, 'f', 1))}
-      <circle r={w / 2} fill={fill} style={t} />
+    <g fill="none" strokeLinecap="butt" strokeLinejoin="round">
+      <path d={pipePath(mask, s)} stroke="var(--nw-shadow)" strokeWidth={w + rim * 2 + s * 0.035} />
+      <path d={pipePath(mask, s)} stroke={on ? 'var(--nw-water-wall)' : 'var(--nw-wall)'} strokeWidth={w + rim * 2} style={t} />
+      <path d={pipePath(mask, s, 1)} stroke={on ? 'var(--nw-water)' : 'var(--nw-pipe)'} strokeWidth={w} style={t} />
     </g>
   );
 }
 
-/** The water tower everything is fed from: a blue tank with a slate cap on four legs. Drawn upright, outside the turning tile. */
+/** The water tower everything is fed from: a slate-blue tank under a conical roof, on four splayed legs with a cross brace. Drawn upright, outside the turning tile. */
 function Tower({ s }: { s: number }) {
-  const u = s / 100, lw = Math.max(2, 4.5 * u);
+  const u = s / 100, lw = Math.max(1.6, 3.6 * u);
   return (
-    <g pointerEvents="none" strokeLinecap="round">
-      <path d={`M${-17 * u} ${35 * u}L${-12 * u} ${6 * u}M${17 * u} ${35 * u}L${12 * u} ${6 * u}M${-14 * u} ${22 * u}L${14 * u} ${22 * u}`} stroke="var(--nw-leg)" strokeWidth={lw} fill="none" />
-      <rect x={-24 * u} y={-17 * u} width={48 * u} height={28 * u} rx={6 * u} fill="var(--nw-tank)" stroke="var(--nw-tile)" strokeWidth={3 * u} paintOrder="stroke" />
-      <rect x={-24 * u} y={-4 * u} width={48 * u} height={9 * u} fill="var(--nw-water)" />
-      <path d={`M${-29 * u} ${-14 * u}Q0 ${-44 * u} ${29 * u} ${-14 * u}Z`} fill="var(--nw-cap)" stroke="var(--nw-tile)" strokeWidth={3 * u} paintOrder="stroke" />
-      <circle cy={-31 * u} r={3 * u} fill="var(--nw-cap)" />
+    <g pointerEvents="none" strokeLinecap="round" strokeLinejoin="round">
+      <ellipse cy={36 * u} rx={24 * u} ry={4.5 * u} fill="var(--nw-shadow)" />
+      <path d={`M${-19 * u} ${36 * u}L${-12 * u} ${8 * u}M${19 * u} ${36 * u}L${12 * u} ${8 * u}M${-6 * u} ${36 * u}L${-4 * u} ${8 * u}M${6 * u} ${36 * u}L${4 * u} ${8 * u}M${-16 * u} ${22 * u}L${16 * u} ${22 * u}M${-14 * u} ${22 * u}L${-6 * u} ${33 * u}M${14 * u} ${22 * u}L${6 * u} ${33 * u}`} stroke="var(--nw-leg)" strokeWidth={lw} fill="none" />
+      <path d={`M${-22 * u} ${-12 * u}H${22 * u}V${4 * u}Q${22 * u} ${11 * u} ${15 * u} ${11 * u}H${-15 * u}Q${-22 * u} ${11 * u} ${-22 * u} ${4 * u}Z`} fill="var(--nw-tank)" />
+      <path d={`M${-22 * u} ${-5 * u}H${22 * u}M${-22 * u} ${3 * u}H${22 * u}`} stroke="var(--nw-tank-band)" strokeWidth={1.6 * u} />
+      <rect x={-15 * u} y={-12 * u} width={6 * u} height={23 * u} fill="#fff" opacity={0.14} />
+      <path d={`M${-26 * u} ${-11 * u}L${-2 * u} ${-33 * u}Q0 ${-34.5 * u} ${2 * u} ${-33 * u}L${26 * u} ${-11 * u}Q${26 * u} ${-9 * u} ${24 * u} ${-9 * u}H${-24 * u}Q${-26 * u} ${-9 * u} ${-26 * u} ${-11 * u}Z`} fill="var(--nw-cap)" />
+      <circle cy={-36 * u} r={2.6 * u} fill="var(--nw-cap)" />
     </g>
   );
 }
@@ -68,14 +74,28 @@ function House({ s, on }: { s: number; on: boolean }) {
   );
 }
 
+/** The quarter turn (in degrees) to show for a tile going to `target` turns: the shortest turn to any orientation that looks the same, so a straight pipe never spins half way round to land where it started. */
+function showAngle(mask: number, target: number, cur: number | undefined, back: boolean) {
+  if (cur === undefined) return target * 90;
+  const want = turn(mask, target);
+  let best = 0, bestAbs = 999;
+  for (let r = 0; r < 4; r++) {
+    if (turn(mask, r) !== want) continue;
+    const d = ((((r * 90 - cur) % 360) + 540) % 360) - 180;
+    const dd = d === -180 && !back ? 180 : d;
+    if (Math.abs(dd) < bestAbs || (Math.abs(dd) === bestAbs && (back ? dd < 0 : dd > 0))) { best = dd; bestAbs = Math.abs(dd); }
+  }
+  return cur + best;
+}
+
 function Board({ p, st, commit, marks, width, readOnly, solved }: BoardProps<Network>) {
   const N = p.size;
-  const pad = 5;
-  const cell = Math.min(54 * useBig(), (width - pad * 2) / N);
-  const W = N * cell + pad * 2;
+  const cell = Math.min(56 * useBig(), width / N);
+  const W = N * cell;
   const src = Math.floor(N / 2) * N + Math.floor(N / 2);
-  // Running angles so a tile always turns forwards, even from three turns back to none.
+  // Running angles, so each tile turns the short way to where it is going.
   const angles = useRef<number[]>([]);
+  const last = useRef<Uint8Array | null>(null);
   const on = lit(p, st.v);
 
   const tap = (i: number) => {
@@ -85,34 +105,51 @@ function Board({ p, st, commit, marks, width, readOnly, solved }: BoardProps<Net
     commit(next, 'place');
   };
 
+  const ground: ReactElement[] = [];
   const els: ReactElement[] = [];
   for (let i = 0; i < N * N; i++) {
-    const x = pad + (i % N) * cell, y = pad + Math.floor(i / N) * cell;
-    const target = st.v[i] * 90, cur = angles.current[i] ?? target;
-    const diff = ((((target - cur) % 360) + 540) % 360) - 180;
-    const ang = cur + (diff === -180 ? 180 : diff);
+    const c = i % N, r = Math.floor(i / N), x = c * cell, y = r * cell;
+    const prev = last.current?.[i];
+    const back = prev !== undefined && ((prev - st.v[i]) & 3) === 1;
+    const ang = showAngle(p.tiles[i], st.v[i], angles.current[i], back);
     angles.current[i] = ang;
     const wrong = marks.wrong.has(i);
+    if (p.locked[i] || wrong) ground.push(<rect key={'g' + i} x={x} y={y} width={cell} height={cell} fill={wrong ? 'var(--nw-wrong)' : 'var(--nw-locked)'} />);
     els.push(
       <g key={i} onPointerDown={() => tap(i)} style={{ cursor: readOnly || p.locked[i] ? 'default' : 'pointer' }}>
-        <rect x={x + 2} y={y + 2} width={cell - 4} height={cell - 4} rx={cell * 0.12}
-          fill={wrong ? 'color-mix(in srgb, var(--error) 16%, var(--nw-tile))' : p.locked[i] ? 'var(--nw-locked)' : 'var(--nw-tile)'} />
+        <rect x={x} y={y} width={cell} height={cell} fill="transparent" />
         <g transform={`translate(${x + cell / 2} ${y + cell / 2})`}>
-          <g style={{ transform: `rotate(${ang}deg)`, transition: 'transform .18s ease-out' }}>
+          <g style={{ transform: `rotate(${ang}deg)`, transition: 'transform .2s cubic-bezier(.3, 1.25, .5, 1)' }}>
             <Pipes mask={p.tiles[i]} s={cell} on={!!on[i]} />
           </g>
           {i === src && <Tower s={cell} />}
-          {i !== src && [1, 2, 4, 8].includes(p.tiles[i]) && <g className={solved ? 'th-piece th-wave' : undefined} style={solved ? { animationDelay: `${(Math.floor(i / N) + (i % N)) * 60}ms` } : undefined}><House s={cell} on={!!on[i]} /></g>}
+          {i !== src && [1, 2, 4, 8].includes(p.tiles[i]) && <g className={solved ? 'th-piece th-wave' : undefined} style={solved ? { animationDelay: `${(r + c) * 60}ms` } : undefined}><House s={cell} on={!!on[i]} /></g>}
         </g>
-        {marks.hl.has(i) && <rect className="hl" x={x + 2.5} y={y + 2.5} width={cell - 5} height={cell - 5} rx={cell * 0.14} fill="none" stroke="var(--accent)" strokeWidth={3} />}
-        {marks.focus.has(i) && !marks.hl.has(i) && <rect x={x + 2.5} y={y + 2.5} width={cell - 5} height={cell - 5} rx={cell * 0.14} fill="none" stroke="var(--accent)" strokeOpacity={0.5} strokeWidth={2} strokeDasharray="4 4" />}
       </g>,
     );
   }
+  last.current = Uint8Array.from(st.v);
+  const rings: ReactElement[] = [];
+  for (let i = 0; i < N * N; i++) {
+    const x = (i % N) * cell, y = Math.floor(i / N) * cell;
+    if (marks.hl.has(i)) rings.push(<rect key={'h' + i} className="hl" x={x + 2.5} y={y + 2.5} width={cell - 5} height={cell - 5} rx={cell * 0.14} fill="none" stroke="var(--accent)" strokeWidth={3} />);
+    else if (marks.focus.has(i)) rings.push(<rect key={'f' + i} x={x + 2.5} y={y + 2.5} width={cell - 5} height={cell - 5} rx={cell * 0.14} fill="none" stroke="var(--accent)" strokeOpacity={0.5} strokeWidth={2} strokeDasharray="4 4" />);
+  }
+  const seams = Array.from({ length: N - 1 }, (_, k) => `M${(k + 1) * cell} 0V${W}M0 ${(k + 1) * cell}H${W}`).join('');
 
   return (
-    <div className="pz-board" style={{ width: W, padding: 0 }}>
-      <svg className="pz-svg" width={W} height={W} viewBox={`0 0 ${W} ${W}`} role="group" aria-label={`${N} by ${N} network puzzle`}><rect width={W} height={W} rx={12} fill="var(--nw-room)" />{els}</svg>
+    <div className="pz-board" style={{ width: W, padding: 0, background: 'var(--nw-room)' }}>
+      <svg className="pz-svg" width={W} height={W} viewBox={`0 0 ${W} ${W}`} role="group" aria-label={`${N} by ${N} network puzzle`}>
+        <defs><clipPath id="nw-clip"><rect width={W} height={W} rx={12} /></clipPath></defs>
+        <g clipPath="url(#nw-clip)">
+          <rect width={W} height={W} fill="var(--nw-room)" />
+          {Array.from({ length: N }, (_, k) => k % 2 ? <rect key={'s' + k} x={k * cell} width={cell} height={W} fill="var(--nw-stripe)" /> : null)}
+          {ground}
+          <path d={seams} stroke="var(--nw-seam)" strokeWidth={1} />
+          {els}
+          {rings}
+        </g>
+      </svg>
     </div>
   );
 }
@@ -160,7 +197,7 @@ function Art() {
       <rect width="366" height="300" fill="var(--network-sky)" />
       {ms.map((m, i) => (
         <g key={i} transform={`translate(${ox + (i % N) * s + s / 2} ${oy + Math.floor(i / N) * s + s / 2})`}>
-          <rect x={-s / 2 + 2} y={-s / 2 + 2} width={s - 4} height={s - 4} rx="9" fill="var(--nw-tile)" />
+          <rect x={-s / 2} y={-s / 2} width={s} height={s} fill={(i % N) % 2 ? 'var(--nw-stripe)' : 'var(--nw-room)'} stroke="var(--nw-seam)" strokeWidth={1} />
           <Pipes mask={m} s={s} on={!!on[i]} />
           {i === 12 && <Tower s={s} />}
         </g>
@@ -180,7 +217,8 @@ export const network: PuzzleDef<NetworkData, Network> = {
   // Only tiles you have turned count as mistakes; the scrambled start is not yours.
   wrong: (p, st, sol) => { const w: number[] = []; st.v.forEach((x, i) => { if (x && turn(p.tiles[i], x) !== turn(p.tiles[i], sol[i])) w.push(i); }); return w; },
   solved: (p, st, sol) => st.v.every((x, i) => turn(p.tiles[i], x) === turn(p.tiles[i], sol[i])),
-  finish: (_p, _st, sol) => ({ v: Uint8Array.from(sol) }),
+  // Keep a tile that already looks right where it is, so finishing never spins a straight pipe half way round.
+  finish: (p, st, sol) => ({ v: Uint8Array.from(sol, (x, i) => (turn(p.tiles[i], st.v[i]) === turn(p.tiles[i], x) ? st.v[i] : x)) }),
   deductions: (p, st) => deductions(p, st.v),
   creditMax: 8,
   techniques: TECHNIQUES,
