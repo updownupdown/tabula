@@ -945,13 +945,15 @@ section:last-of-type > .set-card { border-bottom: 0; }
 .gp-board { flex-direction: column; align-items: center; }
 .gp-board > div { flex: 1; justify-content: flex-end; }
 .gp-board > div > :first-child { margin-block: auto; }
-/* Play header: no plates behind the buttons; name 14px muted, then one 18px line. */
-.play-nav { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; }
+/* Play header, one line: back, "#12 Name" on the left; level, timer and buttons on the right. */
+.play-nav { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; column-gap: 4px; }
 .play-nav .round-btn { background: transparent; }
 .play-nav .nav-actions { justify-self: end; align-items: center; gap: 0; }
-.play-nav .mid { text-align: center; line-height: 1.2; }
-.play-nav .kind { font-size: 14px; font-weight: 500; color: var(--muted); }
-.play-nav .title { font-size: 18px; font-weight: 600; margin-top: 1px; white-space: nowrap; }
+.play-nav .mid { display: flex; align-items: baseline; gap: 7px; min-width: 0; margin: 0; font-size: 18px; font-weight: 600; line-height: 1.2; letter-spacing: -0.01em; }
+.play-nav .mid .lead { flex: none; color: var(--muted); font-weight: 500; }
+.play-nav .mid .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.play-nav .level { font-size: 14px; font-weight: 600; white-space: nowrap; margin-right: 10px; }
+.play-nav .level:last-child { margin-right: 6px; }
 .play-nav .timer { font-size: 14px; color: var(--muted); font-variant-numeric: tabular-nums; margin-right: 2px; }
 /* The how-to card at the bottom: soft beige, a close button, and it can be swiped away. */
 
@@ -1111,8 +1113,7 @@ a.item-card:active { transform: scale(0.985); }
 .zoom-port > * { margin: 0 !important; }
 .zoom-pad { display: flex; justify-content: center; gap: 10px; }
 
-/* Phones: the board is centred between the header and the toolbar. The controls card floats just
-   above the toolbar, so it can come and go without moving the board. */
+/* Phones: the toolbar sits under the header and the board is centred in the room below it. */
 .board-group { display: flex; flex-direction: column; align-items: center; }
 .dock { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
 .screen.play:not(.wide) .dock { position: relative; }

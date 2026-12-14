@@ -9,23 +9,28 @@ const BANDS = ['Easy', 'Medium', 'Hard', 'Expert'];
 export const gradeColour = (grade: number) => LEVEL_COLOURS[Math.max(0, BANDS.indexOf(GRADE_NAMES[grade]))] ?? LEVEL_COLOURS[3];
 
 /**
- * The header over every puzzle and game: bare icon buttons, the name small
- * and muted, and one line under it ("#12 · Easy", or the opponent).
+ * The header over every puzzle and game, on one line: back, then "#12 Tents"
+ * on the left; the level (in its colour), the timer and the buttons on the right.
  */
-export function PlayHeader({ back, backLabel, name, title, right }: { back: string; backLabel: string; name: string; title: ReactNode; right: ReactNode }) {
+export function PlayHeader({ back, backLabel, lead, name, level, right }: {
+  back: string; backLabel: string; lead?: ReactNode; name: string; level?: ReactNode; right: ReactNode;
+}) {
   return (
     <nav className="play-nav">
       <a className="round-btn" href={back} aria-label={backLabel}><Back /></a>
-      <div className="mid">
-        <div className="kind">{name}</div>
-        <div className="title">{title}</div>
+      <h1 className="mid">
+        {lead && <span className="lead num">{lead}</span>}
+        <span className="name">{name}</span>
+      </h1>
+      <div className="nav-actions">
+        {level && <span className="level">{level}</span>}
+        {right}
       </div>
-      <div className="nav-actions">{right}</div>
     </nav>
   );
 }
 
-/** "#12 · Easy" with the grade in its colour. */
-export const PuzzleTitle = ({ n, grade }: { n: number; grade: number }) => (
-  <>#<span className="num">{n}</span> <span className="muted">·</span> <span style={{ color: gradeColour(grade) }}>{GRADE_NAMES[grade]}</span></>
+/** A puzzle's grade ("Easy") in its colour. */
+export const GradeName = ({ grade }: { grade: number }) => (
+  <span style={{ color: gradeColour(grade) }}>{GRADE_NAMES[grade]}</span>
 );

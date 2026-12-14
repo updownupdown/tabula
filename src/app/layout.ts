@@ -37,28 +37,30 @@ export const useBig = () => useContext(BigCtx);
 export const PHONE_GROW = 1.4;
 
 /**
- * The height a board may take: from the top of the board area down to the
- * toolbar (or the bottom of the screen when the tools sit beside it). It is
- * worked out from the screen, not from the board, so it never chases itself.
+ * The height a board may take: from the top of the board area (under the
+ * header and, on a phone, the toolbar) down to the bottom of the screen, less
+ * whatever sits under the board on a phone (the hint card). It is worked out
+ * from the screen, not from the board, so it never chases itself. While
+ * `hold` is set (a solved board), it keeps its last value.
  */
-export function useBoardRoom(wrap: React.RefObject<HTMLElement | null>, v: { w: number; h: number }, wide: boolean) {
+export function useBoardRoom(wrap: React.RefObject<HTMLElement | null>, v: { w: number; h: number }, wide: boolean, hold = false) {
   const [room, setRoom] = useState(() => v.h - 260);
   useLayoutEffect(() => {
     const el = wrap.current;
     const screen = el?.parentElement;
-    if (!el || !screen) return;
+    if (!el || !screen || hold) return;
     const cs = getComputedStyle(screen);
-    const top = el.getBoundingClientRect().top + window.scrollY;
+    const box = el.getBoundingClientRect();
+    const top = box.top + window.scrollY;
     const padB = parseFloat(cs.paddingBottom) || 20;
-    const gap = parseFloat(cs.rowGap) || 14;
-    const tools = wide ? 0 : gap + TOOLBAR;
-    const r = Math.round(v.h - top - padB - tools);
+    // The board area stretches to the bottom, so anything under it is what lies between its
+    // bottom and the screen's content bottom.
+    const under = wide ? 0 : Math.max(0, screen.getBoundingClientRect().bottom - padB - box.bottom);
+    const r = Math.round(v.h - top - padB - under);
     if (Math.abs(r - room) > 1) setRoom(r);
   });
   return room;
 }
-/** The toolbar's height under a phone board. */
-export const TOOLBAR = 56;
 
 /**
  * Shrink a board to the room it has: renders at full size, measures, and
