@@ -22,7 +22,8 @@ export function starPath(cx: number, cy: number, R: number, inner = 0.45) {
 
 function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<Stars>) {
   const N = p.size;
-  const pad = 8;
+  // The board runs to the card edge; the card's own rounded corners clip it.
+  const pad = 0;
   const cell = Math.min(54 * useBig(), (width - pad * 2) / N);
   const W = N * cell + pad * 2;
   const svg = useRef<SVGSVGElement>(null);
@@ -79,7 +80,7 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<St
         </g>,
       );
     }
-    if (v === DOT) { const d = Math.max(3.5, cell * 0.0875); els.push(<path key={`d${i}`} d={`M${x + cell / 2 - d} ${y + cell / 2}h${2 * d}M${x + cell / 2} ${y + cell / 2 - d}v${2 * d}`} stroke="var(--st-no)" strokeWidth={Math.max(1.9, cell * 0.032)} strokeLinecap="round" />); }
+    if (v === DOT) { const d = Math.max(4, cell * 0.1); els.push(<path key={`d${i}`} d={`M${x + cell / 2 - d} ${y + cell / 2}h${2 * d}M${x + cell / 2} ${y + cell / 2 - d}v${2 * d}`} stroke="var(--st-no)" strokeWidth={Math.max(2.2, cell * 0.0368)} strokeLinecap="round" />); }
     if (marks.hl.has(i)) els.push(<rect key={`h${i}`} className="hl" x={x + 2.5} y={y + 2.5} width={cell - 5} height={cell - 5} rx={6} fill="none" stroke="var(--accent)" strokeWidth={3} />);
     // A faint chart grid inside a region, pale-blue lines between regions.
     if (c + 1 < N) {
@@ -96,14 +97,11 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<St
     <div className="pz-board" style={{ width: W, padding: 0, background: 'var(--st-sky)', overflow: 'hidden' }}>
       <svg ref={svg} className="pz-svg" width={W} height={W} viewBox={`0 0 ${W} ${W}`} {...gesture} role="group" aria-label={`${N} by ${N} star puzzle, ${p.k} per line`} style={{ touchAction: 'none' }}>
         <defs>
-          <clipPath id={`${uid}c`}><rect x={pad} y={pad} width={N * cell} height={N * cell} rx={cell * 0.16} /></clipPath>
           <radialGradient id={`${uid}g`}><stop offset="0" stopColor="var(--st-glow)" stopOpacity="0.38" /><stop offset="1" stopColor="var(--st-glow)" stopOpacity="0" /></radialGradient>
           <linearGradient id={`${uid}f`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="var(--st-core)" /><stop offset="1" stopColor="var(--st-star)" /></linearGradient>
           <radialGradient id={`${uid}e`}><stop offset="0" stopColor="var(--st-clash)" stopOpacity="0.6" /><stop offset="1" stopColor="var(--st-clash)" stopOpacity="0" /></radialGradient>
         </defs>
-        <rect width={W} height={W} fill="var(--st-sky)" />
-        <g clipPath={`url(#${uid}c)`}>{els}{lines}</g>
-        <rect x={pad} y={pad} width={N * cell} height={N * cell} rx={cell * 0.16} fill="none" stroke="var(--st-edge)" strokeWidth={2.4} />
+        {els}{lines}
       </svg>
     </div>
   );
