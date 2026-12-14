@@ -1,7 +1,7 @@
 import { PuzzleDemo } from '../app/Demo';
 import { ReactNode, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Back, Bulb, Check, Help, Redo, Reset, Undo } from '../app/icons';
-import { PlayHeader, PuzzleTitle } from '../app/PlayHeader';
+import { PlayHeader, GradeName } from '../app/PlayHeader';
 import { ResultCard, useWinFlip } from '../app/win';
 import { getData, noteUse, PuzzleRecord, record, setRecord, update, useData } from '../app/store';
 import { Confirm } from '../app/Settings';
@@ -61,7 +61,8 @@ export function PuzzlePlayer({ def, n }: { def: PuzzleDef<any, any>; n: number }
     get: () => record(getData(), def.id, n),
     set: (fn) => setRecord(def.id, n, fn),
     opened: () => update((d) => { d.lastPlayed = { type: def.id, n }; d.lastN = { ...d.lastN, [def.id]: n }; }),
-    title: <PuzzleTitle n={n} grade={e.grade} />,
+    lead: `#${n}`,
+    level: <GradeName grade={e.grade} />,
     back: `#/${def.id}`,
     next: next ? { label: `Next: #${next}`, href: `#/${def.id}/${next}` } : null,
   };
@@ -80,7 +81,9 @@ export interface Slot {
   set: (fn: (r: PuzzleRecord) => void) => void;
   /** Called once when the puzzle opens. */
   opened?: () => void;
-  title: ReactNode;
+  /** Before the name in the header ("#12", "Endless"), and the level beside the timer. */
+  lead: ReactNode;
+  level: ReactNode;
   back: string;
   /** The result card's main button. */
   next: { label: string; href?: string; onClick?: () => void } | null;
@@ -256,11 +259,10 @@ export function Game({ def, slot }: { def: PuzzleDef<any, any>; slot: Slot }) {
 
   const vp = useViewport();
   const lay = playLayout(vp, 32);
-  // The board takes the room between the header and the toolbar, centred in it. The controls
-  // card floats just above the toolbar, so room for it is kept on both sides from the start.
+  // The board takes the room under the toolbar (less the hint card while one is open), centred in it.
   const wrapRef = useRef<HTMLDivElement>(null);
   const groupRef = useRef<HTMLDivElement>(null);
-  const room = useBoardRoom(wrapRef, vp, lay.wide);
+  const room = useBoardRoom(wrapRef, vp, lay.wide, solved);
   const marks: Marks = { hl: new Set(), focus: new Set(), wrong };
   if (hint?.kind === 'mistake') hint.cells.forEach((i) => marks.hl.add(i));
   if (hint?.kind === 'step') {
@@ -299,13 +301,38 @@ export function Game({ def, slot }: { def: PuzzleDef<any, any>; slot: Slot }) {
   const rec = slot.get();
 
 
+  // The tools sit just under the header on a phone (beside the board on a wide screen). While a
+  // hint is open they stay put, switched off, so the board doesn't move.
+  const off = !!hint;
+  const dock = (
+    <div className="dock">
+      <div className="toolbar">
+        <button className="tool" onClick={undo} disabled={off || !past.length}><Undo />Undo</button>
+        <button className="tool" onClick={redo} disabled={off || !future.length}><Redo />Redo</button>
+        <button className="tool" onClick={openHint} disabled={off}><Bulb />Hint</button>
+        <button className="tool" onClick={check} disabled={off}><Check />Check</button>
+        {(small || zoom) && <button className="tool" aria-pressed={zoom} onClick={() => setZoom(!zoom)} disabled={off}><ZoomIcon out={zoom} />{zoom ? 'Zoom out' : 'Zoom'}</button>}
+        <button className="tool" onClick={() => setModal('reset')} disabled={off || sameSt(st, fresh)}><Reset />Reset</button>
+      </div>
+      {zoom && (
+        <div className="zoom-pad" role="group" aria-label="Move around the board">
+          <button className="round-btn" aria-label="Left" onClick={() => pan(-1, 0)}><Back /></button>
+          <button className="round-btn" aria-label="Up" onClick={() => pan(0, -1)}><span style={{ display: 'flex', transform: 'rotate(90deg)' }}><Back /></span></button>
+          <button className="round-btn" aria-label="Down" onClick={() => pan(0, 1)}><span style={{ display: 'flex', transform: 'rotate(-90deg)' }}><Back /></span></button>
+          <button className="round-btn" aria-label="Right" onClick={() => pan(1, 0)}><span style={{ display: 'flex', transform: 'scaleX(-1)' }}><Back /></span></button>
+        </div>
+      )}
+    </div>
+  );
+
   return (
     <main className={`screen play${lay.wide ? ' wide' : ''}`} style={{ gap: 14, minHeight: '100dvh', ['--accent' as string]: def.theme.accent, ['--accent-tint' as string]: def.theme.tint, ['--accent-ink' as string]: def.theme.ink, ['--pen' as string]: def.theme.pen ?? def.theme.accent }}>
-      <PlayHeader back={slot.back} backLabel={`Back to ${def.name}`} name={def.name} title={slot.title}
+      <PlayHeader back={slot.back} backLabel={`Back to ${def.name}`} lead={slot.lead} name={def.name} level={slot.level}
         right={<>
           {timer && <span className="timer">{fmt(elapsed)}</span>}
           <button className="round-btn" aria-label="How to play" onClick={() => setModal('rules')}><Help /></button>
         </>} />
+      {!lay.wide && !solved && dock}
 
       <div className="board-wrap fit" ref={wrapRef} style={{ flexDirection: 'column' }}>
         <div ref={groupRef} className="board-group">
@@ -343,26 +370,7 @@ export function Game({ def, slot }: { def: PuzzleDef<any, any>; slot: Slot }) {
           theme={def.theme} listHref={slot.back} listLabel={slot.listLabel} next={slot.next} />
       )}
 
-      {!hint && !solved && (
-        <div className="dock">
-          {zoom && (
-            <div className="zoom-pad" role="group" aria-label="Move around the board">
-              <button className="round-btn" aria-label="Left" onClick={() => pan(-1, 0)}><Back /></button>
-              <button className="round-btn" aria-label="Up" onClick={() => pan(0, -1)}><span style={{ display: 'flex', transform: 'rotate(90deg)' }}><Back /></span></button>
-              <button className="round-btn" aria-label="Down" onClick={() => pan(0, 1)}><span style={{ display: 'flex', transform: 'rotate(-90deg)' }}><Back /></span></button>
-              <button className="round-btn" aria-label="Right" onClick={() => pan(1, 0)}><span style={{ display: 'flex', transform: 'scaleX(-1)' }}><Back /></span></button>
-            </div>
-          )}
-          <div className="toolbar">
-            <button className="tool" onClick={undo} disabled={!past.length}><Undo />Undo</button>
-            <button className="tool" onClick={redo} disabled={!future.length}><Redo />Redo</button>
-            <button className="tool" onClick={openHint}><Bulb />Hint</button>
-            <button className="tool" onClick={check}><Check />Check</button>
-            {(small || zoom) && <button className="tool" aria-pressed={zoom} onClick={() => setZoom(!zoom)}><ZoomIcon out={zoom} />{zoom ? 'Zoom out' : 'Zoom'}</button>}
-            <button className="tool" onClick={() => setModal('reset')} disabled={sameSt(st, fresh)}><Reset />Reset</button>
-          </div>
-        </div>
-      )}
+      {lay.wide && !hint && !solved && dock}
 
       {hint && <HintPanel def={def} hint={hint} setStage={(s) => setHint({ ...hint, stage: s })} onApply={applyHint} onClose={() => setHint(null)} />}
       </div>

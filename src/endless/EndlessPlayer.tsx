@@ -47,17 +47,18 @@ export function EndlessPlayer({ type, level }: { type: string; level: string }) 
   if (!lv || !name || !open) {
     return (
       <main className="screen">
-        <PlayHeader back={`#/${type}`} backLabel="Back" name={name ?? 'Endless'} title="Endless" right={null} />
+        <PlayHeader back={`#/${type}`} backLabel="Back" lead="Endless" name={name ?? ''} right={null} />
         <p style={{ padding: 16 }}>{open ? 'There is no such level.' : `Solve all ${list.length} puzzles to unlock Endless.`}</p>
       </main>
     );
   }
 
-  const title = <>Endless <span className="muted">·</span> <span style={{ color: gradeColour(lv.grade) }}>{lv.name}</span></>;
+  const lead = 'Endless';
+  const levelName = <span style={{ color: gradeColour(lv.grade) }}>{lv.name}</span>;
   if (!active) {
     return (
       <main className="screen play" style={{ minHeight: '100dvh' }}>
-        <PlayHeader back={`#/${type}`} backLabel={`Back to ${name}`} name={name} title={title} right={null} />
+        <PlayHeader back={`#/${type}`} backLabel={`Back to ${name}`} lead={lead} name={name} level={levelName} right={null} />
         <div className="endless-wait" role="status">
           {failed ? (
             <>
@@ -94,7 +95,8 @@ export function EndlessPlayer({ type, level }: { type: string; level: string }) 
       r.last = done;
       r.cur = undefined;
     }),
-    title,
+    lead,
+    level: levelName,
     back: `#/${type}`,
     listLabel: name,
     next: { label: `Another ${lv.name}`, onClick: () => { setActive(null); setRound((n) => n + 1); } },

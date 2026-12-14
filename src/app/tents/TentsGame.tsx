@@ -6,7 +6,7 @@ import { attribute, Deduction, nextDeduction, TECHNIQUE_BY_ID } from '../../engi
 import { Back, Bulb, Help, Check, Grass, Redo, Reset, Tent, Tree, Undo } from '../icons';
 import { ResultCard, useWinFlip } from '../win';
 import { getData, noteUse, record, setRecord, update, useData } from '../store';
-import { PlayHeader, PuzzleTitle } from '../PlayHeader';
+import { PlayHeader, GradeName } from '../PlayHeader';
 import { Confirm } from '../Settings';
 import { buzz, sound, haptic } from '../sound';
 import { MASTERY } from '../TentsList';
@@ -52,7 +52,8 @@ export function TentsGame({ n }: { n: number }) {
     get: () => record(getData(), 'tents', n),
     set: (fn) => setRecord('tents', n, fn),
     opened: () => update((d) => { d.lastPlayed = { type: 'tents', n }; d.lastN = { ...d.lastN, ['tents']: n }; }),
-    title: <PuzzleTitle n={n} grade={pp.grade} />,
+    lead: `#${n}`,
+    level: <GradeName grade={pp.grade} />,
     label: `Tents puzzle ${n}`,
     back: '#/tents',
     next: next ? { label: `Next: #${next}`, href: `#/tents/${next}` } : null,
@@ -349,10 +350,10 @@ export function Game({ slot }: { slot: TentsSlot }) {
   const lay = playLayout(vp, 32);
   // Screen gutters (2 × 16, same as the header), board padding (6 + 8), clue column (24).
   const avail = lay.width - 14 - 24;
-  // The board fills the room between the header and the toolbar (less the count line, the clue
-  // row and the board's padding), keeping clear of the controls card while it may show.
+  // The board fills the room under the toolbar (less the count line, the clue
+  // row and the board's padding), and of the hint card while one is open.
   const wrapRef = useRef<HTMLDivElement>(null);
-  const room = useBoardRoom(wrapRef, vp, lay.wide);
+  const room = useBoardRoom(wrapRef, vp, lay.wide, solved);
   const tall = Math.floor((room - 30 - 28 - 10) / p.rows);
   const cell = Math.max(22, Math.min(60 * lay.big, Math.floor(avail / p.cols), tall));
   const clueSize = cell >= 34 ? 15 : 13;
@@ -396,13 +397,29 @@ export function Game({ slot }: { slot: TentsSlot }) {
     help: () => setRules(true),
   });
 
+  // The tools sit just under the header on a phone (beside the board on a wide screen). While a
+  // hint is open they stay put, switched off, so the board doesn't move.
+  const off = !!hint;
+  const dock = (
+    <div className="dock">
+      <div className="toolbar">
+        <button className="tool" onClick={undo} disabled={off || !past.length}><Undo />Undo</button>
+        <button className="tool" onClick={redo} disabled={off || !future.length}><Redo />Redo</button>
+        <button className="tool" onClick={openHint} disabled={off}><Bulb />Hint</button>
+        <button className="tool" onClick={check} disabled={off}><Check />Check</button>
+        <button className="tool" onClick={() => setConfirmReset(true)} disabled={off || board.every((v, i) => v === emptyB[i])}><Reset />Reset</button>
+      </div>
+    </div>
+  );
+
   return (
     <main className={`screen play${lay.wide ? ' wide' : ''}`} style={{ gap: 14, minHeight: '100dvh' }}>
-      <PlayHeader back={slot.back} backLabel="Back to Tents" name="Tents" title={slot.title}
+      <PlayHeader back={slot.back} backLabel="Back to Tents" lead={slot.lead} name="Tents" level={slot.level}
         right={<>
           {timer && <span className="timer">{fmt(elapsed)}</span>}
           <button className="round-btn" aria-label="How to play" onClick={() => setRules(true)}><Help /></button>
         </>} />
+      {!lay.wide && !solved && dock}
 
       <div className="board-wrap fit" ref={wrapRef} style={{ flexDirection: 'column' }} onPointerDown={onDown} onPointerMove={onMove} onPointerUpCapture={(e) => deferAltUp(e)} onPointerUp={() => { onUp(); press.alt = false; }} onPointerCancel={() => { onUp(); press.alt = false; }} onContextMenu={(e) => e.preventDefault()}>
         {!solved && <div className="pz-count num">{shown.filter((x) => x === TENT).length} of {shown.filter((x) => x === TREE).length} tents</div>}
@@ -461,17 +478,7 @@ export function Game({ slot }: { slot: TentsSlot }) {
           theme={{ accent: 'var(--tents)', tint: 'var(--tents-tint)', ink: 'var(--tents-ink)' }} listHref={slot.back} listLabel={slot.listLabel} next={slot.next} />
       )}
 
-      {!hint && !solved && (
-        <div className="dock">
-          <div className="toolbar">
-            <button className="tool" onClick={undo} disabled={!past.length}><Undo />Undo</button>
-            <button className="tool" onClick={redo} disabled={!future.length}><Redo />Redo</button>
-            <button className="tool" onClick={openHint}><Bulb />Hint</button>
-            <button className="tool" onClick={check}><Check />Check</button>
-            <button className="tool" onClick={() => setConfirmReset(true)} disabled={board.every((v, i) => v === emptyB[i])}><Reset />Reset</button>
-          </div>
-        </div>
-      )}
+      {lay.wide && !hint && !solved && dock}
 
       {hint && <HintPanel hint={hint} setStage={(s) => setHint({ ...hint, stage: s })} onApply={applyHint} onClose={() => setHint(null)} />}
       </div>

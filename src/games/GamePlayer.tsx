@@ -263,11 +263,22 @@ function Match({ def, level }: { def: GameDef<any, any>; level: number }) {
     </div>
   );
 
+  // On a phone the tools sit just under the header and stay there after the game ends, so the
+  // board never moves; on a wide screen they sit beside the board until the result replaces them.
+  const tools = (
+    <div className="toolbar">
+      <button className="tool" onClick={undo} disabled={!!over || !canUndo}><Undo />Undo</button>
+      <button className="tool" onClick={newGame}><NewIcon />New game</button>
+      <button className="tool" onClick={() => setModal('rules')}><Help />Rules</button>
+    </div>
+  );
+
   return (
     <main className={`screen play${lay.wide ? ' wide' : ''}`} style={{ gap: 12, minHeight: '100dvh', ['--accent' as string]: def.theme.accent, ['--accent-tint' as string]: def.theme.tint, ['--accent-ink' as string]: def.theme.ink }}>
       <PlayHeader back={`#/${def.id}`} backLabel={`Back to ${def.name}`} name={def.name}
-        title={<span style={{ color: LEVEL_COLOURS[level] }}>{LEVELS[level].name}</span>}
+        level={<span style={{ color: LEVEL_COLOURS[level] }}>{LEVELS[level].name}</span>}
         right={<button className="round-btn" aria-label="Rules" onClick={() => setModal('rules')}><Help /></button>} />
+      {!lay.wide && tools}
 
       <div className="play-side top">
       <div className="gp-players">
@@ -308,13 +319,7 @@ function Match({ def, level }: { def: GameDef<any, any>; level: number }) {
             <button className="big-btn" style={{ background: def.theme.accent, color: '#fff', flex: 1.3 }} onClick={newGame}><NewIcon />Play again</button>
           </div>
         </section>
-      ) : (
-        <div className="toolbar">
-          <button className="tool" onClick={undo} disabled={!canUndo}><Undo />Undo</button>
-          <button className="tool" onClick={newGame}><NewIcon />New game</button>
-          <button className="tool" onClick={() => setModal('rules')}><Help />Rules</button>
-        </div>
-      )}
+      ) : lay.wide ? tools : null}
       </div>
       {modal === 'rules' && <HowToModal name={def.name} theme={def.theme} kind="game" onClose={() => setModal(null)} example={<GameDemo def={def} />}><def.Rules /></HowToModal>}
     </main>
