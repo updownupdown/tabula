@@ -69,6 +69,7 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<Do
   for (let i = 0; i < N * N; i++) if (st.v[i] === SHADED && p.nb[i].filter((j) => st.v[j] === SHADED).length > 1) over.add(i);
 
   // A bed holding exactly two hedge cells turns lawn green, so the beds still to do stand out.
+  // Unfinished beds are warm soil and flower tones, never green, so a finished one is plain to see.
   const full = p.regions.map((cells) => cells.filter((i) => st.v[i] === SHADED).length === 2);
 
   const tiles: ReactElement[] = [], top: ReactElement[] = [];
@@ -83,7 +84,7 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<Do
     const wrong = marks.wrong.has(i);
     // Garden beds fill their cells edge to edge; a gravel path runs only where two beds meet.
     const bed = `var(--db-bed${tone[p.region[i]]})`;
-    tiles.push(<rect key={`g${i}`} x={x - 0.5} y={y - 0.5} width={cell + 1} height={cell + 1} style={{ fill: full[p.region[i]] ? `color-mix(in srgb, ${bed} 35%, var(--db-done))` : bed, transition: 'fill 300ms ease' }} />);
+    tiles.push(<rect key={`g${i}`} x={x - 0.5} y={y - 0.5} width={cell + 1} height={cell + 1} style={{ fill: full[p.region[i]] ? 'var(--db-done)' : bed, transition: 'fill 300ms ease' }} />);
     if (c + 1 < N && reg(r, c + 1) !== p.region[i]) paths += `M${x + cell} ${y}V${y + cell}`;
     if (r + 1 < N && reg(r + 1, c) !== p.region[i]) paths += `M${x} ${y + cell}H${x + cell}`;
     if (v === EMPTY) {
@@ -225,7 +226,6 @@ export const doubles: PuzzleDef<DoublesData, Doubles> = {
   pack,
   load: (e) => load(e.d),
   sizeLabel: (p) => `${p.size}×${p.size}`,
-  count: (p, st) => `${st.v.filter((x) => x === SHADED).length} of ${p.regions.length * 2} cells shaded`,
   empty: (p) => ({ v: new Uint8Array(p.size * p.size) }),
   wrong: (_p, st, sol) => { const w: number[] = []; st.v.forEach((x, i) => { if (x && x !== sol[i]) w.push(i); }); return w; },
   solved: (_p, st, sol) => st.v.every((x, i) => (x === SHADED) === (sol[i] === SHADED)),

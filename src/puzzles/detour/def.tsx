@@ -200,11 +200,6 @@ export const detour: PuzzleDef<DetourData, Detour> = {
   pack,
   load: (e) => load(e.d),
   sizeLabel: (p) => `${p.size}×${p.size}`,
-  count: (p, st) => {
-    const on = new Set<number>();
-    p.edge.forEach(([a, b], k) => { if (st.v[k] === TRACK) { on.add(a); on.add(b); } });
-    return `${on.size} of ${p.size * p.size - p.shaded - p.sight.size} loop cells`;
-  },
   empty: (p) => ({ v: new Uint8Array(p.edge.length + p.size * p.size) }),
   wrong: (p, st, sol) => {
     const E = p.edge.length, w: number[] = [];

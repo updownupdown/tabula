@@ -248,7 +248,6 @@ export const lighthouses: PuzzleDef<LHData, LH> = {
   pack,
   load: (e) => load(e.d),
   sizeLabel: (p) => `${p.cols}×${p.rows}`,
-  count: (_p, st) => { const n = st.v.filter((x) => x === BOAT).length; return `${n} boat${n === 1 ? '' : 's'} placed`; },
   empty: (p) => ({ v: new Uint8Array(p.rows * p.cols) }),
   wrong: (_p, st, sol) => { const w: number[] = []; st.v.forEach((x, i) => { if ((x === BOAT && !sol[i]) || (x === WATER && sol[i])) w.push(i); }); return w; },
   solved: (_p, st, sol) => st.v.every((x, i) => (x === BOAT) === (sol[i] === 1)),

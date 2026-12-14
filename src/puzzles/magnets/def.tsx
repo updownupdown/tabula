@@ -206,10 +206,6 @@ export const magnets: PuzzleDef<MagnetsData, Magnets> = {
   pack,
   load: (e) => load(e.d),
   sizeLabel: (p) => `${p.rows}×${p.cols}`,
-  count: (p, st) => {
-    const cl = clueList(p).filter((x) => x.want > 0);
-    return `${cl.filter((x) => x.cells.filter((k) => st.v[k] === x.pole).length === x.want).length} of ${cl.length} counts reached`;
-  },
   empty: (p) => ({ v: new Uint8Array(p.rows * p.cols) }),
   wrong: (_p, st, sol) => { const w: number[] = []; st.v.forEach((x, i) => { if (x && x !== sol[i]) w.push(i); }); return w; },
   solved: (_p, st, sol) => st.v.every((x, i) => x === sol[i]),

@@ -109,7 +109,6 @@ export const mosaic: PuzzleDef<MosaicData, Mosaic> = {
   pack,
   load: (e) => load(e.d),
   sizeLabel: (p) => `${p.size}×${p.size}`,
-  count: (p, st) => `${st.v.filter((x) => x).length} of ${p.size * p.size} cells decided`,
   empty: (p) => ({ v: new Uint8Array(p.size * p.size) }),
   wrong: (_p, st, sol) => { const w: number[] = []; st.v.forEach((x, i) => { if (x && x !== sol[i]) w.push(i); }); return w; },
   solved: (_p, st, sol) => st.v.every((x, i) => (x === SHADED) === (sol[i] === SHADED)),

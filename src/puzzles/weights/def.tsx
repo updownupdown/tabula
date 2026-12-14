@@ -155,7 +155,6 @@ export const weights: PuzzleDef<WeightsData, Weights> = {
   pack,
   load: (e) => load(e.d),
   sizeLabel: (p) => `${p.size}×${p.size}`,
-  count: (p, st) => `${lines(p).filter((ln) => lineSum(ln.cells, ln.w, st.v).have === ln.total).length} of ${2 * p.size} totals reached`,
   empty: (p) => ({ v: new Uint8Array(p.size * p.size) }),
   wrong: (_p, st, sol) => { const w: number[] = []; st.v.forEach((x, i) => { if ((x === SHADED && sol[i] !== SHADED) || (x === EMPTY && sol[i] === SHADED)) w.push(i); }); return w; },
   solved: (_p, st, sol) => st.v.every((x, i) => (x === SHADED) === (sol[i] === SHADED)),

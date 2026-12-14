@@ -181,7 +181,6 @@ export const letters: PuzzleDef<LettersData, Letters> = {
   pack,
   load: (e) => load(e.d),
   sizeLabel: (p) => `${p.size}×${p.size}`,
-  count: (p, st) => `${st.v.filter((x) => x > 0 && x <= p.letters).length} of ${p.size * p.letters} letters placed`,
   empty: (p) => ({ v: Uint8Array.from(p.givens), notes: new Uint16Array(p.size * p.size) }),
   wrong: (p, st, sol) => { const w: number[] = []; st.v.forEach((x, i) => { if (x && !p.givens[i] && x !== sol[i]) w.push(i); }); return w; },
   solved: (_p, st, sol) => st.v.every((x, i) => x === sol[i]),

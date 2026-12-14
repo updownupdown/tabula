@@ -17,8 +17,6 @@ function edgeOf(p: Dominoes, a: number, b: number) {
   return -1;
 }
 
-const placedCount = (st: St) => st.v.reduce((a, x) => a + (x === DOMINO ? 1 : 0), 0);
-
 /** Pip positions on a 3×3 grid (0..2 each way) for 0 to 9. */
 const PIPS: [number, number][][] = [
   [], [[1, 1]], [[0, 0], [2, 2]], [[0, 0], [1, 1], [2, 2]], [[0, 0], [2, 0], [0, 2], [2, 2]],
@@ -235,7 +233,6 @@ export const dominoes: PuzzleDef<DominoesData, Dominoes> = {
   pack,
   load: (e) => load(e.d),
   sizeLabel: (p) => `0–${p.max}`,
-  count: (p, st) => `${placedCount(st)} of ${p.byPair.length} dominoes placed`,
   empty: (p) => ({ v: new Uint8Array(p.ends.length) }),
   wrong: (_p, st, sol) => { const w: number[] = []; st.v.forEach((x, i) => { if ((x === DOMINO && sol[i] !== DOMINO) || (x === NONE && sol[i] === DOMINO)) w.push(i); }); return w; },
   solved: (_p, st, sol) => st.v.every((x, i) => (x === DOMINO) === (sol[i] === DOMINO)),

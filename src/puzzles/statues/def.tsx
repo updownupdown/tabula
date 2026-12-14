@@ -175,7 +175,6 @@ export const statues: PuzzleDef<StatuesData, Statues> = {
   pack,
   load: (e) => load(e.d),
   sizeLabel: (p) => `${p.size}×${p.size}`,
-  count: (p, st) => `${st.v.filter((x) => x === SHADED).length} of ${p.pieces.reduce((a, id) => a + SHAPES[id].length, 0)} cells shaded`,
   empty: (p) => ({ v: new Uint8Array(p.size * p.size) }),
   wrong: (_p, st, sol) => { const w: number[] = []; st.v.forEach((x, i) => { if (x && x !== sol[i]) w.push(i); }); return w; },
   solved: (_p, st, sol) => st.v.every((x, i) => (x === SHADED) === (sol[i] === SHADED)),

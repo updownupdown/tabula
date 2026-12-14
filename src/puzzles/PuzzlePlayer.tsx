@@ -2,6 +2,7 @@ import { PuzzleDemo } from '../app/Demo';
 import { ReactNode, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Back, Bulb, Check, Help, Redo, Reset, Undo } from '../app/icons';
 import { PlayHeader, GradeName } from '../app/PlayHeader';
+import { usePlayClock } from '../app/clock';
 import { ResultCard, useWinFlip } from '../app/win';
 import { getData, noteUse, PuzzleRecord, record, setRecord, update, useData } from '../app/store';
 import { Confirm } from '../app/Settings';
@@ -81,7 +82,7 @@ export interface Slot {
   set: (fn: (r: PuzzleRecord) => void) => void;
   /** Called once when the puzzle opens. */
   opened?: () => void;
-  /** Before the name in the header ("#12", "Endless"), and the level beside the timer. */
+  /** After the name in the header ("#12", "Endless"), and the level beside the timer. */
   lead: ReactNode;
   level: ReactNode;
   back: string;
@@ -108,8 +109,8 @@ export function Game({ def, slot }: { def: PuzzleDef<any, any>; slot: Slot }) {
   const [prev, setPreview] = useState<St | null>(null);
   const [past, setPast] = useState<St[]>([]);
   const [future, setFuture] = useState<St[]>([]);
-  const [elapsed, setElapsed] = useState(resumed ? rec0.elapsed : 0);
   const [solved, setSolved] = useState(false);
+  const [elapsed, setElapsed] = usePlayClock(resumed ? rec0.elapsed : 0, !solved);
   const [hint, setHint] = useState<Hint | null>(null);
   const [wrong, setWrong] = useState<Set<number>>(new Set());
   const [toast, setToast] = useState<string | null>(null);
@@ -121,12 +122,6 @@ export function Game({ def, slot }: { def: PuzzleDef<any, any>; slot: Slot }) {
 
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => { slot.opened?.(); }, [slot.key]);
-
-  useEffect(() => {
-    if (solved) return;
-    const id = setInterval(() => { if (document.visibilityState === 'visible') setElapsed((x) => x + 1000); }, 1000);
-    return () => clearInterval(id);
-  }, [solved]);
 
   useEffect(() => {
     if (solved) return;

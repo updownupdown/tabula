@@ -213,7 +213,6 @@ export const network: PuzzleDef<NetworkData, Network> = {
   pack,
   load: (e) => load(e.d),
   sizeLabel: (p) => `${p.size}×${p.size}`,
-  count: (p, st) => `${lit(p, st.v).reduce((a, b) => a + b, 0)} of ${p.size * p.size} tiles connected`,
   empty: (p) => ({ v: new Uint8Array(p.size * p.size) }),
   // Only tiles you have turned count as mistakes; the scrambled start is not yours.
   wrong: (p, st, sol) => { const w: number[] = []; st.v.forEach((x, i) => { if (x && turn(p.tiles[i], x) !== turn(p.tiles[i], sol[i])) w.push(i); }); return w; },

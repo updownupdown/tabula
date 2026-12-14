@@ -188,7 +188,6 @@ export const wall: PuzzleDef<WallData, Wall> = {
   pack,
   load: (e) => load(e.d),
   sizeLabel: (p) => `${p.size}×${p.size}`,
-  count: (p, st) => `${st.v.filter((x, i) => x && !p.clues[i]).length} of ${p.clues.filter((x) => !x).length} cells decided`,
   empty: (p) => ({ v: new Uint8Array(p.size * p.size) }),
   wrong: (p, st, sol) => { const w: number[] = []; st.v.forEach((x, i) => { if (x && !p.clues[i] && x !== sol[i]) w.push(i); }); return w; },
   solved: (p, st, sol) => st.v.every((x, i) => !!p.clues[i] || (x === SHADED) === (sol[i] === SHADED)),

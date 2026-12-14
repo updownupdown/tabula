@@ -7,6 +7,7 @@ import { Back, Bulb, Help, Check, Grass, Redo, Reset, Tent, Tree, Undo } from '.
 import { ResultCard, useWinFlip } from '../win';
 import { getData, noteUse, record, setRecord, update, useData } from '../store';
 import { PlayHeader, GradeName } from '../PlayHeader';
+import { usePlayClock } from '../clock';
 import { Confirm } from '../Settings';
 import { buzz, sound, haptic } from '../sound';
 import { MASTERY } from '../TentsList';
@@ -103,8 +104,8 @@ export function Game({ slot }: { slot: TentsSlot }) {
   const [preview, setPreview] = useState<Board | null>(null);
   const [past, setPast] = useState<St[]>([]);
   const [future, setFuture] = useState<St[]>([]);
-  const [elapsed, setElapsed] = useState(rec0.board ? rec0.elapsed : 0);
   const [solved, setSolved] = useState(false);
+  const [elapsed, setElapsed] = usePlayClock(rec0.board ? rec0.elapsed : 0, !solved);
   const [hint, setHint] = useState<Hint | null>(null);
   const [wrong, setWrong] = useState<Set<number>>(new Set());
   const [toast, setToast] = useState<string | null>(null);
@@ -120,14 +121,6 @@ export function Game({ slot }: { slot: TentsSlot }) {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => { slot.opened?.(); }, [slot.key]);
 
-  // Timer, paused when hidden or solved.
-  useEffect(() => {
-    if (solved) return;
-    const id = setInterval(() => {
-      if (document.visibilityState === 'visible') setElapsed((e) => e + 1000);
-    }, 1000);
-    return () => clearInterval(id);
-  }, [solved]);
 
   // Save progress.
   useEffect(() => {
@@ -350,11 +343,11 @@ export function Game({ slot }: { slot: TentsSlot }) {
   const lay = playLayout(vp, 32);
   // Screen gutters (2 × 16, same as the header), board padding (6 + 8), clue column (24).
   const avail = lay.width - 14 - 24;
-  // The board fills the room under the toolbar (less the count line, the clue
-  // row and the board's padding), and of the hint card while one is open.
+  // The board fills the room under the toolbar (less the clue row and the
+  // board's padding), and of the hint card while one is open.
   const wrapRef = useRef<HTMLDivElement>(null);
   const room = useBoardRoom(wrapRef, vp, lay.wide, solved);
-  const tall = Math.floor((room - 30 - 28 - 10) / p.rows);
+  const tall = Math.floor((room - 28 - 10) / p.rows);
   const cell = Math.max(22, Math.min(60 * lay.big, Math.floor(avail / p.cols), tall));
   const clueSize = cell >= 34 ? 15 : 13;
   const boardRef = useRef<HTMLDivElement>(null);
@@ -422,7 +415,6 @@ export function Game({ slot }: { slot: TentsSlot }) {
       {!lay.wide && !solved && dock}
 
       <div className="board-wrap fit" ref={wrapRef} style={{ flexDirection: 'column' }} onPointerDown={onDown} onPointerMove={onMove} onPointerUpCapture={(e) => deferAltUp(e)} onPointerUp={() => { onUp(); press.alt = false; }} onPointerCancel={() => { onUp(); press.alt = false; }} onContextMenu={(e) => e.preventDefault()}>
-        {!solved && <div className="pz-count num">{shown.filter((x) => x === TENT).length} of {shown.filter((x) => x === TREE).length} tents</div>}
         <div ref={boardRef} className="board" style={{ padding: '2px 8px 8px 2px', position: 'relative' }}
           onPointerMove={(ev) => { if (ev.pointerType === 'mouse') { if (hint || solved) hover.current?.hide(); else hover.current?.move(ev); } }}
           onPointerLeave={() => hover.current?.hide()}>
