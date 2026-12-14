@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { BoardProps, cloneSt, PuzzleDef, St } from '../kit';
+import { BoardProps, cloneSt, holdMs, press, PuzzleDef, St } from '../kit';
+import { haptic } from '../../app/sound';
 import { lazyPack } from '../lazyPack';
 import { HowTo, Scene, Pair, std, through } from '../../app/HowTo';
 import { deductions, dist, load, NumPath, NumPathData, TECHNIQUES } from './engine';
@@ -25,9 +26,21 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<Nu
 
   // One press: tap a number to carry on from it, tap an empty cell to put the next number there,
   // or drag from cell to cell to lay down numbers as you go. Dragging onto the number that
-  // comes next follows it; dragging back the way you came rubs out what you passed.
+  // comes next follows it; dragging back the way you came rubs out what you passed. Dragging
+  // onto one of your own numbers writes over it, and a number placed elsewhere moves here.
+  // Holding (or right-clicking) one of your numbers removes it.
   const svg = useRef<SVGSVGElement>(null);
-  const g = useRef<{ next: St; at: number; cur: number; changed: boolean } | null>(null);
+  const g = useRef<{ next: St; at: number; cur: number; changed: boolean; hold?: ReturnType<typeof setTimeout> } | null>(null);
+  const stopHold = () => { const d = g.current; if (d?.hold) { clearTimeout(d.hold); d.hold = undefined; } };
+  const removeAt = (i: number) => {
+    const v = st.v[i];
+    if (!v || given(i) || readOnly) return;
+    const n = cloneSt(st);
+    n.v[i] = 0;
+    commit(n, 'soft');
+    const back = v - dir;
+    setCur(where.has(back) ? back : null);
+  };
   const cellAt = (e: React.PointerEvent, inner: boolean) => {
     const r = svg.current!.getBoundingClientRect();
     const x = ((e.clientX - r.left) * W) / r.width - pad, y = ((e.clientY - r.top) * H) / r.height - pad;
@@ -45,8 +58,11 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<Nu
     const v = st.v[i];
     const n = cloneSt(st);
     if (v) {
+      if (!given(i) && press.alt) { removeAt(i); return; }
       setCur(v);
-      g.current = { next: n, at: i, cur: v, changed: false };
+      const d: NonNullable<typeof g.current> = { next: n, at: i, cur: v, changed: false };
+      g.current = d;
+      if (!given(i)) d.hold = setTimeout(() => { if (g.current === d && d.at === i && !d.changed) { g.current = null; haptic(15); removeAt(i); } }, holdMs(450));
     } else {
       if (cur === null || !nextOk) return;
       n.v[i] = next;
@@ -64,16 +80,20 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<Nu
       if (!given(d.at)) { v[d.at] = 0; d.changed = true; }
       d.cur = back; d.at = b; return true;
     }
-    if (!v[b] && fwd >= 1 && fwd <= p.n && !v.includes(fwd)) {
-      v[b] = fwd; d.cur = fwd; d.at = b; d.changed = true; return true;
-    }
-    return false;
+    // An empty cell, or one of your own numbers, takes the next number. If that number was
+    // already placed somewhere else by you, it moves here; a given one can't move.
+    if (fwd < 1 || fwd > p.n || given(b)) return false;
+    const old = v.indexOf(fwd);
+    if (old >= 0 && given(old)) return false;
+    if (old >= 0) v[old] = 0;
+    v[b] = fwd; d.cur = fwd; d.at = b; d.changed = true; return true;
   };
   const move = (e: React.PointerEvent) => {
     const d = g.current;
     if (!d) return;
     const i = cellAt(e, true);
     if (i < 0 || i === d.at) return;
+    stopHold();
     // A fast finger can skip cells: walk there one step at a time, stopping where the path can't go.
     for (let guard = 0; d.at !== i && guard < R + C; guard++) {
       const ar = Math.floor(d.at / C), ac = d.at % C;
@@ -84,6 +104,7 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<Nu
     if (d.changed) preview(cloneSt(d.next));
   };
   const up = () => {
+    stopHold();
     const d = g.current;
     g.current = null;
     if (!d) return;
@@ -91,44 +112,37 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<Nu
     if (d.changed) commit(d.next, 'place');
     else preview(null);
   };
-  const erase = () => {
-    if (curAt < 0 || given(curAt) || readOnly || cur === null) return;
-    const n = cloneSt(st);
-    n.v[curAt] = 0;
-    commit(n, 'soft');
-    const back = cur - dir;
-    setCur(where.has(back) ? back : null);
-  };
+  const erase = () => { if (curAt >= 0) removeAt(curAt); };
 
   const x0 = (i: number) => pad + (i % C) * cell, y0 = (i: number) => pad + Math.floor(i / C) * cell;
   const cx = (i: number) => x0(i) + cell / 2, cy = (i: number) => y0(i) + cell / 2;
   const els: React.ReactNode[] = [];
-  els.push(<rect key="bg" width={W} height={H} rx={cell * 0.24} fill="var(--np-bg)" />);
+  els.push(<rect key="bg" width={W} height={H} rx={cell * 0.24} fill="var(--npb-bg)" />);
   for (let i = 0; i < R * C; i++) {
     const near = curAt >= 0 && !st.v[i] && nextOk && dist(p, i, curAt) === 1;
-    if (near) els.push(<rect key={`c${i}`} x={x0(i) + 3} y={y0(i) + 3} width={cell - 6} height={cell - 6} rx={cell * 0.2} fill="var(--np-near)" />);
-    if (!st.v[i]) els.push(<circle key={`e${i}`} cx={cx(i)} cy={cy(i)} r={cell * 0.05} fill={marks.wrong.has(i) ? 'var(--error)' : 'var(--np-empty)'} />);
+    if (near) els.push(<rect key={`c${i}`} x={x0(i) + 3} y={y0(i) + 3} width={cell - 6} height={cell - 6} rx={cell * 0.2} fill="var(--npb-near)" />);
+    if (!st.v[i]) els.push(<circle key={`e${i}`} cx={cx(i)} cy={cy(i)} r={cell * 0.05} fill={marks.wrong.has(i) ? 'var(--error)' : 'var(--npb-empty)'} />);
   }
   // The line so far: a thin thread joins each number to the next where they touch.
   for (const [k, i] of where) {
     const j = where.get(k + 1);
     if (j === undefined || dist(p, i, j) !== 1) continue;
-    els.push(<line key={`l${k}`} className="np-link" x1={cx(i)} y1={cy(i)} x2={cx(j)} y2={cy(j)} stroke="var(--np-thread)" strokeWidth={Math.max(3, cell * 0.1)} strokeLinecap="round" />);
+    els.push(<line key={`l${k}`} className="np-link" x1={cx(i)} y1={cy(i)} x2={cx(j)} y2={cy(j)} stroke="var(--npb-thread)" strokeWidth={Math.max(3, cell * 0.1)} strokeLinecap="round" />);
   }
   for (let i = 0; i < R * C; i++) {
     const v = st.v[i];
     if (!v) continue;
     const isCur = !readOnly && i === curAt;
     const wrong = marks.wrong.has(i);
-    // Beads: given ones cream, yours amber. The one you are counting from wears a fine halo.
-    const bead = wrong ? 'var(--np-wrong)' : given(i) ? 'var(--np-ink)' : 'var(--np-line)';
+    // Beads: given ones soft blue, yours soft teal. The one you are counting from wears a fine halo.
+    const kind = wrong ? 'wrong' : given(i) ? 'given' : 'placed';
     els.push(
       <g key={`n${i}`} pointerEvents="none">
-        {isCur && <circle cx={cx(i)} cy={cy(i)} r={cell * 0.45} fill="none" stroke="var(--np-line)" strokeOpacity={0.85} strokeWidth={2} />}
+        {isCur && <circle cx={cx(i)} cy={cy(i)} r={cell * 0.45} fill="none" stroke="var(--npb-halo)" strokeOpacity={0.85} strokeWidth={2} />}
         <g className={given(i) ? undefined : 'np-pop'}>
-          <circle cx={cx(i)} cy={cy(i)} r={cell * 0.36} fill={bead} />
-          <text x={cx(i)} y={cy(i) + cell * 0.015} textAnchor="middle" dominantBaseline="central" fontSize={cell * (v > 99 ? 0.32 : 0.42)} fontWeight={700}
-            fill={wrong ? '#fff' : 'var(--np-bg)'} className="num">{v}</text>
+          <circle cx={cx(i)} cy={cy(i)} r={cell * 0.36} fill={`var(--npb-${kind})`} />
+          <text x={cx(i)} y={cy(i) + cell * 0.015} textAnchor="middle" dominantBaseline="central" fontSize={cell * (v > 99 ? 0.28 : 0.35)} fontWeight={600}
+            fill={`var(--npb-${kind}-ink)`} className="num">{v}</text>
         </g>
       </g>,
     );
@@ -147,9 +161,9 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<Nu
   }
   return (
     <>
-      <div className="pz-board" style={{ width: W, padding: 0, background: 'var(--np-bg)' }}>
+      <div className="pz-board" style={{ width: W, padding: 0, background: 'var(--npb-bg)' }}>
         <svg ref={svg} className="pz-svg" width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="group" aria-label={`${R} by ${C} number path`}
-          onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={() => { g.current = null; preview(null); }}
+          onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={() => { stopHold(); g.current = null; preview(null); }} onContextMenu={(e) => e.preventDefault()}
           style={{ touchAction: 'none', cursor: readOnly ? 'default' : 'pointer' }}>{els}</svg>
       </div>
       {!readOnly && (
@@ -176,7 +190,7 @@ function Rules() {
         { show: <Scene draw={draw} cell={42} frames={F} under={(k, s) => line(reach[k])(k, s)} />, text: 'Fill the grid with 1 up to the number of cells, each once. Each number touches the next, side by side or corner to corner.' },
         { show: <Pair good={<Scene draw={draw} cell={34} frames={['1b.']} />} bad={<Scene draw={draw} cell={34} frames={[{ g: '1.b', m: 'r.r' }]} />} />, text: 'So the numbers make one path through the whole grid.' },
       ]}
-      controls={[['tap', 'Tap a number to carry on from it, then a cell for the next'], ['drag', 'Drag from a number through empty cells to fill in the numbers that follow. Drag onto the next number to carry on, or back to rub out'], ['switch', 'Switch to counting down to work backwards'], ['erase', 'Erase removes the number you’re on']]}
+      controls={[['tap', 'Tap a number to carry on from it, then a cell for the next'], ['drag', 'Drag from a number through cells to fill in the numbers that follow. Your own numbers in the way are written over. Drag onto the next number to carry on, or back to rub out'], ['hold', 'Hold one of your numbers to remove it'], ['switch', 'Switch to counting down to work backwards'], ['erase', 'Erase removes the number you’re on']]}
       notes={['Some numbers are given, always including the first and the last.', 'Two numbers n apart are at most n cells apart.']}
     />
   );
