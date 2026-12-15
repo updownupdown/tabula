@@ -36,9 +36,11 @@
 @keyframes br-ripple { from { transform: scale(0.85); opacity: 0.7; } to { transform: scale(1.5); opacity: 0; } }
 .br-drift { animation: br-drift 6s ease-in-out infinite alternate; }
 @keyframes br-drift { to { transform: translateX(3px); } }
+.br-depth { animation: br-depth 6s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 50%; }
+@keyframes br-depth { 50% { transform: scale(1.06); opacity: 0.55; } }
 
 @media (prefers-reduced-motion: reduce) {
-  .th-pop, .th-bump, .th-wave, .br-build-h, .br-build-v, .br-ripple, .br-drift { animation: none !important; }
+  .th-pop, .th-bump, .th-wave, .br-build-h, .br-build-v, .br-ripple, .br-drift, .br-depth { animation: none !important; }
 }
 
 /* Shared pieces */
@@ -72,7 +74,9 @@
 @keyframes lt-on { from { opacity: 0; } }
 .lt-glow { animation: lt-glow 900ms ease-in-out both; }
 @keyframes lt-glow { 40% { transform: scale(1.18); filter: brightness(1.15); } }
-@media (prefers-reduced-motion: reduce) { .lt-on, .lt-glow { animation: none !important; } }
+.lt-pool { animation: lt-pool 4.5s ease-in-out infinite; }
+@keyframes lt-pool { 50% { opacity: 0.55; } }
+@media (prefers-reduced-motion: reduce) { .lt-on, .lt-glow, .lt-pool { animation: none !important; } }
 
 /* Galaxies: a night sky; each galaxy a soft nebula, each centre a star */
 :root {
@@ -169,3 +173,8 @@
 .tw-roof { animation: tw-roof 260ms cubic-bezier(.3, 1.3, .5, 1) both; transform-box: fill-box; transform-origin: 50% 50%; }
 @keyframes tw-roof { from { transform: scale(0.6); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .tw-roof { animation: none !important; } }
+
+/* Four Colours: a region just coloured settles into place */
+.fc-settle { animation: fc-settle 360ms cubic-bezier(.3, .8, .3, 1) both; transform-box: fill-box; transform-origin: 50% 50%; }
+@keyframes fc-settle { from { transform: translateY(-3px) scale(0.97); opacity: 0.6; } }
+@media (prefers-reduced-motion: reduce) { .fc-settle { animation: none !important; } }

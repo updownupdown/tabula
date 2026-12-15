@@ -15,30 +15,12 @@ function corners(x: number, y: number, s: number, v: number): string {
   return [p[k], p[(k + 1) % 4], p[(k + 3) % 4]].map(([a, b]) => `${a},${b}`).join(' ');
 }
 
-/**
- * White areas, at quarter-cell detail (each cell cut along both diagonals into
- * N, E, S, W quarters). An area counts as finished once every cell in it is
- * decided; it then takes one of the glass colours.
- */
-const BLACK_Q: Record<number, number[]> = { 1: [0, 3], 2: [0, 1], 3: [1, 2], 4: [2, 3] };
-function areas(p: Triangles, v: ArrayLike<number>) {
-  const R = p.rows, C = p.cols, par = Array.from({ length: R * C * 4 }, (_, k) => k);
-  const find = (a: number): number => { while (par[a] !== a) { par[a] = par[par[a]]; a = par[a]; } return a; };
-  const join = (a: number, b: number) => { par[find(a)] = find(b); };
-  const white = (i: number, q: number) => !p.black[i] && !(v[i] >= 1 && v[i] <= 4 && BLACK_Q[v[i]].includes(q));
-  for (let i = 0; i < R * C; i++) {
-    for (const [a, b] of [[0, 1], [1, 2], [2, 3], [3, 0]]) if (white(i, a) && white(i, b)) join(i * 4 + a, i * 4 + b);
-    const r = Math.floor(i / C), c = i % C;
-    if (c + 1 < C && white(i, 1) && white(i + 1, 3)) join(i * 4 + 1, (i + 1) * 4 + 3);
-    if (r + 1 < R && white(i, 2) && white(i + C, 0)) join(i * 4 + 2, (i + C) * 4);
-  }
-  const groups = new Map<number, number[]>();
-  for (let i = 0; i < R * C; i++) for (let q = 0; q < 4; q++) if (white(i, q)) {
-    const k = find(i * 4 + q);
-    if (!groups.has(k)) groups.set(k, []);
-    groups.get(k)!.push(i * 4 + q);
-  }
-  return [...groups.values()].filter((g) => g.every((k) => v[k >> 2]));
+/** A triangle folded along its crease: the two halves, from the square corner to the middle of the long side. */
+function halves(x: number, y: number, s: number, v: number): [string, string] {
+  const p = [[x, y], [x + s, y], [x + s, y + s], [x, y + s]];
+  const k = v - 1, a = p[k], b = p[(k + 1) % 4], c = p[(k + 3) % 4], m = [(b[0] + c[0]) / 2, (b[1] + c[1]) / 2];
+  const pts = (t: number[][]) => t.map(([u, w]) => `${u},${w}`).join(' ');
+  return [pts([a, b, m]), pts([a, m, c])];
 }
 
 function Board({ p, st, commit, marks, width, readOnly }: BoardProps<Triangles>) {
@@ -86,26 +68,13 @@ function Board({ p, st, commit, marks, width, readOnly }: BoardProps<Triangles>)
     set(cur.i, st.v[cur.i] === cur.v ? 0 : cur.v);
   };
 
-  const glass = areas(p, st.v);
-  const fills: React.ReactNode[] = [];
-  glass.forEach((grp, n) => {
-    const tone = (Math.min(...grp) * 7 + n) % 6;
-    for (const k of grp) {
-      const i = k >> 2, q = k & 3, x = pad + (i % C) * cell, y = pad + Math.floor(i / C) * cell, cx = x + cell / 2, cy = y + cell / 2;
-      const e = [[x, y, x + cell, y], [x + cell, y, x + cell, y + cell], [x + cell, y + cell, x, y + cell], [x, y + cell, x, y]][q];
-      fills.push(<polygon key={`q${k}`} points={`${cx},${cy} ${e[0]},${e[1]} ${e[2]},${e[3]}`} fill={`var(--tg-g${tone})`} stroke={`var(--tg-g${tone})`} strokeWidth={0.6} />);
-    }
-  });
-
-  const grid: React.ReactNode[] = [];
-  for (let k = 1; k < C; k++) grid.push(<path key={`v${k}`} d={`M${pad + k * cell} ${pad}V${pad + R * cell}`} stroke="var(--tg-grid)" strokeWidth={1} />);
-  for (let k = 1; k < R; k++) grid.push(<path key={`h${k}`} d={`M${pad} ${pad + k * cell}H${pad + C * cell}`} stroke="var(--tg-grid)" strokeWidth={1} />);
-
   const els: React.ReactNode[] = [];
   for (let i = 0; i < R * C; i++) {
     const x = pad + (i % C) * cell, y = pad + Math.floor(i / C) * cell, v = st.v[i];
     if (p.black[i]) {
-      els.push(<rect key={`b${i}`} x={x} y={y} width={cell} height={cell} fill="var(--tg-black)" />);
+      const sc = cell * 0.17;
+      els.push(<rect key={`b${i}`} x={x + 1} y={y + 1} width={cell - 2} height={cell - 2} rx={Math.min(4, cell * 0.09)} fill="var(--tg-black)" />);
+      els.push(<path key={`s${i}`} d={`M${x + sc} ${y + cell - sc}L${x + cell - sc} ${y + sc}`} stroke="var(--tg-score)" strokeWidth={1} />);
       const n = p.nums[i];
       if (n >= 0) {
         const got = p.nbrs[i].filter((j) => st.v[j] >= 1 && st.v[j] <= 4).length;
@@ -116,7 +85,17 @@ function Board({ p, st, commit, marks, width, readOnly }: BoardProps<Triangles>)
       continue;
     }
     const wrong = marks.wrong.has(i);
-    if (v >= 1 && v <= 4) els.push(<polygon key={`t${i}-${v}`} className="ink-drop" points={corners(x, y, cell, v)} fill={wrong ? 'var(--error)' : 'var(--tg-tri)'} />);
+    els.push(<rect key={`w${i}`} x={x + 1} y={y + 1} width={cell - 2} height={cell - 2} rx={Math.min(4, cell * 0.09)} fill="var(--tg-white)" />);
+    if (v >= 1 && v <= 4) {
+      // A folded paper corner: one half catches the light, the other sits in the crease's shade.
+      const [h1, h2] = halves(x, y, cell, v);
+      const odd = (v - 1) % 2 === 1;
+      els.push(<g key={`t${i}-${v}`} className="ink-drop">
+        <polygon points={corners(x + 0.5, y + Math.max(1.5, cell * 0.035), cell - 1, v)} fill="var(--tg-shade)" />
+        <polygon points={h1} fill={wrong ? 'var(--error)' : odd ? 'var(--tg-tri-lo)' : 'var(--tg-tri)'} />
+        <polygon points={h2} fill={wrong ? 'var(--error)' : odd ? 'var(--tg-tri)' : 'var(--tg-tri-dk)'} />
+      </g>);
+    }
     else if (v === DOT) els.push(<circle key={`d${i}`} cx={x + cell / 2} cy={y + cell / 2} r={Math.max(2.2, cell * 0.07)} fill={wrong ? 'var(--error)' : 'var(--tg-dot)'} />);
     if (marks.focus.has(i) && !marks.hl.has(i)) els.push(<rect key={`f${i}`} x={x + 3} y={y + 3} width={cell - 6} height={cell - 6} rx={5} fill="none" stroke="var(--accent)" strokeOpacity={0.6} strokeWidth={2} strokeDasharray="4 4" />);
     if (marks.hl.has(i)) els.push(<rect key={`h${i}`} className="hl" x={x + 2.5} y={y + 2.5} width={cell - 5} height={cell - 5} rx={5} fill="none" stroke="var(--accent)" strokeWidth={3} />);
@@ -127,11 +106,7 @@ function Board({ p, st, commit, marks, width, readOnly }: BoardProps<Triangles>)
       <svg ref={svg} className="pz-svg" data-grid={`${pad},${pad},${cell},${C},${R}`} width={W} height={H} viewBox={`0 0 ${W} ${H}`}
         onPointerDown={down} onPointerUp={up} onPointerCancel={() => { g.current = null; }} role="group" aria-label={`${R} by ${C} triangles puzzle`} style={{ touchAction: 'none' }}>
         <rect width={W} height={H} rx={10} fill="var(--tg-frame)" />
-        <rect x={pad} y={pad} width={C * cell} height={R * cell} fill="var(--tg-white)" />
-        {grid}
-        {fills}
         {els}
-        <rect x={pad} y={pad} width={C * cell} height={R * cell} fill="none" stroke="var(--tg-frame)" strokeWidth={2} />
       </svg>
     </div>
   );

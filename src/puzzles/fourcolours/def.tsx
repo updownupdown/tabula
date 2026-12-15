@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { BoardProps, cloneSt, holdMs, PuzzleDef } from '../kit';
 import { lazyPack } from '../lazyPack';
 import { HowTo, Scene } from '../../app/HowTo';
@@ -8,13 +8,62 @@ import { useBig } from '../../app/layout';
 
 const pack = lazyPack<FourColoursData>('fourcolours', () => import('../../packs/fourcolours.json'));
 const INK = ['', 'var(--fc-1)', 'var(--fc-2)', 'var(--fc-3)', 'var(--fc-4)'];
-const NAMES = ['', 'Terracotta', 'Sage', 'Ochre', 'Blue'];
+const NAMES = ['', 'Tomato', 'Teal', 'Mustard', 'Slate'];
 
 /** The cell nearest each region's middle, for its dot. */
 function centres(p: FourColours): number[] {
   return p.cells.map((cs) => {
     const r = cs.reduce((a, i) => a + Math.floor(i / p.cols), 0) / cs.length, c = cs.reduce((a, i) => a + (i % p.cols), 0) / cs.length;
     return cs.reduce((b, i) => ((Math.floor(i / p.cols) - r) ** 2 + ((i % p.cols) - c) ** 2 < (Math.floor(b / p.cols) - r) ** 2 + ((b % p.cols) - c) ** 2 ? i : b), cs[0]);
+  });
+}
+
+/**
+ * Each region's outline as an SVG path, pulled in by d so that neighbours sit apart like cut paper.
+ * Outlines are traced with the region on the right, so the inset follows each edge's inward normal.
+ */
+function regionPaths(p: FourColours, cell: number, pad: number, d: number): string[] {
+  const R = p.rows, C = p.cols;
+  const reg = (r: number, c: number) => (r < 0 || c < 0 || r >= R || c >= C ? -1 : p.region[r * C + c]);
+  return Array.from({ length: p.n }, (_, k) => {
+    const edges: [number, number, number, number][] = [];
+    for (const i of p.cells[k]) {
+      const r = Math.floor(i / C), c = i % C;
+      if (reg(r - 1, c) !== k) edges.push([c, r, c + 1, r]);
+      if (reg(r, c + 1) !== k) edges.push([c + 1, r, c + 1, r + 1]);
+      if (reg(r + 1, c) !== k) edges.push([c + 1, r + 1, c, r + 1]);
+      if (reg(r, c - 1) !== k) edges.push([c, r + 1, c, r]);
+    }
+    const used = edges.map(() => false);
+    let out = '';
+    for (let s0 = 0; s0 < edges.length; s0++) {
+      if (used[s0]) continue;
+      const pts: [number, number][] = [];
+      let e = s0;
+      while (e >= 0 && !used[e]) {
+        used[e] = true;
+        const [x1, y1, x2, y2] = edges[e];
+        pts.push([x1, y1]);
+        const dx = x2 - x1, dy = y2 - y1;
+        let best = -1, bs = -9;
+        edges.forEach((q, j) => {
+          if (used[j] || q[0] !== x2 || q[1] !== y2) return;
+          const turn = dx * (q[3] - q[1]) - dy * (q[2] - q[0]);
+          if (turn > bs) { bs = turn; best = j; }
+        });
+        e = best;
+      }
+      const n0 = pts.length;
+      const m = pts.filter((q, i) => { const a = pts[(i - 1 + n0) % n0], b = pts[(i + 1) % n0]; return !((a[0] === q[0] && q[0] === b[0]) || (a[1] === q[1] && q[1] === b[1])); });
+      const n = m.length;
+      out += 'M' + m.map((q, i) => {
+        const a = m[(i - 1 + n) % n], b = m[(i + 1) % n];
+        const d1 = [Math.sign(q[0] - a[0]), Math.sign(q[1] - a[1])], d2 = [Math.sign(b[0] - q[0]), Math.sign(b[1] - q[1])];
+        const x = pad + q[0] * cell + (-d1[1] - d2[1]) * d, y = pad + q[1] * cell + (d1[0] + d2[0]) * d;
+        return `${x.toFixed(1)} ${y.toFixed(1)}`;
+      }).join('L') + 'Z';
+    }
+    return out;
   });
 }
 
@@ -61,28 +110,33 @@ function Board({ p, st, commit, marks, width, readOnly }: BoardProps<FourColours
   const mid = centres(p);
   const clash = new Set<number>();
   for (let k = 0; k < p.n; k++) if (col(k)) for (const h of p.adj[k]) if (col(h) === col(k)) clash.add(k);
-  const els: React.ReactNode[] = [];
-  for (let i = 0; i < R * C; i++) {
-    const k = p.region[i], v = col(k), x = pad + (i % C) * cell, y = pad + Math.floor(i / C) * cell;
-    const fill = marks.wrong.has(k) ? 'var(--error)' : v ? INK[v] : 'var(--fc-paper)';
-    els.push(<rect key={`c${i}`} x={x} y={y} width={cell + 1} height={cell + 1} fill={fill} stroke={fill} strokeWidth={0.6} style={{ transition: 'fill 200ms ease' }} />);
+  const ins = cell * 0.14;
+  const shapes = useMemo(() => regionPaths(p, cell, pad, ins), [p, cell, ins]);
+  // A region just coloured settles in with a small lift.
+  const prev = useRef<Uint8Array | null>(null);
+  const fresh = new Set<number>();
+  if (prev.current && prev.current !== st.v) for (let k = 0; k < p.n; k++) if (st.v[k] && st.v[k] !== prev.current[k]) fresh.add(k);
+  prev.current = st.v;
+  const shadows: React.ReactNode[] = [], els: React.ReactNode[] = [];
+  for (let k = 0; k < p.n; k++) {
+    const v = col(k), d = shapes[k];
+    if (v) {
+      const fill = marks.wrong.has(k) ? 'var(--error)' : INK[v];
+      shadows.push(<path key={`s${k}`} d={d} transform={`translate(0 ${Math.max(1.5, cell * 0.05)})`} fill="var(--fc-shadow)" stroke="var(--fc-shadow)" strokeWidth={ins} strokeLinejoin="round" />);
+      els.push(<path key={`r${k}-${v}`} className={fresh.has(k) ? 'fc-settle' : undefined} d={d} fill={fill} stroke={fill} strokeWidth={ins} strokeLinejoin="round" style={{ transition: 'fill 200ms ease, stroke 200ms ease' }} />);
+    } else {
+      els.push(<g key={`r${k}`}>
+        <path d={d} fill="none" stroke={marks.wrong.has(k) ? 'var(--error)' : 'var(--fc-outline)'} strokeWidth={ins * 1.25} strokeLinejoin="round" />
+        <path d={d} fill="var(--fc-paper)" stroke="var(--fc-paper)" strokeWidth={ins * 0.85} strokeLinejoin="round" />
+      </g>);
+    }
   }
-  const ew = Math.max(2.2, cell * 0.08);
-  for (let i = 0; i < R * C; i++) {
-    const r = Math.floor(i / C), c = i % C, x = pad + c * cell, y = pad + r * cell;
-    if (c + 1 < C && p.region[i] !== p.region[i + 1]) els.push(<path key={`er${i}`} d={`M${x + cell} ${y}v${cell}`} stroke="var(--fc-edge)" strokeWidth={ew} strokeLinecap="round" />);
-    if (r + 1 < R && p.region[i] !== p.region[i + C]) els.push(<path key={`eb${i}`} d={`M${x} ${y + cell}h${cell}`} stroke="var(--fc-edge)" strokeWidth={ew} strokeLinecap="round" />);
-  }
-  els.push(<rect key="out" x={pad} y={pad} width={C * cell} height={R * cell} fill="none" stroke="var(--fc-edge)" strokeWidth={ew + 0.5} />);
   for (let k = 0; k < p.n; k++) {
     const i = mid[k], cx = pad + (i % C) * cell + cell / 2, cy = pad + Math.floor(i / C) * cell + cell / 2;
-    if (p.givens[k]) els.push(<g key={`p${k}`} pointerEvents="none"><circle cx={cx} cy={cy} r={Math.max(3.5, cell * 0.11)} fill="var(--fc-pin)" stroke="var(--fc-edge)" strokeWidth={Math.max(1.2, cell * 0.035)} /></g>);
+    if (p.givens[k]) els.push(<circle key={`p${k}`} cx={cx} cy={cy} r={Math.max(3.5, cell * 0.1)} fill="none" stroke="var(--fc-pin)" strokeWidth={1.6} pointerEvents="none" />);
     else if (clash.has(k)) els.push(<g key={`x${k}`} pointerEvents="none"><circle cx={cx} cy={cy} r={Math.max(4, cell * 0.14)} fill="none" stroke="var(--fc-paper)" strokeWidth={4.6} /><circle cx={cx} cy={cy} r={Math.max(4, cell * 0.14)} fill="none" stroke="var(--fc-clash)" strokeWidth={2.4} /></g>);
     const focus = marks.focus.has(k), hl = marks.hl.has(k);
-    if (focus || hl) for (const j of p.cells[k]) {
-      const x = pad + (j % C) * cell, y = pad + Math.floor(j / C) * cell;
-      els.push(<rect key={`f${j}`} className={hl ? 'hl' : undefined} x={x + 1} y={y + 1} width={cell - 2} height={cell - 2} fill="var(--accent)" opacity={hl ? 0.32 : 0.16} pointerEvents="none" />);
-    }
+    if (focus || hl) els.push(<path key={`f${k}`} className={hl ? 'hl' : undefined} d={shapes[k]} fill="var(--accent)" stroke="var(--accent)" strokeWidth={ins} strokeLinejoin="round" opacity={hl ? 0.32 : 0.16} pointerEvents="none" />);
   }
 
   return (
@@ -90,7 +144,8 @@ function Board({ p, st, commit, marks, width, readOnly }: BoardProps<FourColours
       <div className="pz-board" style={{ width: W, padding: 0 }}>
         <svg ref={svg} className="pz-svg" width={W} height={H} viewBox={`0 0 ${W} ${H}`} onPointerDown={down} onPointerUp={up} onPointerCancel={() => { g.current = null; }}
           role="group" aria-label={`map of ${p.n} regions`} style={{ touchAction: 'none' }}>
-          <rect width={W} height={H} rx={10} fill="var(--fc-edge)" />
+          <rect width={W} height={H} rx={10} fill="var(--fc-bg)" />
+          {shadows}
           {els}
         </svg>
       </div>

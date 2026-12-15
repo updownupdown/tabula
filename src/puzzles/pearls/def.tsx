@@ -79,13 +79,11 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<Pe
   const focusDots = new Set<number>();
   marks.focus.forEach((e) => p.edgeVerts[e].forEach((v) => focusDots.add(v)));
   focusDots.forEach((v) => els.push(<rect key={`f${v}`} x={vx(v) - cell / 2 + 1.5} y={vy(v) - cell / 2 + 1.5} width={cell - 3} height={cell - 3} rx={cell * 0.18} fill="var(--accent)" opacity={0.14} />));
-  // Soft tiles behind each dot: the loop runs from cell to cell.
-  for (let v = 0; v < (R + 1) * (C + 1); v++) els.unshift(<rect key={`t${v}`} x={vx(v) - cell / 2 + 1.5} y={vy(v) - cell / 2 + 1.5} width={cell - 3} height={cell - 3} rx={cell * 0.18} fill="var(--pe-tile)" />);
   const done = isSolved(p, st.v);
   // Gentle nudge: a dot whose own lines already break its rule turns red.
   const broken = readOnly ? new Set<number>() : brokenDots(p, st.v);
-  const lw = Math.max(4.5, cell * 0.16);
-  const lines: React.ReactNode[] = [];
+  const lw = Math.max(3, cell * 0.095);
+  const lines: React.ReactNode[] = [], shade: React.ReactNode[] = [];
   const lit = new Set<number>();
   for (let e = 0; e < p.nE; e++) {
     const [a, b] = p.edgeVerts[e];
@@ -94,26 +92,34 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<Pe
     if (marks.hl.has(e)) els.push(<line key={`h${e}`} className="hl" x1={x1} y1={y1} x2={x2} y2={y2} stroke="var(--accent)" strokeOpacity={0.45} strokeWidth={cell * 0.32} strokeLinecap="round" />);
     if (st.v[e] === 1) {
       lit.add(a); lit.add(b);
+      shade.push(<line key={e} x1={x1} y1={y1} x2={x2} y2={y2} />);
       lines.push(<line key={e} className="loop-seg" pathLength={1} x1={x1} y1={y1} x2={x2} y2={y2} stroke={wrong ? 'var(--error)' : 'var(--pe-line)'} strokeWidth={lw} strokeLinecap="round" />);
     } else if (st.v[e] === 2) {
       const mx = (x1 + x2) / 2, my = (y1 + y2) / 2, s = Math.max(2.5, cell * 0.07);
-      els.push(<path key={e} d={`M${mx - s} ${my - s}L${mx + s} ${my + s}M${mx + s} ${my - s}L${mx - s} ${my + s}`} stroke={wrong ? 'var(--error)' : 'var(--faint)'} strokeWidth={1.6} strokeLinecap="round" />);
+      els.push(<path key={e} d={`M${mx - s} ${my - s}L${mx + s} ${my + s}M${mx + s} ${my - s}L${mx - s} ${my + s}`} stroke={wrong ? 'var(--error)' : 'var(--pe-cross)'} strokeWidth={1.2} strokeLinecap="round" />);
     }
   }
+  // The line floats a little above the paper on a soft shadow.
+  els.push(<g key="sh" transform={`translate(0 ${Math.max(1.5, cell * 0.05)})`} stroke="var(--pe-shadow)" strokeWidth={lw * 1.65} strokeLinecap="round">{shade}</g>);
   els.push(<g key="ln">{lines}</g>);
   for (let v = 0; v < (R + 1) * (C + 1); v++) {
     const t = p.pearls[v];
     if (!t && broken.has(v)) { els.push(<circle key={`v${v}`} cx={vx(v)} cy={vy(v)} r={lw * 0.95} fill="var(--pe-tile)" stroke="var(--error)" strokeWidth={Math.max(2, lw * 0.45)} />); continue; }
     if (!t) { if (!lit.has(v)) els.push(<circle key={`v${v}`} cx={vx(v)} cy={vy(v)} r={Math.max(1.6, cell * 0.04)} fill="var(--pe-dot)" />); continue; }
-    const r = cell * 0.3, bw = Math.max(2.5, cell * 0.065);
+    const r = cell * 0.27, bw = Math.max(1.8, cell * 0.045);
     const bad = broken.has(v);
     els.push(<g key={`p${v}`} className={done ? 'pe-shine' : bad ? 'pe-broken' : undefined} style={{ animationDelay: `${(v % (C + 1) + Math.floor(v / (C + 1))) * 35}ms` }}>
-      <circle cx={vx(v)} cy={vy(v)} r={r - bw / 2} fill={t === BLACK ? 'var(--pe-black)' : 'var(--pe-white)'} stroke={bad ? 'var(--error)' : t === BLACK ? 'var(--pe-black-ring)' : 'var(--pe-line)'} strokeWidth={bad ? bw * 1.35 : bw} />
+      {t === BLACK
+        ? <>
+            <circle cx={vx(v)} cy={vy(v)} r={r * 0.92} fill="var(--pe-black)" stroke={bad ? 'var(--error)' : 'var(--pe-black-ring)'} strokeWidth={bad ? bw * 1.5 : 1.4} />
+            <circle cx={vx(v)} cy={vy(v)} r={r * 0.3} fill="#fff" fillOpacity={0.2} />
+          </>
+        : <circle cx={vx(v)} cy={vy(v)} r={r * 0.88} fill="var(--pe-white)" stroke={bad ? 'var(--error)' : 'var(--pe-line)'} strokeWidth={bad ? bw * 1.5 : bw} />}
     </g>);
   }
 
   return (
-    <div className="pz-board" style={{ width: W, background: 'var(--pe-velvet)' }}>
+    <div className="pz-board" style={{ width: W, background: 'var(--pe-velvet)', boxShadow: '0 0 0 1px var(--pe-ring)' }}>
       <svg ref={svg} className="pz-svg" width={W} height={Hh} viewBox={`0 0 ${W} ${Hh}`} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={() => { gesture.current = null; preview(null); }}
         role="group" aria-label={`${C + 1} by ${R + 1} pearls puzzle`}>
         {els}
