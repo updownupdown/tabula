@@ -119,6 +119,7 @@ function Board({ p, st, commit, preview, marks, width, readOnly, solved }: Board
     if (marks.wrong.has(i)) fill = 'color-mix(in srgb, var(--error) 22%, var(--gx-cell))';
     els.push(<rect key={`c${i}`} x={x} y={y} width={cell} height={cell} fill={fill} style={{ transition: 'fill .15s' }} />);
     // Cells the chosen dot cannot reach (no room opposite) are dimmed.
+    if (!v) els.push(<circle key={`o${i}`} cx={x + cell / 2} cy={y + cell / 2} r={Math.max(1, cell * 0.028)} fill="var(--gx-open)" pointerEvents="none" />);
     if (reach && !v && reach[i] < 0) els.push(<rect key={`n${i}`} x={x} y={y} width={cell} height={cell} fill="var(--gx-shade)" />);
     if (marks.hl.has(i)) over.push(<rect key={`h${i}`} className="hl" x={x + 3} y={y + 3} width={cell - 6} height={cell - 6} rx={cell * 0.16} fill="none" stroke="var(--accent)" strokeWidth={3} />);
     else if (marks.focus.has(i)) over.push(<rect key={`f${i}`} x={x + 3} y={y + 3} width={cell - 6} height={cell - 6} rx={cell * 0.16} fill="none" stroke="var(--accent)" strokeOpacity={0.5} strokeWidth={2} strokeDasharray="4 4" />);
@@ -129,7 +130,7 @@ function Board({ p, st, commit, preview, marks, width, readOnly, solved }: Board
     for (const [j, x1, y1, x2, y2] of [[c < N - 1 ? i + 1 : -1, x + cell, y, x + cell, y + cell], [r < N - 1 ? i + N : -1, x, y + cell, x + cell, y + cell]]) {
       if (j < 0) continue;
       const a = st.v[i], b = st.v[j];
-      if (a && b && a !== b) walls.push(<line key={`w${i}-${j}`} x1={x1} y1={y1} x2={x2} y2={y2} stroke="var(--gx-wall)" strokeWidth={Math.max(2.5, cell * 0.07)} strokeLinecap="round" />);
+      if (a && b && a !== b) walls.push(<line key={`w${i}-${j}`} x1={x1} y1={y1} x2={x2} y2={y2} stroke="var(--gx-wall)" strokeOpacity={0.62} strokeWidth={Math.max(1.4, cell * 0.034)} strokeLinecap="round" />);
       else if (!(a && a === b)) lines.push(<line key={`l${i}-${j}`} x1={x1} y1={y1} x2={x2} y2={y2} stroke="var(--gx-grid)" strokeWidth={1} />);
     }
   }
@@ -146,10 +147,10 @@ function Board({ p, st, commit, preview, marks, width, readOnly, solved }: Board
     const cx = pad + (X * cell) / 2, cy = pad + (Y * cell) / 2;
     return (
       <g key={`d${d}${solved ? 's' : ''}`} className={`th-piece${solved ? ' gx-flare' : ''}`} style={solved ? { animationDelay: `${(X + Y) * 40}ms` } : undefined}>
-        <circle cx={cx} cy={cy} r={cell * (on ? 0.4 : 0.31)} fill="url(#gx-glow)" style={{ transition: 'r .15s' }} />
-        {/* A four-point sparkle with a bright core. */}
-        <path d={sparkle(cx, cy, cell * (on ? 0.26 : 0.21))} fill={on ? 'var(--gx-dot-on)' : 'var(--gx-dot)'} />
-        <circle cx={cx} cy={cy} r={cell * 0.05} fill="#fff" />
+        <circle cx={cx} cy={cy} r={cell * (on ? 0.42 : 0.34)} fill="url(#gx-glow)" style={{ transition: 'r .15s' }} />
+        {/* A four-point star that twinkles slowly, each at its own pace. */}
+        <path className={on ? undefined : 'gx-tw'} style={{ animationDelay: `${(d * 330) % 3400}ms` }} d={sparkle(cx, cy, cell * (on ? 0.24 : 0.18))} fill={on ? 'var(--gx-dot-on)' : 'var(--gx-dot)'} />
+        <circle cx={cx} cy={cy} r={cell * 0.035} fill="#fff" />
       </g>
     );
   });
@@ -163,7 +164,7 @@ function Board({ p, st, commit, preview, marks, width, readOnly, solved }: Board
         {els}
         <g pointerEvents="none">{stars}</g>
         {lines}{walls}
-        <rect x={pad} y={pad} width={N * cell} height={N * cell} rx={6} fill="none" stroke="var(--gx-wall)" strokeWidth={Math.max(2.5, cell * 0.07)} />
+        <rect x={pad} y={pad} width={N * cell} height={N * cell} rx={4} fill="none" stroke="var(--gx-wall)" strokeOpacity={0.62} strokeWidth={Math.max(1.4, cell * 0.034)} />
         {over}
         <g pointerEvents="none">{dots}</g>
       </svg>

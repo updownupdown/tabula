@@ -27,9 +27,9 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<Mo
   for (let i = 0; i < N * N; i++) {
     const x = pad + (i % N) * cell, y = pad + Math.floor(i / N) * cell, v = st.v[i];
     const wrong = marks.wrong.has(i);
-    // Square tiles: violet when filled, lilac when empty, pale while undecided.
-    const ins = cell > 34 ? 2.5 : 1.5;
-    tiles.push(<rect key={`b${i}`} className={v === SHADED ? 'tile-set' : undefined} x={x + ins} y={y + ins} width={cell - 2 * ins} height={cell - 2 * ins} rx={cell * 0.12}
+    // Square tiles: indigo when filled, plain cotton when empty, pale grey-blue while undecided.
+    const ins = cell > 34 ? 1.5 : 1;
+    tiles.push(<rect key={`b${i}`} className={v === SHADED ? 'tile-set' : undefined} x={x + ins} y={y + ins} width={cell - 2 * ins} height={cell - 2 * ins} rx={Math.max(2, cell * 0.06)}
       fill={v === SHADED ? (wrong ? 'var(--error)' : 'var(--mz-ink)') : v === EMPTY ? 'var(--mz-empty)' : 'var(--mz-tile)'}
       stroke={v === EMPTY && wrong ? 'var(--error)' : v ? 'none' : 'var(--mz-edge)'} strokeWidth={v === EMPTY ? 2.5 : 1} style={{ transition: 'fill 200ms ease' }} />);
     const k = p.clues[i];
@@ -49,7 +49,7 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<Mo
       <div className="pz-board mz-board" style={{ width: W, padding: 0, background: 'var(--mz-grout)' }}>
         <svg ref={svg} className="pz-svg" width={W} height={W} viewBox={`0 0 ${W} ${W}`} {...handlers}
           role="group" aria-label={`${N} by ${N} mosaic puzzle`} style={{ touchAction: 'none' }}>
-          <rect width={W} height={W} rx={cell * 0.24} fill="var(--mz-grout)" />
+          <rect width={W} height={W} rx={cell * 0.16} fill="var(--mz-grout)" />
           {tiles}{over}<g pointerEvents="none">{nums}</g>
         </svg>
       </div>

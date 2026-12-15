@@ -60,10 +60,10 @@
 @keyframes bn-in { from { transform: scale(.6) translateY(-4px); opacity: .4; } }
 @media (prefers-reduced-motion: reduce) { .bn-in { animation: none; } }
 
-/* Mosaic: violet and lilac square tiles */
-:root { --mz-ink: #5b3a86; --mz-tile: #fbf9f7; --mz-grout: #e5dfe3; --mz-on-ink: #ffffff; --mz-empty: #e2d9ec; --mz-empty-ink: #4a2e70; --mz-open-ink: #1d1b17; --mz-edge: #d8d2d6; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme='light']) { --mz-ink: #8a68b8; --mz-tile: #24212a; --mz-grout: #1a181e; --mz-on-ink: #ffffff; --mz-empty: #3a3047; --mz-empty-ink: #d6c8ea; --mz-open-ink: #ece8f2; --mz-edge: #3a3640; } }
-:root[data-theme='dark'] { --mz-ink: #8a68b8; --mz-tile: #24212a; --mz-grout: #1a181e; --mz-on-ink: #ffffff; --mz-empty: #3a3047; --mz-empty-ink: #d6c8ea; --mz-open-ink: #ece8f2; --mz-edge: #3a3640; }
+/* Mosaic: Stained indigo. Indigo-dyed squares, undyed cotton for empty ones, clean met clues that soften */
+:root { --mz-ink: #23376a; --mz-tile: #e4e9ef; --mz-grout: #eef1f4; --mz-on-ink: #ffffff; --mz-empty: #fbfcfd; --mz-empty-ink: #23376a; --mz-open-ink: #23376a; --mz-edge: #d6dde6; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme='light']) { --mz-ink: #4a66b0; --mz-tile: #2a313d; --mz-grout: #14171d; --mz-on-ink: #ffffff; --mz-empty: #1d2129; --mz-empty-ink: #c9d5ec; --mz-open-ink: #c9d5ec; --mz-edge: #3a4250; } }
+:root[data-theme='dark'] { --mz-ink: #4a66b0; --mz-tile: #2a313d; --mz-grout: #14171d; --mz-on-ink: #ffffff; --mz-empty: #1d2129; --mz-empty-ink: #c9d5ec; --mz-open-ink: #c9d5ec; --mz-edge: #3a4250; }
 
 /* Shade: lights on (soft yellow) and off (charcoal) on a clean card */
 :root { --sd-card: #fffdf8; --sd-on: #fcefb8; --sd-on-edge: #e8cf72; --sd-on-ink: #1d1b17; --sd-off: #2f2d2a; --sd-off-ink: #6e6a62; --sd-open: #f3efe7; --sd-open-ink: #1d1b17; }
@@ -151,9 +151,12 @@
 :root[data-theme='dark'] { --rp-pond: #13222a; --rp-cell: #1b2d35; --rp-given: #21363f; --rp-fine: #22363f; --rp-kerb: #7fa9b6; --rp-halo: #335862; --rp-ink: #e9f2f3; --rp-pen: #6fcf9f; --rp-note: #6d8890; }
 
 /* Islands: atoll, turquoise sea and pale sand; open water close to the sea colour */
-:root { --isl-board: #bfe0e0; --isl-open: #a5d3d8; --isl-sea: #3e9db0; --isl-wave: rgba(255,255,255,0.5); --isl-sand: #f1e2c0; --isl-sand-2: #d9c49a; --isl-ink: #3d2a16; --isl-grass: #6fa25e; --isl-dot: #b48a4a; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme='light']) { --isl-board: #0f2a30; --isl-open: #1d474f; --isl-sea: #2d7e8f; --isl-wave: rgba(255,255,255,0.3); --isl-sand: #5a4c33; --isl-sand-2: #43392a; --isl-ink: #f4e6c4; --isl-grass: #7fb26e; --isl-dot: #e0c48c; } }
-:root[data-theme='dark'] { --isl-board: #0f2a30; --isl-open: #1d474f; --isl-sea: #2d7e8f; --isl-wave: rgba(255,255,255,0.3); --isl-sand: #5a4c33; --isl-sand-2: #43392a; --isl-ink: #f4e6c4; --isl-grass: #7fb26e; --isl-dot: #e0c48c; }
+:root { --isl-board: #c6e3e2; --isl-open: #add7da; --isl-sea: #3a97ab; --isl-sea-hi: #4fb0c0; --isl-wave: rgba(255,255,255,0.55); --isl-foam: rgba(255,255,255,0.8); --isl-sand: #f3e5c6; --isl-sand-2: #d6bf93; --isl-ink: #4a3420; --isl-grass: #6fa25e; --isl-dot: #b48a4a; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme='light']) { --isl-board: #0f2a30; --isl-open: #1c434b; --isl-sea: #276f80; --isl-sea-hi: #348798; --isl-wave: rgba(255,255,255,0.32); --isl-foam: rgba(214,240,240,0.3); --isl-sand: #5d4f36; --isl-sand-2: #40362a; --isl-ink: #f4e6c4; --isl-grass: #7fb26e; --isl-dot: #e0c48c; } }
+:root[data-theme='dark'] { --isl-board: #0f2a30; --isl-open: #1c434b; --isl-sea: #276f80; --isl-sea-hi: #348798; --isl-wave: rgba(255,255,255,0.32); --isl-foam: rgba(214,240,240,0.3); --isl-sand: #5d4f36; --isl-sand-2: #40362a; --isl-ink: #f4e6c4; --isl-grass: #7fb26e; --isl-dot: #e0c48c; }
+.isl-swell { animation: isl-swell 3.6s ease-in-out infinite alternate; }
+@keyframes isl-swell { from { transform: translateX(-1px); opacity: 0.75; } to { transform: translateX(1.5px); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .isl-swell { animation: none !important; } }
 
 /* Nonograms: navy ink squares on aged graph paper */
 :root { --ng-linen: #efe8da; --ng-strip: #e6dcc8; --nonograms-paper: #fbf7ee; --ng-fine: #e2d8c4; --ng-five: #9a8c74; --ng-ink: #2f4a6b; --ng-dot: #b9ae9a; --ng-clue: #2b2620; --ng-done: #b5aa96; }
@@ -171,9 +174,9 @@
 :root[data-theme='dark'] { --yy-board: #8a6a3e; --yy-line: rgba(30,18,5,0.45); --yy-black: #1c1a17; --yy-black-rim: #0f0e0c; --yy-white: #e6e1d6; --yy-rim: #b2a996; --yy-shadow: rgba(0,0,0,0.35); --yy-ring-b: #7c766d; --yy-ring-w: #968c79; }
 
 /* Statues: white marble on a lawn, grass tufts for open ground */
-:root { --su-board: #7fa36a; --su-lawn: #9dc08a; --su-lawn-2: #9dc08a; --su-tile: #9dc08a; --su-stone: #ece8e0; --su-shadow: rgba(40,60,20,0.32); --su-icon: #8e9187; --su-tuft: #5f8a4c; --su-ink: #2e3a1a; --su-on-stone: #3a3a36; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme='light']) { --su-board: #1f2b19; --su-lawn: #2f4126; --su-lawn-2: #2f4126; --su-tile: #2f4126; --su-stone: #d9d4ca; --su-shadow: rgba(0,0,0,0.45); --su-icon: #9a9d91; --su-tuft: #6f9a5a; --su-ink: #e3ecd6; --su-on-stone: #2b2b28; } }
-:root[data-theme='dark'] { --su-board: #1f2b19; --su-lawn: #2f4126; --su-lawn-2: #2f4126; --su-tile: #2f4126; --su-stone: #d9d4ca; --su-shadow: rgba(0,0,0,0.45); --su-icon: #9a9d91; --su-tuft: #6f9a5a; --su-ink: #e3ecd6; --su-on-stone: #2b2b28; }
+:root { --su-board: #7fa36a; --su-lawn: #9dc08a; --su-lawn-2: #9dc08a; --su-tile: #9dc08a; --su-stone: #ece8e0; --su-shadow: rgba(40,60,20,0.32); --su-icon: #8e9187; --su-tray: #6f9a5a; --su-tuft: #5f8a4c; --su-ink: #2e3a1a; --su-on-stone: #3a3a36; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme='light']) { --su-board: #1f2b19; --su-lawn: #2f4126; --su-lawn-2: #2f4126; --su-tile: #2f4126; --su-stone: #d9d4ca; --su-shadow: rgba(0,0,0,0.45); --su-icon: #9a9d91; --su-tray: #8fbf76; --su-tuft: #6f9a5a; --su-ink: #e3ecd6; --su-on-stone: #2b2b28; } }
+:root[data-theme='dark'] { --su-board: #1f2b19; --su-lawn: #2f4126; --su-lawn-2: #2f4126; --su-tile: #2f4126; --su-stone: #d9d4ca; --su-shadow: rgba(0,0,0,0.45); --su-icon: #9a9d91; --su-tray: #8fbf76; --su-tuft: #6f9a5a; --su-ink: #e3ecd6; --su-on-stone: #2b2b28; }
 
 /* Water Tanks: glass tanks with dark frames and flat clear water */
 :root { --wt-board: #e3eaec; --wt-cell: #f4f8f8; --wt-water: #5da9c9; --wt-surface: #8cc6dd; --wt-wall: #4a6470; --wt-grid: #d5e0e3; --wt-dot: #b5c4ca; --wt-clue: #1f3540; --wt-done: #a9bac1; }
@@ -245,10 +248,13 @@
 @media (prefers-color-scheme: dark) { :root:not([data-theme='light']) { --ar-board: #1c1f22; --ar-band: #33383d; --ar-tile: #262a2e; --ar-open: #262a2e; --ar-open-ink: #e6eaef; --ar-done: #22392c; --ar-done-ink: #86d0a6; --ar-over: #47292a; --ar-over-ink: #f0907f; --ar-dial: #323a42; --ar-arrow: #b9cbe0; --ar-slot-on: #323a42; } }
 :root[data-theme='dark'] { --ar-board: #1c1f22; --ar-band: #33383d; --ar-tile: #262a2e; --ar-open: #262a2e; --ar-open-ink: #e6eaef; --ar-done: #22392c; --ar-done-ink: #86d0a6; --ar-over: #47292a; --ar-over-ink: #f0907f; --ar-dial: #323a42; --ar-arrow: #b9cbe0; --ar-slot-on: #323a42; }
 
-/* Galaxies: night sky, eight distinct deep galaxy colours, sparkle centres, faint background stars */
-:root { --gx-cell: #1f2347; --gx-grid: #262b55; --gx-wall: #d8d1f3; --gx-dot: #ffffff; --gx-dot-on: #ffd86b; --gx-halo: #b9b2ff; --gx-star: #ffffff; --gx-1: #3e4291; --gx-2: #24626a; --gx-3: #6a3d74; --gx-4: #2f6248; --gx-5: #35577f; --gx-6: #7a3f55; --gx-7: #6e5a2a; --gx-8: #4f3f8c; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme='light']) { --gx-cell: #1a1d3c; --gx-grid: #22274c; --gx-wall: #cfc7ee; --gx-dot: #ffffff; --gx-dot-on: #ffd86b; --gx-halo: #a9a2f0; --gx-star: #ffffff; --gx-1: #383c84; --gx-2: #205960; --gx-3: #603769; --gx-4: #2a5941; --gx-5: #304f74; --gx-6: #6f394d; --gx-7: #645226; --gx-8: #48397f; } }
-:root[data-theme='dark'] { --gx-cell: #1a1d3c; --gx-grid: #22274c; --gx-wall: #cfc7ee; --gx-dot: #ffffff; --gx-dot-on: #ffd86b; --gx-halo: #a9a2f0; --gx-star: #ffffff; --gx-1: #383c84; --gx-2: #205960; --gx-3: #603769; --gx-4: #2a5941; --gx-5: #304f74; --gx-6: #6f394d; --gx-7: #645226; --gx-8: #48397f; }
+/* Galaxies: Observatory. A deep night sky, faint washes of blue and violet, hair-fine edges of light, four-point stars that twinkle (always dark) */
+:root { --gx-bed: #161b36; --gx-cell: #1c2242; --gx-grid: rgba(169,184,238,0.06); --gx-wall: #a9b8ee; --gx-open: #5d6a93; --gx-dot: #f4f1ff; --gx-dot-on: #ffd86b; --gx-halo: #c9d2ff; --gx-star: #dfe6ff; --gx-shade: rgba(0,0,0,0.35); --gx-1: #2b3c6c; --gx-2: #3a3266; --gx-3: #22435a; --gx-4: #3c3d70; --gx-5: #29465f; --gx-6: #343a62; --gx-7: #2c3d58; --gx-8: #413a6a; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme='light']) { --gx-bed: #161b36; --gx-cell: #1c2242; --gx-grid: rgba(169,184,238,0.06); --gx-wall: #a9b8ee; --gx-open: #5d6a93; --gx-dot: #f4f1ff; --gx-dot-on: #ffd86b; --gx-halo: #c9d2ff; --gx-star: #dfe6ff; --gx-shade: rgba(0,0,0,0.35); --gx-1: #2b3c6c; --gx-2: #3a3266; --gx-3: #22435a; --gx-4: #3c3d70; --gx-5: #29465f; --gx-6: #343a62; --gx-7: #2c3d58; --gx-8: #413a6a; } }
+:root[data-theme='dark'] { --gx-bed: #161b36; --gx-cell: #1c2242; --gx-grid: rgba(169,184,238,0.06); --gx-wall: #a9b8ee; --gx-open: #5d6a93; --gx-dot: #f4f1ff; --gx-dot-on: #ffd86b; --gx-halo: #c9d2ff; --gx-star: #dfe6ff; --gx-shade: rgba(0,0,0,0.35); --gx-1: #2b3c6c; --gx-2: #3a3266; --gx-3: #22435a; --gx-4: #3c3d70; --gx-5: #29465f; --gx-6: #343a62; --gx-7: #2c3d58; --gx-8: #413a6a; }
+.gx-tw { animation: gx-tw 3.4s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes gx-tw { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.55; transform: scale(0.82); } }
+@media (prefers-reduced-motion: reduce) { .gx-tw { animation: none !important; } }
 
 /* Runs: ivory tiles, ink-blue black cells, finished stretches turn sage */
 :root { --rn-board: #e9e2d3; --rn-tile: #fbf8f1; --rn-done: #dfe9d6; --rn-black: #26344a; --rn-clue: #f3efe6; --rn-given: #1d2430; --rn-pen: #2f5fa7; --rn-note: #8a8578; }

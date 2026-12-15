@@ -17,6 +17,8 @@ function stones(cells: Set<number>, N: number, x0: number, y0: number, s: number
     out.push(<rect key={`${key}s${i}`} className="shade-in" x={x + inset} y={y + inset} width={s - 2 * inset} height={s - 2 * inset} rx={s * 0.16} fill={fill(i)} />);
     if (i % N < N - 1 && cells.has(i + 1)) out.push(<rect key={`${key}h${i}`} x={x + s / 2} y={y + inset} width={s} height={s - 2 * inset} fill={fill(i)} />);
     if (cells.has(i + N)) out.push(<rect key={`${key}v${i}`} x={x + inset} y={y + s / 2} width={s - 2 * inset} height={s} fill={fill(i)} />);
+    // Fill the gap in the middle of a 2×2 block.
+    if (i % N < N - 1 && cells.has(i + 1) && cells.has(i + N) && cells.has(i + N + 1)) out.push(<rect key={`${key}m${i}`} x={x + s / 2} y={y + s / 2} width={s} height={s} fill={fill(i)} />);
   }
   return out;
 }
@@ -27,8 +29,8 @@ function PieceIcon({ id, done, s }: { id: string; done: boolean; s: number }) {
   const h = Math.max(...cells.map((c) => c[0])) + 1, w = Math.max(...cells.map((c) => c[1])) + 1;
   const set = new Set(cells.map(([r, c]) => r * w + c));
   return (
-    <svg width={w * s + 2} height={h * s + 2} viewBox={`-1 -1 ${w * s + 2} ${h * s + 2}`} aria-label={done ? `${id} placed` : `${id} to place`} style={{ opacity: done ? 0.3 : 1, transition: 'opacity .25s' }}>
-      {stones(set, w, 0, 0, s, () => 'var(--su-icon)')}
+    <svg width={w * s + 2} height={h * s + 2} viewBox={`-1 -1 ${w * s + 2} ${h * s + 2}`} aria-label={done ? `${id} placed` : `${id} to place`} style={{ opacity: done ? 0.28 : 1, transition: 'opacity .25s' }}>
+      {stones(set, w, 0, 0, s, () => 'var(--su-tray)')}
     </svg>
   );
 }
@@ -111,10 +113,12 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<St
   }
 
   return (
+    <>
+    {/* The set of pieces sits above the board, like Fleet's ships; placed pieces fade. */}
+    <div className="su-tray" aria-label={`Pieces to place: ${done.filter((d) => !d).length} left`} style={{ display: 'flex', flexWrap: 'wrap', gap: '10px 14px', justifyContent: 'center', alignItems: 'center', marginBottom: 14, maxWidth: W }}>
+      {p.pieces.map((id, k) => <PieceIcon key={k} id={id} done={done[k]} s={Math.round(Math.min(14, Math.max(10, cell * 0.3)))} />)}
+    </div>
     <div className="pz-board" style={{ width: W, padding: 0, overflow: 'hidden', background: 'var(--su-board)' }}>
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, justifyContent: 'center', alignItems: 'center', padding: '10px 8px 4px' }}>
-        {p.pieces.map((id, k) => <PieceIcon key={k} id={id} done={done[k]} s={Math.min(12, cell * 0.3)} />)}
-      </div>
       <svg ref={svg} className="pz-svg" width={W} height={W} viewBox={`0 0 ${W} ${W}`} onPointerDown={down} onPointerMove={move} onPointerUp={up}
         onPointerCancel={() => { g.current = null; preview(null); }} role="group" aria-label={`${N} by ${N} statues puzzle`} style={{ touchAction: 'none' }}>
         <rect width={W} height={W} fill="var(--su-board)" />
@@ -124,6 +128,7 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<St
         <g pointerEvents="none">{marksEls}{top}</g>
       </svg>
     </div>
+    </>
   );
 }
 

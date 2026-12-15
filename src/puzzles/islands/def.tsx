@@ -67,21 +67,26 @@ function Board({ p, st, commit, preview, marks, width, readOnly, solved }: Board
     const c = i % cols, r = Math.floor(i / cols);
     return { l: c > 0 && f(i - 1), r: c < cols - 1 && f(i + 1), t: r > 0 && f(i - cols), b: r < rows - 1 && f(i + cols) };
   };
-  const water = [], lip = [], sand = [], top = [];
+  const water = [], foam = [], lip = [], sand = [], top = [];
   for (let i = 0; i < rows * cols; i++) {
     const c = i % cols, r = Math.floor(i / cols);
     const x = pad + c * cell, y = pad + r * cell;
     const wrong = marks.wrong.has(i);
     const anim = fresh.current.has(i) ? ' th-pop' : '';
     if (sea(i)) {
-      water.push(<path key={`s${i}`} d={joinedCell(x, y, cell, join(i, sea), 1.5, cell * 0.2)} fill={wrong ? 'var(--error)' : 'var(--isl-sea)'} />);
-      const sh = ((r * 5 + c * 3) % 3 - 1) * cell * 0.08;
-      top.push(<path key={`w${i}`} className={`th-piece${anim}`} d={`M${x + cell * 0.28 + sh} ${y + cell * 0.5}q${cell * 0.11} ${-cell * 0.09} ${cell * 0.22} 0t${cell * 0.22} 0`} fill="none" stroke="var(--isl-wave)" strokeWidth={Math.max(1.4, cell * 0.04)} strokeLinecap="round" pointerEvents="none" />);
+      water.push(<path key={`s${i}`} d={joinedCell(x, y, cell, join(i, sea), 1.5, cell * 0.2)} fill={wrong ? 'var(--error)' : 'url(#isl-deep)'} />);
+      // A small swell per square, set a little differently each time, drifting slowly.
+      const sh = ((r * 5 + c * 3) % 3 - 1) * cell * 0.07, k = cell * 0.075;
+      top.push(<g key={`w${i}`} className={`th-piece${anim}`} pointerEvents="none"><path className="isl-swell" style={{ animationDelay: `${((r * 7 + c * 3) % 9) * 400}ms` }}
+        d={`M${x + cell * 0.3 + sh} ${y + cell * 0.52}q${k} ${-k} ${k * 2} 0t${k * 2} 0`}
+        fill="none" stroke="var(--isl-wave)" strokeWidth={Math.max(1.2, cell * 0.032)} strokeLinecap="round" /></g>);
     } else if (land(i)) {
       const j = join(i, land);
+      // A thin line of surf around every island.
+      foam.push(<path key={`fo${i}`} d={joinedCell(x, y, cell, j, -0.5, cell * 0.24)} fill="var(--isl-foam)" />);
       lip.push(<path key={`p${i}`} d={joinedCell(x, y + cell * 0.07, cell, j, 1.5, cell * 0.2)} fill="var(--isl-sand-2)" />);
       sand.push(<path key={`l${i}`} d={joinedCell(x, y, cell, j, 1.5, cell * 0.2)} fill="var(--isl-sand)" />);
-      if (p.clues[i]) top.push(<text key={`n${i}`} x={x + cell / 2} y={y + cell / 2 + 1} textAnchor="middle" dominantBaseline="central" fontSize={cell * 0.5} fontWeight={650} fill="var(--isl-ink)" className="num" pointerEvents="none">{p.clues[i]}</text>);
+      if (p.clues[i]) top.push(<text key={`n${i}`} x={x + cell / 2} y={y + cell / 2 + 1} textAnchor="middle" dominantBaseline="central" fontSize={cell * 0.46} fontWeight={600} fill="var(--isl-ink)" className="num" pointerEvents="none">{p.clues[i]}</text>);
       else if (solved && (r * 7 + c * 11) % 3 === 0) top.push(<g key={`palm${i}`} className="th-piece th-pop" style={{ animationDelay: `${200 + (r + c) * 60}ms`, transformOrigin: '50% 100%' }}><Palm x={x + cell / 2} y={y + cell * 0.5} s={cell * 0.8} /></g>);
       else top.push(<path key={`t${i}`} className={`th-piece${anim}`} style={{ transformOrigin: '50% 100%' }} d={tuftPath(x + cell / 2, y + cell * 0.64, cell * 0.014)} fill={wrong ? 'var(--error)' : 'var(--isl-grass)'} pointerEvents="none" />);
     } else {
@@ -95,8 +100,9 @@ function Board({ p, st, commit, preview, marks, width, readOnly, solved }: Board
     <div className="pz-board" style={{ width: W, padding: 0, overflow: 'hidden', background: 'var(--isl-board)' }}>
       <svg ref={svg} className="pz-svg" width={W} height={H} viewBox={`0 0 ${W} ${H}`} onPointerDown={down} onPointerMove={move} onPointerUp={up}
         onPointerCancel={() => { g.current = null; preview(null); }} role="group" aria-label={`${cols} by ${rows} islands puzzle`} style={{ touchAction: 'none' }}>
+        <defs><linearGradient id="isl-deep" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2={W * 0.3} y2={H}><stop offset="0" stopColor="var(--isl-sea-hi)" /><stop offset="1" stopColor="var(--isl-sea)" /></linearGradient></defs>
         <rect width={W} height={H} fill="var(--isl-board)" />
-        {water}{lip}{sand}{top}
+        {water}{foam}{lip}{sand}{top}
       </svg>
     </div>
   );
