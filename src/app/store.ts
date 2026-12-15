@@ -65,6 +65,8 @@ export interface Data {
   listFilter?: Record<string, string>;
   /** Puzzles and games opened lately, newest first. */
   recentItems?: string[];
+  /** Puzzles and games played lately (a board opened), newest first. */
+  played?: string[];
   /** Searches made lately, newest first, with what they found. */
   searches?: { q: string; found: string }[];
 }
@@ -212,6 +214,17 @@ export function setGame(id: string, fn: (r: GameRecord) => void) {
     fn(r);
     d.games[id] = r;
   });
+}
+
+/** Put a puzzle or game first in the played list, for Home's Continue. Call inside update(). */
+export function markPlayed(d: Data, id: string) {
+  d.played = [id, ...(d.played ?? []).filter((x) => x !== id)].slice(0, 16);
+}
+
+/** Remember a puzzle or game as played, for Home's Continue. */
+export function notePlayed(id: string) {
+  if (getData().played?.[0] === id) return;
+  update((d) => markPlayed(d, id));
 }
 
 /** Remember an item as opened, for Search's "Recently opened". */

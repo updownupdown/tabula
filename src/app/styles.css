@@ -1271,14 +1271,14 @@ input, textarea, [contenteditable='true'] { user-select: text; -webkit-user-sele
 /* Four tabs: icon over a small label. */
 
 /* Item homes: full width from the top, square corners, the art then a deep-colour panel. */
-.gh-hero { margin: 0 auto; max-width: 480px; height: auto; border-radius: 0; background: var(--deep); color: #fff; overflow: hidden; position: relative; }
+.gh-hero { margin: 0 auto; max-width: 480px; height: auto; border-radius: 0; background: var(--paper); color: var(--ink); overflow: hidden; position: relative; }
 .gh-art { position: relative; height: calc(env(safe-area-inset-top) + 236px); overflow: hidden; }
 .gh-art > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-.gh-hero .gh-art .fade { position: absolute; inset: auto 0 0 0; height: 90px; background: linear-gradient(180deg, transparent, var(--deep)); }
-.gh-hero .text { position: static; display: block; width: 100%; padding: 2px 22px 20px; border: 0; background: transparent; color: #fff; font: inherit; text-align: left; cursor: pointer; }
-.gh-hero .kicker { color: var(--deep-sub); }
-.gh-hero h1, .gh-hero h2 { font-size: 38px; line-height: 1.1; color: #fff; margin-top: 2px; }
-.gh-hero p { color: var(--deep-sub); font-size: 14.5px; line-height: 1.4; margin-top: 4px; }
+.gh-hero .gh-art .fade { position: absolute; inset: auto 0 0 0; height: 140px; background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--paper) 55%, transparent) 45%, var(--paper)); }
+.gh-hero .text { position: static; display: block; width: 100%; padding: 2px 22px 20px; border: 0; background: transparent; color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+.gh-hero .kicker { color: var(--muted); }
+.gh-hero h1, .gh-hero h2 { font-size: 38px; line-height: 1.1; color: var(--hero-accent, var(--ink)); margin-top: 2px; }
+.gh-hero p { color: var(--ink-2); font-size: 14.5px; line-height: 1.4; margin-top: 4px; }
 .gh-icons { top: calc(env(safe-area-inset-top) + 10px); }
 .gh-icons .round-btn { background: rgba(20, 18, 15, 0.42); color: #fff; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); box-shadow: 0 4px 14px -8px rgba(0, 0, 0, 0.4); }
 .gh-icons .round-btn.star-on { color: #f2c14e; }
@@ -1409,16 +1409,32 @@ input, textarea, [contenteditable='true'] { user-select: text; -webkit-user-sele
 .ht-step-btn:active:not(:disabled) { transform: scale(0.94); }
 
 /* Game info opens in place (2026-12-12): the header grows and the story follows the intro. */
-.gh-more { display: inline-flex; align-items: center; gap: 2px; font-weight: 600; color: #fff; white-space: nowrap; vertical-align: -1px; }
+.gh-more { display: inline-flex; align-items: center; gap: 2px; font-weight: 600; color: var(--ink); white-space: nowrap; vertical-align: -1px; }
 .gh-story { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 360ms cubic-bezier(.2, .85, .25, 1); }
 .gh-story.open { grid-template-rows: 1fr; }
 .gh-story-in { overflow: hidden; min-height: 0; padding: 0 22px; opacity: 0; transition: opacity 240ms ease; }
 .gh-story.open .gh-story-in { opacity: 1; padding-bottom: 20px; transition: opacity 300ms ease 120ms; }
-.gh-story .about { gap: 12px; padding-top: 14px; border-top: 1px solid rgba(255, 255, 255, 0.16); color: rgba(255, 255, 255, 0.86); font-size: 15.5px; line-height: 1.5; }
+.gh-story .about { gap: 12px; padding-top: 14px; border-top: 1px solid var(--line); color: var(--ink-2); font-size: 15.5px; line-height: 1.5; }
 .gh-story .about p { color: inherit; font-size: inherit; margin: 0; }
-.gh-story .about p:first-child { color: #fff; font-size: 17px; font-weight: 500; }
-.gh-story .about a { color: #fff; }
-.gh-story .about h3, .gh-story .about h4, .gh-story .about b, .gh-story .about strong { color: #fff; }
+.gh-story .about p:first-child { color: var(--ink); font-size: 17px; font-weight: 500; }
+.gh-story .about a { color: var(--hero-accent, var(--ink)); }
+.gh-story .about h3, .gh-story .about h4, .gh-story .about b, .gh-story .about strong { color: var(--ink); }
 .gh-less { margin-top: 14px; border: 0; background: transparent; padding: 6px 0; font: inherit; font-size: 14.5px; cursor: pointer; }
 .gh-icons .round-btn.on { background: var(--ink); color: var(--card); }
 @media (prefers-reduced-motion: reduce) { .gh-story, .gh-story-in { transition: none; } }
+
+/* Dec 15: the quiet bar. Five tools share one row under a hairline, with nothing below it. */
+.screen.play:not(.wide) .dock > .toolbar { border-top: 1px solid var(--line); border-bottom: 0; padding: 8px 0 0; margin: 0 2px; }
+.dock > .toolbar .tool { flex: 1 1 0; min-width: 0; white-space: nowrap; }
+.play-nav .mid .lead { font-weight: 600; }
+
+/* One hint, one card: what to look at on the board, why in a sentence, and two buttons. */
+.hint-panel .hint-title { font-size: 20px; font-weight: 600; letter-spacing: -0.01em; }
+.hint-panel .hint-body { margin-top: 6px; font-size: 15px; line-height: 1.45; color: var(--ink-2); }
+.hint-panel .hint-btns { display: flex; gap: 10px; margin-top: 16px; }
+.hint-panel .hint-close { background: var(--sunk); color: var(--ink); font-weight: 500; }
+.hint-panel .hint-apply { color: #fff; }
+
+/* Continue: a small toggle under the rows. */
+.show-more { align-self: flex-start; margin: 2px 0 0 4px; padding: 6px 2px; border: 0; background: none; font: inherit; font-size: 13.5px; font-weight: 600; color: var(--muted); cursor: pointer; }
+.show-more:hover { color: var(--ink); }

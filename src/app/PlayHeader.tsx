@@ -10,17 +10,18 @@ export const gradeColour = (grade: number) => LEVEL_COLOURS[Math.max(0, BANDS.in
 
 /**
  * The header over every puzzle and game, on one line: back, then "Tents #12"
- * on the left; the level (in its colour), the timer and the buttons on the right.
+ * on the left, with the number in its level's colour; the timer on the right.
+ * Two-player games show the opponent's level instead of a number.
  */
-export function PlayHeader({ back, backLabel, lead, name, level, right }: {
-  back: string; backLabel: string; lead?: ReactNode; name: string; level?: ReactNode; right: ReactNode;
+export function PlayHeader({ back, backLabel, lead, tone, name, level, right }: {
+  back: string; backLabel: string; lead?: ReactNode; tone?: string; name: string; level?: ReactNode; right: ReactNode;
 }) {
   return (
     <nav className="play-nav">
       <a className="round-btn" href={back} aria-label={backLabel}><Back /></a>
       <h1 className="mid">
         <span className="name">{name}</span>
-        {lead && <span className="lead num">{lead}</span>}
+        {lead && <span className="lead num" style={tone ? { color: tone } : undefined}>{lead}</span>}
       </h1>
       <div className="nav-actions">
         {level && <span className="level">{level}</span>}

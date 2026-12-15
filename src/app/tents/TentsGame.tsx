@@ -3,10 +3,11 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Board, emptyBoard, EMPTY, GRASS, lines, matchesSolution, TENT, TREE } from '../../engine/tents/model';
 import { AUTO, Mask } from '../../engine/tents/autograss';
 import { attribute, Deduction, nextDeduction, TECHNIQUE_BY_ID } from '../../engine/tents/solver';
-import { Back, Bulb, Help, Check, Grass, Redo, Reset, Tent, Tree, Undo } from '../icons';
+import { Back, Bulb, Help, Check, Grass, Reset, Tent, Tree, Undo } from '../icons';
 import { ResultCard, useWinFlip } from '../win';
-import { getData, noteUse, record, setRecord, update, useData } from '../store';
-import { PlayHeader, GradeName } from '../PlayHeader';
+import { getData, markPlayed, noteUse, record, setRecord, update, useData } from '../store';
+import { PlayHeader, gradeColour } from '../PlayHeader';
+import { HintCard } from '../HintCard';
 import { usePlayClock } from '../clock';
 import { Confirm } from '../Settings';
 import { buzz, sound, haptic } from '../sound';
@@ -27,9 +28,9 @@ const decode = (s: string) => Uint8Array.from(s, (c) => Number(c));
 type St = { b: Board; mask: Mask };
 
 type Hint =
-  | { kind: 'mistake'; cells: number[]; stage: number }
-  | { kind: 'step'; d: Deduction; stage: number }
-  | { kind: 'none'; stage: number };
+  | { kind: 'mistake'; cells: number[] }
+  | { kind: 'step'; d: Deduction }
+  | { kind: 'none' };
 
 function fmt(ms: number) {
   const s = Math.floor(ms / 1000);
@@ -52,9 +53,9 @@ export function TentsGame({ n }: { n: number }) {
     pp,
     get: () => record(getData(), 'tents', n),
     set: (fn) => setRecord('tents', n, fn),
-    opened: () => update((d) => { d.lastPlayed = { type: 'tents', n }; d.lastN = { ...d.lastN, ['tents']: n }; }),
+    opened: () => update((d) => { d.lastPlayed = { type: 'tents', n }; d.lastN = { ...d.lastN, ['tents']: n }; markPlayed(d, 'tents'); }),
     lead: `#${n}`,
-    level: <GradeName grade={pp.grade} />,
+    tone: gradeColour(pp.grade),
     label: `Tents puzzle ${n}`,
     back: '#/tents',
     next: next ? { label: `Next: #${next}`, href: `#/tents/${next}` } : null,
@@ -325,9 +326,9 @@ export function Game({ slot }: { slot: TentsSlot }) {
     const w = wrongCells(board);
     hintsRef.current += 1;
     slot.set((r) => { r.hints = hintsRef.current; });
-    if (w.length) return setHint({ kind: 'mistake', cells: w, stage: 0 });
+    if (w.length) return setHint({ kind: 'mistake', cells: w });
     const d = nextDeduction(p, board, 5, ls);
-    setHint(d ? { kind: 'step', d, stage: 0 } : { kind: 'none', stage: 0 });
+    setHint(d ? { kind: 'step', d } : { kind: 'none' });
   };
   const applyHint = () => {
     if (!hint) return;
@@ -366,12 +367,10 @@ export function Game({ slot }: { slot: TentsSlot }) {
   if (hint?.kind === 'mistake') hint.cells.forEach((i) => highlight.add(i));
   if (hint?.kind === 'step') {
     hint.d.set.forEach((s) => highlight.add(s.i));
-    if (hint.stage >= 1) {
-      hint.d.focus.forEach((i) => focus.add(i));
-      if (hint.d.line) {
-        const l = ls.find((x) => x.kind === hint.d.line!.kind && x.index === hint.d.line!.index);
-        l?.cells.forEach((i) => focus.add(i));
-      }
+    hint.d.focus.forEach((i) => focus.add(i));
+    if (hint.d.line) {
+      const l = ls.find((x) => x.kind === hint.d.line!.kind && x.index === hint.d.line!.index);
+      l?.cells.forEach((i) => focus.add(i));
     }
   }
 
@@ -397,21 +396,18 @@ export function Game({ slot }: { slot: TentsSlot }) {
     <div className="dock">
       <div className="toolbar">
         <button className="tool" onClick={undo} disabled={off || !past.length}><Undo />Undo</button>
-        <button className="tool" onClick={redo} disabled={off || !future.length}><Redo />Redo</button>
         <button className="tool" onClick={openHint} disabled={off}><Bulb />Hint</button>
         <button className="tool" onClick={check} disabled={off}><Check />Check</button>
         <button className="tool" onClick={() => setConfirmReset(true)} disabled={off || board.every((v, i) => v === emptyB[i])}><Reset />Reset</button>
+        <button className="tool" onClick={() => setRules(true)} disabled={off}><Help />How to play</button>
       </div>
     </div>
   );
 
   return (
     <main className={`screen play${lay.wide ? ' wide' : ''}`} style={{ gap: 14, minHeight: '100dvh' }}>
-      <PlayHeader back={slot.back} backLabel="Back to Tents" lead={slot.lead} name="Tents" level={slot.level}
-        right={<>
-          {timer && <span className="timer">{fmt(elapsed)}</span>}
-          <button className="round-btn" aria-label="How to play" onClick={() => setRules(true)}><Help /></button>
-        </>} />
+      <PlayHeader back={slot.back} backLabel="Back to Tents" lead={slot.lead} tone={slot.tone} name="Tents"
+        right={timer ? <span className="timer">{fmt(elapsed)}</span> : null} />
       {!lay.wide && !solved && dock}
 
       <div className="board-wrap fit" ref={wrapRef} style={{ flexDirection: 'column' }} onPointerDown={onDown} onPointerMove={onMove} onPointerUpCapture={(e) => deferAltUp(e)} onPointerUp={() => { onUp(); press.alt = false; }} onPointerCancel={() => { onUp(); press.alt = false; }} onContextMenu={(e) => e.preventDefault()}>
@@ -472,7 +468,7 @@ export function Game({ slot }: { slot: TentsSlot }) {
 
       {lay.wide && !hint && !solved && dock}
 
-      {hint && <HintPanel hint={hint} setStage={(s) => setHint({ ...hint, stage: s })} onApply={applyHint} onClose={() => setHint(null)} />}
+      {hint && <HintPanel hint={hint} onApply={applyHint} onClose={() => setHint(null)} />}
       </div>
       {rules && <HowToModal name="Tents" theme={TENTS_THEME} kind="puzzle" onClose={() => setRules(false)} example={<TentsDemo />}><TentsRules /></HowToModal>}
       {confirmReset && <Confirm title="Start over?" body="This clears everything on the board and restarts the timer. You can still undo it." yes="Start over" onYes={reset} onClose={() => setConfirmReset(false)} />}
@@ -480,41 +476,18 @@ export function Game({ slot }: { slot: TentsSlot }) {
   );
 }
 
-function HintPanel({ hint, setStage, onApply, onClose }: { hint: Hint; setStage: (s: number) => void; onApply: () => void; onClose: () => void }) {
-  let title = '', body = '', tag = '';
+function HintPanel({ hint, onApply, onClose }: { hint: Hint; onApply: () => void; onClose: () => void }) {
+  const accent = 'var(--tents)';
   if (hint.kind === 'mistake') {
-    title = 'Something is off';
-    body = hint.stage === 0
-      ? 'Before the next step: the highlighted cells don\'t match the solution.'
-      : 'Clearing them gets you back on track. Everything else you have placed is right.';
-  } else if (hint.kind === 'step') {
-    const t = TECHNIQUE_BY_ID[hint.d.technique];
-    title = t.name;
-    tag = `Technique ${['no-tree', 'full-line', 'around-tent', 'only-spot', 'fill-line', 'line-count', 'what-if'].indexOf(t.id) + 1} of 7`;
-    body = hint.stage === 0 ? 'Look at the highlighted cells. There is something you can be sure of here.' : t.summary;
-  } else {
-    title = 'Nothing to add';
-    body = 'Every cell is already decided. Check your tents against the numbers.';
+    const one = hint.cells.length === 1;
+    return <HintCard title={one ? 'One is wrong' : `${hint.cells.length} are wrong`} accent={accent}
+      body={`The highlighted ${one ? 'cell doesn\'t' : 'cells don\'t'} match the solution. Everything else is right.`}
+      apply={one ? 'Clear it' : 'Clear them'} onApply={onApply} onClose={onClose} />;
   }
-  return (
-    <section aria-label="Hint" style={{ background: 'var(--card)', borderRadius: 28, padding: '16px 20px 18px', boxShadow: '0 -8px 40px -12px rgba(29,27,23,.35)', animation: 'rise 220ms cubic-bezier(.2,.9,.25,1)' }}>
-      {hint.kind !== 'none' && (
-        <div className="seg">
-          <button aria-pressed={hint.stage === 0} onClick={() => setStage(0)}>1 · Where</button>
-          <button aria-pressed={hint.stage === 1} onClick={() => setStage(1)}>2 · Why</button>
-          <button aria-pressed={false} onClick={onApply}>3 · Answer</button>
-        </div>
-      )}
-      <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginTop: 14, flexWrap: 'wrap' }}>
-        <h2 style={{ fontSize: 21, fontWeight: 600, letterSpacing: '-0.01em' }}>{title}</h2>
-        {tag && <span className="chip" style={{ background: 'var(--tents-tint)', color: 'var(--tents-ink)' }}>{tag}</span>}
-      </div>
-      <p style={{ marginTop: 8, fontSize: 15, lineHeight: 1.45, color: 'var(--ink-2)' }}>{body}</p>
-      <div style={{ display: 'flex', gap: 10, marginTop: 14 }}>
-        <button className="big-btn" style={{ background: 'var(--sunk)', fontWeight: 500 }} onClick={onApply} disabled={hint.kind === 'none'}>Show answer</button>
-        <button className="big-btn" style={{ background: 'var(--tents)', color: '#fff' }} onClick={onClose}>Got it</button>
-      </div>
-    </section>
-  );
+  if (hint.kind === 'step') {
+    const t = TECHNIQUE_BY_ID[hint.d.technique];
+    return <HintCard title={t.name} body={t.summary} accent={accent} onApply={onApply} onClose={onClose} />;
+  }
+  return <HintCard title="Nothing to add" body="Every cell is already decided. Check your tents against the numbers." accent={accent} onClose={onClose} />;
 }
 

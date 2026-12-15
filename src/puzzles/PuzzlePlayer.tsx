@@ -1,10 +1,11 @@
 import { PuzzleDemo } from '../app/Demo';
 import { ReactNode, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { Back, Bulb, Check, Help, Redo, Reset, Undo } from '../app/icons';
-import { PlayHeader, GradeName } from '../app/PlayHeader';
+import { Back, Bulb, Check, Help, Reset, Undo } from '../app/icons';
+import { PlayHeader, gradeColour } from '../app/PlayHeader';
+import { HintCard } from '../app/HintCard';
 import { usePlayClock } from '../app/clock';
 import { ResultCard, useWinFlip } from '../app/win';
-import { getData, noteUse, PuzzleRecord, record, setRecord, update, useData } from '../app/store';
+import { getData, markPlayed, noteUse, PuzzleRecord, record, setRecord, update, useData } from '../app/store';
 import { Confirm } from '../app/Settings';
 import { buzz, haptic, sound } from '../app/sound';
 import { cloneSt, dec, Deduction, deferAltUp, enc, Marks, optsFor, PackEntry, press, PuzzleDef, sameSt, St } from './kit';
@@ -32,9 +33,9 @@ export function usePack(def: PuzzleDef<any, any>) {
 }
 
 type Hint =
-  | { kind: 'mistake'; cells: number[]; stage: number }
-  | { kind: 'step'; d: Deduction; stage: number }
-  | { kind: 'none'; stage: number };
+  | { kind: 'mistake'; cells: number[] }
+  | { kind: 'step'; d: Deduction }
+  | { kind: 'none' };
 
 export function fmt(ms: number) {
   const s = Math.floor(ms / 1000);
@@ -61,9 +62,9 @@ export function PuzzlePlayer({ def, n }: { def: PuzzleDef<any, any>; n: number }
     e,
     get: () => record(getData(), def.id, n),
     set: (fn) => setRecord(def.id, n, fn),
-    opened: () => update((d) => { d.lastPlayed = { type: def.id, n }; d.lastN = { ...d.lastN, [def.id]: n }; }),
+    opened: () => update((d) => { d.lastPlayed = { type: def.id, n }; d.lastN = { ...d.lastN, [def.id]: n }; markPlayed(d, def.id); }),
     lead: `#${n}`,
-    level: <GradeName grade={e.grade} />,
+    tone: gradeColour(e.grade),
     back: `#/${def.id}`,
     next: next ? { label: `Next: #${next}`, href: `#/${def.id}/${next}` } : null,
   };
@@ -82,9 +83,9 @@ export interface Slot {
   set: (fn: (r: PuzzleRecord) => void) => void;
   /** Called once when the puzzle opens. */
   opened?: () => void;
-  /** After the name in the header ("#12", "Endless"), and the level beside the timer. */
+  /** After the name in the header ("#12", "Endless"), in the level's colour. */
   lead: ReactNode;
-  level: ReactNode;
+  tone?: string;
   back: string;
   /** The result card's main button. */
   next: { label: string; href?: string; onClick?: () => void } | null;
@@ -230,9 +231,9 @@ export function Game({ def, slot }: { def: PuzzleDef<any, any>; slot: Slot }) {
     const w = def.wrong(p, st, sol);
     hintsRef.current += 1;
     slot.set((r) => { r.hints = hintsRef.current; });
-    if (w.length) return setHint({ kind: 'mistake', cells: w, stage: 0 });
+    if (w.length) return setHint({ kind: 'mistake', cells: w });
     const d = def.deductions(p, st)[0];
-    setHint(d ? { kind: 'step', d, stage: 0 } : { kind: 'none', stage: 0 });
+    setHint(d ? { kind: 'step', d } : { kind: 'none' });
   };
   const applyHint = () => {
     if (!hint) return;
@@ -262,7 +263,7 @@ export function Game({ def, slot }: { def: PuzzleDef<any, any>; slot: Slot }) {
   if (hint?.kind === 'mistake') hint.cells.forEach((i) => marks.hl.add(i));
   if (hint?.kind === 'step') {
     hint.d.set.forEach((s) => marks.hl.add(s.i));
-    if (hint.stage >= 1) hint.d.focus.forEach((i) => marks.focus.add(i));
+    hint.d.focus.forEach((i) => marks.focus.add(i));
   }
   const Board = def.Board;
   // Zoom for boards whose cells are too small to hit reliably (under 30 px on a phone).
@@ -290,7 +291,6 @@ export function Game({ def, slot }: { def: PuzzleDef<any, any>; slot: Slot }) {
     hover.current = h;
     return () => { boardRef.current?.querySelector('.hover-ring')?.remove(); hover.current = null; };
   }, [def.id]);
-  const count = def.count?.(p, shown);
   const cardRef = useRef<HTMLElement>(null);
   useWinFlip(solved, boardRef, cardRef);
   const rec = slot.get();
@@ -303,11 +303,11 @@ export function Game({ def, slot }: { def: PuzzleDef<any, any>; slot: Slot }) {
     <div className="dock">
       <div className="toolbar">
         <button className="tool" onClick={undo} disabled={off || !past.length}><Undo />Undo</button>
-        <button className="tool" onClick={redo} disabled={off || !future.length}><Redo />Redo</button>
         <button className="tool" onClick={openHint} disabled={off}><Bulb />Hint</button>
         <button className="tool" onClick={check} disabled={off}><Check />Check</button>
         {(small || zoom) && <button className="tool" aria-pressed={zoom} onClick={() => setZoom(!zoom)} disabled={off}><ZoomIcon out={zoom} />{zoom ? 'Zoom out' : 'Zoom'}</button>}
         <button className="tool" onClick={() => setModal('reset')} disabled={off || sameSt(st, fresh)}><Reset />Reset</button>
+        <button className="tool" onClick={() => setModal('rules')} disabled={off}><Help />How to play</button>
       </div>
       {zoom && (
         <div className="zoom-pad" role="group" aria-label="Move around the board">
@@ -322,16 +322,12 @@ export function Game({ def, slot }: { def: PuzzleDef<any, any>; slot: Slot }) {
 
   return (
     <main className={`screen play${lay.wide ? ' wide' : ''}`} style={{ gap: 14, minHeight: '100dvh', ['--accent' as string]: def.theme.accent, ['--accent-tint' as string]: def.theme.tint, ['--accent-ink' as string]: def.theme.ink, ['--pen' as string]: def.theme.pen ?? def.theme.accent }}>
-      <PlayHeader back={slot.back} backLabel={`Back to ${def.name}`} lead={slot.lead} name={def.name} level={slot.level}
-        right={<>
-          {timer && <span className="timer">{fmt(elapsed)}</span>}
-          <button className="round-btn" aria-label="How to play" onClick={() => setModal('rules')}><Help /></button>
-        </>} />
+      <PlayHeader back={slot.back} backLabel={`Back to ${def.name}`} lead={slot.lead} tone={slot.tone} name={def.name}
+        right={timer ? <span className="timer">{fmt(elapsed)}</span> : null} />
       {!lay.wide && !solved && dock}
 
       <div className="board-wrap fit" ref={wrapRef} style={{ flexDirection: 'column' }}>
         <div ref={groupRef} className="board-group">
-        {!solved && count && <div className="pz-count num">{count}</div>}
         <div ref={boardRef} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', position: 'relative' }}
           onPointerMove={(ev) => { if (ev.pointerType === 'mouse') { if (hint || solved) hover.current?.hide(); else hover.current?.move(ev); } }}
           onPointerLeave={() => hover.current?.hide()} role="group" aria-label={`${def.name} board`}
@@ -367,7 +363,7 @@ export function Game({ def, slot }: { def: PuzzleDef<any, any>; slot: Slot }) {
 
       {lay.wide && !hint && !solved && dock}
 
-      {hint && <HintPanel def={def} hint={hint} setStage={(s) => setHint({ ...hint, stage: s })} onApply={applyHint} onClose={() => setHint(null)} />}
+      {hint && <HintPanel def={def} hint={hint} onApply={applyHint} onClose={() => setHint(null)} />}
       </div>
       {modal === 'rules' && <HowToModal name={def.name} theme={def.theme} kind="puzzle" onClose={() => setModal(null)} example={<PuzzleDemo def={def} />}><def.Rules /></HowToModal>}
       {modal === 'reset' && <Confirm title="Start over?" body="This clears everything on the board and restarts the timer. You can still undo it." yes="Start over" onYes={reset} onClose={() => setModal(null)} />}
@@ -376,41 +372,18 @@ export function Game({ def, slot }: { def: PuzzleDef<any, any>; slot: Slot }) {
 }
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-function HintPanel({ def, hint, setStage, onApply, onClose }: { def: PuzzleDef<any, any>; hint: Hint; setStage: (s: number) => void; onApply: () => void; onClose: () => void }) {
-  let title = '', body = '', tag = '';
+function HintPanel({ def, hint, onApply, onClose }: { def: PuzzleDef<any, any>; hint: Hint; onApply: () => void; onClose: () => void }) {
   if (hint.kind === 'mistake') {
-    title = 'Something is off';
-    body = hint.stage === 0 ? 'Before the next step: the highlighted spots don\'t match the solution.' : 'Clearing them gets you back on track. Everything else you have placed is right.';
-  } else if (hint.kind === 'step') {
-    const k = def.techniques.findIndex((t) => t.id === hint.d.technique);
-    const t = def.techniques[k];
-    title = t.name;
-    tag = `Technique ${k + 1} of ${def.techniques.length}`;
-    body = hint.stage === 0 ? 'Look at the highlighted spot. There is something you can be sure of here.' : t.summary;
-  } else {
-    title = 'Nothing to add';
-    body = 'Everything is already decided. Check your answers against the clues.';
+    const one = hint.cells.length === 1;
+    return <HintCard title={one ? 'One is wrong' : `${hint.cells.length} are wrong`} accent={def.theme.accent}
+      body={`The highlighted ${one ? 'spot doesn\'t' : 'spots don\'t'} match the solution. Everything else is right.`}
+      apply={one ? 'Clear it' : 'Clear them'} onApply={onApply} onClose={onClose} />;
   }
-  return (
-    <section aria-label="Hint" className="hint-panel">
-      {hint.kind !== 'none' && (
-        <div className="seg">
-          <button aria-pressed={hint.stage === 0} onClick={() => setStage(0)}>1 · Where</button>
-          <button aria-pressed={hint.stage === 1} onClick={() => setStage(1)}>2 · Why</button>
-          <button aria-pressed={false} onClick={onApply}>3 · Answer</button>
-        </div>
-      )}
-      <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginTop: 14, flexWrap: 'wrap' }}>
-        <h2 style={{ fontSize: 21, fontWeight: 600, letterSpacing: '-0.01em' }}>{title}</h2>
-        {tag && <span className="chip" style={{ background: def.theme.tint, color: def.theme.ink }}>{tag}</span>}
-      </div>
-      <p style={{ marginTop: 8, fontSize: 15, lineHeight: 1.45, color: 'var(--ink-2)' }}>{body}</p>
-      <div style={{ display: 'flex', gap: 10, marginTop: 14 }}>
-        <button className="big-btn" style={{ background: 'var(--sunk)', fontWeight: 500 }} onClick={onApply} disabled={hint.kind === 'none'}>Show answer</button>
-        <button className="big-btn" style={{ background: def.theme.accent, color: '#fff' }} onClick={onClose}>Got it</button>
-      </div>
-    </section>
-  );
+  if (hint.kind === 'step') {
+    const t = def.techniques.find((x) => x.id === hint.d.technique);
+    return <HintCard title={t?.name ?? 'Next step'} body={t?.summary ?? 'The highlighted spot can be decided now.'} accent={def.theme.accent} onApply={onApply} onClose={onClose} />;
+  }
+  return <HintCard title="Nothing to add" body="Everything is already decided. Check your answers against the clues." accent={def.theme.accent} onClose={onClose} />;
 }
 
 

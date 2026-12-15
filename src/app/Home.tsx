@@ -17,13 +17,6 @@ const TABS: { id: Tab; label: string; icon: ReactNode }[] = [
 ];
 const tabHref = (t: Tab) => (t === 'today' ? '#/' : `#/${t}`);
 
-function nextUnsolved(d: Data, type: string): number {
-  const recs = d.puzzles[type] ?? {};
-  const list = PLAYABLE[type].list;
-  for (const p of list) if (!recs[p.n]?.solved) return p.n;
-  return list.length;
-}
-
 const gradeOf = (type: string, n: number) => GRADE_NAMES[PLAYABLE[type].list[n - 1].grade];
 
 /** Same puzzle for everyone on a given local date: the puzzles take turns, drawn from Medium and Hard. */
@@ -238,44 +231,85 @@ function WeekStrip() {
   );
 }
 
-/** Everything unfinished, newest first where we know it, then what comes next. */
+/** The first puzzle of a type not solved yet, or null once every one is. */
+function firstUnsolved(d: Data, type: string): number | null {
+  const recs = d.puzzles[type] ?? {};
+  for (const p of PLAYABLE[type].list) if (!recs[p.n]?.solved) return p.n;
+  return null;
+}
+
+/**
+ * The puzzles and games played lately, newest first. Older saves have no
+ * played list, so it is pieced together from what they do have.
+ */
+export function playedOrder(d: Data): string[] {
+  const seen = new Set<string>();
+  const out: string[] = [];
+  const add = (id?: string) => {
+    if (!id || seen.has(id) || !(PLAYABLE[id] || GAMES[id])) return;
+    seen.add(id); out.push(id);
+  };
+  (d.played ?? []).forEach(add);
+  add(d.lastPlayed?.type);
+  for (const id of d.recentItems ?? []) if (Object.keys(d.puzzles[id] ?? {}).length || d.games?.[id]) add(id);
+  for (const [id, recs] of Object.entries(d.puzzles)) if (Object.keys(recs).length) add(id);
+  for (const id of Object.keys(d.games ?? {})) add(id);
+  return out;
+}
+
+export interface ContinueItem { key: string; id: string; kicker?: string; n?: number; href: string; kind: 'open' | 'next' | 'move' | 'game' | 'done' }
+
+/**
+ * One row per puzzle or game played lately, newest first: the puzzle in
+ * progress (the one opened last, if several), or else the first one not solved.
+ */
+export function continueItems(d: Data, daily = dailyPuzzle()): ContinueItem[] {
+  const items: ContinueItem[] = [];
+  for (const id of playedOrder(d)) {
+    if (PLAYABLE[id]) {
+      const recs = d.puzzles[id] ?? {};
+      const open = Object.entries(recs).filter(([n, r]) => r.board && !r.solved && !(id === daily.type && +n === daily.n)).map(([n]) => +n);
+      const want = d.lastN?.[id];
+      const n = want !== undefined && open.includes(want) ? want : open.length ? Math.max(...open) : null;
+      if (n !== null) { items.push({ key: `p${id}`, id, n, href: `#/${id}/${n}`, kind: 'open' }); continue; }
+      const next = firstUnsolved(d, id);
+      if (next !== null) items.push({ key: `p${id}`, id, n: next, kicker: 'Up next', href: `#/${id}/${next}`, kind: 'next' });
+      else items.push({ key: `p${id}`, id, href: `#/${id}`, kind: 'done' });
+    } else {
+      const g = d.games?.[id];
+      if (g?.current) items.push({ key: `g${id}`, id, href: `#/${id}/${g.current.level + 1}`, kind: 'move' });
+      else items.push({ key: `g${id}`, id, href: `#/${id}`, kind: 'game' });
+    }
+  }
+  if (!items.length) {
+    const next = firstUnsolved(d, 'tents') ?? 1;
+    items.push({ key: 'next', id: 'tents', n: next, kicker: 'Up next', href: `#/tents/${next}`, kind: 'next' });
+  }
+  return items.slice(0, 10);
+}
+
+/** The games played lately: three at first, up to ten with Show more. */
 function JumpBackIn({ d }: { d: Data }) {
-  const daily = dailyPuzzle();
-  const items: { key: string; kicker?: string; id: string; sub: ReactNode; href: string }[] = [];
-  const last = d.lastPlayed;
-  const open: { type: string; n: number }[] = [];
-  for (const [type, recs] of Object.entries(d.puzzles)) {
-    if (!PLAYABLE[type]) continue;
-    for (const [n, r] of Object.entries(recs)) if (r.board && !r.solved && !(type === daily.type && +n === daily.n)) open.push({ type, n: +n });
-  }
-  // One row per puzzle: the number tried last, with the most recently opened puzzles first.
-  const pickN = new Map<string, number>();
-  for (const o of open) {
-    const cur = pickN.get(o.type);
-    const want = d.lastN?.[o.type];
-    if (cur === undefined || o.n === want || (cur !== want && o.n > cur)) pickN.set(o.type, o.n);
-  }
-  const rank = (t: string) => (t === last?.type ? -1 : (d.recentItems ?? []).indexOf(t) + 1 || 99);
-  const firsts = [...pickN].map(([type, n]) => ({ type, n })).sort((a, b) => rank(a.type) - rank(b.type));
-  for (const o of firsts.slice(0, 6)) {
-    items.push({ key: `p${o.type}${o.n}`, id: o.type, sub: <><No n={o.n} /> · {gradeOf(o.type, o.n)}</>, href: `#/${o.type}/${o.n}` });
-  }
-  for (const [id, g] of Object.entries(d.games ?? {})) {
-    if (!g.current || !GAMES[id]) continue;
-    items.push({ key: `g${id}`, id, sub: `Your move · vs ${LEVELS[g.current.level].name}`, href: `#/${id}/${g.current.level + 1}` });
-  }
-  const upType = last && PLAYABLE[last.type] ? last.type : 'tents';
-  const nextN = nextUnsolved(d, upType);
-  if (!pickN.has(upType) && !(upType === daily.type && nextN === daily.n)) {
-    items.push({ key: 'next', kicker: 'Up next', id: upType, sub: <><No n={nextN} /> · {gradeOf(upType, nextN)}</>, href: `#/${upType}/${nextN}` });
-  }
-  if (!items.length) return null;
+  const [more, setMore] = useState(false);
+  const items = continueItems(d);
+  const sub = (x: ContinueItem): ReactNode => {
+    if (x.kind === 'open' || x.kind === 'next') return <><No n={x.n!} /> · {gradeOf(x.id, x.n!)}</>;
+    if (x.kind === 'move') return `Your move · vs ${LEVELS[d.games![x.id].current!.level].name}`;
+    if (x.kind === 'game') return 'Start a new game';
+    return 'All solved';
+  };
+  const shown = items.slice(0, more ? 10 : 3);
   return (
     <section className="group">
       <h2 className="group-title"><Resume />Continue</h2>
       <div className="rows">
-        {items.slice(0, 4).map((x) => <Row key={x.key} id={x.id} d={d} kicker={x.kicker} sub={x.sub} href={x.href} />)}
+        {shown.map((x) => <Row key={x.key} id={x.id} d={d} kicker={x.kicker} sub={sub(x)} href={x.href} />)}
       </div>
+      {items.length > 3 && (
+        <button className="show-more" aria-expanded={more} onClick={() => setMore((m) => !m)}>
+          {more ? 'Show less' : 'Show more'}
+        </button>
+      )}
     </section>
   );
 }

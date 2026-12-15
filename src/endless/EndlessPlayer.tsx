@@ -54,11 +54,11 @@ export function EndlessPlayer({ type, level }: { type: string; level: string }) 
   }
 
   const lead = 'Endless';
-  const levelName = <span style={{ color: gradeColour(lv.grade) }}>{lv.name}</span>;
+  const tone = gradeColour(lv.grade);
   if (!active) {
     return (
       <main className="screen play" style={{ minHeight: '100dvh' }}>
-        <PlayHeader back={`#/${type}`} backLabel={`Back to ${name}`} lead={lead} name={name} level={levelName} right={null} />
+        <PlayHeader back={`#/${type}`} backLabel={`Back to ${name}`} lead={lead} tone={tone} name={name} right={null} />
         <div className="endless-wait" role="status">
           {failed ? (
             <>
@@ -96,7 +96,7 @@ export function EndlessPlayer({ type, level }: { type: string; level: string }) 
       r.cur = undefined;
     }),
     lead,
-    level: levelName,
+    tone,
     back: `#/${type}`,
     listLabel: name,
     next: { label: `Another ${lv.name}`, onClick: () => { setActive(null); setRound((n) => n + 1); } },

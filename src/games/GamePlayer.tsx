@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Arrow, Back, Help, Undo } from '../app/icons';
 import { buzz, haptic, sound } from '../app/sound';
 import { useKeepAwake } from '../app/wake';
-import { gameRecord, getData, setGame } from '../app/store';
+import { gameRecord, getData, notePlayed, setGame } from '../app/store';
 import { LEVEL_COLOURS } from '../app/GameHome';
 import { assess, chooseMove, GameDef, LEVELS, rollDice, Side, swings } from './kit';
 import { ENGINES } from './engines';
@@ -123,6 +123,8 @@ function Match({ def, level }: { def: GameDef<any, any>; level: number }) {
   const legal = yourTurn && !thinking && !dice ? def.moves(s) : [];
   const recorded = useRef(false);
   const [tally, setTally] = useState<{ w: number; l: number; d: number } | null>(null);
+
+  useEffect(() => { notePlayed(def.id); }, [def.id]);
 
   // Save the game as it goes.
   useEffect(() => {

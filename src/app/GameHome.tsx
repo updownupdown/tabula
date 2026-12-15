@@ -85,14 +85,11 @@ function useLiveArt(host: React.RefObject<HTMLElement | null>) {
 }
 
 /**
- * The header runs full width from the top: the board art, then a panel in a
- * deep shade of the item's own colour with the name and intro on it.
+ * The header runs full width from the top: the board art fades into the page
+ * itself, and the name (in the item's own colour) and intro sit on the page.
  */
 function heroColours(accent: string): React.CSSProperties {
-  return {
-    ['--deep' as string]: `color-mix(in srgb, ${accent} 58%, #12110e)`,
-    ['--deep-sub' as string]: `color-mix(in srgb, ${accent} 22%, #ffffff)`,
-  };
+  return { ['--hero-accent' as string]: accent };
 }
 
 export const LEVEL_COLOURS = ['var(--lv-0)', 'var(--lv-1)', 'var(--lv-2)', 'var(--lv-3)'];
