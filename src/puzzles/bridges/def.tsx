@@ -2,7 +2,7 @@ import { useRef } from 'react';
 import { haptic } from '../../app/sound';
 import { BoardProps, cloneSt, PuzzleDef, press } from '../kit';
 import { lazyPack } from '../lazyPack';
-import { HowTo, Scene, Pair, std } from '../../app/HowTo';
+import { HowTo, Scene, Pair } from '../../app/HowTo';
 import { Bridges, BridgesData, deductions, load, TECHNIQUES } from './engine';
 import { useBig } from '../../app/layout';
 import { Depth, Island, Plank, wave } from './pieces';
@@ -160,31 +160,26 @@ function Board({ p, st, commit, marks, width, readOnly, solved }: BoardProps<Bri
 }
 
 function Rules() {
-  const isle = (ch: string, s: number) => (ch >= '0' && ch <= '9' ? (
-    <g>
-      <circle cx={s / 2} cy={s / 2} r={s * 0.36} fill="var(--card)" stroke="var(--bridges-ink)" strokeWidth={2} />
-      <text x={s / 2} y={s / 2 + 1} textAnchor="middle" dominantBaseline="central" fontSize={s * 0.44} fontWeight={650} fill="var(--ink)" className="num">{ch}</text>
-    </g>
-  ) : undefined);
-  const { draw } = std({ extra: isle });
+  // The board's own pieces: a chart island on the sea, with inked routes between.
+  const draw = (ch: string, s: number) => (ch >= '0' && ch <= '9' ? <Island x={s / 2} y={s / 2} R={s * 0.34} n={+ch} font={s * 0.4} /> : null);
   // A bridge between two cells: n planks, inset from the islands.
   const br = (a: [number, number], b: [number, number], n: number, s: number, bad?: boolean) => {
     const [r1, c1] = a, [r2, c2] = b, horiz = r1 === r2, off = n === 2 ? s * 0.09 : 0;
     const x1 = c1 * s + s / 2, y1 = r1 * s + s / 2, x2 = c2 * s + s / 2, y2 = r2 * s + s / 2;
     const ins = s * 0.36;
     const lines = (n === 2 ? [-off, off] : [0]).map((o, k) => horiz
-      ? <line key={k} x1={Math.min(x1, x2) + ins} x2={Math.max(x1, x2) - ins} y1={y1 + o} y2={y1 + o} />
-      : <line key={k} y1={Math.min(y1, y2) + ins} y2={Math.max(y1, y2) - ins} x1={x1 + o} x2={x1 + o} />);
-    return <g key={`${r1}${c1}${r2}${c2}`} stroke={bad ? 'var(--error)' : 'var(--bridges-ink)'} strokeWidth={2.6} strokeLinecap="round">{lines}</g>;
+      ? <Plank key={k} x1={Math.min(x1, x2) + ins} x2={Math.max(x1, x2) - ins} y1={y1 + o} y2={y1 + o} w={s * 0.42} wrong={bad} />
+      : <Plank key={k} y1={Math.min(y1, y2) + ins} y2={Math.max(y1, y2) - ins} x1={x1 + o} x2={x1 + o} w={s * 0.42} wrong={bad} />);
+    return <g key={`${r1}${c1}${r2}${c2}`}>{lines}</g>;
   };
   const G = '3.2/.../1..';
   return (
     <HowTo
       goal="Join all the islands into one group with bridges, giving each island exactly its number of bridges."
       rules={[
-        { show: <Scene bare draw={draw} cell={42} frames={[G, G, G, G]} under={(k, s) => <g>{k >= 1 && br([0, 0], [0, 2], k >= 2 ? 2 : 1, s)}{k >= 3 && br([0, 0], [2, 0], 1, s)}</g>} />, text: 'Each number says how many bridges leave that island.' },
-        { show: <Pair good={<Scene bare draw={draw} cell={30} frames={['2.2/.../2.2']} under={(_k, s) => <g>{br([0, 0], [0, 2], 1, s)}{br([0, 2], [2, 2], 1, s)}{br([2, 2], [2, 0], 1, s)}{br([2, 0], [0, 0], 1, s)}</g>} />} bad={<Scene bare draw={draw} cell={30} frames={[{ g: '.1./1.1/.1.', m: '.../.r./...' }]} under={(_k, s) => <g>{br([0, 1], [2, 1], 1, s, true)}{br([1, 0], [1, 2], 1, s, true)}</g>} />} />, text: 'Bridges run straight across or down, at most two between the same pair. They never cross.' },
-        { show: <Pair good={<Scene bare draw={draw} cell={30} frames={['1.2/.../..1']} under={(_k, s) => <g>{br([0, 0], [0, 2], 1, s)}{br([0, 2], [2, 2], 1, s)}</g>} />} bad={<Scene bare draw={draw} cell={30} frames={['1.1/.../1.1']} under={(_k, s) => <g>{br([0, 0], [0, 2], 1, s, true)}{br([2, 0], [2, 2], 1, s, true)}</g>} />} />, text: 'In the end every island is connected to every other one.' },
+        { show: <Scene bare bed="var(--br-sea)" draw={draw} cell={42} frames={[G, G, G, G]} under={(k, s) => <g>{k >= 1 && br([0, 0], [0, 2], k >= 2 ? 2 : 1, s)}{k >= 3 && br([0, 0], [2, 0], 1, s)}</g>} />, text: 'Each number says how many bridges leave that island.' },
+        { show: <Pair good={<Scene bare bed="var(--br-sea)" draw={draw} cell={30} frames={['2.2/.../2.2']} under={(_k, s) => <g>{br([0, 0], [0, 2], 1, s)}{br([0, 2], [2, 2], 1, s)}{br([2, 2], [2, 0], 1, s)}{br([2, 0], [0, 0], 1, s)}</g>} />} bad={<Scene bare bed="var(--br-sea)" draw={draw} cell={30} frames={[{ g: '.1./1.1/.1.', m: '.../.r./...' }]} under={(_k, s) => <g>{br([0, 1], [2, 1], 1, s, true)}{br([1, 0], [1, 2], 1, s, true)}</g>} />} />, text: 'Bridges run straight across or down, at most two between the same pair. They never cross.' },
+        { show: <Pair good={<Scene bare bed="var(--br-sea)" draw={draw} cell={30} frames={['1.2/.../..1']} under={(_k, s) => <g>{br([0, 0], [0, 2], 1, s)}{br([0, 2], [2, 2], 1, s)}</g>} />} bad={<Scene bare bed="var(--br-sea)" draw={draw} cell={30} frames={['1.1/.../1.1']} under={(_k, s) => <g>{br([0, 0], [0, 2], 1, s, true)}{br([2, 0], [2, 2], 1, s, true)}</g>} />} />, text: 'In the end every island is connected to every other one.' },
       ]}
       controls={[['drag', 'Drag from an island to a neighbour for a bridge'], ['tap', 'Or tap the water between them. Again for two, once more to remove.']]}
       notes={['An island fills in when it has all its bridges, and turns red if it has too many.']}

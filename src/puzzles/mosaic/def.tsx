@@ -2,7 +2,7 @@ import { useRef, type ReactElement } from 'react';
 import { BoardProps, PuzzleDef } from '../kit';
 import { PaintToggle, usePaintMode } from '../paintMode';
 import { lazyPack } from '../lazyPack';
-import { HowTo, Scene, std, PAINT_CONTROLS } from '../../app/HowTo';
+import { HowTo, Scene, PAINT_CONTROLS } from '../../app/HowTo';
 import { deductions, EMPTY, load, Mosaic, MosaicData, SHADED, TECHNIQUES } from './engine';
 import { useBig } from '../../app/layout';
 
@@ -63,13 +63,17 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<Mo
 }
 
 function Rules() {
-  const { draw, fill } = std({ shade: 'var(--mosaic)' });
+  // "#" a filled tile, "+" a tile kept empty, a digit a clue; drawn as on the board.
+  const fill = (ch: string) => (ch === '#' ? 'var(--mz-ink)' : ch === '+' ? 'var(--mz-empty)' : 'var(--mz-tile)');
+  const draw = (ch: string, s: number) => (ch >= '0' && ch <= '9'
+    ? <text x={s / 2} y={s / 2 + 1} textAnchor="middle" dominantBaseline="central" fontSize={s * 0.5} fontWeight={700} fill="var(--mz-open-ink)" className="num">{ch}</text>
+    : null);
   return (
     <HowTo
       goal="Shade cells to reveal the hidden picture, so every number counts the right shaded cells around it."
       rules={[
-        { show: <Scene draw={draw} fill={fill} cell={38} frames={[{ g: '.../.4./...', m: 'aaa/aaa/aaa' }, '#../.4./...', '#.#/.4./...', '#.#/.4./#..', '#.#/.4./#.#']} />, text: 'Shade cells to reveal a picture. A number counts the shaded cells in the 3×3 block around it, its own cell included.' },
-        { show: <Scene draw={draw} fill={fill} cell={38} frames={['0../.../...', '0+./++./...']} />, text: 'A 0 means nothing around it is shaded. At the edges the block is smaller.' },
+        { show: <Scene bed="var(--mz-grout)" draw={draw} fill={fill} cell={38} frames={[{ g: '.../.4./...', m: 'aaa/aaa/aaa' }, '#../.4./...', '#.#/.4./...', '#.#/.4./#..', '#.#/.4./#.#']} />, text: 'Shade cells to reveal a picture. A number counts the shaded cells in the 3×3 block around it, its own cell included.' },
+        { show: <Scene bed="var(--mz-grout)" draw={draw} fill={fill} cell={38} frames={['0../.../...', '0+./++./...']} />, text: 'A 0 means nothing around it is shaded. At the edges the block is smaller.' },
       ]}
       controls={PAINT_CONTROLS}
     />

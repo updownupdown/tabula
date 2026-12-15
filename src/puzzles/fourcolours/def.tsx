@@ -164,12 +164,15 @@ function Board({ p, st, commit, marks, width, readOnly }: BoardProps<FourColours
 
 /** Scenes: "0" blank, "1"–"4" a colour, capitals for a starting colour; each character is a whole region. */
 function Rules() {
+  // Each character is a whole region, drawn as on the board: rounded pieces on the map, with a ring on a starting colour.
   const draw = (ch: string, s: number) => {
     const v = ch === '0' ? 0 : '1234'.includes(ch) ? +ch : 'ABCD'.indexOf(ch) + 1;
+    const g = s * 0.07, r = s * 0.16;
     return (
       <>
-        <rect width={s} height={s} fill={v ? INK[v] : 'var(--fc-paper)'} stroke="var(--fc-edge)" strokeWidth={3} />
-        {'ABCD'.includes(ch) && <><circle cx={s / 2} cy={s / 2} r={s * 0.11} fill="var(--fc-pin)" stroke="var(--fc-edge)" strokeWidth={1.3} /></>}
+        <rect x={g} y={g + Math.max(1.5, s * 0.05)} width={s - 2 * g} height={s - 2 * g} rx={r} fill="var(--fc-shadow)" />
+        <rect x={g} y={g} width={s - 2 * g} height={s - 2 * g} rx={r} fill={v ? INK[v] : 'var(--fc-paper)'} stroke={v ? INK[v] : 'var(--fc-outline)'} strokeWidth={v ? 0 : 1.6} style={{ transition: 'fill 200ms ease' }} />
+        {'ABCD'.includes(ch) && <circle cx={s / 2} cy={s / 2} r={Math.max(3.5, s * 0.1)} fill="none" stroke="var(--fc-pin)" strokeWidth={1.6} />}
       </>
     );
   };
@@ -177,11 +180,11 @@ function Rules() {
     <HowTo
       goal="Colour the whole map with four colours so no two neighbouring regions match."
       rules={[
-        { show: <Scene bare draw={draw} cell={40} gap={0} frames={['A00/0B0/00C', 'A30/0B0/00C', 'A30/4B0/00C', 'A32/4B1/24C']} />, text: 'Colour every region with one of the four colours. Regions with a white dot start coloured.' },
-        { show: <Scene bare draw={draw} cell={40} gap={0} frames={['A0/0B', 'A3/0B', 'A3/3B']} />, text: 'Two regions that share a border must be different colours. Touching only at a corner is fine.' },
+        { show: <Scene bare bed="var(--fc-bg)" draw={draw} cell={40} gap={0} frames={['A00/0B0/00C', 'A30/0B0/00C', 'A30/4B0/00C', 'A32/4B1/24C']} />, text: 'Colour every region with one of the four colours. Regions with a white ring start coloured.' },
+        { show: <Scene bare bed="var(--fc-bg)" draw={draw} cell={40} gap={0} frames={['A0/0B', 'A3/0B', 'A3/3B']} />, text: 'Two regions that share a border must be different colours. Touching only at a corner is fine.' },
       ]}
       controls={[['tap', 'Pick a colour below the map, then tap a region to paint it; tap again to clear'], ['hold', 'Clear a region']]}
-      notes={['A region that matches a neighbour gets a ring at its centre.']}
+      notes={['A region that matches a neighbour gets a red ring at its centre.']}
     />
   );
 }

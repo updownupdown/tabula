@@ -2,7 +2,7 @@ import { useRef, type ReactElement } from 'react';
 import { BoardProps, cloneSt, PuzzleDef, St, cyc3 } from '../kit';
 import { holdMark } from '../marks';
 import { lazyPack } from '../lazyPack';
-import { HowTo, Scene, Pair, std, SHADE_CONTROLS } from '../../app/HowTo';
+import { HowTo, Scene, Pair, SHADE_CONTROLS } from '../../app/HowTo';
 import { deductions, EMPTY, load, SHADED, SHAPES, shapeKey, Statues, StatuesData, TECHNIQUES } from './engine';
 import { useBig } from '../../app/layout';
 import { tuftPath } from '../theme';
@@ -133,15 +133,26 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<St
 }
 
 function Rules() {
-  // "B" a shaded cell on a black circle, "W" a shaded cell on a white circle.
-  const circ = (ch: string, s: number) => (ch === 'B' || ch === 'W' ? <circle cx={s / 2} cy={s / 2} r={s * 0.28} fill={ch === 'B' ? 'var(--ink)' : 'var(--card)'} stroke="var(--ink)" strokeWidth={1.6} /> : undefined);
-  const { draw, fill } = std({ shade: 'var(--su-stone)', extra: circ, fillExtra: (ch) => (ch === 'B' || ch === 'W' ? 'var(--su-stone)' : undefined) });
-  const sc = (g: string, m?: string) => <Scene draw={draw} fill={fill} cell={28} frames={[{ g, m }]} />;
+  // "#" a stone, "B"/"W" a stone on a black/white circle, "@"/"o" a black/white circle on open lawn, "+" a tuft.
+  const stone = (ch: string) => ch === '#' || ch === 'B' || ch === 'W';
+  const draw = (ch: string, s: number) => {
+    const c = s / 2;
+    return (
+      <>
+        {stone(ch) && <><rect x={1.5} y={1.5 + s * 0.07} width={s - 3} height={s - 3} rx={s * 0.16} fill="var(--su-shadow)" /><rect x={1.5} y={1.5} width={s - 3} height={s - 3} rx={s * 0.16} fill="var(--su-stone)" /></>}
+        {(ch === 'B' || ch === '@') && <circle cx={c} cy={c} r={s * 0.2} fill={ch === 'B' ? 'var(--su-on-stone)' : 'var(--su-ink)'} />}
+        {(ch === 'W' || ch === 'o') && <circle cx={c} cy={c} r={s * 0.19} fill="var(--su-tile)" stroke={ch === 'W' ? 'var(--su-on-stone)' : 'var(--su-ink)'} strokeWidth={Math.max(1.8, s * 0.05)} />}
+        {ch === '+' && <path d={tuftPath(c, c + s * 0.14, s * 0.014)} fill="var(--su-tuft)" />}
+      </>
+    );
+  };
+  const fill = () => 'var(--su-lawn)';
+  const sc = (g: string, m?: string) => <Scene bed="var(--su-board)" draw={draw} fill={fill} cell={28} frames={[{ g, m }]} />;
   return (
     <HowTo
       goal="Place every stone piece on the lawn so the circles are right and the open lawn stays in one piece."
       rules={[
-        { show: <Scene draw={draw} fill={fill} cell={36} frames={['.../.../...', '#../.../...', '#../#../...', '#../#../##.']} />, text: 'Place every piece shown above the grid once, as stone blocks. Pieces may be turned and flipped.' },
+        { show: <Scene bed="var(--su-board)" draw={draw} fill={fill} cell={36} frames={['.../.../...', '#../.../...', '#../#../...', '#../#../##.']} />, text: 'Place every piece shown above the grid once, as stone blocks. Pieces may be turned and flipped.' },
         { show: <Pair good={sc('##../#..#/...#')} bad={sc('##../#.#./..#.', '..../..r./..r.')} />, text: 'Pieces never touch side by side (corners are fine), and all the open lawn joins up.' },
         { show: <Pair good={sc('B#o/...')} bad={sc('##W/@..', '..r/r..')} />, text: 'Black circles are always under a stone; white circles never are.' },
       ]}

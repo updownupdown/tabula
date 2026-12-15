@@ -128,24 +128,32 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<Pe
   );
 }
 
-const Pearl = ({ x, y, black }: { x: number; y: number; black?: boolean }) => (
-  <circle cx={x} cy={y} r={black ? 5.5 : 4.8} fill={black ? 'var(--pe-black)' : 'var(--pe-white)'} stroke={black ? 'var(--pe-black-ring)' : 'var(--pe-line)'} strokeWidth={1.4} />
-);
-
 function Rules() {
-  // Pearls sit on dots (cell centres here); "w" white, "b" black, "-" a plain dot.
-  const draw = (ch: string, s: number) => ch === '-' ? <circle cx={s / 2} cy={s / 2} r={2.6} fill="var(--muted)" /> : <g transform={`translate(${s / 2} ${s / 2}) scale(${s / 22})`}><Pearl x={0} y={0} black={ch === 'b'} /></g>;
-  const line = (d: string, bad?: boolean) => <path d={d} fill="none" stroke={bad ? 'var(--error)' : 'var(--pearls-ink)'} strokeWidth={3.4} strokeLinecap="round" strokeLinejoin="round" />;
-  const under = (cells: [number, number][], close: boolean, bad?: boolean) => (_k: number, s: number) => line(through(cells, s, close), bad);
+  // Pearls sit on dots (cell centres here); "w" white, "b" black, "-" a plain dot. Drawn as on the board.
+  const draw = (ch: string, s: number) => {
+    const r = s * 0.27, bw = Math.max(1.8, s * 0.045);
+    if (ch === '-') return <circle cx={s / 2} cy={s / 2} r={Math.max(1.6, s * 0.04)} fill="var(--pe-dot)" />;
+    return ch === 'b'
+      ? <><circle cx={s / 2} cy={s / 2} r={r * 0.92} fill="var(--pe-black)" stroke="var(--pe-black-ring)" strokeWidth={1.4} /><circle cx={s / 2} cy={s / 2} r={r * 0.3} fill="#fff" fillOpacity={0.2} /></>
+      : <circle cx={s / 2} cy={s / 2} r={r * 0.88} fill="var(--pe-white)" stroke="var(--pe-line)" strokeWidth={bw} />;
+  };
+  const line = (d: string, bad?: boolean, s = 42) => {
+    const lw = Math.max(3, s * 0.095);
+    return <g fill="none" strokeLinecap="round" strokeLinejoin="round">
+      <path d={d} transform={`translate(0 ${Math.max(1.5, s * 0.05)})`} stroke="var(--pe-shadow)" strokeWidth={lw * 1.65} />
+      <path d={d} stroke={bad ? 'var(--error)' : 'var(--pe-line)'} strokeWidth={lw} />
+    </g>;
+  };
+  const under = (cells: [number, number][], close: boolean, bad?: boolean) => (_k: number, s: number) => line(through(cells, s, close), bad, s);
   const ring: [number, number][] = [[0, 0], [0, 1], [0, 2], [1, 2], [2, 2], [2, 1], [2, 0], [1, 0], [0, 0]];
   const G = '-w-/---/--b';
   return (
     <HowTo
       goal="Draw one closed loop through every pearl, going straight or turning on each as its colour says."
       rules={[
-        { show: <Scene bare draw={draw} cell={42} frames={[G, G, G, G, G]} under={(k, s) => line(through(ring.slice(0, 1 + 2 * k), s))} />, text: 'Draw one closed loop from dot to dot, across or down. It needn’t visit every dot, but it passes through every pearl.' },
-        { show: <Pair good={<Scene bare draw={draw} cell={30} frames={['-w-/---/---']} under={under(ring, true)} />} bad={<Scene bare draw={draw} cell={30} frames={[{ g: '-w-/---/---', m: '.r./.../...' }]} under={under([[0, 0], [0, 1], [1, 1], [1, 0]], true, true)} />} />, text: 'On a white pearl the loop goes straight, and turns just before it, just after it, or both.' },
-        { show: <Pair good={<Scene bare draw={draw} cell={30} frames={['b--/---/---']} under={under(ring, true)} />} bad={<Scene bare draw={draw} cell={30} frames={[{ g: 'b--/---/---', m: 'r../.../...' }]} under={under([[0, 0], [0, 1], [1, 1], [1, 0]], true, true)} />} />, text: 'On a black pearl the loop turns, then runs straight through the next dot both ways.' },
+        { show: <Scene bare bed="var(--pe-velvet)" edge="var(--pe-ring)" draw={draw} cell={42} frames={[G, G, G, G, G]} under={(k, s) => line(through(ring.slice(0, 1 + 2 * k), s), false, s)} />, text: 'Draw one closed loop from dot to dot, across or down. It needn’t visit every dot, but it passes through every pearl.' },
+        { show: <Pair good={<Scene bare bed="var(--pe-velvet)" edge="var(--pe-ring)" draw={draw} cell={30} frames={['-w-/---/---']} under={under(ring, true)} />} bad={<Scene bare bed="var(--pe-velvet)" edge="var(--pe-ring)" draw={draw} cell={30} frames={[{ g: '-w-/---/---', m: '.r./.../...' }]} under={under([[0, 0], [0, 1], [1, 1], [1, 0]], true, true)} />} />, text: 'On a white pearl the loop goes straight, and turns just before it, just after it, or both.' },
+        { show: <Pair good={<Scene bare bed="var(--pe-velvet)" edge="var(--pe-ring)" draw={draw} cell={30} frames={['b--/---/---']} under={under(ring, true)} />} bad={<Scene bare bed="var(--pe-velvet)" edge="var(--pe-ring)" draw={draw} cell={30} frames={[{ g: 'b--/---/---', m: 'r../.../...' }]} under={under([[0, 0], [0, 1], [1, 1], [1, 0]], true, true)} />} />, text: 'On a black pearl the loop turns, then runs straight through the next dot both ways.' },
       ]}
       notes={['A pearl turns red when the lines next to it already break its rule, and so does a dot with three lines. Nothing else is flagged until you Check.']}
       controls={[['line', 'Tap between two dots: a line, then a cross, then clear'], ['drag', 'Drag from dot to dot for several lines. Start on a line to rub out.']]}

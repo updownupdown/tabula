@@ -1,4 +1,4 @@
-import { ReactElement, useMemo, useRef, useState } from 'react';
+import { ReactElement, useId, useMemo, useRef, useState } from 'react';
 import { BoardProps, cloneSt, PuzzleDef, St } from '../kit';
 import { lazyPack } from '../lazyPack';
 import { HowTo, Scene, Pair } from '../../app/HowTo';
@@ -173,16 +173,27 @@ function Board({ p, st, commit, preview, marks, width, readOnly, solved }: Board
 }
 
 function Rules() {
-  // "A" and "B" cells belong to two galaxies.
-  const fill = (ch: string) => (ch === 'A' ? 'color-mix(in srgb, var(--accent) 30%, var(--card))' : ch === 'B' ? 'color-mix(in srgb, var(--ok) 30%, var(--card))' : undefined);
-  const dot = (x: number, y: number) => <circle key={`${x}${y}`} cx={x} cy={y} r={5} fill="var(--card)" stroke="var(--ink)" strokeWidth={1.8} />;
-  const dots = (pts: [number, number][]) => (_k: number, s: number) => <g>{pts.map(([r, c]) => dot(c * s, r * s))}</g>;
+  // "A" and "B" cells belong to two galaxies; drawn as on the board, on the night sky.
+  const glow = useId().replace(/:/g, '');
+  const draw = (ch: string, s: number) => (ch === 'A' || ch === 'B' ? <rect width={s} height={s} fill={`var(--gx-${ch === 'A' ? 1 : 2})`} style={{ transition: 'fill .15s' }} /> : null);
+  const dot = (x: number, y: number, s: number) => (
+    <g key={`${x}${y}`}>
+      <circle cx={x} cy={y} r={s * 0.34} fill={`url(#${glow})`} />
+      <path d={sparkle(x, y, s * 0.18)} fill="var(--gx-dot)" />
+      <circle cx={x} cy={y} r={s * 0.035} fill="#fff" />
+    </g>
+  );
+  const dots = (pts: [number, number][]) => (_k: number, s: number) => <g>
+    <defs><radialGradient id={glow}><stop offset="0" stopColor="var(--gx-halo)" stopOpacity={0.55} /><stop offset="1" stopColor="var(--gx-halo)" stopOpacity={0} /></radialGradient></defs>
+    {pts.map(([r, c]) => dot(c * s, r * s, s))}
+  </g>;
+  const sky = { bare: true, bed: 'var(--gx-cell)', edge: 'var(--gx-wall)', lines: 'var(--gx-grid)', draw } as const;
   return (
     <HowTo
       goal="Split the whole grid into galaxies, one around each dot, each looking the same turned half way round."
       rules={[
-        { show: <Scene fill={fill} cell={42} frames={['.../.../...', '.../A../...', 'A../A../A..', 'A../ABB/A..', 'ABB/ABB/ABB']} over={dots([[1.5, 0.5], [1.5, 2]])} />, text: 'Split the grid into galaxies, one around each dot. Every cell belongs to exactly one.' },
-        { show: <Pair good={<Scene fill={fill} cell={34} frames={['AA/AA']} over={dots([[1, 1]])} />} bad={<Scene fill={fill} cell={34} frames={[{ g: 'AA/A.', m: 'rr/r.' }]} over={dots([[1, 1]])} />} />, text: 'Turned half way round its dot, a galaxy looks exactly the same. A dot can sit in a cell, on an edge or on a corner.' },
+        { show: <Scene {...sky} cell={42} frames={['.../.../...', '.../A../...', 'A../A../A..', 'A../ABB/A..', 'ABB/ABB/ABB']} over={dots([[1.5, 0.5], [1.5, 2]])} />, text: 'Split the grid into galaxies, one around each dot. Every cell belongs to exactly one.' },
+        { show: <Pair good={<Scene {...sky} cell={34} frames={['AA/AA']} over={dots([[1, 1]])} />} bad={<Scene {...sky} cell={34} frames={[{ g: 'AA/A.', m: 'rr/r.' }]} over={dots([[1, 1]])} />} />, text: 'Turned half way round its dot, a galaxy looks exactly the same. A dot can sit in a cell, on an edge or on a corner.' },
       ]}
       controls={[['tap', 'Tap a dot to choose its galaxy'], ['drag', 'Tap or drag across cells to add them. The cell opposite joins too.'], ['erase', 'Tap a cell of the chosen galaxy to take it out']]}
       notes={['The cells touching a dot start in its galaxy.']}

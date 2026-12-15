@@ -2,7 +2,7 @@ import { useId, useRef } from 'react';
 import { BoardProps, PuzzleDef } from '../kit';
 import { useMarkGesture } from '../marks';
 import { lazyPack } from '../lazyPack';
-import { HowTo, Scene, Pair, std } from '../../app/HowTo';
+import { HowTo, Scene, Pair } from '../../app/HowTo';
 import { deductions, DOT, LAMP, Lights, LightsData, litMap, load, TECHNIQUES, WHITE } from './engine';
 import { useBig } from '../../app/layout';
 
@@ -131,22 +131,30 @@ function Board({ p, st, commit, preview, marks, width, readOnly, solved }: Board
 }
 
 function Rules() {
-  // "W" a wall, "0"–"4" a numbered wall, "L" a lamp, "l" a lit cell.
-  const lamp = (ch: string, s: number) => {
-    if (ch === 'L') return <Lamp x={s / 2} y={s / 2} s={s} />;
-    if (ch >= '0' && ch <= '4') return <text x={s / 2} y={s / 2 + 1} textAnchor="middle" dominantBaseline="central" fontSize={s * 0.48} fontWeight={650} fill="var(--lights-num)" className="num">{ch}</text>;
-    if (ch === 'W' || ch === 'l') return null;
-    return undefined;
+  // "W" a wall, "0"–"4" a numbered wall, "L" a lamp, "l" a lit cell, "+" a dot: drawn as on the board.
+  const hatch = useId().replace(/:/g, '');
+  const draw = (ch: string, s: number) => {
+    const wall = ch === 'W' || (ch >= '0' && ch <= '4');
+    if (wall) return (
+      <>
+        <defs><pattern id={hatch} width={6} height={6} patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width={6} height={6} fill="var(--lights-wall)" /><line x1={0} y1={0} x2={0} y2={6} stroke="var(--lights-hatch)" strokeWidth={1.2} /></pattern></defs>
+        <rect width={s} height={s} fill={`url(#${hatch})`} stroke="var(--lights-wall-edge)" strokeWidth={1.4} />
+        {ch !== 'W' && <><circle cx={s / 2} cy={s / 2} r={s * 0.26} fill="var(--lights-num-bg)" stroke="var(--lights-wall-edge)" strokeWidth={1} />
+          <text x={s / 2} y={s / 2 + 0.5} textAnchor="middle" dominantBaseline="central" fontSize={s * 0.34} fontWeight={600} fill="var(--lights-num)" className="num">{ch}</text></>}
+      </>
+    );
+    if (ch === 'l' || ch === 'L') return <><rect width={s} height={s} fill="var(--lights-lit)" />{ch === 'L' && <Lamp x={s / 2} y={s / 2} s={s} />}</>;
+    if (ch === '+') return <circle cx={s / 2} cy={s / 2} r={Math.max(2, s * 0.07)} fill="var(--lights-dot)" />;
+    return null;
   };
-  const { draw, fill } = std({ extra: lamp, fillExtra: (ch) => (ch === 'W' || (ch >= '0' && ch <= '4') ? 'var(--lights-wall)' : ch === 'l' || ch === 'L' ? 'var(--lights-lit)' : undefined) });
-  const sc = (g: string, m?: string) => <Scene draw={draw} fill={fill} cell={28} frames={[{ g, m }]} />;
+  const sc = (g: string, m?: string) => <Scene bare bed="var(--lights-dusk)" lines="var(--lights-joint)" draw={draw} cell={28} frames={[{ g, m }]} />;
   return (
     <HowTo
       goal="Place lamps so that every white cell is lit, no lamp shines on another, and every numbered wall is right."
       rules={[
-        { show: <Scene draw={draw} fill={fill} cell={34} frames={['..W./..../....', '.lW./lLll/.l..']} />, text: 'Place lamps in the white cells. A lamp lights its row and column until a wall gets in the way. Light every white cell.' },
+        { show: <Scene bare bed="var(--lights-dusk)" lines="var(--lights-joint)" draw={draw} cell={34} frames={['..W./..../....', '.lW./lLll/.l..']} />, text: 'Place lamps in the white cells. A lamp lights its row and column until a wall gets in the way. Light every white cell.' },
         { show: <Pair good={sc('Ll./.lL')} bad={sc('LlL/...', 'r.r/...')} />, text: 'No lamp may shine on another lamp.' },
-        { show: <Scene draw={draw} fill={fill} cell={34} frames={['.../.2./...', '.L./.2./...', '.L./L2./...']} />, text: 'A number on a wall says how many lamps sit right next to it: above, below, left and right.' },
+        { show: <Scene bare bed="var(--lights-dusk)" lines="var(--lights-joint)" draw={draw} cell={34} frames={['.../.2./...', '.L./.2./...', '.L./L2./...']} />, text: 'A number on a wall says how many lamps sit right next to it: above, below, left and right.' },
       ]}
       controls={[['tap', 'Lamp, then dot (no lamp), then clear'], ['hold', 'Dot straight away'], ['drag', 'Dot several. Start on a dot to clear.']]}
     />

@@ -116,12 +116,20 @@ function Board({ p, st, commit, marks, width, readOnly }: BoardProps<Triangles>)
 function Rules() {
   const draw = (ch: string, s: number) => {
     const dark = ch === '#' || (ch >= '0' && ch <= '4');
+    const v = ch >= 'a' && ch <= 'd' ? ch.charCodeAt(0) - 96 : 0;
+    const [h1, h2] = v ? halves(0, 0, s, v) : ['', ''];
+    const odd = (v - 1) % 2 === 1, sc = s * 0.17;
     return (
       <>
-        <rect width={s} height={s} fill={dark ? 'var(--tg-black)' : 'var(--tg-white)'} stroke="var(--tg-grid)" strokeWidth={dark ? 0 : 1} />
+        <rect x={1} y={1} width={s - 2} height={s - 2} rx={Math.min(4, s * 0.09)} fill={dark ? 'var(--tg-black)' : 'var(--tg-white)'} />
+        {dark && <path d={`M${sc} ${s - sc}L${s - sc} ${sc}`} stroke="var(--tg-score)" strokeWidth={1} />}
         {ch >= '0' && ch <= '4' && <text x={s / 2} y={s / 2 + 1} textAnchor="middle" dominantBaseline="central" fontSize={s * 0.5} fontWeight={650} fill="var(--tg-num)" className="num">{ch}</text>}
-        {ch >= 'a' && ch <= 'd' && <polygon points={corners(0, 0, s, ch.charCodeAt(0) - 96)} fill="var(--tg-tri)" />}
-        {ch === '+' && <circle cx={s / 2} cy={s / 2} r={s * 0.07} fill="var(--tg-dot)" />}
+        {v > 0 && <>
+          <polygon points={corners(0.5, Math.max(1.5, s * 0.035), s - 1, v)} fill="var(--tg-shade)" />
+          <polygon points={h1} fill={odd ? 'var(--tg-tri-lo)' : 'var(--tg-tri)'} />
+          <polygon points={h2} fill={odd ? 'var(--tg-tri)' : 'var(--tg-tri-dk)'} />
+        </>}
+        {ch === '+' && <circle cx={s / 2} cy={s / 2} r={Math.max(2.2, s * 0.07)} fill="var(--tg-dot)" />}
       </>
     );
   };
@@ -129,9 +137,9 @@ function Rules() {
     <HowTo
       goal="Place dark triangles so every white area left is a rectangle and every number counts its triangles."
       rules={[
-        { show: <Scene bare draw={draw} cell={38} gap={0} frames={['wwww/wwww/wwww/wwww', 'awww/wwww/wwww/wwww', 'abww/wwww/wwww/wwww', 'abww/dcww/wwww/wwww']} />, text: 'Put dark triangles in some white cells. Each fills half a cell, with its square corner in one corner of the cell.' },
-        { show: <Scene bare draw={draw} cell={38} gap={0} frames={['www/www/+++', 'aww/www/+++', 'abw/www/+++', 'ab#/dc#/+++']} />, text: 'Every white area left must be a rectangle. It can stand upright, or be tilted 45° like the diamond made by these four triangles.' },
-        { show: <Scene bare draw={draw} cell={38} gap={0} frames={['www/w2w/www', 'www/w2w/waw', 'www/c2w/waw']} />, text: 'A number counts the triangles in the cells next to it, above, below and to the sides.' },
+        { show: <Scene bare bed="var(--tg-frame)" draw={draw} cell={38} gap={0} frames={['wwww/wwww/wwww/wwww', 'awww/wwww/wwww/wwww', 'abww/wwww/wwww/wwww', 'abww/dcww/wwww/wwww']} />, text: 'Put dark triangles in some white cells. Each fills half a cell, with its square corner in one corner of the cell.' },
+        { show: <Scene bare bed="var(--tg-frame)" draw={draw} cell={38} gap={0} frames={['www/www/+++', 'aww/www/+++', 'abw/www/+++', 'ab#/dc#/+++']} />, text: 'Every white area left must be a rectangle. It can stand upright, or be tilted 45° like the diamond made by these four triangles.' },
+        { show: <Scene bare bed="var(--tg-frame)" draw={draw} cell={38} gap={0} frames={['www/w2w/www', 'www/w2w/waw', 'www/c2w/waw']} />, text: 'A number counts the triangles in the cells next to it, above, below and to the sides.' },
       ]}
       controls={[['tap', 'Tap near a corner of a cell to put a triangle’s square corner there; tap it again to clear'], ['hold', 'Mark a cell that stays white']]}
       notes={['A finished white area takes a colour of its own. A number turns red if it has too many triangles.']}

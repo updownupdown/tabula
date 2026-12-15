@@ -154,6 +154,10 @@ export interface SceneProps {
   /** Extra drawing under the cell contents but over the backgrounds. */
   under?: (frame: number, s: number) => ReactNode;
   cell?: number;
+  /** With bare: the board's own background colour, its edge, and thin lines between cells, to match the real board. */
+  bed?: string;
+  edge?: string;
+  lines?: string;
   step?: number;
   hold?: number;
   /** No cell tiles, just a plain board (for line puzzles that draw everything themselves). */
@@ -168,7 +172,7 @@ const parse = (f: Frame) => (typeof f === 'string' ? { g: f } : f);
  * A little board that plays a few frames on a loop. Cell contents that
  * change pop in, so the eye goes to what just happened.
  */
-export function Scene({ frames, draw, fill, top, left, right, bottom, clue, over, under, cell, step = 1150, hold = 2000, bare, gap = 2 }: SceneProps) {
+export function Scene({ frames, draw, fill, top, left, right, bottom, clue, over, under, cell, step = 1150, hold = 2000, bare, gap = 2, bed, edge, lines }: SceneProps) {
   const k = useLoop(frames.length, step, hold);
   const f = parse(frames[k]);
   const prev = parse(frames[(k + frames.length - 1) % frames.length]);
@@ -210,8 +214,9 @@ export function Scene({ frames, draw, fill, top, left, right, bottom, clue, over
   Rt?.forEach((v, r) => v !== '' && clues.push(lab(v, ox + C * s + band / 2, oy + r * s + s / 2, `ri${r}`, clue?.('r', r, k))));
   return (
     <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} className="ht-scene" aria-hidden="true">
-      <rect x={ox - 3} y={oy - 3} width={C * s + 6} height={R * s + 6} rx={s * 0.24} fill={bare ? 'var(--card)' : 'var(--line)'} opacity={bare ? 1 : 0.55} />
+      <rect x={ox - 3} y={oy - 3} width={C * s + 6} height={R * s + 6} rx={bed ? Math.min(10, s * 0.24) : s * 0.24} fill={bed ?? (bare ? 'var(--card)' : 'var(--line)')} opacity={bare || bed ? 1 : 0.55} stroke={edge} strokeWidth={edge ? 1 : undefined} />
       {els}
+      {lines && <path d={[...Array.from({ length: C - 1 }, (_, c) => `M${ox + (c + 1) * s} ${oy}v${R * s}`), ...Array.from({ length: R - 1 }, (_, r) => `M${ox} ${oy + (r + 1) * s}h${C * s}`)].join('')} stroke={lines} strokeWidth={1} fill="none" />}
       <g transform={`translate(${ox} ${oy})`}>{under?.(k, s)}</g>
       {content}
       <g transform={`translate(${ox} ${oy})`}>{over?.(k, s)}</g>

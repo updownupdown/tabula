@@ -2,7 +2,7 @@ import { useRef } from 'react';
 import { BoardProps, cloneSt, PuzzleDef, St, cyc3 } from '../kit';
 import { holdMark } from '../marks';
 import { lazyPack } from '../lazyPack';
-import { HowTo, Scene, Pair, std } from '../../app/HowTo';
+import { HowTo, Scene, Pair } from '../../app/HowTo';
 import { deductions, Islands, IslandsData, LAND, load, SEA, TECHNIQUES } from './engine';
 import { useBig } from '../../app/layout';
 import { joinedCell, Palm, tuftPath } from '../theme';
@@ -109,13 +109,27 @@ function Board({ p, st, commit, preview, marks, width, readOnly, solved }: Board
 }
 
 function Rules() {
-  const { draw, fill } = std({ shade: 'var(--isl-sea)', fillExtra: (ch) => (ch === '+' || (ch >= '1' && ch <= '9') ? 'var(--isl-sand)' : undefined) });
-  const sc = (g: string, m?: string) => <Scene draw={draw} fill={fill} cell={32} frames={[{ g, m }]} />;
+  // "#" sea, "+" land, a digit a clue on land; drawn as on the board.
+  const land = (ch: string) => ch === '+' || (ch >= '1' && ch <= '9');
+  const fill = (ch: string) => (ch === '#' ? 'var(--isl-sea)' : land(ch) ? 'var(--isl-sand-2)' : 'var(--isl-open)');
+  const draw = (ch: string, s: number) => {
+    if (ch === '#') { const k = s * 0.075; return <path d={`M${s * 0.3} ${s * 0.52}q${k} ${-k} ${k * 2} 0t${k * 2} 0`} fill="none" stroke="var(--isl-wave)" strokeWidth={Math.max(1.2, s * 0.032)} strokeLinecap="round" />; }
+    if (!land(ch)) return null;
+    return (
+      <>
+        <rect x={1} y={1} width={s - 2} height={s - 2 - s * 0.07} rx={s * 0.18} fill="var(--isl-sand)" />
+        {ch === '+'
+          ? <path d={tuftPath(s / 2, s * 0.6, s * 0.014)} fill="var(--isl-grass)" />
+          : <text x={s / 2} y={s / 2 - s * 0.02} textAnchor="middle" dominantBaseline="central" fontSize={s * 0.46} fontWeight={600} fill="var(--isl-ink)" className="num">{ch}</text>}
+      </>
+    );
+  };
+  const sc = (g: string, m?: string) => <Scene bed="var(--isl-board)" draw={draw} fill={fill} cell={32} frames={[{ g, m }]} />;
   return (
     <HowTo
       goal="Decide which cells are island and which are sea, so each number sits on an island of its size and the sea joins up."
       rules={[
-        { show: <Scene draw={draw} fill={fill} cell={38} frames={['3../.../..1', '3+./+../..1', '3+#/+##/##1']} />, text: 'Each number sits on an island of exactly that many cells. Everything else is sea.' },
+        { show: <Scene bed="var(--isl-board)" draw={draw} fill={fill} cell={38} frames={['3../.../..1', '3+./+../..1', '3+#/+##/##1']} />, text: 'Each number sits on an island of exactly that many cells. Everything else is sea.' },
         { show: <Pair good={sc('2+#1')} bad={sc('2+1#', '.rr.')} />, text: 'Islands never touch side by side (corners are fine), and all the sea joins up.' },
         { show: <Pair good={sc('##/#1')} bad={sc('##/##', 'rr/rr')} />, text: 'The sea never forms a 2×2 pool.' },
       ]}
