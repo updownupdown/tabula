@@ -107,7 +107,21 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<De
     const A = centre(a), B = centre(b);
     over.push(<line key={`h${k}`} className="hl" x1={A.x} y1={A.y} x2={B.x} y2={B.y} stroke="var(--accent)" strokeWidth={cell * 0.14} strokeLinecap="round" strokeDasharray={`${cell * 0.1} ${cell * 0.16}`} />);
   });
-  const tile = (i: number) => (marks.wrong.has(E + i) ? 'color-mix(in srgb, var(--error) 30%, var(--de-cell))' : 'var(--de-cell)');
+  // Once the road closes into one loop, any cell it skips (no house, no road) is shown, since the road must pass every such cell.
+  const skipped = new Set<number>();
+  {
+    let closed = iso.size === 0, any = false;
+    for (let i = 0; i < N * N && closed; i++) {
+      const d = p.around[i].filter((k) => st.v[k] === TRACK).length;
+      if (d) any = true;
+      if (d && d !== 2) closed = false;
+    }
+    if (closed && any) for (let i = 0; i < N * N; i++) {
+      if (p.clues[i] || st.v[E + i] === SHADE) continue;
+      if (!p.around[i].some((k) => st.v[k] === TRACK)) skipped.add(i);
+    }
+  }
+  const tile = (i: number) => (marks.wrong.has(E + i) || skipped.has(i) ? 'color-mix(in srgb, var(--error) 30%, var(--de-cell))' : 'var(--de-cell)');
 
   return (
     <div className="pz-board" style={{ width: W, padding: 0, background: 'var(--de-grass)' }}>
@@ -160,7 +174,7 @@ function Rules() {
         { show: <Pair good={sc('#.#/...')} bad={sc('##./...', 'rr./...')} />, text: 'Houses never touch side by side. Corners are fine.' },
       ]}
       controls={[['drag', 'Draw the road, cell to cell. Go back to undo.'], ['tap', 'A doorway between cells: run the road through it, or take it away. The middle of a cell: a house, then the road, then clear (or take its road away).'], ['hold', 'A doorway: close it with a hedge. The middle of a cell: a house.']]}
-      notes={['A signpost turns green once it sees exactly enough houses, and red if it sees too many.', 'The road never branches, and a stretch not joined to the rest is paler.']}
+      notes={['A signpost turns green once it sees exactly enough houses, and red if it sees too many.', 'When the loop closes, any cell it skips turns red: it needs the road or a house.', 'The road never branches, and a stretch not joined to the rest is paler.']}
     />
   );
 }
