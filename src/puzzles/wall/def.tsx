@@ -44,12 +44,12 @@ function Board({ p, st, commit, preview, marks, width, readOnly, solved }: Board
     if (i < 0 || isClue(i)) return;
     (e.target as Element).setPointerCapture?.(e.pointerId);
     const cur = { start: i, val: cyc3(st.v[i], SHADED, EMPTY), painting: false, long: false, timer: undefined as ReturnType<typeof setTimeout> | undefined, next: cloneSt(st) };
-    cur.timer = holdMark(() => gr.current === cur && !cur.painting, () => { cur.long = true; const nx = cloneSt(st); nx.v[i] = st.v[i] === EMPTY ? 0 : EMPTY; commit(nx, 'soft'); });
+    cur.timer = holdMark(() => gr.current === cur && !cur.painting, () => { cur.long = true; cur.painting = true; cur.val = st.v[i] === EMPTY ? 0 : EMPTY; cur.next.v[i] = cur.val; preview(cloneSt(cur.next)); });
     gr.current = cur;
   };
   const move = (e: React.PointerEvent) => {
     const cur = gr.current;
-    if (!cur || cur.long) return;
+    if (!cur) return;
     const i = cellAt(e);
     if (i < 0 || isClue(i) || (i === cur.start && !cur.painting)) return;
     if (!cur.painting) { cur.painting = true; clearTimeout(cur.timer); cur.next.v[cur.start] = cur.val; }
@@ -60,7 +60,6 @@ function Board({ p, st, commit, preview, marks, width, readOnly, solved }: Board
     gr.current = null;
     if (!cur) return;
     clearTimeout(cur.timer);
-    if (cur.long) return;
     if (!cur.painting) cur.next.v[cur.start] = cur.val;
     commit(cur.next, cur.val === SHADED ? 'place' : 'soft');
   };

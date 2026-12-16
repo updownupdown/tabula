@@ -32,12 +32,12 @@ function Board({ p, st, commit, preview, marks, width, readOnly, solved }: Board
     (e.target as Element).setPointerCapture?.(e.pointerId);
     const cur = { start: i, val: cycle(st.v[i]), painting: false, long: false, timer: undefined as ReturnType<typeof setTimeout> | undefined, next: cloneSt(st) };
     // Holding puts the second mark at once (or clears it), like Tents.
-    cur.timer = holdMark(() => g.current === cur && !cur.painting, () => { cur.long = true; const nx = cloneSt(st); nx.v[i] = st.v[i] === DRY ? 0 : DRY; commit(nx, 'soft'); });
+    cur.timer = holdMark(() => g.current === cur && !cur.painting, () => { cur.long = true; cur.painting = true; cur.val = st.v[i] === DRY ? 0 : DRY; cur.next.v[i] = cur.val; preview(cloneSt(cur.next)); });
     g.current = cur;
   };
   const move = (e: React.PointerEvent) => {
     const cur = g.current;
-    if (!cur || cur.long) return;
+    if (!cur) return;
     const i = cellAt(e);
     if (i < 0 || (i === cur.start && !cur.painting)) return;
     // Dragging paints every cell crossed the way the first one went.
@@ -49,7 +49,6 @@ function Board({ p, st, commit, preview, marks, width, readOnly, solved }: Board
     g.current = null;
     if (!cur) return;
     clearTimeout(cur.timer);
-    if (cur.long) return;
     if (cur.painting) return commit(cur.next, cur.val === WATER ? 'place' : 'soft');
     const next = cloneSt(st);
     next.v[cur.start] = cur.val;

@@ -31,7 +31,7 @@ function assign(p: Rects, st: St, k: number, r0: number, c0: number, r1: number,
 
 const KINDS = ['wheat', 'rows', 'lav', 'rows', 'grass', 'wheat', 'rows', 'plough', 'rows'];
 
-/** A finished field: a crop in its own colour, with a gust that runs through it once as it fills. */
+/** A finished field: a crop in its own colour, with a soft shine that passes over it once as it fills. */
 function Field({ k, x, y, w, h, rr, delay }: { k: number; x: number; y: number; w: number; h: number; rr: number; delay: number }) {
   const kind = KINDS[k % KINDS.length], id = `rf${k}`;
   let seed = k * 7919 + 17;
@@ -48,14 +48,16 @@ function Field({ k, x, y, w, h, rr, delay }: { k: number; x: number; y: number; 
       marks.push(<path key={j} d={kind === 'wheat' ? `M${px} ${py}q1 -3 3 -5` : `M${px} ${py}l1.2 -4M${px + 2} ${py}l-.6 -3.4`} strokeWidth={kind === 'wheat' ? 1.2 : 1.1} />);
     }
   }
-  const streaks = [0.3, 0.62, 0.85].map((f, j) => <path key={j} d={`M${x + w * (0.1 + 0.25 * j)} ${y + h * f}q${w * 0.18} -6 ${w * 0.36} 0q6 4 2 7`} />);
   return (
     <g className="rc-in">
       <clipPath id={id}><rect x={x} y={y} width={w} height={h} rx={rr} /></clipPath>
+      <linearGradient id={`${id}s`} x1="0" y1="0" x2="1" y2="0.35">
+        <stop offset="0.32" stopColor="var(--rf-shine)" stopOpacity={0} /><stop offset="0.5" stopColor="var(--rf-shine)" stopOpacity={0.55} /><stop offset="0.68" stopColor="var(--rf-shine)" stopOpacity={0} />
+      </linearGradient>
       <rect x={x} y={y} width={w} height={h} rx={rr} fill={`var(--rf-c${k % 9})`} />
       <g clipPath={`url(#${id})`}>
-        <g className="rf-sway" style={{ animationDelay: `${delay}s` }} fill="none" stroke="var(--rf-furrow)" strokeLinecap="round">{marks}</g>
-        <g className="rf-gust" style={{ animationDelay: `${delay}s` }} fill="none" stroke="var(--rf-wind)" strokeWidth={1.6} strokeLinecap="round">{streaks}</g>
+        <g fill="none" stroke="var(--rf-furrow)" strokeLinecap="round">{marks}</g>
+        <rect className="rf-shine" style={{ animationDelay: `${delay}s` }} x={x} y={y} width={w} height={h} fill={`url(#${id}s)`} pointerEvents="none" />
       </g>
     </g>
   );

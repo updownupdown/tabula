@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+import { useId, useMemo, useRef } from 'react';
 import { BoardProps, cloneSt, holdMs, PuzzleDef } from '../kit';
 import { lazyPack } from '../lazyPack';
 import { HowTo, Scene } from '../../app/HowTo';
@@ -8,7 +8,16 @@ import { useBig } from '../../app/layout';
 
 const pack = lazyPack<FourColoursData>('fourcolours', () => import('../../packs/fourcolours.json'));
 const INK = ['', 'var(--fc-1)', 'var(--fc-2)', 'var(--fc-3)', 'var(--fc-4)'];
-const NAMES = ['', 'Tomato', 'Teal', 'Mustard', 'Slate'];
+
+/** Fine diagonal stripes: faint on an empty region, a darker shade on one you coloured; starting colours stay solid. */
+function Hatch({ id, colour, line }: { id: string; colour: string; line: string }) {
+  return (
+    <pattern id={id} width={7} height={7} patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width={7} height={7} fill={colour} />
+      <line x1={0} y1={0} x2={0} y2={7} stroke={line} strokeWidth={2.4} />
+    </pattern>
+  );
+}
 
 /** The cell nearest each region's middle, for its dot. */
 function centres(p: FourColours): number[] {
@@ -73,7 +82,7 @@ function Board({ p, st, commit, marks, width, readOnly }: BoardProps<FourColours
   const cell = Math.min(56 * useBig(), (width - pad * 2) / C);
   const W = C * cell + pad * 2, H = R * cell + pad * 2;
   const svg = useRef<SVGSVGElement>(null);
-  const [pen, setPen] = useState(1);
+  const hid = useId().replace(/:/g, '');
   const g = useRef<{ k: number; long: boolean; timer?: ReturnType<typeof setTimeout> } | null>(null);
   const col = (k: number) => p.givens[k] || st.v[k];
 
@@ -103,8 +112,11 @@ function Board({ p, st, commit, marks, width, readOnly }: BoardProps<FourColours
     if (!cur) return;
     clearTimeout(cur.timer);
     if (cur.long || regionAt(e) !== cur.k) return;
-    // Tap paints with the chosen colour; tapping a region already that colour clears it.
-    set(cur.k, st.v[cur.k] === pen ? 0 : pen);
+    // Each tap moves to the next colour that no neighbour already has, then back to none.
+    const used = new Set(p.adj[cur.k].map(col));
+    let fits = [1, 2, 3, 4].filter((c) => !used.has(c));
+    if (!fits.length) fits = [1, 2, 3, 4];
+    set(cur.k, fits.find((c) => c > st.v[cur.k]) ?? 0);
   };
 
   const mid = centres(p);
@@ -121,58 +133,51 @@ function Board({ p, st, commit, marks, width, readOnly }: BoardProps<FourColours
   for (let k = 0; k < p.n; k++) {
     const v = col(k), d = shapes[k];
     if (v) {
-      const fill = marks.wrong.has(k) ? 'var(--error)' : INK[v];
+      const fill = marks.wrong.has(k) ? 'var(--error)' : p.givens[k] ? INK[v] : `url(#${hid}-${v})`;
       shadows.push(<path key={`s${k}`} d={d} transform={`translate(0 ${Math.max(1.5, cell * 0.05)})`} fill="var(--fc-shadow)" stroke="var(--fc-shadow)" strokeWidth={ins} strokeLinejoin="round" />);
       els.push(<path key={`r${k}-${v}`} className={fresh.has(k) ? 'fc-settle' : undefined} d={d} fill={fill} stroke={fill} strokeWidth={ins} strokeLinejoin="round" style={{ transition: 'fill 200ms ease, stroke 200ms ease' }} />);
     } else {
       els.push(<g key={`r${k}`}>
         <path d={d} fill="none" stroke={marks.wrong.has(k) ? 'var(--error)' : 'var(--fc-outline)'} strokeWidth={ins * 1.25} strokeLinejoin="round" />
-        <path d={d} fill="var(--fc-paper)" stroke="var(--fc-paper)" strokeWidth={ins * 0.85} strokeLinejoin="round" />
+        <path d={d} fill={`url(#${hid}-0)`} stroke="var(--fc-paper)" strokeWidth={ins * 0.85} strokeLinejoin="round" />
       </g>);
     }
   }
   for (let k = 0; k < p.n; k++) {
     const i = mid[k], cx = pad + (i % C) * cell + cell / 2, cy = pad + Math.floor(i / C) * cell + cell / 2;
-    if (p.givens[k]) els.push(<circle key={`p${k}`} cx={cx} cy={cy} r={Math.max(3.5, cell * 0.1)} fill="none" stroke="var(--fc-pin)" strokeWidth={1.6} pointerEvents="none" />);
-    else if (clash.has(k)) els.push(<g key={`x${k}`} pointerEvents="none"><circle cx={cx} cy={cy} r={Math.max(4, cell * 0.14)} fill="none" stroke="var(--fc-paper)" strokeWidth={4.6} /><circle cx={cx} cy={cy} r={Math.max(4, cell * 0.14)} fill="none" stroke="var(--fc-clash)" strokeWidth={2.4} /></g>);
+    if (clash.has(k) && !p.givens[k]) els.push(<g key={`x${k}`} pointerEvents="none"><circle cx={cx} cy={cy} r={Math.max(4, cell * 0.14)} fill="none" stroke="var(--fc-paper)" strokeWidth={4.6} /><circle cx={cx} cy={cy} r={Math.max(4, cell * 0.14)} fill="none" stroke="var(--fc-clash)" strokeWidth={2.4} /></g>);
     const focus = marks.focus.has(k), hl = marks.hl.has(k);
     if (focus || hl) els.push(<path key={`f${k}`} className={hl ? 'hl' : undefined} d={shapes[k]} fill="var(--accent)" stroke="var(--accent)" strokeWidth={ins} strokeLinejoin="round" opacity={hl ? 0.32 : 0.16} pointerEvents="none" />);
   }
 
   return (
-    <>
-      <div className="pz-board" style={{ width: W, padding: 0 }}>
-        <svg ref={svg} className="pz-svg" width={W} height={H} viewBox={`0 0 ${W} ${H}`} onPointerDown={down} onPointerUp={up} onPointerCancel={() => { g.current = null; }}
-          role="group" aria-label={`map of ${p.n} regions`} style={{ touchAction: 'none' }}>
-          <rect width={W} height={H} rx={10} fill="var(--fc-bg)" />
-          {shadows}
-          {els}
-        </svg>
-      </div>
-      {!readOnly && (
-        // The colour picker sits under the board, outside its card, as wide as the board so each colour is a big target.
-        <div role="radiogroup" aria-label="Colour" style={{ display: 'flex', gap: 10, width: W, marginTop: 22 }}>
-          {[1, 2, 3, 4].map((k) => (
-            <button key={k} type="button" role="radio" aria-checked={pen === k} aria-label={NAMES[k]} onClick={() => setPen(k)}
-              style={{ flex: 1, minWidth: 0, height: 52, borderRadius: 14, border: 'none', background: INK[k], cursor: 'pointer', outline: pen === k ? '3px solid var(--fc-pick)' : '1px solid rgba(0,0,0,0.12)', outlineOffset: pen === k ? 2 : -1, transform: pen === k ? 'translateY(-2px)' : 'none', transition: 'transform 150ms ease' }} />
-          ))}
-        </div>
-      )}
-    </>
+    <div className="pz-board" style={{ width: W, padding: 0 }}>
+      <svg ref={svg} className="pz-svg" width={W} height={H} viewBox={`0 0 ${W} ${H}`} onPointerDown={down} onPointerUp={up} onPointerCancel={() => { g.current = null; }}
+        role="group" aria-label={`map of ${p.n} regions`} style={{ touchAction: 'none' }}>
+        <defs>
+          <Hatch id={`${hid}-0`} colour="var(--fc-paper)" line="var(--fc-hatch)" />
+          {[1, 2, 3, 4].map((v) => <Hatch key={v} id={`${hid}-${v}`} colour={INK[v]} line="var(--fc-hatch-on)" />)}
+        </defs>
+        <rect width={W} height={H} rx={10} fill="var(--fc-bg)" />
+        {shadows}
+        {els}
+      </svg>
+    </div>
   );
 }
 
 /** Scenes: "0" blank, "1"–"4" a colour, capitals for a starting colour; each character is a whole region. */
 function Rules() {
-  // Each character is a whole region, drawn as on the board: rounded pieces on the map, with a ring on a starting colour.
+  // Each character is a whole region, drawn as on the board: starting colours solid, your colours striped, empty regions faintly striped.
+  const hid = useId().replace(/:/g, '');
   const draw = (ch: string, s: number) => {
     const v = ch === '0' ? 0 : '1234'.includes(ch) ? +ch : 'ABCD'.indexOf(ch) + 1;
-    const g = s * 0.07, r = s * 0.16;
+    const given = 'ABCD'.includes(ch), g = s * 0.07, r = s * 0.16;
     return (
       <>
+        <defs><Hatch id={`${hid}-${v}`} colour={v ? INK[v] : 'var(--fc-paper)'} line={v ? 'var(--fc-hatch-on)' : 'var(--fc-hatch)'} /></defs>
         <rect x={g} y={g + Math.max(1.5, s * 0.05)} width={s - 2 * g} height={s - 2 * g} rx={r} fill="var(--fc-shadow)" />
-        <rect x={g} y={g} width={s - 2 * g} height={s - 2 * g} rx={r} fill={v ? INK[v] : 'var(--fc-paper)'} stroke={v ? INK[v] : 'var(--fc-outline)'} strokeWidth={v ? 0 : 1.6} style={{ transition: 'fill 200ms ease' }} />
-        {'ABCD'.includes(ch) && <circle cx={s / 2} cy={s / 2} r={Math.max(3.5, s * 0.1)} fill="none" stroke="var(--fc-pin)" strokeWidth={1.6} />}
+        <rect x={g} y={g} width={s - 2 * g} height={s - 2 * g} rx={r} fill={given ? INK[v] : `url(#${hid}-${v})`} stroke={v ? 'none' : 'var(--fc-outline)'} strokeWidth={v ? 0 : 1.6} />
       </>
     );
   };
@@ -180,10 +185,10 @@ function Rules() {
     <HowTo
       goal="Colour the whole map with four colours so no two neighbouring regions match."
       rules={[
-        { show: <Scene bare bed="var(--fc-bg)" draw={draw} cell={40} gap={0} frames={['A00/0B0/00C', 'A30/0B0/00C', 'A30/4B0/00C', 'A32/4B1/24C']} />, text: 'Colour every region with one of the four colours. Regions with a white ring start coloured.' },
+        { show: <Scene bare bed="var(--fc-bg)" draw={draw} cell={40} gap={0} frames={['A00/0B0/00C', 'A30/0B0/00C', 'A30/4B0/00C', 'A32/4B1/24C']} />, text: 'Colour every region with one of the four colours. Solid regions start coloured. The ones you colour are striped.' },
         { show: <Scene bare bed="var(--fc-bg)" draw={draw} cell={40} gap={0} frames={['A0/0B', 'A3/0B', 'A3/3B']} />, text: 'Two regions that share a border must be different colours. Touching only at a corner is fine.' },
       ]}
-      controls={[['tap', 'Pick a colour below the map, then tap a region to paint it; tap again to clear'], ['hold', 'Clear a region']]}
+      controls={[['tap', 'Colour a region. Tap again for the next colour that fits, then back to none.'], ['hold', 'Clear a region']]}
       notes={['A region that matches a neighbour gets a red ring at its centre.']}
     />
   );

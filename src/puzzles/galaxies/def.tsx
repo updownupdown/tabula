@@ -116,6 +116,8 @@ function Board({ p, st, commit, preview, marks, width, readOnly, solved }: Board
   for (let i = 0; i < N * N; i++) {
     const x = pad + (i % N) * cell, y = pad + Math.floor(i / N) * cell, v = st.v[i];
     let fill = v ? `var(--gx-${tint[v - 1] + 1})` : 'var(--gx-cell)';
+    // The chosen galaxy lifts out of the night: its cells brighten so it is plain which one you are drawing.
+    if (v && sel === v - 1 && !readOnly) fill = `color-mix(in srgb, var(--gx-${tint[v - 1] + 1}) 66%, var(--gx-lift))`;
     if (marks.wrong.has(i)) fill = 'color-mix(in srgb, var(--error) 22%, var(--gx-cell))';
     els.push(<rect key={`c${i}`} x={x} y={y} width={cell} height={cell} fill={fill} style={{ transition: 'fill .15s' }} />);
     // Cells the chosen dot cannot reach (no room opposite) are dimmed.
@@ -147,9 +149,9 @@ function Board({ p, st, commit, preview, marks, width, readOnly, solved }: Board
     const cx = pad + (X * cell) / 2, cy = pad + (Y * cell) / 2;
     return (
       <g key={`d${d}${solved ? 's' : ''}`} className={`th-piece${solved ? ' gx-flare' : ''}`} style={solved ? { animationDelay: `${(X + Y) * 40}ms` } : undefined}>
-        <circle cx={cx} cy={cy} r={cell * (on ? 0.42 : 0.34)} fill="url(#gx-glow)" style={{ transition: 'r .15s' }} />
+        <circle cx={cx} cy={cy} r={cell * (on ? 0.62 : 0.26)} fill={on ? 'url(#gx-glow-on)' : 'url(#gx-glow)'} style={{ transition: 'r .15s' }} />
         {/* A four-point star that twinkles slowly, each at its own pace. */}
-        <path className={on ? undefined : 'gx-tw'} style={{ animationDelay: `${(d * 330) % 3400}ms` }} d={sparkle(cx, cy, cell * (on ? 0.24 : 0.18))} fill={on ? 'var(--gx-dot-on)' : 'var(--gx-dot)'} />
+        <path className={on ? undefined : 'gx-tw'} style={{ animationDelay: `${(d * 330) % 3400}ms` }} d={sparkle(cx, cy, cell * (on ? 0.3 : 0.18))} fill={on ? 'var(--gx-dot-on)' : 'var(--gx-dot)'} />
         <circle cx={cx} cy={cy} r={cell * 0.035} fill="#fff" />
       </g>
     );
@@ -159,12 +161,14 @@ function Board({ p, st, commit, preview, marks, width, readOnly, solved }: Board
     <div className="pz-board" style={{ width: W, padding: 0, overflow: 'hidden', background: 'var(--gx-bed)' }}>
       <svg ref={svg} className="pz-svg" width={W} height={W} viewBox={`0 0 ${W} ${W}`} onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp}
         onPointerCancel={() => { drag.current = null; preview(null); }} role="group" aria-label={`${N} by ${N} galaxies puzzle`} style={{ touchAction: 'none' }}>
-        <defs><radialGradient id="gx-glow"><stop offset="0" stopColor="var(--gx-halo)" stopOpacity={0.55} /><stop offset="1" stopColor="var(--gx-halo)" stopOpacity={0} /></radialGradient></defs>
+        <defs>
+          <radialGradient id="gx-glow"><stop offset="0" stopColor="var(--gx-halo)" stopOpacity={0.3} /><stop offset="1" stopColor="var(--gx-halo)" stopOpacity={0} /></radialGradient>
+          <radialGradient id="gx-glow-on"><stop offset="0" stopColor="var(--gx-dot-on)" stopOpacity={0.75} /><stop offset="0.45" stopColor="var(--gx-dot-on)" stopOpacity={0.22} /><stop offset="1" stopColor="var(--gx-dot-on)" stopOpacity={0} /></radialGradient>
+        </defs>
         <rect width={W} height={W} fill="var(--gx-bed)" />
         {els}
         <g pointerEvents="none">{stars}</g>
         {lines}{walls}
-        <rect x={pad} y={pad} width={N * cell} height={N * cell} rx={4} fill="none" stroke="var(--gx-wall)" strokeOpacity={0.62} strokeWidth={Math.max(1.4, cell * 0.034)} />
         {over}
         <g pointerEvents="none">{dots}</g>
       </svg>

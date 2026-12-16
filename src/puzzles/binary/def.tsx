@@ -69,13 +69,13 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<Bi
     next.v[i] = val;
     const cur = { start: i, val, painting: false, long: false, timer: undefined as ReturnType<typeof setTimeout> | undefined, next };
     // Holding puts the second mark at once (or clears it), like Tents.
-    cur.timer = holdMark(() => g.current === cur && !cur.painting, () => { cur.long = true; const nx = cloneSt(st); nx.v[i] = st.v[i] === 2 ? 0 : 2; commit(nx, 'soft'); });
+    cur.timer = holdMark(() => g.current === cur && !cur.painting, () => { cur.long = true; cur.painting = true; cur.val = st.v[i] === 2 ? 0 : 2; cur.next.v[i] = cur.val; preview(cloneSt(cur.next)); });
     g.current = cur;
     preview(cloneSt(next));
   };
   const move = (e: React.PointerEvent) => {
     const cur = g.current;
-    if (!cur || cur.long) return;
+    if (!cur) return;
     const i = cellAt(e);
     if (i < 0 || given(i) || i === cur.start && !cur.painting) return;
     // Dragging paints the same digit along the way.
@@ -87,7 +87,6 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<Bi
     g.current = null;
     if (!cur) return;
     clearTimeout(cur.timer);
-    if (cur.long) return;
     commit(cur.next, cur.val ? 'place' : 'soft');
   };
 

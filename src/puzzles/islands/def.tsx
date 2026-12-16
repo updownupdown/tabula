@@ -33,13 +33,13 @@ function Board({ p, st, commit, preview, marks, width, readOnly, solved }: Board
     next.v[i] = val;
     const cur = { start: i, val, painting: false, long: false, timer: undefined as ReturnType<typeof setTimeout> | undefined, next };
     // Holding puts the second mark at once (or clears it), like Tents.
-    cur.timer = holdMark(() => g.current === cur && !cur.painting, () => { cur.long = true; const nx = cloneSt(st); nx.v[i] = st.v[i] === LAND ? 0 : LAND; commit(nx, 'soft'); });
+    cur.timer = holdMark(() => g.current === cur && !cur.painting, () => { cur.long = true; cur.painting = true; cur.val = st.v[i] === LAND ? 0 : LAND; cur.next.v[i] = cur.val; preview(cloneSt(cur.next)); });
     g.current = cur;
     preview(cloneSt(next));
   };
   const move = (e: React.PointerEvent) => {
     const cur = g.current;
-    if (!cur || cur.long) return;
+    if (!cur) return;
     const i = cellAt(e);
     if (i < 0 || p.clues[i] || (i === cur.start && !cur.painting)) return;
     cur.painting = true; clearTimeout(cur.timer);
@@ -50,7 +50,6 @@ function Board({ p, st, commit, preview, marks, width, readOnly, solved }: Board
     g.current = null;
     if (!cur) return;
     clearTimeout(cur.timer);
-    if (cur.long) return;
     commit(cur.next, cur.val === SEA ? 'place' : 'soft');
   };
 
@@ -67,14 +66,51 @@ function Board({ p, st, commit, preview, marks, width, readOnly, solved }: Board
     const c = i % cols, r = Math.floor(i / cols);
     return { l: c > 0 && f(i - 1), r: c < cols - 1 && f(i + 1), t: r > 0 && f(i - cols), b: r < rows - 1 && f(i + cols) };
   };
+  // An island goes red as soon as it is plainly wrong: it holds two numbers, it has grown past its number,
+  // or it is closed in by sea at the wrong size (or with no number at all).
+  const bad = new Set<number>();
+  {
+    const seen = new Uint8Array(rows * cols);
+    for (let s0 = 0; s0 < rows * cols; s0++) {
+      if (seen[s0] || !land(s0) || solved) continue;
+      const part = [s0], clues: number[] = [];
+      let open = false;
+      seen[s0] = 1;
+      for (let q = 0; q < part.length; q++) {
+        const k = part[q], c = k % cols, r = Math.floor(k / cols);
+        if (p.clues[k]) clues.push(p.clues[k]);
+        for (const [ok, n] of [[c > 0, k - 1], [c < cols - 1, k + 1], [r > 0, k - cols], [r < rows - 1, k + cols]] as const) {
+          if (!ok) continue;
+          if (land(n)) { if (!seen[n]) { seen[n] = 1; part.push(n); } }
+          else if (!sea(n)) open = true;
+        }
+      }
+      const wrongSize = clues.length > 1 || (clues.length === 1 && part.length > clues[0]) || (!open && (clues.length !== 1 || part.length !== clues[0]));
+      if (wrongSize) part.forEach((k) => bad.add(k));
+    }
+  }
+  // Where a shape turns an inside corner, fill the corner with a curve that follows its neighbour's rounded corner,
+  // so the gaps between sea and land run an even width all the way round.
+  const fillet = (x: number, y: number, i: number, f: (k: number) => boolean, inset: number, rad: number, key: string, fill: string, out: React.ReactNode[], dy = 0) => {
+    const c = i % cols, r = Math.floor(i / cols);
+    for (const [sx, sy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]] as const) {
+      const nx = c + sx, ny = r + sy;
+      if (nx < 0 || ny < 0 || nx >= cols || ny >= rows) continue;
+      if (!f(r * cols + nx) || !f(ny * cols + c) || f(ny * cols + nx)) continue;
+      const qx = x + (sx < 0 ? inset : cell - inset), qy = y + dy + (sy < 0 ? inset : cell - inset);
+      out.push(<path key={`${key}${i}${sx}${sy}`} d={`M${qx + sx * rad} ${qy}L${qx} ${qy}L${qx} ${qy + sy * rad}A${rad} ${rad} 0 0 ${sx * sy > 0 ? 1 : 0} ${qx + sx * rad} ${qy}Z`} fill={fill} />);
+    }
+  };
   const water = [], foam = [], lip = [], sand = [], top = [];
+  const round = cell * 0.2;
   for (let i = 0; i < rows * cols; i++) {
     const c = i % cols, r = Math.floor(i / cols);
     const x = pad + c * cell, y = pad + r * cell;
     const wrong = marks.wrong.has(i);
     const anim = fresh.current.has(i) ? ' th-pop' : '';
     if (sea(i)) {
-      water.push(<path key={`s${i}`} d={joinedCell(x, y, cell, join(i, sea), 1.5, cell * 0.2)} fill={wrong ? 'var(--error)' : 'url(#isl-deep)'} />);
+      water.push(<path key={`s${i}`} d={joinedCell(x, y, cell, join(i, sea), 1.5, round)} fill={wrong ? 'var(--error)' : 'url(#isl-deep)'} />);
+      fillet(x, y, i, sea, 1.5, round + 3, 's', wrong ? 'var(--error)' : 'url(#isl-deep)', water);
       // A small swell per square, set a little differently each time, drifting slowly.
       const sh = ((r * 5 + c * 3) % 3 - 1) * cell * 0.07, k = cell * 0.075;
       top.push(<g key={`w${i}`} className={`th-piece${anim}`} pointerEvents="none"><path className="isl-swell" style={{ animationDelay: `${((r * 7 + c * 3) % 9) * 400}ms` }}
@@ -83,10 +119,14 @@ function Board({ p, st, commit, preview, marks, width, readOnly, solved }: Board
     } else if (land(i)) {
       const j = join(i, land);
       // A thin line of surf around every island.
-      foam.push(<path key={`fo${i}`} d={joinedCell(x, y, cell, j, -0.5, cell * 0.24)} fill="var(--isl-foam)" />);
-      lip.push(<path key={`p${i}`} d={joinedCell(x, y + cell * 0.07, cell, j, 1.5, cell * 0.2)} fill="var(--isl-sand-2)" />);
-      sand.push(<path key={`l${i}`} d={joinedCell(x, y, cell, j, 1.5, cell * 0.2)} fill="var(--isl-sand)" />);
-      if (p.clues[i]) top.push(<text key={`n${i}`} x={x + cell / 2} y={y + cell / 2 + 1} textAnchor="middle" dominantBaseline="central" fontSize={cell * 0.46} fontWeight={600} fill="var(--isl-ink)" className="num" pointerEvents="none">{p.clues[i]}</text>);
+      const off = bad.has(i);
+      foam.push(<path key={`fo${i}`} d={joinedCell(x, y, cell, j, -0.5, cell * 0.24)} fill={off ? 'var(--isl-bad-foam)' : 'var(--isl-foam)'} />);
+      fillet(x, y, i, land, -0.5, round + 1, 'fo', off ? 'var(--isl-bad-foam)' : 'var(--isl-foam)', foam);
+      lip.push(<path key={`p${i}`} d={joinedCell(x, y + cell * 0.07, cell, j, 1.5, round)} fill="var(--isl-sand-2)" />);
+      fillet(x, y, i, land, 1.5, round + 3, 'p', 'var(--isl-sand-2)', lip, cell * 0.07);
+      sand.push(<path key={`l${i}`} d={joinedCell(x, y, cell, j, 1.5, round)} fill={off ? 'var(--isl-bad)' : 'var(--isl-sand)'} />);
+      fillet(x, y, i, land, 1.5, round + 3, 'l', off ? 'var(--isl-bad)' : 'var(--isl-sand)', sand);
+      if (p.clues[i]) top.push(<text key={`n${i}`} x={x + cell / 2} y={y + cell / 2 + 1} textAnchor="middle" dominantBaseline="central" fontSize={cell * 0.46} fontWeight={600} fill={off ? 'var(--error)' : 'var(--isl-ink)'} className="num" pointerEvents="none">{p.clues[i]}</text>);
       else if (solved && (r * 7 + c * 11) % 3 === 0) top.push(<g key={`palm${i}`} className="th-piece th-pop" style={{ animationDelay: `${200 + (r + c) * 60}ms`, transformOrigin: '50% 100%' }}><Palm x={x + cell / 2} y={y + cell * 0.5} s={cell * 0.8} /></g>);
       else top.push(<path key={`t${i}`} className={`th-piece${anim}`} style={{ transformOrigin: '50% 100%' }} d={tuftPath(x + cell / 2, y + cell * 0.64, cell * 0.014)} fill={wrong ? 'var(--error)' : 'var(--isl-grass)'} pointerEvents="none" />);
     } else {
