@@ -23,6 +23,7 @@ export const TECHNIQUES: Technique[] = [
   { id: 'touch', name: 'Room to moor', tier: 1, summary: 'Boats never touch, so every cell around a boat is water.' },
   { id: 'full', name: 'Count reached', tier: 1, summary: 'When a lighthouse already sees all its boats, the rest of its row and column is water. When it needs every cell it has left, they’re all boats.' },
   { id: 'spacing', name: 'Spacing', tier: 2, summary: 'Boats in a line need a gap between them, so a run of three free cells holds at most two. When a lighthouse needs as many boats as its lines can possibly hold, they have to go in the only spots that fit.' },
+  { id: 'short-chain', name: 'Short chain', tier: 4, summary: 'Suppose a cell holds a boat (or water) and take two easy steps. If a count already breaks, the cell is the other one. A short chain you can follow in your head.' },
   { id: 'what-if', name: 'What if', tier: 5, summary: 'Suppose a cell holds a boat and follow the easier steps. If that breaks a lighthouse’s count, it’s water (and the other way round).' },
 ];
 const TIER: Record<string, number> = Object.fromEntries(TECHNIQUES.map((t) => [t.id, t.tier]));
@@ -153,8 +154,8 @@ function ok(p: LH, v: ArrayLike<number>): boolean {
 }
 
 /** Apply the tier-1 and tier-2 steps until stuck. False on a contradiction. */
-function propagate(p: LH, v: Uint8Array): boolean {
-  for (let guard = 0; guard < 1000; guard++) {
+function propagate(p: LH, v: Uint8Array, limit = 1000): boolean {
+  for (let guard = 0; guard < limit; guard++) {
     if (!ok(p, v)) return false;
     let fs = simple(p, v);
     if (!fs.length) { const s = spacingSteps(p, v); if (!s) return false; fs = s; }
@@ -162,6 +163,18 @@ function propagate(p: LH, v: Uint8Array): boolean {
     for (const f of fs) if (!v[f.i]) v[f.i] = f.v;
   }
   return true;
+}
+
+function shortChain(p: LH, v: ArrayLike<number>): Found | null {
+  for (let i = 0; i < v.length; i++) {
+    if (v[i] || isLight(p, i)) continue;
+    for (const guess of [BOAT, WATER]) {
+      const t = Uint8Array.from(v);
+      t[i] = guess;
+      if (!propagate(p, t, 2) || !ok(p, t)) return { i, v: guess === BOAT ? WATER : BOAT, technique: 'short-chain', focus: [i] };
+    }
+  }
+  return null;
 }
 
 function whatIf(p: LH, v: ArrayLike<number>): Found | null {
@@ -182,6 +195,7 @@ export function deductions(p: LH, v: ArrayLike<number>): Deduction[] {
   if (!undecided(p, v)) return [];
   let fs = simple(p, v);
   if (!fs.length) fs = spacingSteps(p, v) ?? [];
+  if (!fs.length) { const w = shortChain(p, v); fs = w ? [w] : []; }
   if (!fs.length) { const w = whatIf(p, v); fs = w ? [w] : []; }
   // One hint per technique and focus.
   const groups = new Map<string, Found[]>();

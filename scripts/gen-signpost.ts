@@ -1,3 +1,5 @@
+// Pack v3: puzzles were re-picked from many generated candidates by a fun score (steady flow,
+// varied techniques, a real hardest step, no long guessing), so this script no longer rebuilds the pack as is.
 /**
  * Builds the numbered Signpost pack, easiest first. Numbers are permanent:
  * only run this to create the pack, never to reshuffle a published one.

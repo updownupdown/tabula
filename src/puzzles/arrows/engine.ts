@@ -62,6 +62,8 @@ export const TECHNIQUES: Technique[] = [
   { id: 'must-miss', name: 'Already enough', tier: 1, summary: 'A number already has as many arrows as it counts, so no other arrow can point at it.' },
   { id: 'must-hit', name: 'Every one counts', tier: 1, summary: 'Only as many arrows as the number could still point at it, so all of them must.' },
   { id: 'nowhere', name: 'Into the grid', tier: 1, summary: 'An arrow has to cross at least one cell. Directions that leave the grid at once, or only cross 0s, are out.' },
+  { id: 'clash', name: 'Would clash', tier: 2, summary: 'Pointing an arrow one way would give a number too many arrows, or leave a number too few that could still reach it. So it points elsewhere.' },
+  { id: 'short-chain', name: 'Short chain', tier: 4, summary: 'Pointing an arrow one way fills up a number, which pushes another arrow away, and then a number can no longer be met: a chain of at most two simple steps.' },
   { id: 'what-if', name: 'What if', tier: 5, summary: 'Imagine an arrow pointing one way and follow the easier steps. If a number breaks, it points elsewhere.' },
 ];
 const TIER: Record<string, number> = Object.fromEntries(TECHNIQUES.map((t) => [t.id, t.tier]));
@@ -116,7 +118,29 @@ function counts(p: Arrows, c: Uint8Array): Elim | null {
   return null;
 }
 
-const ELIMS: [number, (p: Arrows, c: Uint8Array) => Elim | null][] = [[1, nowhere], [1, counts]];
+/** Rule out a direction that leads to a clash within `depth` simple steps. */
+function lookahead(p: Arrows, c: Uint8Array, depth: number, technique: string): Elim | null {
+  for (let a = 0; a < c.length; a++) {
+    if (pop(c[a]) < 2) continue;
+    for (let d = 1; d <= 3; d++) {
+      if (!(c[a] & bit(d))) continue;
+      const t = c.slice();
+      t[a] = bit(d);
+      let bad = contradiction(p, t);
+      for (let k = 0; k < depth && !bad; k++) {
+        const hit = nowhere(p, t) ?? counts(p, t);
+        if (!hit) break;
+        bad = contradiction(p, t);
+      }
+      if (bad) { c[a] &= ~bit(d); return { technique, cells: p.rays[a][d], arrows: [a] }; }
+    }
+  }
+  return null;
+}
+const clash = (p: Arrows, c: Uint8Array) => lookahead(p, c, 0, 'clash');
+const shortChain = (p: Arrows, c: Uint8Array) => lookahead(p, c, 2, 'short-chain');
+
+const ELIMS: [number, (p: Arrows, c: Uint8Array) => Elim | null][] = [[1, nowhere], [1, counts], [2, clash], [4, shortChain]];
 
 function reduce(p: Arrows, c: Uint8Array, maxTier: number, used: Set<string>): boolean {
   for (let guard = 0; guard < 3000; guard++) {
@@ -147,11 +171,11 @@ export function deductions(p: Arrows, v: ArrayLike<number>): Deduction[] {
   const c = masks(p, v);
   if (contradiction(p, c)) return [];
   const used = new Set<string>();
-  for (const maxTier of [1, 5]) {
-    reduce(p, c, 1, used);
+  for (const maxTier of [1, 2, 4, 5]) {
+    reduce(p, c, Math.min(maxTier, 4), used);
     if (maxTier === 5) {
       let guard = 0;
-      while (!Array.from(c).some((m, a) => !v[a] && pop(m) === 1) && guard++ < 200 && whatIf(p, v, c)) { used.add('what-if'); reduce(p, c, 1, used); }
+      while (!Array.from(c).some((m, a) => !v[a] && pop(m) === 1) && guard++ < 200 && whatIf(p, v, c)) { used.add('what-if'); reduce(p, c, 4, used); }
     }
     const tech = [...used].sort((a, b) => TIER[b] - TIER[a])[0] ?? 'nowhere';
     const out: Deduction[] = [];

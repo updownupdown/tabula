@@ -54,6 +54,8 @@ export const TECHNIQUES: Technique[] = [
   { id: 'one-way-out', name: 'Only one partner', tier: 1, summary: 'A cell has only one neighbour left it could pair with, so that is its domino.' },
   { id: 'one-place', name: 'Only one place', tier: 1, summary: 'This pair of numbers can only be in one spot now, so the domino goes there.' },
   { id: 'shared-cell', name: 'Shared cell', tier: 2, summary: 'Every spot left for one pair uses the same cell, so that cell is spoken for: it can’t pair with anything else.' },
+  { id: 'no-room', name: 'No room left', tier: 3, summary: 'A domino here would take the last spots of another pair, leaving that pair nowhere to go. So it isn’t a domino.' },
+  { id: 'odd-area', name: 'Odd pocket', tier: 4, summary: 'A domino here would close off a pocket with an odd number of cells, which dominoes can never fill. So it isn’t a domino.' },
   { id: 'what-if', name: 'What if', tier: 5, summary: 'Imagine a domino here and follow the easier steps. If that breaks a rule, it isn’t a domino.' },
 ];
 const TIER: Record<string, number> = Object.fromEntries(TECHNIQUES.map((t) => [t.id, t.tier]));
@@ -115,7 +117,60 @@ function tier2(p: Dominoes, v: ArrayLike<number>): Deduction | null {
   return null;
 }
 
-const STEPS: [number, (p: Dominoes, v: ArrayLike<number>) => Deduction | null][] = [[1, tier1], [2, tier2]];
+/** The edges a domino on edge e rules out: the other edges of its two cells and of its pair. */
+function knockOn(p: Dominoes, v: ArrayLike<number>, e: number): Set<number> {
+  const out = new Set<number>();
+  for (const c of p.ends[e]) for (const f of p.around[c]) if (f !== e && !v[f]) out.add(f);
+  for (const f of p.byPair[p.pairOf[e]]) if (f !== e && !v[f]) out.add(f);
+  return out;
+}
+
+function tier3(p: Dominoes, v: ArrayLike<number>): Deduction | null {
+  for (let e = 0; e < v.length; e++) {
+    if (v[e]) continue;
+    const gone = knockOn(p, v, e);
+    for (let k = 0; k < p.byPair.length; k++) {
+      if (k === p.pairOf[e]) continue;
+      const es = p.byPair[k];
+      if (es.some((f) => v[f] === DOMINO)) continue;
+      const open = es.filter((f) => !v[f]);
+      if (open.length && open.every((f) => gone.has(f))) return { technique: 'no-room', set: [{ i: e, v: NONE }], focus: [e, ...open] };
+    }
+  }
+  return null;
+}
+
+function tier4(p: Dominoes, v: ArrayLike<number>): Deduction | null {
+  const N = p.around.length;
+  const covered = new Uint8Array(N);
+  for (let c = 0; c < N; c++) if (placed(p, v, c)) covered[c] = 1;
+  for (let e = 0; e < v.length; e++) {
+    if (v[e]) continue;
+    const [a, b] = p.ends[e];
+    const gone = knockOn(p, v, e);
+    const seen = new Uint8Array(N);
+    seen[a] = seen[b] = 1;
+    for (let s = 0; s < N; s++) {
+      if (covered[s] || seen[s]) continue;
+      const area: number[] = [s];
+      seen[s] = 1;
+      for (let q = 0; q < area.length; q++) {
+        for (const f of p.around[area[q]]) {
+          if (v[f] || gone.has(f)) continue;
+          const o = p.ends[f][0] === area[q] ? p.ends[f][1] : p.ends[f][0];
+          if (!seen[o] && !covered[o]) { seen[o] = 1; area.push(o); }
+        }
+      }
+      if (area.length % 2) {
+        const edges = [...new Set(area.flatMap((c) => p.around[c]))].filter((f) => !v[f]);
+        return { technique: 'odd-area', set: [{ i: e, v: NONE }], focus: [e, ...edges] };
+      }
+    }
+  }
+  return null;
+}
+
+const STEPS: [number, (p: Dominoes, v: ArrayLike<number>) => Deduction | null][] = [[1, tier1], [2, tier2], [3, tier3], [4, tier4]];
 
 function propagate(p: Dominoes, v: Uint8Array, maxTier: number): boolean {
   for (let guard = 0; guard < 4000; guard++) {

@@ -64,6 +64,7 @@ export const TECHNIQUES: Technique[] = [
   { id: 'pearls', name: 'Pearl shapes', tier: 1, summary: 'A pearl can only sit in a few ways. A black pearl next to the edge must turn away from it; a white pearl by the edge runs along it.' },
   { id: 'one-loop', name: 'One loop only', tier: 2, summary: 'A line that would close a small loop while other lines or pearls are left out can’t be drawn. Dots walled off from every line and pearl stay empty.' },
   { id: 'look-ahead', name: 'Look one step on', tier: 3, summary: 'Try each way a pearl can sit and follow the simple steps. A way that breaks a rule is out; whatever every surviving way agrees on is certain.' },
+  { id: 'short-chain', name: 'Short chain', tier: 4, summary: 'Suppose a line is there (or not) and take two easy steps. If a pearl already breaks or the loop already splits, it goes the other way. A short chain you can follow in your head.' },
   { id: 'what-if', name: 'What if', tier: 5, summary: 'Suppose a line is there and follow the easier steps. If a pearl breaks or the loop splits, it’s crossed out (and the other way round).' },
 ];
 const TIER: Record<string, number> = Object.fromEntries(TECHNIQUES.map((t) => [t.id, t.tier]));
@@ -181,8 +182,8 @@ function oneLoop(p: Pearls, s: S): number {
   return n;
 }
 
-export function reduce(p: Pearls, s: S, maxTier: number, used?: Set<string>): boolean {
-  for (let guard = 0; guard < 2000; guard++) {
+export function reduce(p: Pearls, s: S, maxTier: number, used?: Set<string>, limit = 2000): boolean {
+  for (let guard = 0; guard < limit; guard++) {
     const a = dots(p, s);
     if (a < 0) return false;
     if (a) { used?.add('dots'); continue; }
@@ -215,6 +216,18 @@ function consistent(p: Pearls, s: S): boolean {
   return true;
 }
 
+function shortChain(p: Pearls, s: S): boolean {
+  for (let e = 0; e < p.nE; e++) {
+    if (s[e]) continue;
+    for (const guess of [1, 2]) {
+      const t = s.slice();
+      t[e] = guess;
+      if (!reduce(p, t, 3, undefined, 2) || !consistent(p, t)) { s[e] = 3 - guess; return true; }
+    }
+  }
+  return false;
+}
+
 function whatIf(p: Pearls, s: S): boolean {
   for (let e = 0; e < p.nE; e++) {
     if (s[e]) continue;
@@ -234,6 +247,10 @@ export function deductions(p: Pearls, v: ArrayLike<number>): Deduction[] {
     const s = Uint8Array.from(v);
     const used = new Set<string>();
     if (!reduce(p, s, Math.min(tier, 3), used)) return [];
+    if (tier === 4) {
+      let guard = 0;
+      while (!changed(s, v).length && guard++ < 200 && shortChain(p, s)) { used.add('short-chain'); if (!reduce(p, s, 3, used)) return []; }
+    }
     if (tier === 5) {
       let guard = 0;
       while (!changed(s, v).length && guard++ < 200 && whatIf(p, s)) { used.add('what-if'); if (!reduce(p, s, 3, used)) return []; }

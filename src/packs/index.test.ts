@@ -14,7 +14,7 @@ describe('pack index', () => {
     }
   });
   it('covers every puzzle pack', () => {
-    const packs = readdirSync(new URL('.', import.meta.url)).filter((f) => f.endsWith('.json') && !['index.json', 'tents.json', 'tents-v2-map.json', 'guess-v2-replaced.json'].includes(f));
+    const packs = readdirSync(new URL('.', import.meta.url)).filter((f) => f.endsWith('.json') && !['index.json', 'tents.json', 'tents-v2-map.json', 'guess-v2-replaced.json', 'fun-v3-replaced.json'].includes(f));
     expect(packs.length).toBe(Object.keys(IDX).length);
   });
 });

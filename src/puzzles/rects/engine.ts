@@ -43,6 +43,7 @@ export const TECHNIQUES: Technique[] = [
   { id: 'overlap', name: 'Every way covers it', tier: 2, summary: 'Every rectangle a number could be covers certain cells, so those cells are its own and no other number may use them.' },
   { id: 'must-cover', name: 'Must cover', tier: 2, summary: 'A cell only one number can reach must be inside that number’s rectangle, which rules out its shapes that miss it.' },
   { id: 'squeeze', name: 'Squeezed out', tier: 3, summary: 'This shape would leave another number with no room, or strand a cell nobody can reach.' },
+  { id: 'short-chain', name: 'Short chain', tier: 4, summary: 'Try a shape and follow two easy steps. If that already leaves a clash, the shape is ruled out. A short chain you can follow in your head.' },
   { id: 'what-if', name: 'What if', tier: 5, summary: 'Try a shape and follow the easier steps. If it leads to a clash, that shape is ruled out.' },
 ];
 const TIER: Record<string, number> = Object.fromEntries(TECHNIQUES.map((t) => [t.id, t.tier]));
@@ -126,8 +127,8 @@ const RULES: [number, (p: Rects, a: Alive) => Step][] = [
   [1, (p, a) => overlap(p, a, true)], [2, (p, a) => overlap(p, a, false)], [2, mustCover], [3, squeeze],
 ];
 
-function reduce(p: Rects, a: Alive, maxTier: number, used?: Set<string>) {
-  for (let guard = 0; guard < 3000; guard++) {
+function reduce(p: Rects, a: Alive, maxTier: number, used?: Set<string>, limit = 3000) {
+  for (let guard = 0; guard < limit; guard++) {
     let hit: Step = null;
     for (const [t, f] of RULES) {
       if (t > maxTier) continue;
@@ -136,6 +137,21 @@ function reduce(p: Rects, a: Alive, maxTier: number, used?: Set<string>) {
     }
     if (!hit || contradiction(p, a)) return;
   }
+}
+
+function shortChain(p: Rects, a: Alive): boolean {
+  for (let k = 0; k < p.clues.length; k++) {
+    if (a[k].reduce((s, x) => s + x, 0) < 2) continue;
+    for (let x = 0; x < a[k].length; x++) {
+      if (!a[k][x]) continue;
+      const t = a.map((row) => row.slice());
+      t[k].fill(0); t[k][x] = 1;
+      if (contradiction(p, t)) { a[k][x] = 0; return true; }
+      reduce(p, t, 3, undefined, 2);
+      if (contradiction(p, t)) { a[k][x] = 0; return true; }
+    }
+  }
+  return false;
 }
 
 function whatIf(p: Rects, a: Alive): boolean {
@@ -183,6 +199,7 @@ export function deductions(p: Rects, v: ArrayLike<number>): Deduction[] {
   };
   for (let tier = 1; tier <= 5; tier++) {
     if (tier <= 3) reduce(p, a, tier, used);
+    if (tier === 4) { let guard = 0; while (!place().length && guard++ < 200 && shortChain(p, a)) { used.add('short-chain'); reduce(p, a, 3, used); } }
     if (tier === 5) {
       let guard = 0;
       while (!place().length && guard++ < 200 && whatIf(p, a)) { used.add('what-if'); reduce(p, a, 3, used); }

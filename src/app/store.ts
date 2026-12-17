@@ -5,6 +5,7 @@
 import { useSyncExternalStore } from 'react';
 import TENTS_V2 from '../packs/tents-v2-map.json';
 import GUESS_V2 from '../packs/guess-v2-replaced.json';
+import FUN_V3 from '../packs/fun-v3-replaced.json';
 
 export interface PuzzleRecord {
   /** Current board as a string of digits (cell values), if in progress. */
@@ -88,12 +89,15 @@ const KEY = 'tabula:v1';
 /** Packs whose v2 swapped puzzles that needed long guessing: type -> replaced number ranges. */
 const GUESS_RANGES = GUESS_V2 as unknown as Record<string, [number, number][]>;
 const GUESS_VERSIONS = Object.fromEntries(Object.keys(GUESS_RANGES).map((t) => [t, 2]));
+/** Packs whose v3 swapped puzzles for ones that are more fun to solve: type -> replaced number ranges. */
+const FUN_RANGES = FUN_V3 as unknown as Record<string, [number, number][]>;
+const FUN_VERSIONS = Object.fromEntries(Object.keys(FUN_RANGES).map((t) => [t, 3]));
 const DEFAULTS: Data = {
   settings: { theme: 'system', sound: false, showClueState: true },
   puzzles: {},
   techniques: {},
   favourites: [],
-  packVersions: { tents: 2, galaxies: 2, stars: 2, ...GUESS_VERSIONS },
+  packVersions: { tents: 2, galaxies: 2, stars: 2, ...GUESS_VERSIONS, ...FUN_VERSIONS },
 };
 
 function load(): Data {
@@ -150,7 +154,15 @@ function migrate(d: Data): Data {
       if (ranges.some(([a, b]) => n >= a && n <= b)) { delete r.board; delete r.auto; if (!r.solved) r.elapsed = 0; }
     }
   }
-  d.packVersions = { ...d.packVersions, tents: 2, galaxies: 2, stars: 2, ...GUESS_VERSIONS };
+  // These packs' v3 swapped puzzles for ones with a steadier, more varied solve, the same way.
+  for (const [type, ranges] of Object.entries(FUN_RANGES)) {
+    if ((d.packVersions?.[type] ?? 1) >= 3) continue;
+    for (const [k, r] of Object.entries(d.puzzles?.[type] ?? {})) {
+      const n = Number(k);
+      if (ranges.some(([a, b]) => n >= a && n <= b)) { delete r.board; delete r.auto; if (!r.solved) r.elapsed = 0; }
+    }
+  }
+  d.packVersions = { ...d.packVersions, tents: 2, galaxies: 2, stars: 2, ...GUESS_VERSIONS, ...FUN_VERSIONS };
   return d;
 }
 

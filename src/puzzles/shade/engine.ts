@@ -18,6 +18,7 @@ export const TECHNIQUES: Technique[] = [
   { id: 'unique', name: 'Nothing to clash with', tier: 1, summary: 'A number that appears only once in its row and in its column never needs shading.' },
   { id: 'sandwich', name: 'Sandwich', tier: 2, summary: 'In a pattern like 3 5 3, one of the 3s must go, and they can’t both be shaded… so the middle cell is safe either way. Two equal neighbours side by side work the same way: one of them is shaded, so every other copy in that line stays white.' },
   { id: 'stay-connected', name: 'Stay connected', tier: 3, summary: 'Shading a cell here would cut the white cells into two pieces, so it must stay white.' },
+  { id: 'short-chain', name: 'Short chain', tier: 4, summary: 'Shading a cell (or keeping it white) would break a rule within two easy steps, so it goes the other way. A short chain you can follow in your head.' },
   { id: 'what-if', name: 'What if', tier: 5, summary: 'Imagine shading a cell and follow the easier steps. If that breaks a rule, the cell stays white (or the other way round).' },
 ];
 const TIER: Record<string, number> = Object.fromEntries(TECHNIQUES.map((t) => [t.id, t.tier]));
@@ -117,10 +118,10 @@ function tier3(p: Shade, v: ArrayLike<number>): Step | null {
   return null;
 }
 
-const STEPS: [number, (p: Shade, v: ArrayLike<number>) => Step | null][] = [[1, tier1], [2, tier2], [3, tier3]];
+const STEPS: [number, (p: Shade, v: ArrayLike<number>) => Step | null][] = [[1, tier1], [2, tier2], [3, tier3], [4, shortChain]];
 
-function propagate(p: Shade, v: Uint8Array, maxTier: number): boolean {
-  for (let guard = 0; guard < 2000; guard++) {
+function propagate(p: Shade, v: Uint8Array, maxTier: number, limit = 2000): boolean {
+  for (let guard = 0; guard < limit; guard++) {
     if (contradiction(p, v)) return false;
     let hit: Step | null = null;
     for (const [t, f] of STEPS) if (t <= maxTier && (hit = f(p, v))) break;
@@ -128,6 +129,18 @@ function propagate(p: Shade, v: Uint8Array, maxTier: number): boolean {
     for (const s of hit.set) v[s.i] = s.v;
   }
   return true;
+}
+
+function shortChain(p: Shade, v: ArrayLike<number>): Step | null {
+  for (let i = 0; i < v.length; i++) {
+    if (v[i] !== 0) continue;
+    for (const guess of [SHADED, KEPT]) {
+      const t = Uint8Array.from(v);
+      t[i] = guess;
+      if (!propagate(p, t, 3, 2) || contradiction(p, t)) return { technique: 'short-chain', set: [{ i, v: guess === SHADED ? KEPT : SHADED }], focus: [i] };
+    }
+  }
+  return null;
 }
 
 function whatIf(p: Shade, v: ArrayLike<number>): Step | null {
