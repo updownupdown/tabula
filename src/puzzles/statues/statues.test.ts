@@ -15,7 +15,10 @@ describe('statues pack', () => {
       const p = load(e.d);
       expect(countSolutions(p), `No. ${e.n}`).toBe(1);
       expect(isSolved(p, e.sol)).toBe(true);
-      expect(grade(p).tier, `No. ${e.n}`).toBeGreaterThan(0);
+      const tier = grade(p).tier;
+      expect(tier, `No. ${e.n}`).toBeGreaterThan(0);
+      // Pack v2: no puzzle needs a long chain of "what if" to finish.
+      expect(tier, `No. ${e.n}`).toBeLessThan(5);
     }
   }, 180000); // grading every puzzle takes ~40 s locally and can pass 60 s on CI
 });

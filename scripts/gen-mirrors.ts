@@ -1,6 +1,8 @@
 /**
  * Builds the numbered Mirrors pack, easiest first. Numbers are permanent:
  * only run this to create the pack, never to reshuffle a published one.
+ * Pack v2 (Dec 2026) replaced the puzzles that needed "what if" with ones that don't,
+ * keeping the hardest of each size by steps; the plan below no longer asks for guessing.
  * Run: npx tsx scripts/gen-mirrors.ts
  */
 import { existsSync, writeFileSync } from 'node:fs';
@@ -16,9 +18,9 @@ const PLAN: { grade: number; size: number; maxTier: number; tiers: number[]; cou
   { grade: 2, size: 5, maxTier: 2, tiers: [1, 2], count: 25 },
   { grade: 3, size: 5, maxTier: 3, tiers: [3], count: 25 },
   { grade: 3, size: 6, maxTier: 3, tiers: [3], count: 25 },
-  { grade: 4, size: 6, maxTier: 4, tiers: [4], count: 25 },
+  { grade: 4, size: 6, maxTier: 3, tiers: [3], count: 25 },
   { grade: 4, size: 7, maxTier: 3, tiers: [3], count: 25 },
-  { grade: 5, size: 7, maxTier: 4, tiers: [4], count: 50 },
+  { grade: 5, size: 7, maxTier: 3, tiers: [3], count: 50 },
 ];
 
 const puzzles: PackEntry<MirrorsData>[] = [];

@@ -1,6 +1,8 @@
 /**
  * Builds the numbered Arrows pack, easiest first. Numbers are permanent:
  * only run this to create the pack, never to reshuffle a published one.
+ * Pack v2 (Dec 2026) kept "what if" for the hard puzzles but swapped any that needed more than
+ * two of them, or one longer than six steps, for ones that need fewer and shorter.
  * Run: npx tsx scripts/gen-arrows.ts
  */
 import { existsSync, writeFileSync } from 'node:fs';

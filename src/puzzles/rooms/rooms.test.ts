@@ -22,7 +22,10 @@ describe('rooms pack', () => {
     for (const e of P.puzzles.filter((_, k) => k % 25 === 0)) {
       const p = load(e.d);
       expect(countSolutions(p)).toBe(1);
-      expect(grade(p).tier).toBeGreaterThan(0);
+      const tier = grade(p).tier;
+      expect(tier).toBeGreaterThan(0);
+      // Pack v2: no puzzle needs a long chain of "what if" to finish.
+      expect(tier).toBeLessThan(5);
     }
   }, 60000);
 });

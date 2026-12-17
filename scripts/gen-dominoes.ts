@@ -1,6 +1,8 @@
 /**
  * Builds the numbered Dominoes pack, easiest first. Numbers are permanent:
  * only run this to create the pack, never to reshuffle a published one.
+ * Pack v2 (Dec 2026) replaced the puzzles that needed "what if" with ones that don't,
+ * keeping the hardest of each size by steps; the plan below no longer asks for guessing.
  * Run: npx tsx scripts/gen-dominoes.ts
  */
 import { existsSync, writeFileSync } from 'node:fs';
@@ -18,8 +20,8 @@ const PLAN: { grade: number; size: number; maxTier: number; tiers: number[]; cou
   { grade: 3, size: 6, maxTier: 2, tiers: [1, 2], count: 25 },
   { grade: 4, size: 5, maxTier: 2, tiers: [2], count: 25 },
   { grade: 4, size: 7, maxTier: 2, tiers: [2], count: 25 },
-  { grade: 5, size: 6, maxTier: 5, tiers: [5], count: 25 },
-  { grade: 5, size: 7, maxTier: 5, tiers: [5], count: 25 },
+  { grade: 5, size: 6, maxTier: 2, tiers: [2], count: 25 },
+  { grade: 5, size: 7, maxTier: 2, tiers: [2], count: 25 },
 ];
 
 const puzzles: PackEntry<DominoesData>[] = [];

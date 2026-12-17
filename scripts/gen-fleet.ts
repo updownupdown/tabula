@@ -1,6 +1,8 @@
 /**
  * Builds the numbered Fleet pack, easiest first. Numbers are permanent:
  * only run this to create the pack, never to reshuffle a published one.
+ * Pack v2 (Dec 2026) replaced the puzzles that needed "what if" with ones that don't,
+ * keeping the hardest of each size by steps; the plan below no longer asks for guessing.
  * Run: npx tsx scripts/gen-fleet.ts
  */
 import { existsSync, writeFileSync } from 'node:fs';
@@ -19,8 +21,8 @@ const PLAN: { grade: number; size: number; maxTier: number; tiers: number[]; cou
   { grade: 3, size: 7, maxTier: 2, tiers: [2], count: 25 },
   { grade: 4, size: 7, maxTier: 3, tiers: [3], count: 25 },
   { grade: 4, size: 8, maxTier: 3, tiers: [3], count: 25 },
-  { grade: 5, size: 8, maxTier: 5, tiers: [5], count: 25 },
-  { grade: 5, size: 9, maxTier: 5, tiers: [5], count: 25 },
+  { grade: 5, size: 8, maxTier: 3, tiers: [3], count: 25 },
+  { grade: 5, size: 9, maxTier: 3, tiers: [3], count: 25 },
 ];
 
 const puzzles: PackEntry<FleetData>[] = [];

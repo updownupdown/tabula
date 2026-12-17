@@ -1,6 +1,8 @@
 /**
  * Builds the numbered Loop pack, easiest first. Numbers are permanent:
  * only run this to create the pack, never to reshuffle a published one.
+ * Pack v2 (Dec 2026) replaced the puzzles that needed "what if" with ones that don't,
+ * keeping the hardest of each size by steps; the plan below no longer asks for guessing.
  * Run: npx tsx scripts/gen-loop.ts
  */
 import { existsSync, writeFileSync } from 'node:fs';
@@ -16,9 +18,9 @@ const PLAN = [
   { grade: 2, size: 6, maxTier: 2, tiers: [1, 2], count: 25 },
   { grade: 3, size: 7, maxTier: 3, tiers: [2, 3], count: 50 },
   { grade: 4, size: 8, maxTier: 3, tiers: [3], count: 30 },
-  { grade: 4, size: 7, maxTier: 5, tiers: [5], count: 20 },
-  { grade: 5, size: 8, maxTier: 5, tiers: [5], count: 25 },
-  { grade: 5, size: 10, maxTier: 5, tiers: [5], count: 25 },
+  { grade: 4, size: 7, maxTier: 3, tiers: [3], count: 20 },
+  { grade: 5, size: 8, maxTier: 3, tiers: [3], count: 25 },
+  { grade: 5, size: 10, maxTier: 3, tiers: [3], count: 25 },
 ];
 
 const puzzles: PackEntry<LoopData>[] = [];

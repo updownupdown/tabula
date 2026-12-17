@@ -4,6 +4,7 @@
  */
 import { useSyncExternalStore } from 'react';
 import TENTS_V2 from '../packs/tents-v2-map.json';
+import GUESS_V2 from '../packs/guess-v2-replaced.json';
 
 export interface PuzzleRecord {
   /** Current board as a string of digits (cell values), if in progress. */
@@ -84,12 +85,15 @@ export interface EndlessRecord {
 }
 
 const KEY = 'tabula:v1';
+/** Packs whose v2 swapped puzzles that needed long guessing: type -> replaced number ranges. */
+const GUESS_RANGES = GUESS_V2 as unknown as Record<string, [number, number][]>;
+const GUESS_VERSIONS = Object.fromEntries(Object.keys(GUESS_RANGES).map((t) => [t, 2]));
 const DEFAULTS: Data = {
   settings: { theme: 'system', sound: false, showClueState: true },
   puzzles: {},
   techniques: {},
   favourites: [],
-  packVersions: { tents: 2, galaxies: 2, stars: 2 },
+  packVersions: { tents: 2, galaxies: 2, stars: 2, ...GUESS_VERSIONS },
 };
 
 function load(): Data {
@@ -138,7 +142,15 @@ function migrate(d: Data): Data {
       if ((n >= 101 && n <= 125) || n >= 151) { delete r.board; delete r.auto; if (!r.solved) r.elapsed = 0; }
     }
   }
-  d.packVersions = { ...d.packVersions, tents: 2, galaxies: 2, stars: 2 };
+  // These packs' v2 swapped hard puzzles that needed long guessing for ones that don't, the same way.
+  for (const [type, ranges] of Object.entries(GUESS_RANGES)) {
+    if ((d.packVersions?.[type] ?? 1) >= 2) continue;
+    for (const [k, r] of Object.entries(d.puzzles?.[type] ?? {})) {
+      const n = Number(k);
+      if (ranges.some(([a, b]) => n >= a && n <= b)) { delete r.board; delete r.auto; if (!r.solved) r.elapsed = 0; }
+    }
+  }
+  d.packVersions = { ...d.packVersions, tents: 2, galaxies: 2, stars: 2, ...GUESS_VERSIONS };
   return d;
 }
 

@@ -14,7 +14,10 @@ describe('loop pack', () => {
       const p = load(e.d);
       expect(isSolved(p, e.sol), `No. ${e.n}`).toBe(true);
       expect(countSolutions(p), `No. ${e.n}`).toBe(1);
-      expect(grade(p).tier, `No. ${e.n}`).toBeGreaterThan(0);
+      const tier = grade(p).tier;
+      expect(tier, `No. ${e.n}`).toBeGreaterThan(0);
+      // Pack v2: no puzzle needs a long chain of "what if" to finish.
+      expect(tier, `No. ${e.n}`).toBeLessThan(5);
     }
   });
 });

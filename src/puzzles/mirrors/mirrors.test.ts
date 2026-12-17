@@ -15,7 +15,10 @@ describe('mirrors pack', () => {
       const p = load(e.d);
       expect(countSolutions(p), `#${e.n}`).toBe(1);
       expect(satisfies(p, e.sol)).toBe(true);
-      expect(grade(p).tier, `#${e.n}`).toBeGreaterThan(0);
+      const tier = grade(p).tier;
+      expect(tier, `#${e.n}`).toBeGreaterThan(0);
+      // Pack v2: no puzzle needs a long chain of "what if" to finish.
+      expect(tier, `#${e.n}`).toBeLessThan(4);
     }
   }, 300000);
 });
