@@ -255,10 +255,6 @@ h1, h2, h3, p { margin: 0; }
 .clue { font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; display: flex; align-items: center; justify-content: center; transition: color 200ms; }
 .clue.done { color: var(--tents-done, var(--done)); }
 .clue.over { color: var(--error); }
-/* A clue settles with a small nod the moment its line is right. */
-.clue.done { animation: clue-done 420ms cubic-bezier(.3, 1.4, .5, 1); }
-@keyframes clue-done { 0% { transform: scale(1); } 40% { transform: scale(1.22); } 100% { transform: none; } }
-@media (prefers-reduced-motion: reduce) { .clue.done { animation: none; } }
 .hl { animation: glow 1.4s ease-in-out infinite; }
 @keyframes glow { 50% { box-shadow: inset 0 0 0 3px var(--tents); } }
 
@@ -670,11 +666,9 @@ section:last-of-type > .set-card { border-bottom: 0; }
 @media (prefers-reduced-motion: reduce) { .ink-drop, .ink-fade { animation: none; } }
 .confirm { width: 100%; max-width: 360px; background: var(--card); border-radius: 26px; padding: 22px 20px 18px; box-shadow: 0 24px 60px -20px rgba(0, 0, 0, 0.45); animation: zoom 200ms cubic-bezier(.2, .9, .25, 1); }
 .nav-actions { display: flex; gap: 8px; }
-.loop-seg { stroke-dasharray: 1 0; animation: loopdraw 180ms ease-out; }
-@keyframes loopdraw { from { stroke-dasharray: 0 1; } }
 .loop-fill { opacity: 0.12; animation: loopfill 700ms ease both; }
 @keyframes loopfill { from { opacity: 0; } }
-@media (prefers-reduced-motion: reduce) { .loop-seg, .loop-fill { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .loop-fill { animation: none; } }
 .rules .ic { width: 60px; height: 60px; border-radius: 16px; }
 .rules .ic > svg { width: 78%; height: 78%; }
 .rules .ic.num { font-size: 18px; }
@@ -702,13 +696,9 @@ section:last-of-type > .set-card { border-bottom: 0; }
 @keyframes st-core { 0% { opacity: 0; transform: scale(.5) rotate(-24deg); } 55% { opacity: 1; } 100% { transform: none; } }
 .st-glint { opacity: 0; animation: st-glint 720ms 140ms ease-out both; transform-box: fill-box; transform-origin: center; }
 @keyframes st-glint { 0% { opacity: 0; transform: scale(.3) rotate(-30deg); } 35% { opacity: .95; transform: scale(1.1) rotate(0); } 100% { opacity: 0; transform: scale(.6) rotate(20deg); } }
-.st-twinkle { animation: st-twinkle 900ms ease-in-out both; transform-box: fill-box; transform-origin: center; }
-@keyframes st-twinkle { 0%, 100% { transform: none; } 40% { transform: scale(1.16); } 70% { transform: scale(.97); } }
-.st-twinkle .st-glint { animation: st-glint2 760ms both; animation-delay: inherit; }
-@keyframes st-glint2 { 0% { opacity: 0; transform: scale(.3) rotate(-30deg); } 35% { opacity: .95; transform: scale(1.1) rotate(0); } 100% { opacity: 0; transform: scale(.6) rotate(20deg); } }
 .st-const { stroke-dasharray: 1; stroke-dashoffset: 1; opacity: .34; animation: st-draw 2200ms 500ms cubic-bezier(.45, 0, .25, 1) forwards; }
 @keyframes st-draw { to { stroke-dashoffset: 0; } }
-@media (prefers-reduced-motion: reduce) { .st-halo, .st-core, .st-twinkle { animation: none !important; } .st-glint { display: none; } .st-const { animation: none; stroke-dashoffset: 0; } }
+@media (prefers-reduced-motion: reduce) { .st-halo, .st-core { animation: none !important; } .st-glint { display: none; } .st-const { animation: none; stroke-dashoffset: 0; } }
 
 .gomoku-drop { animation: zoom 180ms ease-out; transform-box: fill-box; transform-origin: center; }
 .gomoku-win { animation: gomoku-win 1.4s ease-in-out infinite alternate; }
@@ -1468,6 +1458,13 @@ input, textarea, [contenteditable='true'] { user-select: text; -webkit-user-sele
 @keyframes mark-in { 0% { opacity: 0; transform: scale(.55); } 100% { opacity: 1; transform: none; } }
 .seg-in { stroke-dasharray: 1; animation: seg-in 280ms cubic-bezier(.3, .7, .3, 1) both; }
 @keyframes seg-in { 0% { stroke-dashoffset: 1; opacity: 0; } 25% { opacity: 1; } 100% { stroke-dashoffset: 0; opacity: 1; } }
+/* Lines drawn the way the finger went (drawRef in fx.tsx), or out from the middle after a tap. */
+[data-draw='ab'], [data-draw='ba'] { stroke-dasharray: 1 1; animation: draw-ab 200ms cubic-bezier(.3, .7, .4, 1) both; }
+[data-draw='ba'] { animation-name: draw-ba; }
+@keyframes draw-ab { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes draw-ba { from { stroke-dashoffset: -1; } to { stroke-dashoffset: 0; } }
+[data-draw='mid'] { animation: draw-mid 220ms cubic-bezier(.3, .7, .4, 1) both; }
+@keyframes draw-mid { from { stroke-dasharray: 0 1; stroke-dashoffset: -.5; } to { stroke-dasharray: 1 0; stroke-dashoffset: 0; } }
 .unit-sweep { opacity: 0; animation: unit-sweep 820ms cubic-bezier(.3, .6, .3, 1) both; }
 @keyframes unit-sweep { 0% { opacity: 0; } 30% { opacity: .26; } 100% { opacity: 0; } }
 .pz-svg text { transition: fill 240ms ease, opacity 240ms ease; }
@@ -1477,7 +1474,8 @@ input, textarea, [contenteditable='true'] { user-select: text; -webkit-user-sele
   animation: pz-sheen 1400ms 200ms cubic-bezier(.45, 0, .2, 1) both; }
 @keyframes pz-sheen { from { background-position: 135% 0; } to { background-position: -35% 0; } }
 @media (prefers-reduced-motion: reduce) {
-  .pen-in, .note-in, .mark-in, .seg-in { animation: none !important; }
+  .pen-in, .note-in, .mark-in, .seg-in, [data-draw] { animation: none !important; }
+  [data-draw] { stroke-dasharray: none; }
   .seg-in { stroke-dasharray: none; }
   .unit-sweep, .pz-won .pz-board::after { display: none; }
 }

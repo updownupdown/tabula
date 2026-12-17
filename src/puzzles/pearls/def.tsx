@@ -1,5 +1,6 @@
 import { useRef } from 'react';
 import { BoardProps, cloneSt, PuzzleDef, St, cyc3 } from '../kit';
+import { drawRef } from '../fx';
 import { lazyPack } from '../lazyPack';
 import { HowTo, Scene, Pair, through } from '../../app/HowTo';
 import { BLACK, brokenDots, deductions, isSolved, load, Pearls, PearlsData, TECHNIQUES } from './engine';
@@ -93,7 +94,7 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<Pe
     if (st.v[e] === 1) {
       lit.add(a); lit.add(b);
       shade.push(<line key={e} x1={x1} y1={y1} x2={x2} y2={y2} />);
-      lines.push(<line key={e} className="loop-seg" pathLength={1} x1={x1} y1={y1} x2={x2} y2={y2} stroke={wrong ? 'var(--error)' : 'var(--pe-line)'} strokeWidth={lw} strokeLinecap="round" />);
+      lines.push(<line key={e} ref={drawRef} pathLength={1} x1={x1} y1={y1} x2={x2} y2={y2} stroke={wrong ? 'var(--error)' : 'var(--pe-line)'} strokeWidth={lw} strokeLinecap="round" />);
     } else if (st.v[e] === 2) {
       const mx = (x1 + x2) / 2, my = (y1 + y2) / 2, s = Math.max(2.5, cell * 0.07);
       els.push(<path key={e} d={`M${mx - s} ${my - s}L${mx + s} ${my + s}M${mx + s} ${my - s}L${mx - s} ${my + s}`} stroke={wrong ? 'var(--error)' : 'var(--pe-cross)'} strokeWidth={1.2} strokeLinecap="round" />);

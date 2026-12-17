@@ -1,5 +1,6 @@
 import { useRef } from 'react';
 import { BoardProps, cloneSt, PuzzleDef, St } from '../kit';
+import { drawRef } from '../fx';
 import { lazyPack } from '../lazyPack';
 import { HowTo, Scene, Pair, std, along } from '../../app/HowTo';
 import { deductions, isSolved, load, Loop, LoopData, TECHNIQUES } from './engine';
@@ -120,7 +121,7 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<Lo
     if (st.v[e] === 1) {
       lit.add(a); lit.add(b);
       shadows.push(<line key={`s${e}`} x1={x1} y1={y1 + 1.5} x2={x2} y2={y2 + 1.5} stroke="var(--loop-shadow)" strokeWidth={lw} strokeLinecap="round" />);
-      lines.push(<line key={e} className="loop-seg" pathLength={1} x1={x1} y1={y1} x2={x2} y2={y2} stroke={wrong ? 'var(--error)' : 'var(--loop-line)'} strokeWidth={lw} strokeLinecap="round" />);
+      lines.push(<line key={e} ref={drawRef} pathLength={1} x1={x1} y1={y1} x2={x2} y2={y2} stroke={wrong ? 'var(--error)' : 'var(--loop-line)'} strokeWidth={lw} strokeLinecap="round" />);
       // The top rail of the fence catches the light.
       if (!wrong) rails.push(<line key={`r${e}`} x1={x1} y1={y1 - lw * 0.18} x2={x2} y2={y2 - lw * 0.18} stroke="var(--loop-rail)" strokeWidth={lw * 0.22} strokeLinecap="round" />);
     } else if (wrong) {

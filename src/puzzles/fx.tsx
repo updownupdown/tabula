@@ -87,3 +87,48 @@ export function boxUnits(n: number, bw: number, bh: number): Record<string, numb
   }
   return out;
 }
+
+/*
+ * Lines that draw themselves the way the finger went. Recent pointer positions are kept while a
+ * press is on the board; a segment that appears just then draws from the end the finger came from,
+ * or out from its middle after a tap. A segment that appears any other way (opening a board, undo,
+ * a hint) just appears. Give the element pathLength={1} and ref={drawRef}.
+ */
+type Sample = { x: number; y: number; t: number };
+const trail: Sample[] = [];
+let pressOnBoard = false, lastPointer = 0, installed = false;
+function install() {
+  if (installed || typeof window === 'undefined') return;
+  installed = true;
+  const rec = (e: PointerEvent) => {
+    if (e.type === 'pointerdown') {
+      trail.length = 0;
+      pressOnBoard = !!(e.target as Element | null)?.closest?.('.pz-board');
+    } else if (!e.buttons && e.pointerType === 'mouse') return;
+    lastPointer = performance.now();
+    trail.push({ x: e.clientX, y: e.clientY, t: lastPointer });
+    if (trail.length > 48) trail.shift();
+  };
+  window.addEventListener('pointerdown', rec, true);
+  window.addEventListener('pointermove', rec, true);
+  window.addEventListener('pointerup', rec, true);
+}
+install();
+
+export function drawRef(el: SVGGeometryElement | null) {
+  if (!el || el.dataset.drawn) return;
+  el.dataset.drawn = '1';
+  const now = performance.now();
+  if (!pressOnBoard || now - lastPointer > 400 || !trail.length) return;
+  const m = el.getScreenCTM();
+  if (!m) return;
+  const len = el.getTotalLength();
+  const a = el.getPointAtLength(0).matrixTransform(m), b = el.getPointAtLength(len).matrixTransform(m);
+  const last = trail[trail.length - 1];
+  let first = last;
+  for (let k = trail.length - 1; k >= 0; k--) { first = trail[k]; if (last.t - trail[k].t > 220 || Math.hypot(last.x - first.x, last.y - first.y) > 24) break; }
+  const dx = last.x - first.x, dy = last.y - first.y;
+  const all = trail[0];
+  if (Math.hypot(last.x - all.x, last.y - all.y) < 8 || Math.hypot(dx, dy) < 4) { el.dataset.draw = 'mid'; return; }
+  el.dataset.draw = dx * (b.x - a.x) + dy * (b.y - a.y) >= 0 ? 'ab' : 'ba';
+}

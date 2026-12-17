@@ -1,5 +1,6 @@
 import { useRef, type ReactElement } from 'react';
 import { BoardProps, cloneSt, PuzzleDef, St } from '../kit';
+import { drawRef } from '../fx';
 import { lazyPack } from '../lazyPack';
 import { HowTo, Scene, Pair, through } from '../../app/HowTo';
 import { colours, deductions, Links, LinksData, load, need, TECHNIQUES } from './engine';
@@ -120,7 +121,7 @@ function Board({ p, st, commit, preview, marks, width, readOnly, opts }: BoardPr
     const A = centre(a), B = centre(b);
     if (st.v[k]) {
       const c = col[a] || col[b];
-      lines.push(<line key={`l${k}`} className="seg-in" pathLength={1} x1={A.x} y1={A.y} x2={B.x} y2={B.y} stroke={marks.wrong.has(k) ? 'var(--error)' : c ? hue(c) : 'var(--lk-loose)'} strokeWidth={cell * 0.2} strokeLinecap="round" />);
+      lines.push(<line key={`l${k}`} ref={drawRef} pathLength={1} x1={A.x} y1={A.y} x2={B.x} y2={B.y} stroke={marks.wrong.has(k) ? 'var(--error)' : c ? hue(c) : 'var(--lk-loose)'} strokeWidth={cell * 0.2} strokeLinecap="round" />);
     }
     if (marks.hl.has(k)) over.push(<line key={`h${k}`} className="hl" x1={A.x} y1={A.y} x2={B.x} y2={B.y} stroke="var(--accent)" strokeWidth={cell * 0.12} strokeLinecap="round" strokeDasharray={`${cell * 0.12} ${cell * 0.18}`} />);
   });

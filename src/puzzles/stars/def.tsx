@@ -5,7 +5,6 @@ import { lazyPack } from '../lazyPack';
 import { HowTo, Scene, Pair, std, Walls, starD } from '../../app/HowTo';
 import { deductions, DOT, load, STAR, Stars, StarsData, TECHNIQUES } from './engine';
 import { useBig } from '../../app/layout';
-import { UnitSweeps, useFreshDone } from '../fx';
 
 const pack = lazyPack<StarsData>('stars', () => import('../../packs/stars.json'));
 
@@ -61,21 +60,6 @@ function Board({ p, st, commit, preview, marks, width, readOnly, solved }: Board
     for (let k = 0; k < N * N * 2; k++) out.push([rnd(), rnd(), 0.5 + rnd() * 0.6, 0.2 + rnd() * 0.4]);
     return out;
   }, [N]);
-
-  // Rows, columns and regions that hold their full count of stars, none of them clashing.
-  const done = useMemo(() => {
-    const cnt = new Map<string, number>(), bad = new Set<string>();
-    for (let i = 0; i < N * N; i++) if (st.v[i] === STAR) {
-      for (const u of [`r${Math.floor(i / N)}`, `c${i % N}`, `g${p.region[i]}`]) { cnt.set(u, (cnt.get(u) ?? 0) + 1); if (clash.has(i)) bad.add(u); }
-    }
-    return [...cnt].filter(([u, n]) => n === p.k && !bad.has(u)).map(([u]) => u);
-  }, [st, p, N, clash]);
-  const fresh = useFreshDone(solved ? [] : done);
-  const unitCells = (u: string) => {
-    const k = Number(u.slice(1)), out: number[] = [];
-    for (let i = 0; i < N * N; i++) if (u[0] === 'r' ? Math.floor(i / N) === k : u[0] === 'c' ? i % N === k : p.region[i] === k) out.push(i);
-    return out;
-  };
   // Once solved, a faint line joins the stars like a chart's constellation, nearest star to nearest star.
   const constellation = useMemo(() => {
     if (!solved) return '';
@@ -98,7 +82,6 @@ function Board({ p, st, commit, preview, marks, width, readOnly, solved }: Board
   const lines = [];
   els.push(<rect key="sky" x={pad} y={pad} width={N * cell} height={N * cell} fill="var(--st-cell)" />);
   dust.forEach(([dx, dy, r, o], k) => els.push(<circle key={`u${k}`} cx={pad + dx * N * cell} cy={pad + dy * N * cell} r={r} fill="var(--st-dust)" opacity={o} />));
-  els.push(<UnitSweeps key="sweep" fresh={fresh} cells={unitCells} cellBox={(i) => [pad + (i % N) * cell, pad + Math.floor(i / N) * cell, cell, cell]} color="var(--st-glow)" inset={1.5} radius={4} step={34} />);
   if (constellation) els.push(<path key="const" className="st-const" d={constellation} pathLength={1} fill="none" stroke="var(--st-core)" strokeWidth={Math.max(1, cell * 0.02)} strokeLinejoin="round" strokeLinecap="round" pointerEvents="none" />);
   for (let i = 0; i < N * N; i++) {
     const c = i % N, r = Math.floor(i / N);
@@ -108,7 +91,7 @@ function Board({ p, st, commit, preview, marks, width, readOnly, solved }: Board
     if (v === STAR) {
       const bad = marks.wrong.has(i) || clash.has(i), cx = x + cell / 2, cy = y + cell / 2;
       els.push(
-        <g key={`s${i}`} className={solved ? 'st-twinkle' : undefined} style={solved ? { animationDelay: `${(r + c) * 70 + 250}ms` } : undefined}>
+        <g key={`s${i}`}>
           <circle className="st-halo" cx={cx} cy={cy} r={cell * 0.42} fill={`url(#${uid}${bad ? 'e' : 'g'})`} />
           <path className="st-core" d={starPath(cx, cy + cell * 0.025, cell * 0.29, 0.42)} fill={bad ? 'var(--st-clash)' : `url(#${uid}f)`}
             stroke={bad ? 'var(--st-clash)' : 'var(--st-star)'} strokeWidth={cell * 0.035} strokeLinejoin="round" />
