@@ -1,5 +1,6 @@
 import { ReactElement, useState } from 'react';
 import { NoteMarks, NumPad, eraseCell, useDigitKeys, writeDigit } from '../digits';
+import { GridSweeps } from '../fx';
 import { BoardProps, cloneSt, PuzzleDef, St } from '../kit';
 import { lazyPack } from '../lazyPack';
 import { HowTo, DIGIT_CONTROLS, Scene, std } from '../../app/HowTo';
@@ -16,7 +17,7 @@ function peersOf(N: number, i: number) {
 
 const labelFor = (L: number) => (d: number) => (d === L + 1 ? '×' : LETTER(d));
 
-function Board({ p, st, commit, marks, width, readOnly, opts }: BoardProps<Letters>) {
+function Board({ p, st, commit, marks, width, readOnly, opts, solved }: BoardProps<Letters>) {
   const N = p.size, L = p.letters, B = L + 1;
   const [sel, setSel] = useState<number | null>(null);
   const [notes, setNotes] = useState(false);
@@ -78,8 +79,8 @@ function Board({ p, st, commit, marks, width, readOnly, opts }: BoardProps<Lette
         {v === B ? (
           <path d={`M${x + cell * 0.36} ${y + cell / 2}h${cell * 0.28}`} stroke={wrong ? 'var(--error)' : 'var(--lt-blank)'} strokeWidth={2.6} strokeLinecap="round" />
         ) : v ? (
-          <text x={x + cell / 2} y={y + cell / 2 + 1} textAnchor="middle" dominantBaseline="central" fontSize={cell * 0.5}
-            fontWeight={given(i) ? 700 : 600} fill={ink}>{label(v)}</text>
+          <text key={`${v}`} x={x + cell / 2} y={y + cell / 2 + 1} textAnchor="middle" dominantBaseline="central" fontSize={cell * 0.5}
+            fontWeight={given(i) ? 700 : 600} fill={ink} className={given(i) ? undefined : 'pen-in'}>{label(v)}</text>
         ) : (
           <NoteMarks x={x} y={y} size={cell} mask={st.notes?.[i] ?? 0} max={B} color="var(--muted)" label={label} />
         )}
@@ -118,7 +119,7 @@ function Board({ p, st, commit, marks, width, readOnly, opts }: BoardProps<Lette
           <rect width={W} height={W} rx={cell * 0.3} fill="var(--lt-board)" />
           {cells}
           <g pointerEvents="none">{clues}</g>
-        </svg>
+        <GridSweeps color="var(--accent)" n={N} v={st.v} wrong={marks.wrong} at={at} cell={cell} solved={solved} free={B} /></svg>
       </div>
       {!readOnly && (
         <NumPad digits={Array.from({ length: B }, (_, k) => k + 1)} label={label} onDigit={write} onErase={erase} notes={notes}

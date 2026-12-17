@@ -1,5 +1,6 @@
 import { ReactElement, useState } from 'react';
 import { NoteMarks, NumPad, eraseCell, useDigitKeys, writeDigit } from '../digits';
+import { GridSweeps } from '../fx';
 import { BoardProps, cloneSt, PuzzleDef, St } from '../kit';
 import { lazyPack } from '../lazyPack';
 import { HowTo, DIGIT_CONTROLS, Scene, std } from '../../app/HowTo';
@@ -16,7 +17,7 @@ function peersOf(N: number, i: number) {
 }
 
 
-function Board({ p, st, commit, marks, width, readOnly, opts }: BoardProps<TowerSums>) {
+function Board({ p, st, commit, marks, width, readOnly, opts, solved }: BoardProps<TowerSums>) {
   const N = p.size;
   const [sel, setSel] = useState<number | null>(null);
   const [notes, setNotes] = useState(false);
@@ -71,8 +72,8 @@ function Board({ p, st, commit, marks, width, readOnly, opts }: BoardProps<Tower
         <rect x={x} y={y} width={cell} height={cell} fill={fill} />
         {v > 0 && <Roof key={`b${v}`} x={x} y={y} s={cell} h={v} N={N} />}
         {v ? (
-          <text x={x + cell / 2} y={y + cell / 2 + 1} textAnchor="middle" dominantBaseline="central" fontSize={cell * 0.42}
-            fontWeight={given(i) ? 700 : 500} fill={ink} className="num">{v}</text>
+          <text key={`${v}`} x={x + cell / 2} y={y + cell / 2 + 1} textAnchor="middle" dominantBaseline="central" fontSize={cell * 0.42}
+            fontWeight={given(i) ? 700 : 500} fill={ink} className={given(i) ? 'num' : 'num pen-in'}>{v}</text>
         ) : (
           <NoteMarks x={x} y={y} size={cell} mask={st.notes?.[i] ?? 0} max={N} color="var(--tw-note)" />
         )}
@@ -110,7 +111,7 @@ function Board({ p, st, commit, marks, width, readOnly, opts }: BoardProps<Tower
           <CityGrid ox={ox} oy={oy} cell={cell} N={N} />
           {sel !== null && !readOnly && <rect x={at(sel).x + 1.5} y={at(sel).y + 1.5} width={cell - 3} height={cell - 3} rx={cell * 0.1} fill="none" stroke="var(--tw-ring)" strokeWidth={2.5} pointerEvents="none" />}
           <g pointerEvents="none">{clues}</g>
-        </svg>
+        <GridSweeps color="var(--tw-ring)" n={N} v={st.v} wrong={marks.wrong} at={at} cell={cell} solved={solved} /></svg>
       </div>
       {!readOnly && (
         <NumPad digits={Array.from({ length: N }, (_, k) => k + 1)} onDigit={write} onErase={erase} notes={notes}

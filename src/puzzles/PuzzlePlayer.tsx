@@ -328,7 +328,7 @@ export function Game({ def, slot }: { def: PuzzleDef<any, any>; slot: Slot }) {
 
       <div className="board-wrap fit" ref={wrapRef} style={{ flexDirection: 'column' }}>
         <div ref={groupRef} className="board-group">
-        <div ref={boardRef} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', position: 'relative' }}
+        <div ref={boardRef} className={solved ? 'pz-won' : undefined} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', position: 'relative' }}
           onPointerMove={(ev) => { if (ev.pointerType === 'mouse') { if (hint || solved) hover.current?.hide(); else hover.current?.move(ev); } }}
           onPointerLeave={() => hover.current?.hide()} role="group" aria-label={`${def.name} board`}
           // A right-click or Shift-click is the board's other mark (see press in kit).

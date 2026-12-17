@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { NoteMarks, NumPad, eraseCell, useDigitKeys, writeDigit } from '../digits';
+import { GridSweeps } from '../fx';
 import { BoardProps, cloneSt, PuzzleDef, St } from '../kit';
 import { lazyPack } from '../lazyPack';
 import { HowTo, DIGIT_CONTROLS, Scene, Pair, std } from '../../app/HowTo';
@@ -13,7 +14,7 @@ function peersOf(p: CrossSums, i: number) {
   return [...new Set(p.runsOf[i].flatMap((k) => p.runs[k].cells))].filter((j) => j !== i);
 }
 
-function Board({ p, st, commit, marks, width, readOnly, opts }: BoardProps<CrossSums>) {
+function Board({ p, st, commit, marks, width, readOnly, opts, solved }: BoardProps<CrossSums>) {
   const { rows, cols } = p;
   const [sel, setSel] = useState<number | null>(() => p.white.findIndex((w) => w));
   const [notes, setNotes] = useState(false);
@@ -86,7 +87,7 @@ function Board({ p, st, commit, marks, width, readOnly, opts }: BoardProps<Cross
     els.push(
       <g key={i} onPointerDown={readOnly ? undefined : () => setSel(i)} style={{ cursor: readOnly ? 'default' : 'pointer' }}>
         <rect x={x + 0.5} y={y + 0.5} width={cell - 1} height={cell - 1} rx={Math.min(6, cell * 0.14)} fill={fill} stroke={isSel ? 'var(--crosssums-pen)' : 'var(--crosssums-fine)'} strokeWidth={isSel ? 2.4 : 1} />
-        {v ? <text x={x + cell / 2} y={y + cell / 2 + 1} textAnchor="middle" dominantBaseline="central" fontSize={cell * 0.54} fontWeight={500} fill={wrong ? 'var(--error)' : 'var(--crosssums-pen)'} className="num">{v}</text>
+        {v ? <text key={`${v}`} x={x + cell / 2} y={y + cell / 2 + 1} textAnchor="middle" dominantBaseline="central" fontSize={cell * 0.54} fontWeight={500} fill={wrong ? 'var(--error)' : 'var(--crosssums-pen)'} className="num pen-in">{v}</text>
           : <NoteMarks x={x} y={y} size={cell} mask={st.notes?.[i] ?? 0} max={9} color="var(--muted)" />}
         {marks.hl.has(i) && <rect className="hl" x={x + 2} y={y + 2} width={cell - 4} height={cell - 4} rx={5} fill="none" stroke="var(--accent)" strokeWidth={3} />}
       </g>,
@@ -95,7 +96,8 @@ function Board({ p, st, commit, marks, width, readOnly, opts }: BoardProps<Cross
   return (
     <>
       <div className="pz-board" style={{ width: W }}>
-        <svg className="pz-svg" width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="group" aria-label={`${cols} by ${rows} cross sums`}><rect width={W} height={H} rx={Math.min(12, cell * 0.24)} fill="var(--crosssums-board)" />{els}</svg>
+        <svg className="pz-svg" width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="group" aria-label={`${cols} by ${rows} cross sums`}><rect width={W} height={H} rx={Math.min(12, cell * 0.24)} fill="var(--crosssums-board)" />{els}<GridSweeps color="var(--crosssums-pen)" n={0} lines={false} v={st.v} wrong={marks.wrong} at={(i) => ({ x: X(i), y: Y(i) })} cell={cell} solved={solved}
+          units={Object.fromEntries(p.runs.map((r, k) => [`u${k}`, r.cells]))} ok={(u, cs) => cs.reduce((t, i) => t + st.v[i], 0) === p.runs[Number(u.slice(1))].sum} /></svg>
       </div>
       {!readOnly && <NumPad digits={DIGITS} onDigit={write} onErase={erase} notes={notes} onNotes={() => setNotes((x) => !x)} disabled={sel === null || !p.white[sel]} />}
     </>

@@ -80,7 +80,7 @@ export function NoteMarks({ x, y, size, mask, max, color, label = String }: { x:
     const k = d - 1;
     const cx = x + size * (0.5 + ((k % g) - (g - 1) / 2) * (g === 2 ? 0.36 : 0.29));
     const cy = y + size * (0.5 + (Math.floor(k / g) - (g - 1) / 2) * (g === 2 ? 0.36 : 0.29));
-    out.push(<text key={d} x={cx} y={cy} fontSize={size * (g === 2 ? 0.27 : 0.23)} fill={color} textAnchor="middle" dominantBaseline="central" fontWeight={500}>{label(d)}</text>);
+    out.push(<text key={d} className="note-in" x={cx} y={cy} fontSize={size * (g === 2 ? 0.27 : 0.23)} fill={color} textAnchor="middle" dominantBaseline="central" fontWeight={500}>{label(d)}</text>);
   }
   return <g className="num">{out}</g>;
 }

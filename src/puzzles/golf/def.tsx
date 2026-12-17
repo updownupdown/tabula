@@ -133,7 +133,7 @@ function Board({ p, st, commit, marks, width, readOnly }: BoardProps<Golf>) {
   const ctr = (i: number) => [pad + (i % C) * cell + cell / 2, pad + Math.floor(i / C) * cell + cell / 2];
   for (const t of tr) for (const [a, b] of t.shots) {
     const [x1, y1] = ctr(a), [x2, y2] = ctr(b);
-    els.push(<Arrow key={`s${a}`} x1={x1} y1={y1} x2={x2} y2={y2} s={cell} col={marks.wrong.has(a) ? 'var(--error)' : 'var(--gf-shot)'} />);
+    els.push(<g key={`s${a}`} className="note-in"><Arrow x1={x1} y1={y1} x2={x2} y2={y2} s={cell} col={marks.wrong.has(a) ? 'var(--error)' : 'var(--gf-shot)'} /></g>);
   }
   // Where a ball came to rest between shots: a small mark; where it lies now: a bigger one.
   for (const t of tr) t.shots.forEach(([, b], k) => {

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { NoteMarks, NumPad, eraseCell, useDigitKeys, writeDigit } from '../digits';
+import { GridSweeps } from '../fx';
 import { BoardProps, cloneSt, PuzzleDef, St } from '../kit';
 import { lazyPack } from '../lazyPack';
 import { HowTo, DIGIT_CONTROLS, Scene, std, Walls, Corner } from '../../app/HowTo';
@@ -14,7 +15,7 @@ function peersOf(N: number, i: number) {
   return out;
 }
 
-function Board({ p, st, commit, marks, width, readOnly, opts }: BoardProps<Cages>) {
+function Board({ p, st, commit, marks, width, readOnly, opts, solved }: BoardProps<Cages>) {
   const N = p.size;
   const [sel, setSel] = useState<number | null>(null);
   const [notes, setNotes] = useState(false);
@@ -65,8 +66,8 @@ function Board({ p, st, commit, marks, width, readOnly, opts }: BoardProps<Cages
       <g key={i} onPointerDown={readOnly ? undefined : () => setSel(i)} style={{ cursor: readOnly ? 'default' : 'pointer' }}>
         <rect x={x} y={y} width={cell} height={cell} fill={fill} />
         {v ? (
-          <text x={x + cell / 2} y={y + cell / 2 + cell * 0.05} textAnchor="middle" dominantBaseline="central" fontSize={cell * 0.5}
-            fontWeight={550} fill={wrong ? 'var(--cg-wrong)' : 'var(--cg-pen)'} className="num">{v}</text>
+          <text key={`${v}`} x={x + cell / 2} y={y + cell / 2 + cell * 0.05} textAnchor="middle" dominantBaseline="central" fontSize={cell * 0.5}
+            fontWeight={550} fill={wrong ? 'var(--cg-wrong)' : 'var(--cg-pen)'} className="num pen-in">{v}</text>
         ) : (
           <NoteMarks x={x} y={y + cell * 0.08} size={cell * 0.92} mask={st.notes?.[i] ?? 0} max={N} color="var(--cg-note)" />
         )}
@@ -104,7 +105,7 @@ function Board({ p, st, commit, marks, width, readOnly, opts }: BoardProps<Cages
   return (
     <>
       <div className="pz-board" style={{ width: W, padding: 0, overflow: 'hidden', background: 'var(--cg-sheet)' }}>
-        <svg className="pz-svg" data-grid={`${pad},${pad},${cell},${N},${N}`} width={W} height={W} viewBox={`0 0 ${W} ${W}`} role="group" aria-label={`${N} by ${N} cages`}>{els}</svg>
+        <svg className="pz-svg" data-grid={`${pad},${pad},${cell},${N},${N}`} width={W} height={W} viewBox={`0 0 ${W} ${W}`} role="group" aria-label={`${N} by ${N} cages`}>{els}<GridSweeps color="var(--cg-pen)" n={N} v={st.v} wrong={marks.wrong} at={at} cell={cell} solved={solved} /></svg>
       </div>
       {!readOnly && (
         <NumPad digits={Array.from({ length: N }, (_, k) => k + 1)} onDigit={write} onErase={erase} notes={notes}

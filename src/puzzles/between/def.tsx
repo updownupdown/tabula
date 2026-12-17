@@ -1,5 +1,6 @@
 import { ReactElement, useState } from 'react';
 import { NoteMarks, NumPad, eraseCell, useDigitKeys, writeDigit } from '../digits';
+import { GridSweeps } from '../fx';
 import { BoardProps, cloneSt, PuzzleDef, St } from '../kit';
 import { lazyPack } from '../lazyPack';
 import { HowTo, DIGIT_CONTROLS, Scene, std } from '../../app/HowTo';
@@ -15,7 +16,7 @@ function peersOf(N: number, i: number) {
 }
 
 
-function Board({ p, st, commit, marks, width, readOnly, opts }: BoardProps<Between>) {
+function Board({ p, st, commit, marks, width, readOnly, opts, solved }: BoardProps<Between>) {
   const N = p.size;
   const [sel, setSel] = useState<number | null>(null);
   const [notes, setNotes] = useState(false);
@@ -72,8 +73,8 @@ function Board({ p, st, commit, marks, width, readOnly, opts }: BoardProps<Betwe
         <rect x={x + 1.5} y={y + 1.5} width={cell - 3} height={cell - 3} rx={cell * 0.18} fill={fill}
           stroke={isSel ? 'var(--bt-ring)' : 'none'} strokeWidth={2.5} style={{ transition: 'fill .2s' }} />
         {v ? (
-          <text x={x + cell / 2} y={y + cell / 2 + 1} textAnchor="middle" dominantBaseline="central" fontSize={cell * 0.5}
-            fontWeight={given(i) ? 700 : 500} fill={ink} className="num">{v}</text>
+          <text key={`${v}`} x={x + cell / 2} y={y + cell / 2 + 1} textAnchor="middle" dominantBaseline="central" fontSize={cell * 0.5}
+            fontWeight={given(i) ? 700 : 500} fill={ink} className={given(i) ? 'num' : 'num pen-in'}>{v}</text>
         ) : (
           <NoteMarks x={x} y={y} size={cell} mask={st.notes?.[i] ?? 0} max={N} color="var(--bt-note)" />
         )}
@@ -101,7 +102,7 @@ function Board({ p, st, commit, marks, width, readOnly, opts }: BoardProps<Betwe
           <rect width={W} height={W} rx={12} fill="var(--bt-board)" />
           {cells}
           <g pointerEvents="none">{clues}</g>
-        </svg>
+        <GridSweeps color="var(--bt-mid-ink)" n={N} v={st.v} wrong={marks.wrong} at={at} cell={cell} solved={solved} /></svg>
       </div>
       {!readOnly && (
         <NumPad digits={Array.from({ length: N }, (_, k) => k + 1)} onDigit={write} onErase={erase} notes={notes}

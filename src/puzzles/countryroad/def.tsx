@@ -101,11 +101,11 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<Co
     const wrong = marks.wrong.has(e);
     if (marks.hl.has(e)) els.push(<line key={`h${e}`} className="hl" x1={x1} y1={y1} x2={x2} y2={y2} stroke="var(--accent)" strokeOpacity={0.45} strokeWidth={cell * 0.34} strokeLinecap="round" />);
     if (st.v[e] === 1) {
-      edges.push(<line key={e} x1={x1} y1={y1} x2={x2} y2={y2} stroke={wrong ? 'var(--error)' : 'var(--cr-lane-edge)'} strokeWidth={lw} strokeLinecap="round" />);
-      fill.push(<line key={e} x1={x1} y1={y1} x2={x2} y2={y2} stroke={wrong ? 'var(--error)' : done ? 'var(--cr-lane-done)' : 'var(--cr-lane)'} strokeWidth={lin} strokeLinecap="round" style={{ transition: 'stroke 300ms ease' }} />);
+      edges.push(<line key={e} className="seg-in" pathLength={1} x1={x1} y1={y1} x2={x2} y2={y2} stroke={wrong ? 'var(--error)' : 'var(--cr-lane-edge)'} strokeWidth={lw} strokeLinecap="round" />);
+      fill.push(<line key={e} className="seg-in" pathLength={1} x1={x1} y1={y1} x2={x2} y2={y2} stroke={wrong ? 'var(--error)' : done ? 'var(--cr-lane-done)' : 'var(--cr-lane)'} strokeWidth={lin} strokeLinecap="round" style={{ transition: 'stroke 300ms ease' }} />);
     } else if (st.v[e] === 2) {
       const mx = (x1 + x2) / 2, my = (y1 + y2) / 2, s = Math.max(2.5, cell * 0.07);
-      els.push(<path key={e} d={`M${mx - s} ${my - s}L${mx + s} ${my + s}M${mx + s} ${my - s}L${mx - s} ${my + s}`} stroke={wrong ? 'var(--error)' : 'var(--cr-cross)'} strokeWidth={1.6} strokeLinecap="round" />);
+      els.push(<path key={e} className="mark-in" d={`M${mx - s} ${my - s}L${mx + s} ${my + s}M${mx + s} ${my - s}L${mx - s} ${my + s}`} stroke={wrong ? 'var(--error)' : 'var(--cr-cross)'} strokeWidth={1.6} strokeLinecap="round" />);
     }
   }
   els.push(<g key="road">{edges}{fill}</g>);

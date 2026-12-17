@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { NoteMarks, NumPad, eraseCell, useDigitKeys, writeDigit } from '../digits';
+import { GridSweeps } from '../fx';
 import { BoardProps, cloneSt, PuzzleDef, St } from '../kit';
 import { lazyPack } from '../lazyPack';
 import { HowTo, DIGIT_CONTROLS, Scene, Pair, std } from '../../app/HowTo';
@@ -29,7 +30,7 @@ function Dot({ cx, cy, r, kind }: { cx: number; cy: number; r: number; kind: num
   );
 }
 
-function Board({ p, st, commit, marks, width, readOnly, opts }: BoardProps<Dots>) {
+function Board({ p, st, commit, marks, width, readOnly, opts, solved }: BoardProps<Dots>) {
   const N = p.size;
   const [sel, setSel] = useState<number | null>(null);
   const [notes, setNotes] = useState(false);
@@ -84,8 +85,8 @@ function Board({ p, st, commit, marks, width, readOnly, opts }: BoardProps<Dots>
         <rect x={x} y={y} width={cell} height={cell} rx={cell * 0.2} fill={fill}
           stroke={isSel ? 'var(--dt-pen)' : 'transparent'} strokeWidth={2.5} />
         {v ? (
-          <text x={x + cell / 2} y={y + cell / 2 + 1} textAnchor="middle" dominantBaseline="central" fontSize={cell * 0.52}
-            fontWeight={given(i) ? 650 : 450} fill={wrong ? 'var(--error)' : given(i) ? 'var(--ink)' : 'var(--dt-pen)'} className="num">{v}</text>
+          <text key={`${v}`} x={x + cell / 2} y={y + cell / 2 + 1} textAnchor="middle" dominantBaseline="central" fontSize={cell * 0.52}
+            fontWeight={given(i) ? 650 : 450} fill={wrong ? 'var(--error)' : given(i) ? 'var(--ink)' : 'var(--dt-pen)'} className={given(i) ? 'num' : 'num pen-in'}>{v}</text>
         ) : (
           <NoteMarks x={x} y={y} size={cell} mask={st.notes?.[i] ?? 0} max={N} color="var(--dt-note)" />
         )}
@@ -108,7 +109,7 @@ function Board({ p, st, commit, marks, width, readOnly, opts }: BoardProps<Dots>
           <rect width={W} height={W} rx={cell * 0.28} fill="var(--dt-linen)" />
           {cells}
           <g pointerEvents="none">{signs}</g>
-        </svg>
+        <GridSweeps color="var(--dt-pen)" n={N} v={st.v} wrong={marks.wrong} at={at} cell={cell} solved={solved} /></svg>
       </div>
       {!readOnly && (
         <NumPad digits={Array.from({ length: N }, (_, k) => k + 1)} onDigit={write} onErase={erase} notes={notes}

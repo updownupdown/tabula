@@ -1,5 +1,6 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { NoteMarks, NumPad, eraseCell, useDigitKeys, writeDigit } from '../digits';
+import { boxUnits, GridSweeps } from '../fx';
 import { BoardProps, cloneSt, PuzzleDef, St } from '../kit';
 import { lazyPack } from '../lazyPack';
 import { HowTo, DIGIT_CONTROLS, Scene, Pair, std, Walls, Corner } from '../../app/HowTo';
@@ -24,13 +25,18 @@ function cageEdges(p: KS, i: number, x: number, y: number, s: number, e: number)
   return d.join('');
 }
 
-function Board({ p, st, commit, marks, width, readOnly, opts }: BoardProps<KS>) {
+function Board({ p, st, commit, marks, width, readOnly, opts, solved }: BoardProps<KS>) {
   const N = p.size;
   const [sel, setSel] = useState<number | null>(null);
   const [notes, setNotes] = useState(false);
   const pad = 4;
   const cell = Math.min(50 * useBig(), (width - pad * 2) / N);
   const W = N * cell + pad * 2;
+  const sweepUnits = useMemo(() => {
+    const u = boxUnits(N, p.bw, p.bh);
+    p.cage.forEach((k, i) => { (u[`k${k}`] ??= []).push(i); });
+    return u;
+  }, [p, N]);
   const at = (i: number) => ({ x: pad + (i % N) * cell, y: pad + Math.floor(i / N) * cell });
   const given = (i: number) => p.givens[i] > 0;
 
@@ -81,8 +87,8 @@ function Board({ p, st, commit, marks, width, readOnly, opts }: BoardProps<KS>) 
       <g key={i} onPointerDown={readOnly ? undefined : () => setSel(i)} style={{ cursor: readOnly ? 'default' : 'pointer' }}>
         <rect x={x} y={y} width={cell} height={cell} fill={fill} />
         {v ? (
-          <text x={x + cell / 2} y={y + cell / 2 + 1} textAnchor="middle" dominantBaseline="central" fontSize={cell * 0.5}
-            fontWeight={given(i) ? 650 : 450} fill={wrong ? 'var(--error)' : given(i) ? 'var(--ink)' : 'var(--ks-pen)'} className="num">{v}</text>
+          <text key={`${v}`} x={x + cell / 2} y={y + cell / 2 + 1} textAnchor="middle" dominantBaseline="central" fontSize={cell * 0.5}
+            fontWeight={given(i) ? 650 : 450} fill={wrong ? 'var(--error)' : given(i) ? 'var(--ink)' : 'var(--ks-pen)'} className={given(i) ? 'num' : 'num pen-in'}>{v}</text>
         ) : (
           <NoteMarks x={x + cell * 0.04} y={y + cell * 0.1} size={cell * 0.9} mask={st.notes?.[i] ?? 0} max={N} color="var(--muted)" />
         )}
@@ -129,7 +135,8 @@ function Board({ p, st, commit, marks, width, readOnly, opts }: BoardProps<KS>) 
           {labels}
           <rect x={pad} y={pad} width={N * cell} height={N * cell} rx={cell * 0.12} fill="none" stroke="var(--ks-box)" strokeWidth={2.4} />
           {overlays}
-        </svg>
+        <GridSweeps color="var(--ks-pen)" n={N} v={st.v} wrong={marks.wrong} at={at} cell={cell} solved={solved} units={sweepUnits}
+            ok={(u, cs) => u[0] !== 'k' || cs.reduce((t, i) => t + st.v[i], 0) === p.sums[Number(u.slice(1))]} /></svg>
       </div>
       {!readOnly && (
         <NumPad digits={Array.from({ length: N }, (_, k) => k + 1)} onDigit={write} onErase={erase} notes={notes}

@@ -445,7 +445,7 @@ export function Game({ slot }: { slot: TentsSlot }) {
                       <span key={sway.current[i] ?? 0} className={solved ? 'tree-wave' : sway.current[i] ? 'tree-sway' : undefined}
                         style={{ display: 'flex', animationDelay: solved ? `${(r + c) * 55}ms` : undefined }}><Tree size={cell * 0.84} /></span>
                     )}
-                    {v === TENT && <span className="tent-pitch" style={{ display: 'flex' }}><Tent size={cell * 0.82} /></span>}
+                    {v === TENT && <span className={solved ? 'tent-settle' : 'tent-pitch'} style={{ display: 'flex', animationDelay: solved ? `${(r + c) * 55 + 120}ms` : undefined }}><Tent size={cell * 0.82} /></span>}
                     {v === GRASS && <span className="grass-grow" style={{ display: 'flex' }}><Grass size={cell * 0.7} /></span>}
                   </div>
                 );

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { NoteMarks, NumPad, eraseCell, useDigitKeys, writeDigit } from '../digits';
+import { GridSweeps } from '../fx';
 import { BoardProps, cloneSt, PuzzleDef, St } from '../kit';
 import { lazyPack } from '../lazyPack';
 import { HowTo, DIGIT_CONTROLS, Scene, std } from '../../app/HowTo';
@@ -33,7 +34,7 @@ function clueState(N: number, v: ArrayLike<number>, k: number, clue: number): 'o
 }
 
 
-function Board({ p, st, commit, marks, width, readOnly, opts }: BoardProps<Towers>) {
+function Board({ p, st, commit, marks, width, readOnly, opts, solved }: BoardProps<Towers>) {
   const N = p.size;
   const [sel, setSel] = useState<number | null>(null);
   const [notes, setNotes] = useState(false);
@@ -94,8 +95,8 @@ function Board({ p, st, commit, marks, width, readOnly, opts }: BoardProps<Tower
         {v > 0 && <Roof key={`b${v}`} x={x} y={y} s={cell} h={v} N={N} />}
         {v > 0 && opts.bars && <rect x={x + 5} y={y + cell - 6} width={bar} height={2.5} rx={1.25} fill="var(--accent)" opacity={0.45} />}
         {v ? (
-          <text x={x + cell / 2} y={y + cell / 2 + 1} textAnchor="middle" dominantBaseline="central" fontSize={cell * 0.42}
-            fontWeight={given(i) ? 700 : 500} fill={wrong ? 'var(--error)' : 'var(--tw-ink)'} className="num">{v}</text>
+          <text key={`${v}`} x={x + cell / 2} y={y + cell / 2 + 1} textAnchor="middle" dominantBaseline="central" fontSize={cell * 0.42}
+            fontWeight={given(i) ? 700 : 500} fill={wrong ? 'var(--error)' : 'var(--tw-ink)'} className={given(i) ? 'num' : 'num pen-in'}>{v}</text>
         ) : (
           <NoteMarks x={x} y={y} size={cell} mask={st.notes?.[i] ?? 0} max={N} color="var(--tw-note)" />
         )}
@@ -121,7 +122,7 @@ function Board({ p, st, commit, marks, width, readOnly, opts }: BoardProps<Tower
   return (
     <>
       <div className="pz-board" style={{ width: W, padding: 0 }}>
-        <svg className="pz-svg" width={W} height={W} viewBox={`0 0 ${W} ${W}`} role="group" aria-label={`${N} by ${N} Towers`}>{els}</svg>
+        <svg className="pz-svg" width={W} height={W} viewBox={`0 0 ${W} ${W}`} role="group" aria-label={`${N} by ${N} Towers`}>{els}<GridSweeps color="var(--tw-ring)" n={N} v={st.v} wrong={marks.wrong} at={at} cell={cell} solved={solved} /></svg>
       </div>
       {!readOnly && (
         <NumPad digits={Array.from({ length: N }, (_, k) => k + 1)} onDigit={write} onErase={erase} notes={notes}

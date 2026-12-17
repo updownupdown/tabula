@@ -106,7 +106,7 @@ function Board({ p, st, commit, marks, width, readOnly }: BoardProps<Signpost>) 
   for (let i = 0; i < N * N; i++) {
     if (!st.v[i]) continue;
     const A = centre(i), B = centre(st.v[i] - 1);
-    els.push(<line key={`l${i}`} x1={A.x} y1={A.y} x2={B.x} y2={B.y} stroke={marks.wrong.has(i) ? 'var(--error)' : 'var(--sp-link)'} strokeWidth={Math.max(3, cell * 0.066)} strokeLinecap="round" />);
+    els.push(<line key={`l${i}`} className="seg-in" pathLength={1} x1={A.x} y1={A.y} x2={B.x} y2={B.y} stroke={marks.wrong.has(i) ? 'var(--error)' : 'var(--sp-link)'} strokeWidth={Math.max(3, cell * 0.066)} strokeLinecap="round" />);
   }
   for (let i = 0; i < N * N; i++) {
     const x = pad + (i % N) * cell, y = pad + Math.floor(i / N) * cell;
