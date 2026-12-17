@@ -2,6 +2,8 @@
  * Builds the numbered Stars pack, easiest first. Numbers are permanent:
  * only run this to create the pack, never to reshuffle a published one.
  * Run: npx tsx scripts/gen-stars.ts
+ * Pack v2 (Dec 2026) replaced #101-#125 and #151-#200 with puzzles that need no "what if",
+ * keeping the hardest of each size by steps; the plan below no longer asks for tier 5.
  */
 import { existsSync, writeFileSync } from 'node:fs';
 import { generate } from '../src/puzzles/stars/generator';
@@ -17,9 +19,9 @@ const PLAN: { grade: number; size: number; k: number; tiers: number[]; count: nu
   { grade: 3, size: 6, k: 1, tiers: [3], count: 25 },
   { grade: 3, size: 7, k: 1, tiers: [2, 3], count: 25 },
   { grade: 4, size: 8, k: 1, tiers: [3], count: 25 },
-  { grade: 4, size: 7, k: 1, tiers: [5], count: 25 },
-  { grade: 5, size: 9, k: 2, tiers: [3, 5], count: 25 },
-  { grade: 5, size: 10, k: 2, tiers: [5], count: 25 },
+  { grade: 4, size: 7, k: 1, tiers: [3], count: 25 },
+  { grade: 5, size: 9, k: 2, tiers: [3], count: 25 },
+  { grade: 5, size: 10, k: 2, tiers: [2, 3], count: 25 },
 ];
 
 const puzzles: PackEntry<StarsData>[] = [];

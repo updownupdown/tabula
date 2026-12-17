@@ -89,7 +89,7 @@ const DEFAULTS: Data = {
   puzzles: {},
   techniques: {},
   favourites: [],
-  packVersions: { tents: 2, galaxies: 2 },
+  packVersions: { tents: 2, galaxies: 2, stars: 2 },
 };
 
 function load(): Data {
@@ -130,7 +130,15 @@ function migrate(d: Data): Data {
   if ((d.packVersions?.galaxies ?? 1) < 2) {
     for (const r of Object.values(d.puzzles?.galaxies ?? {})) { delete r.board; delete r.auto; if (!r.solved) r.elapsed = 0; }
   }
-  d.packVersions = { ...d.packVersions, tents: 2, galaxies: 2 };
+  // Stars pack v2 swapped #101-#125 and #151-#200 for puzzles that need no guessing: boards in
+  // progress there belong to the old puzzles, so they start afresh. Solved marks and times stay.
+  if ((d.packVersions?.stars ?? 1) < 2) {
+    for (const [k, r] of Object.entries(d.puzzles?.stars ?? {})) {
+      const n = Number(k);
+      if ((n >= 101 && n <= 125) || n >= 151) { delete r.board; delete r.auto; if (!r.solved) r.elapsed = 0; }
+    }
+  }
+  d.packVersions = { ...d.packVersions, tents: 2, galaxies: 2, stars: 2 };
   return d;
 }
 

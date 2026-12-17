@@ -15,6 +15,8 @@ describe('stars pack', () => {
       expect(isSolved(p, e.sol), `No. ${e.n}`).toBe(true);
       expect(countSolutions(p), `No. ${e.n}`).toBe(1);
       expect(grade(p).tier, `No. ${e.n}`).toBeGreaterThan(0);
+      // Pack v2: every puzzle can be finished without imagining a star and backing out.
+      expect(grade(p).tier, 'needs guessing').toBeLessThan(5);
     }
   }, 120000);
 });
