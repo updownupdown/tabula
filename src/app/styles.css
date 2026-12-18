@@ -689,16 +689,12 @@ section:last-of-type > .set-card { border-bottom: 0; }
 @keyframes mines-burst { from { transform: scale(0.3); opacity: 0; } 60% { transform: scale(1.15); } }
 .stars-place { animation: stars-place 320ms ease-out; transform-box: fill-box; transform-origin: center; }
 @keyframes stars-place { 0% { transform: scale(0.86); opacity: 0; } 60% { transform: scale(1.05); opacity: 1; } 100% { transform: none; } }
-/* Stars: a star lights up with a bloom and a brief glint; a finished board twinkles and draws its constellation. */
+/* Stars: a star lights up with a soft bloom. */
 .st-halo { animation: st-halo 620ms cubic-bezier(.2, .8, .3, 1) both; transform-box: fill-box; transform-origin: center; }
 @keyframes st-halo { 0% { opacity: 0; transform: scale(.3); } 45% { opacity: 1; transform: scale(1.3); } 100% { opacity: 1; transform: none; } }
 .st-core { animation: st-core 480ms cubic-bezier(.25, 1.3, .45, 1) both; transform-box: fill-box; transform-origin: center; }
 @keyframes st-core { 0% { opacity: 0; transform: scale(.5) rotate(-24deg); } 55% { opacity: 1; } 100% { transform: none; } }
-.st-glint { opacity: 0; animation: st-glint 720ms 140ms ease-out both; transform-box: fill-box; transform-origin: center; }
-@keyframes st-glint { 0% { opacity: 0; transform: scale(.3) rotate(-30deg); } 35% { opacity: .95; transform: scale(1.1) rotate(0); } 100% { opacity: 0; transform: scale(.6) rotate(20deg); } }
-.st-const { stroke-dasharray: 1; stroke-dashoffset: 1; opacity: .34; animation: st-draw 2200ms 500ms cubic-bezier(.45, 0, .25, 1) forwards; }
-@keyframes st-draw { to { stroke-dashoffset: 0; } }
-@media (prefers-reduced-motion: reduce) { .st-halo, .st-core { animation: none !important; } .st-glint { display: none; } .st-const { animation: none; stroke-dashoffset: 0; } }
+@media (prefers-reduced-motion: reduce) { .st-halo, .st-core { animation: none !important; } }
 
 .gomoku-drop { animation: zoom 180ms ease-out; transform-box: fill-box; transform-origin: center; }
 .gomoku-win { animation: gomoku-win 1.4s ease-in-out infinite alternate; }
@@ -1464,18 +1460,16 @@ input, textarea, [contenteditable='true'] { user-select: text; -webkit-user-sele
 @keyframes draw-ab { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 @keyframes draw-ba { from { stroke-dashoffset: -1; } to { stroke-dashoffset: 0; } }
 [data-draw='mid'] { animation: draw-mid 220ms cubic-bezier(.3, .7, .4, 1) both; }
+.draw-quick[data-draw] { animation-duration: 100ms; }
+.draw-quick[data-draw='mid'] { animation-duration: 110ms; }
 @keyframes draw-mid { from { stroke-dasharray: 0 1; stroke-dashoffset: -.5; } to { stroke-dasharray: 1 0; stroke-dashoffset: 0; } }
 .unit-sweep { opacity: 0; animation: unit-sweep 820ms cubic-bezier(.3, .6, .3, 1) both; }
 @keyframes unit-sweep { 0% { opacity: 0; } 30% { opacity: .26; } 100% { opacity: 0; } }
 .pz-svg text { transition: fill 240ms ease, opacity 240ms ease; }
 /* A single pass of light across the board when it is solved. */
-.pz-won .pz-board::after { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
-  background: linear-gradient(105deg, transparent 40%, color-mix(in srgb, var(--accent) 14%, rgba(255, 255, 255, .22)) 50%, transparent 60%) no-repeat; background-size: 320% 100%;
-  animation: pz-sheen 1400ms 200ms cubic-bezier(.45, 0, .2, 1) both; }
-@keyframes pz-sheen { from { background-position: 135% 0; } to { background-position: -35% 0; } }
 @media (prefers-reduced-motion: reduce) {
   .pen-in, .note-in, .mark-in, .seg-in, [data-draw] { animation: none !important; }
   [data-draw] { stroke-dasharray: none; }
   .seg-in { stroke-dasharray: none; }
-  .unit-sweep, .pz-won .pz-board::after { display: none; }
+  .unit-sweep { display: none; }
 }

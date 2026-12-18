@@ -461,7 +461,7 @@ export const CATALOG: CatalogEntry[] = [
     ),
   },
   {
-    id: 'rects', origin: { place: 'Japan', region: 'Asia', year: 1989 }, family: 'Regions', name: "Rectangles", kind: 'puzzle', tagline: "Split the grid into boxes of the right size.",
+    id: 'rects', origin: { place: 'Japan', region: 'Asia', year: 1989 }, family: 'Regions', name: "Fields", kind: 'puzzle', tagline: "Split the grid into fields of the right size.",
     color: 'var(--rects)', tint: 'var(--rects-tint)', inkColor: 'var(--rects-ink)', ready: true,
     icon: (
       <svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true">

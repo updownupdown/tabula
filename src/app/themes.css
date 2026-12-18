@@ -36,11 +36,9 @@
 @keyframes br-ripple { from { transform: scale(0.85); opacity: 0.7; } to { transform: scale(1.5); opacity: 0; } }
 .br-drift { animation: br-drift 6s ease-in-out infinite alternate; }
 @keyframes br-drift { to { transform: translateX(3px); } }
-.br-depth { animation: br-depth 6s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 50%; }
-@keyframes br-depth { 50% { transform: scale(1.06); opacity: 0.55; } }
 
 @media (prefers-reduced-motion: reduce) {
-  .th-pop, .th-bump, .th-wave, .br-build-h, .br-build-v, .br-ripple, .br-drift, .br-depth { animation: none !important; }
+  .th-pop, .th-bump, .th-wave, .br-build-h, .br-build-v, .br-ripple, .br-drift { animation: none !important; }
 }
 
 /* Shared pieces */

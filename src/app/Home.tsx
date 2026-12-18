@@ -337,7 +337,7 @@ const ALSO: Record<string, string> = {
   regions: 'suguru tectonic', ripples: 'ripple effect hakyuu', numpath: 'hidato', shade: 'hitori singles', islands: 'nurikabe', mosaic: 'fill-a-pix',
   wall: 'tapa', sight: 'kuromasu range', rooms: 'heyawake', doubles: 'norinori', tetro: 'lits', statues: 'statue park', weights: 'kakurasu',
   stars: 'star battle', lights: 'akari light up', fleet: 'battleships', tanks: 'aquarium', mines: 'minesweeper', loop: 'slitherlink loopy',
-  pearls: 'masyu', detour: 'yajilin', links: 'numberlink flow', bridges: 'hashi hashiwokakero', blocks: 'fillomino', rects: 'shikaku',
+  pearls: 'masyu', detour: 'yajilin', links: 'numberlink flow', bridges: 'hashi hashiwokakero', blocks: 'fillomino', rects: 'shikaku rectangles',
   dominoes: 'dominosa', galaxies: 'tentai show spiral galaxies', dotpairs: 'kropki', between: 'sandwich', letters: 'easy as abc',
   draughts: 'checkers', 'four-in-a-row': 'connect four', gomoku: 'five in a row', reversi: 'othello', morris: 'mill nine mens morris',
   mancala: 'kalah', oware: 'awale ayo', ur: 'royal game of ur', hnefatafl: 'tafl', tablut: 'tafl', brandubh: 'tafl', 'nine-holes': 'tic tac toe',

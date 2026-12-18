@@ -5,7 +5,7 @@ import { lazyPack } from '../lazyPack';
 import { HowTo, Scene, Pair } from '../../app/HowTo';
 import { Bridges, BridgesData, deductions, load, TECHNIQUES } from './engine';
 import { useBig } from '../../app/layout';
-import { Depth, Island, Plank, wave } from './pieces';
+import { Island, Plank, wave } from './pieces';
 
 const pack = lazyPack<BridgesData>('bridges', () => import('../../packs/bridges.json'));
 
@@ -125,20 +125,19 @@ function Board({ p, st, commit, marks, width, readOnly, solved }: BoardProps<Bri
   }
   const occupied = new Set(p.isl.map((s) => s.r * cols + s.c));
   for (const ed of p.edges) for (let j = 0; j < ed.cells.length; j++) if (st.v[p.edges.indexOf(ed)]) occupied.add(ed.cells[j]);
-  // Small chart crosses mark every open square of sea; faint depth rings sit round each island.
+  // Small chart crosses mark every open square of sea.
   const waves = [];
   const t = Math.max(2, cell * 0.055);
   for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
     if (occupied.has(r * cols + c)) continue;
     waves.push(<path key={`${r}-${c}`} d={`M${cx(c) - t} ${cy(r)}h${2 * t}M${cx(c)} ${cy(r) - t}v${2 * t}`} stroke="var(--br-dot)" strokeWidth={1} strokeLinecap="round" />);
   }
-  const depths = p.isl.map((s, k) => <Depth key={k} x={cx(s.c)} y={cy(s.r)} R={R} delay={((s.r * 7 + s.c * 3) % 12) * 260} />);
   const islands = p.isl.map((s, k) => {
     const done = doneNow[k], over = sums[k] > s.n;
     const bump = tick.current.isl[k] ?? 0, rip = tick.current.ripple[k] ?? 0;
     return (
       <g key={k}>
-        {rip > 0 && fresh && <circle key={`r${rip}`} className="br-ripple" cx={cx(s.c)} cy={cy(s.r) + R * 0.15} r={R * 1.15} stroke="var(--br-route)" strokeOpacity={0.5} strokeWidth={2} />}
+        {rip > 0 && fresh && <circle key={`r${rip}`} className="br-ripple" cx={cx(s.c)} cy={cy(s.r)} r={R * 1.15} stroke="var(--br-route)" strokeOpacity={0.5} strokeWidth={2} />}
         <g key={`i${bump}-${solved ? 'w' : ''}`} className={`th-piece${solved ? ' th-wave' : bump && fresh ? ' th-bump' : ''}`} style={solved ? { animationDelay: `${(s.r + s.c) * 55}ms` } : undefined}>
           <Island x={cx(s.c)} y={cy(s.r)} R={R} n={s.n} done={done} over={over} font={R * 1.12} seed={s.r * 13 + s.c * 7} />
         </g>
@@ -151,7 +150,6 @@ function Board({ p, st, commit, marks, width, readOnly, solved }: BoardProps<Bri
       <svg ref={svg} className="pz-svg" width={W} height={H} viewBox={`0 0 ${W} ${H}`} onPointerDown={onDown} onPointerUp={onUp}
         role="group" aria-label={`${rows} by ${cols} bridges puzzle with ${p.isl.length} islands`}>
         <g>{waves}</g>
-        <g>{depths}</g>
         {lines}
         {islands}
       </svg>

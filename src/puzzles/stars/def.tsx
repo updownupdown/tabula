@@ -20,7 +20,7 @@ export function starPath(cx: number, cy: number, R: number, inner = 0.45) {
   return d + 'Z';
 }
 
-function Board({ p, st, commit, preview, marks, width, readOnly, solved }: BoardProps<Stars>) {
+function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<Stars>) {
   const N = p.size;
   // The board runs to the card edge; the card's own rounded corners clip it.
   const pad = 0;
@@ -60,29 +60,11 @@ function Board({ p, st, commit, preview, marks, width, readOnly, solved }: Board
     for (let k = 0; k < N * N * 2; k++) out.push([rnd(), rnd(), 0.5 + rnd() * 0.6, 0.2 + rnd() * 0.4]);
     return out;
   }, [N]);
-  // Once solved, a faint line joins the stars like a chart's constellation, nearest star to nearest star.
-  const constellation = useMemo(() => {
-    if (!solved) return '';
-    const left = [];
-    for (let i = 0; i < N * N; i++) if (st.v[i] === STAR) left.push(i);
-    if (left.length < 2) return '';
-    const at = (i: number) => [pad + (i % N) * cell + cell / 2, pad + Math.floor(i / N) * cell + cell / 2];
-    let cur = left.shift()!, d = `M${at(cur).join(' ')}`;
-    while (left.length) {
-      const [x, y] = at(cur);
-      let best = 0, bd = Infinity;
-      left.forEach((j, k) => { const [a, b] = at(j), dd = (a - x) ** 2 + (b - y) ** 2; if (dd < bd) { bd = dd; best = k; } });
-      cur = left.splice(best, 1)[0];
-      d += `L${at(cur).join(' ')}`;
-    }
-    return d;
-  }, [solved, st, N, cell]);
 
   const els = [];
   const lines = [];
   els.push(<rect key="sky" x={pad} y={pad} width={N * cell} height={N * cell} fill="var(--st-cell)" />);
   dust.forEach(([dx, dy, r, o], k) => els.push(<circle key={`u${k}`} cx={pad + dx * N * cell} cy={pad + dy * N * cell} r={r} fill="var(--st-dust)" opacity={o} />));
-  if (constellation) els.push(<path key="const" className="st-const" d={constellation} pathLength={1} fill="none" stroke="var(--st-core)" strokeWidth={Math.max(1, cell * 0.02)} strokeLinejoin="round" strokeLinecap="round" pointerEvents="none" />);
   for (let i = 0; i < N * N; i++) {
     const c = i % N, r = Math.floor(i / N);
     const x = pad + c * cell, y = pad + r * cell;
@@ -95,8 +77,6 @@ function Board({ p, st, commit, preview, marks, width, readOnly, solved }: Board
           <circle className="st-halo" cx={cx} cy={cy} r={cell * 0.42} fill={`url(#${uid}${bad ? 'e' : 'g'})`} />
           <path className="st-core" d={starPath(cx, cy + cell * 0.025, cell * 0.29, 0.42)} fill={bad ? 'var(--st-clash)' : `url(#${uid}f)`}
             stroke={bad ? 'var(--st-clash)' : 'var(--st-star)'} strokeWidth={cell * 0.035} strokeLinejoin="round" />
-          <path className="st-glint" d={`M${cx + cell * 0.2} ${cy - cell * 0.36}v${cell * 0.24}M${cx + cell * 0.08} ${cy - cell * 0.24}h${cell * 0.24}`}
-            stroke="var(--st-core)" strokeWidth={cell * 0.028} strokeLinecap="round" />
         </g>,
       );
     }

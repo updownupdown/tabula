@@ -32,15 +32,5 @@ export function Plank({ x1, y1, x2, y2, w, wrong = false }: { x1: number; y1: nu
   return <line x1={x1} y1={y1} x2={x2} y2={y2} stroke={wrong ? 'var(--error)' : 'var(--br-route)'} strokeWidth={Math.max(2.2, w * 0.24)} strokeLinecap="round" />;
 }
 
-/** Faint depth rings round an island; they breathe slowly. */
-export function Depth({ x, y, R, delay = 0 }: { x: number; y: number; R: number; delay?: number }) {
-  return (
-    <g className="br-depth" style={{ animationDelay: `${delay}ms` }} fill="none" stroke="var(--br-ring)" strokeWidth={1}>
-      <circle cx={x} cy={y} r={R * 1.55} strokeOpacity={0.4} />
-      <circle cx={x} cy={y} r={R * 2.05} strokeOpacity={0.2} />
-    </g>
-  );
-}
-
 /** A little wavelet for open water. */
 export const wave = (x: number, y: number, s: number) => `M${x - s} ${y}q${s / 2} ${-s * 0.55} ${s} 0t${s} 0`;

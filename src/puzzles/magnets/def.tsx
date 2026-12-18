@@ -112,8 +112,8 @@ function Board({ p, st, commit, marks, width, readOnly }: BoardProps<Magnets>) {
   for (const cl of clueList(p)) {
     if (cl.want < 0) continue;
     const have = cl.cells.filter((k) => st.v[k] === cl.pole).length;
-    const open = cl.cells.some((k) => !st.v[k]);
-    const over = have > cl.want, done = !over && have === cl.want && !open;
+    // Cells left empty count as blank, so a line is done as soon as its poles are right.
+    const over = have > cl.want, done = have === cl.want;
     const x = cl.side === 'left' ? pad + edge / 2 : cl.side === 'right' ? ox + C * cell + edge / 2 : ox + cl.k * cell + cell / 2;
     const y = cl.side === 'top' ? pad + edge / 2 : cl.side === 'bottom' ? oy + R * cell + edge / 2 : oy + cl.k * cell + cell / 2;
     const ink = cl.pole === PLUS ? 'var(--mg-plus-ink)' : 'var(--mg-minus-ink)';
@@ -208,7 +208,8 @@ export const magnets: PuzzleDef<MagnetsData, Magnets> = {
   sizeLabel: (p) => `${p.rows}×${p.cols}`,
   empty: (p) => ({ v: new Uint8Array(p.rows * p.cols) }),
   wrong: (_p, st, sol) => { const w: number[] = []; st.v.forEach((x, i) => { if (x && x !== sol[i]) w.push(i); }); return w; },
-  solved: (_p, st, sol) => st.v.every((x, i) => x === sol[i]),
+  // Empty cells count as blank: a board is won once every magnet is in place, blanks marked or not.
+  solved: (_p, st, sol) => st.v.every((x, i) => (x || BLANK) === sol[i]),
   finish: (_p, _st, sol) => ({ v: Uint8Array.from(sol) }),
   deductions: (p, st) => deductions(p, st.v),
   creditMax: 8,

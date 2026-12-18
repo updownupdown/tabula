@@ -31,7 +31,7 @@ function assign(p: Rects, st: St, k: number, r0: number, c0: number, r1: number,
 
 const KINDS = ['wheat', 'rows', 'lav', 'rows', 'grass', 'wheat', 'rows', 'plough', 'rows'];
 
-/** A finished field: a crop in its own colour, with a soft shine that passes over it once as it fills. */
+/** A finished field: a crop in its own colour; its furrows fade in once as it fills. */
 function Field({ k, x, y, w, h, rr, delay }: { k: number; x: number; y: number; w: number; h: number; rr: number; delay: number }) {
   const kind = KINDS[k % KINDS.length], id = `rf${k}`;
   let seed = k * 7919 + 17;
@@ -51,13 +51,9 @@ function Field({ k, x, y, w, h, rr, delay }: { k: number; x: number; y: number; 
   return (
     <g className="rc-in">
       <clipPath id={id}><rect x={x} y={y} width={w} height={h} rx={rr} /></clipPath>
-      <linearGradient id={`${id}s`} x1="0" y1="0" x2="1" y2="0.35">
-        <stop offset="0.32" stopColor="var(--rf-shine)" stopOpacity={0} /><stop offset="0.5" stopColor="var(--rf-shine)" stopOpacity={0.55} /><stop offset="0.68" stopColor="var(--rf-shine)" stopOpacity={0} />
-      </linearGradient>
       <rect x={x} y={y} width={w} height={h} rx={rr} fill={`var(--rf-c${k % 9})`} />
       <g clipPath={`url(#${id})`}>
-        <g fill="none" stroke="var(--rf-furrow)" strokeLinecap="round">{marks}</g>
-        <rect className="rf-shine" style={{ animationDelay: `${delay}s` }} x={x} y={y} width={w} height={h} fill={`url(#${id}s)`} pointerEvents="none" />
+        <g className="rf-grow" style={{ animationDelay: `${delay}s` }} fill="none" stroke="var(--rf-furrow)" strokeLinecap="round">{marks}</g>
       </g>
     </g>
   );
@@ -167,7 +163,7 @@ function Board({ p, st, commit, marks, width, readOnly, solved }: BoardProps<Rec
   return (
     <div className="pz-board" style={{ width: W, padding: 0, background: 'var(--rf-bg)' }}>
       <svg ref={svg} className="pz-svg" width={W} height={H} viewBox={`0 0 ${W} ${H}`} onPointerDown={down} onPointerMove={move} onPointerUp={up}
-        onPointerCancel={() => setDrag(null)} role="group" aria-label={`${R} by ${C} rectangles puzzle`} style={{ touchAction: 'none' }}>{els}</svg>
+        onPointerCancel={() => setDrag(null)} role="group" aria-label={`${R} by ${C} fields puzzle`} style={{ touchAction: 'none' }}>{els}</svg>
     </div>
   );
 }
@@ -181,10 +177,10 @@ function Rules() {
   const all: [number, number, number, number][] = [[0, 0, 2, 2], [0, 2, 3, 1], [2, 0, 1, 2]];
   return (
     <HowTo
-      goal="Split the whole grid into rectangles, each holding one number that equals its area."
+      goal="Split the whole grid into rectangular fields, each holding one number that equals its area."
       rules={[
-        { show: <Scene draw={draw} cell={42} frames={[G, G, G, G]} under={(k, s) => <g>{all.slice(0, k).map(([r, c, h, w]) => box(r, c, h, w, s))}</g>} />, text: 'Split the whole grid into rectangles, each holding exactly one number.' },
-        { show: <Pair good={<Scene draw={draw} cell={34} frames={['.2.']} under={(_k, s) => box(0, 0, 1, 2, s)} />} bad={<Scene draw={draw} cell={34} frames={['.2.']} under={(_k, s) => box(0, 0, 1, 3, s, true)} />} />, text: 'The number is the rectangle’s area: a 6 could be 1×6, 2×3, 3×2 or 6×1.' },
+        { show: <Scene draw={draw} cell={42} frames={[G, G, G, G]} under={(k, s) => <g>{all.slice(0, k).map(([r, c, h, w]) => box(r, c, h, w, s))}</g>} />, text: 'Split the whole grid into rectangular fields, each holding exactly one number.' },
+        { show: <Pair good={<Scene draw={draw} cell={34} frames={['.2.']} under={(_k, s) => box(0, 0, 1, 2, s)} />} bad={<Scene draw={draw} cell={34} frames={['.2.']} under={(_k, s) => box(0, 0, 1, 3, s, true)} />} />, text: 'The number is the field’s area: a 6 could be 1×6, 2×3, 3×2 or 6×1.' },
       ]}
       controls={[['drag', 'Drag from corner to corner to draw a box'], ['tap', 'Tap a box to remove it']]}
       notes={['A number turns red if the box drawn round it is bigger than it.']}
@@ -224,7 +220,7 @@ function Art() {
 
 export const rects: PuzzleDef<RectsData, Rects> = {
   id: 'rects',
-  name: 'Rectangles',
+  name: 'Fields',
   pack,
   load: (e) => load(e.d),
   sizeLabel: (p) => `${p.cols}×${p.rows}`,
@@ -244,5 +240,5 @@ export const rects: PuzzleDef<RectsData, Rects> = {
   Art,
   theme: { accent: 'var(--rects)', tint: 'var(--rects-tint)', ink: 'var(--rects-ink)', sky: 'var(--rects-sky)', fade: 'var(--rects-fade)' },
   kicker: 'Japan · 1980s',
-  intro: 'Divide the grid into rectangles, each holding one number equal to its area.',
+  intro: 'Divide the grid into rectangular fields, each holding one number equal to its area.',
 };

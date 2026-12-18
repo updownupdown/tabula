@@ -218,7 +218,11 @@ export const islands: PuzzleDef<IslandsData, Islands> = {
   count: (p, st) => `${st.v.filter((x) => x === SEA).length} of ${p.seaTotal} sea cells`,
   empty: (p) => ({ v: new Uint8Array(p.rows * p.cols) }),
   wrong: (p, st, sol) => { const w: number[] = []; st.v.forEach((x, i) => { if (x && !p.clues[i] && x !== sol[i]) w.push(i); }); return w; },
-  solved: (p, st, sol) => st.v.every((x, i) => p.clues[i] || (x === SEA) === (sol[i] === SEA)),
+  // Either way of finishing counts: every sea cell shaded (the rest left blank), or every island
+  // filled in (the sea left blank). Getting the islands right is enough.
+  solved: (p, st, sol) =>
+    st.v.every((x, i) => p.clues[i] || (x === SEA) === (sol[i] === SEA)) ||
+    st.v.every((x, i) => (!!p.clues[i] || x === LAND) === (sol[i] !== SEA)),
   finish: (p, _st, sol) => ({ v: Uint8Array.from(sol, (x, i) => (p.clues[i] ? 0 : x === SEA ? SEA : 0)) }),
   deductions: (p, st) => deductions(p, st.v),
   creditMax: 6,
