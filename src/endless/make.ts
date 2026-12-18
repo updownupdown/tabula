@@ -46,10 +46,17 @@ const MAX_TRIES = 20000;
  * the background shelf, which most puzzles come from, gets a longer one.
  * Slow levels simply compare fewer: the first candidate is always kept in the running.
  */
-export const FUN_LOOK: { quick: Look; ahead: Look } = { quick: { count: 3, min: 1, ms: 700 }, ahead: { count: 6, min: 1, ms: 6000 } };
+export const FUN_LOOK: { quick: Look; ahead: Look } = {
+  // One more try at a slow generator can take seconds on its own, so a waiting player only gets a comparison where they are quick to make.
+  quick: { count: 3, min: 1, ms: 700, cheap: 150 },
+  ahead: { count: 6, min: 1, ms: 6000 },
+};
 
-/** Compare up to count candidates; make at least min of them; past that, keep making more only for ms. Scoring gets ms too. */
-export interface Look { count: number; min: number; ms: number }
+/**
+ * Compare up to count candidates; make at least min of them; past that, keep making more only for ms,
+ * and (with cheap) only if the first took less than that many ms. Scoring gets ms too.
+ */
+export interface Look { count: number; min: number; ms: number; cheap?: number }
 
 type Cand = { s: number; g: Made; fun?: number };
 
@@ -79,10 +86,11 @@ export async function makeFresh(type: string, grade: number, seed: number, quick
   /** Make up to `want` candidates; past the first `need`, only while there is time left to look. */
   const gather = (want: number, need: number) => {
     const c: Cand[] = [];
+    let firstMs = 0;
     for (let k = 0; c.length < want && k < MAX_TRIES; k++) {
-      if (c.length >= need && performance.now() - t0 > look.ms) break;
+      if (c.length >= need && (performance.now() - t0 > look.ms || (look.cheap !== undefined && firstMs > look.cheap))) break;
       const g = r.make(m, row, seedAt(k));
-      if (g) c.push({ s: seedAt(k), g });
+      if (g && c.push({ s: seedAt(k), g }) === 1) firstMs = performance.now() - t0;
     }
     if (!c.length) throw new Error('No puzzle found');
     return c;

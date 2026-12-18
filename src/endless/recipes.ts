@@ -276,7 +276,7 @@ export const RECIPES: Record<string, Recipe> = {
       { grade: 2, size: 7, maxTier: 3, tiers: [2, 3], slow: true },
       { grade: 3, size: 6, maxTier: 3, tiers: [3] },
       { grade: 3, size: 7, maxTier: 3, tiers: [3] },
-      { grade: 4, size: 8, maxTier: 3, tiers: [3], slow: true },
+      { grade: 4, size: 8, maxTier: 5, tiers: [2, 3], slow: true }, // as before: the pack's are all tier 3, but asking the generator for that takes 15 times longer
       { grade: 5, size: 9, maxTier: 3, tiers: [3], slow: true },
       { grade: 5, size: 9, maxTier: 3, tiers: [3], slow: true },
     ] as any[],
