@@ -153,7 +153,7 @@ function Board({ p, st, commit, marks, width, readOnly, solved }: BoardProps<Bri
         role="group" aria-label={`${rows} by ${cols} bridges puzzle with ${p.isl.length} islands`}>
         {/* The sea is drawn in the board too, so the header art and thumbnail show it. */}
         <defs><linearGradient id={seaId} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="var(--br-sea-hi)" /><stop offset="1" stopColor="var(--br-sea)" /></linearGradient></defs>
-        <rect width={W} height={H} fill={`url(#${seaId})`} />
+        <rect width={W} height={H} rx={12} fill={`url(#${seaId})`} />
         <g>{waves}</g>
         {lines}
         {islands}
@@ -164,7 +164,9 @@ function Board({ p, st, commit, marks, width, readOnly, solved }: BoardProps<Bri
 
 function Rules() {
   // The board's own pieces: a chart island on the sea, with inked routes between.
-  const draw = (ch: string, s: number) => (ch >= '0' && ch <= '9' ? <Island x={s / 2} y={s / 2} R={s * 0.34} n={+ch} font={s * 0.4} /> : null);
+  // Digits are islands still short of bridges; a capital letter is one with just enough (A = 1, B = 2 …).
+  const draw = (ch: string, s: number) => (ch >= '0' && ch <= '9' ? <Island x={s / 2} y={s / 2} R={s * 0.34} n={+ch} font={s * 0.4} />
+    : ch >= 'A' && ch <= 'I' ? <Island x={s / 2} y={s / 2} R={s * 0.34} n={ch.charCodeAt(0) - 64} done font={s * 0.4} /> : null);
   // A bridge between two cells: n planks, inset from the islands.
   const br = (a: [number, number], b: [number, number], n: number, s: number, bad?: boolean) => {
     const [r1, c1] = a, [r2, c2] = b, horiz = r1 === r2, off = n === 2 ? s * 0.09 : 0;
@@ -180,12 +182,12 @@ function Rules() {
     <HowTo
       goal="Join all the islands into one group with bridges, giving each island exactly its number of bridges."
       rules={[
-        { show: <Scene bare bed="var(--br-sea)" draw={draw} cell={42} frames={[G, G, G, G]} under={(k, s) => <g>{k >= 1 && br([0, 0], [0, 2], k >= 2 ? 2 : 1, s)}{k >= 3 && br([0, 0], [2, 0], 1, s)}</g>} />, text: 'Each number says how many bridges leave that island.' },
+        { show: <Scene bare bed="var(--br-sea)" draw={draw} cell={42} frames={[G, G, '3.B/.../1..', 'C.B/.../A..']} under={(k, s) => <g>{k >= 1 && br([0, 0], [0, 2], k >= 2 ? 2 : 1, s)}{k >= 3 && br([0, 0], [2, 0], 1, s)}</g>} />, text: 'Each number says how many bridges leave that island.' },
         { show: <Pair good={<Scene bare bed="var(--br-sea)" draw={draw} cell={30} frames={['2.2/.../2.2']} under={(_k, s) => <g>{br([0, 0], [0, 2], 1, s)}{br([0, 2], [2, 2], 1, s)}{br([2, 2], [2, 0], 1, s)}{br([2, 0], [0, 0], 1, s)}</g>} />} bad={<Scene bare bed="var(--br-sea)" draw={draw} cell={30} frames={[{ g: '.1./1.1/.1.', m: '.../.r./...' }]} under={(_k, s) => <g>{br([0, 1], [2, 1], 1, s, true)}{br([1, 0], [1, 2], 1, s, true)}</g>} />} />, text: 'Bridges run straight across or down, at most two between the same pair. They never cross.' },
         { show: <Pair good={<Scene bare bed="var(--br-sea)" draw={draw} cell={30} frames={['1.2/.../..1']} under={(_k, s) => <g>{br([0, 0], [0, 2], 1, s)}{br([0, 2], [2, 2], 1, s)}</g>} />} bad={<Scene bare bed="var(--br-sea)" draw={draw} cell={30} frames={['1.1/.../1.1']} under={(_k, s) => <g>{br([0, 0], [0, 2], 1, s, true)}{br([2, 0], [2, 2], 1, s, true)}</g>} />} />, text: 'In the end every island is connected to every other one.' },
       ]}
       controls={[['drag', 'Drag from an island to a neighbour for a bridge'], ['tap', 'Or tap the water between them. Again for two, once more to remove.']]}
-      notes={['An island fills in when it has all its bridges, and turns red if it has too many.']}
+      notes={['An island turns green when it has just enough bridges, and red if it has too many.']}
     />
   );
 }
