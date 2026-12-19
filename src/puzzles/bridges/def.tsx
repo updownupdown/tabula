@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { useId, useRef } from 'react';
 import { haptic } from '../../app/sound';
 import { BoardProps, cloneSt, PuzzleDef, press } from '../kit';
 import { lazyPack } from '../lazyPack';
@@ -146,10 +146,14 @@ function Board({ p, st, commit, marks, width, readOnly, solved }: BoardProps<Bri
     );
   });
 
+  const seaId = `brsea${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
   return (
     <div className="pz-board" style={{ width: W, background: 'linear-gradient(180deg, var(--br-sea-hi), var(--br-sea))' }}>
       <svg ref={svg} className="pz-svg" width={W} height={H} viewBox={`0 0 ${W} ${H}`} onPointerDown={onDown} onPointerUp={onUp}
         role="group" aria-label={`${rows} by ${cols} bridges puzzle with ${p.isl.length} islands`}>
+        {/* The sea is drawn in the board too, so the header art and thumbnail show it. */}
+        <defs><linearGradient id={seaId} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="var(--br-sea-hi)" /><stop offset="1" stopColor="var(--br-sea)" /></linearGradient></defs>
+        <rect width={W} height={H} fill={`url(#${seaId})`} />
         <g>{waves}</g>
         {lines}
         {islands}

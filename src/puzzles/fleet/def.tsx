@@ -66,12 +66,12 @@ function bowOf(links: boolean[], mid: boolean): 'up' | 'right' | null {
   return links[0] ? 'up' : links[1] ? 'right' : null;
 }
 
-/** Rivets on a piece that was given at the start. */
+/** Rivets on a piece that was given at the start: given ships are riveted steel, placed ones are wood. */
 function rivets(x: number, y: number, s: number, vertical: boolean, single: boolean, key: string) {
   const pts = single ? [[0.5, 0.36], [0.37, 0.6], [0.63, 0.6]] : vertical ? [[0.39, 0.3], [0.61, 0.3], [0.39, 0.7], [0.61, 0.7]] : [[0.3, 0.39], [0.3, 0.61], [0.7, 0.39], [0.7, 0.61]];
   return (
     <g key={key} pointerEvents="none">
-      {pts.map(([a, b], j) => <g key={j}><circle cx={x + a * s} cy={y + b * s} r={Math.max(1.1, s * 0.034)} fill="var(--fl-rivet)" /><circle cx={x + a * s - 0.4} cy={y + b * s - 0.4} r={Math.max(0.5, s * 0.015)} fill="var(--fl-brass-hi)" /></g>)}
+      {pts.map(([a, b], j) => <g key={j}><circle cx={x + a * s} cy={y + b * s} r={Math.max(1.1, s * 0.034)} fill="var(--fl-given-rivet)" /><circle cx={x + a * s - 0.4} cy={y + b * s - 0.4} r={Math.max(0.5, s * 0.015)} fill="var(--fl-given-glint)" /></g>)}
     </g>
   );
 }
@@ -82,8 +82,9 @@ function Hull({ x, y, s, links, mid, given }: { x: number; y: number; s: number;
   return (
     <g>
       <g fill="rgba(0,0,0,0.28)" transform={`translate(0 ${Math.max(1.5, s * 0.05)})`}>{hullShape(x, y, s, links, mid, r, 0.5, bow)}</g>
-      <g fill={given ? 'var(--fl-brass)' : 'var(--fl-ship)'}>{hullShape(x, y, s, links, mid, r, 0.5, bow)}</g>
-      <g fill={given ? 'var(--fl-brass-hi)' : 'var(--fl-ship-hi)'}>{hullShape(x, y, s, links, mid, r - k, 0.5, bow)}</g>
+      <g fill={given ? 'var(--fl-given)' : 'var(--fl-ship)'}>{hullShape(x, y, s, links, mid, r, 0.5, bow)}</g>
+      <g fill={given ? 'var(--fl-given-hi)' : 'var(--fl-ship-hi)'}>{hullShape(x, y, s, links, mid, r - k, 0.5, bow)}</g>
+      {given && rivets(x, y, s, links[0] || links[2], !links.some(Boolean), 'r')}
     </g>
   );
 }
@@ -116,11 +117,11 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<Fl
     const x = ox + (i % N) * cell, y = oy + Math.floor(i / N) * cell;
     const water = isWater(i), fixed = !!p.givens[i];
     // Given cells are square and set in a deeper tone; yours are rounded.
-    // Given sea is a lighter, brass-rimmed plate, like the given ship pieces, so it reads as fixed.
+    // Given sea is a lighter, steel-rimmed plate, like the given ship pieces, so it reads as fixed.
     const fixedSea = fixed && water;
     els.push(<rect key={`c${i}`} x={x + 1.5} y={y + 1.5} width={cell - 3} height={cell - 3} rx={cell * 0.16}
       fill={fixedSea ? 'var(--fl-sea-given)' : 'var(--fl-cell)'} />);
-    if (fixedSea) els.push(<rect key={`r${i}`} x={x + 3.5} y={y + 3.5} width={cell - 7} height={cell - 7} rx={cell * 0.13} fill="none" stroke="var(--fl-brass)" strokeWidth={Math.max(1.6, cell * 0.04)} />);
+    if (fixedSea) els.push(<rect key={`r${i}`} x={x + 3.5} y={y + 3.5} width={cell - 7} height={cell - 7} rx={cell * 0.13} fill="none" stroke="var(--fl-given-rim)" strokeWidth={Math.max(1.6, cell * 0.04)} />);
     if (water) {
       const w = cell * 0.17, cx = x + cell / 2, cy = y + cell / 2;
       const wave = (dy: number, k: string) => <path key={k} className={fixed ? undefined : 'fl-wave'} d={`M${cx - w * 1.5} ${cy + dy}q${w * 0.75} ${-w * 0.7} ${w * 1.5} 0t${w * 1.5} 0`} fill="none" stroke={fixed ? 'var(--fl-wave-given)' : 'var(--fl-wave)'} strokeWidth={fixed ? 2.2 : 2} strokeLinecap="round" pointerEvents="none" />;
@@ -149,12 +150,12 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<Fl
     const k = links.findIndex(Boolean), j = k >= 0 ? nb(i, k) : -1;
     const short = !!bow && j >= 0 && linksOf(j).filter(Boolean).length === 1;
     shade.push(<g key={`a${i}`} className={cls}>{hullShape(x, y, cell, links, mid, hr, 0.5, bow, short)}</g>);
-    hull.push(<g key={`b${i}`} className={cls} fill={g ? 'var(--fl-brass)' : 'var(--fl-ship)'}>{hullShape(x, y, cell, links, mid, hr, 0.5, bow, short)}</g>);
-    deck.push(<g key={`c${i}`} className={cls} fill={g ? 'var(--fl-brass-hi)' : 'var(--fl-ship-hi)'}>{hullShape(x, y, cell, links, mid, hr - rim, 0.5, bow, short)}</g>);
+    hull.push(<g key={`b${i}`} className={cls} fill={g ? 'var(--fl-given)' : 'var(--fl-ship)'}>{hullShape(x, y, cell, links, mid, hr, 0.5, bow, short)}</g>);
+    deck.push(<g key={`c${i}`} className={cls} fill={g ? 'var(--fl-given-hi)' : 'var(--fl-ship-hi)'}>{hullShape(x, y, cell, links, mid, hr - rim, 0.5, bow, short)}</g>);
     // A keel line along the deck of longer ships.
     const vert = links[0] || links[2], flat = links[1] || links[3];
     if (vert || flat) {
-      const cx = x + cell / 2, cy = y + cell / 2, col = g ? 'var(--fl-rivet)' : 'var(--fl-ship-line)';
+      const cx = x + cell / 2, cy = y + cell / 2, col = g ? 'var(--fl-given-rivet)' : 'var(--fl-ship-line)';
       const d = vert ? `M${cx} ${bow === 'up' ? cy - cell * 0.12 : links[2] ? y : cy}V${links[0] ? y + cell : cy}`
         : `M${links[3] ? x + cell : cx} ${cy}H${bow === 'right' ? cx + cell * 0.12 : links[1] ? x : cx}`;
       trim.push(<path key={`k${i}`} className={cls} d={d} stroke={col} strokeWidth={1} />);
@@ -220,14 +221,14 @@ function Rules() {
     return <Hull x={0} y={0} s={s} links={links} mid={false} given={ch === 'G'} />;
   };
   const { draw, fill } = std({ extra: ship, fillExtra: () => 'var(--fl-cell)' });
-  const sc = (g: string, m?: string) => <Scene draw={draw} fill={fill} cell={28} frames={[{ g, m }]} />;
+  const sc = (g: string, m?: string) => <Scene bed="var(--fl-board)" draw={draw} fill={fill} cell={28} frames={[{ g, m }]} />;
   return (
     <HowTo
       goal="Find every ship of the fleet hidden in the sea, matching the counts beside each row and column."
       rules={[
-        { show: <Scene draw={draw} fill={fill} cell={34} top={[1, 1, 1, 1]} left={[3, 0, 1]} frames={['..../..../....', '<=>./..../....', '<=>./..../...o']} />, text: 'A fleet of straight ships is hidden in the sea; the tray above the grid lists them. The numbers count the ship cells in each row and column.' },
+        { show: <Scene bed="var(--fl-board)" draw={draw} fill={fill} cell={34} top={[1, 1, 1, 1]} left={[3, 0, 1]} frames={['..../..../....', '<=>./..../....', '<=>./..../...o']} />, text: 'A fleet of straight ships is hidden in the sea; the tray above the grid lists them. The numbers count the ship cells in each row and column.' },
         { show: <Pair good={sc('<>../...o/A.../V...')} bad={sc('<>./..o/.o./...', '.../..r/.r./...')} />, text: 'Ships never touch each other, not side by side and not at a corner.' },
-        { show: <Scene draw={draw} fill={fill} cell={36} frames={['G...', 'G=..', 'G=>.', 'G=>~']} />, text: 'Some pieces are given. A round side means the ship stops there; a square side means it carries on.' },
+        { show: <Scene bed="var(--fl-board)" draw={draw} fill={fill} cell={36} frames={['G...', 'G=..', 'G=>.', 'G=>~']} />, text: 'Some pieces are given: they’re riveted steel, and the ships you place are wood. A round side means the ship stops there; a square side means it carries on.' },
       ]}
       controls={[['tap', 'Ship, then water, then clear'], ['hold', 'Water straight away'], ['drag', 'Water on several. Start on water to clear.']]}
       notes={['You don’t have to mark the water; it just helps.', 'A ship closed off by water or the edge fills in on the tray.']}
