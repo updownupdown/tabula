@@ -1,7 +1,7 @@
-import { useId, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { BoardProps, cloneSt, PuzzleDef, St } from '../kit';
 import { lazyPack } from '../lazyPack';
-import { HowTo, Scene, Pair } from '../../app/HowTo';
+import { HowTo, Scene, Pair, std } from '../../app/HowTo';
 import { deductions, load, Rects, RectsData, TECHNIQUES } from './engine';
 import { useBig } from '../../app/layout';
 
@@ -29,44 +29,32 @@ function assign(p: Rects, st: St, k: number, r0: number, c0: number, r1: number,
   return next;
 }
 
-// Crops seen from above: rows across, rows down, scattered leaves, or round heads.
-const KINDS = ['across', 'down', 'leaf', 'across', 'heads', 'down', 'across', 'leaf', 'heads'] as const;
+const KINDS = ['wheat', 'rows', 'lav', 'rows', 'grass', 'wheat', 'rows', 'plough', 'rows'];
 
+/** A finished field: a crop in its own colour; its furrows fade in once as it fills. */
 function Field({ k, x, y, w, h, rr, delay }: { k: number; x: number; y: number; w: number; h: number; rr: number; delay: number }) {
-  const kind = KINDS[k % KINDS.length], id = `rf${k}${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
+  const kind = KINDS[k % KINDS.length], id = `rf${k}`;
   let seed = k * 7919 + 17;
   const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
-  const ink = `color-mix(in srgb, var(--rf-c${k % 9}) 76%, #000)`;
   const marks: React.ReactNode[] = [];
-  if (kind === 'across') for (let yy = y + 4; yy < y + h; yy += 5) marks.push(<path key={yy} d={`M${x} ${yy}H${x + w}`} strokeWidth={1.4} />);
-  else if (kind === 'down') for (let xx = x + 4; xx < x + w; xx += 6) marks.push(<path key={xx} d={`M${xx} ${y}V${y + h}`} strokeWidth={2} />);
-  else if (kind === 'heads') { for (let yy = y + 8; yy < y + h; yy += 11) for (let xx = x + 8; xx < x + w; xx += 11) marks.push(<circle key={`${xx}-${yy}`} cx={xx} cy={yy} r={3.8} style={{ fill: ink }} stroke="none" />); }
-  else { const n = Math.floor((w * h) / 18); for (let j = 0; j < n; j++) marks.push(<circle key={j} cx={x + rnd() * w} cy={y + rnd() * h} r={1.2} style={{ fill: ink }} stroke="none" />); }
+  if (kind === 'rows' || kind === 'plough' || kind === 'lav') {
+    const sw = kind === 'lav' ? 3.4 : 2, dash = kind === 'lav' ? '3 3' : undefined;
+    if (w >= h) for (let yy = y + 5; yy < y + h; yy += 8) marks.push(<path key={yy} d={`M${x} ${yy}q${w / 4} -2 ${w / 2} 0t${w / 2} 0`} strokeWidth={sw} strokeDasharray={dash} />);
+    else for (let xx = x + 5; xx < x + w; xx += 8) marks.push(<path key={xx} d={`M${xx} ${y}q-2 ${h / 4} 0 ${h / 2}t0 ${h / 2}`} strokeWidth={sw} strokeDasharray={dash} />);
+  } else {
+    const n = Math.floor((w * h) / (kind === 'wheat' ? 55 : 70));
+    for (let j = 0; j < n; j++) {
+      const px = x + rnd() * w, py = y + rnd() * h;
+      marks.push(<path key={j} d={kind === 'wheat' ? `M${px} ${py}q1 -3 3 -5` : `M${px} ${py}l1.2 -4M${px + 2} ${py}l-.6 -3.4`} strokeWidth={kind === 'wheat' ? 1.2 : 1.1} />);
+    }
+  }
   return (
     <g className="rc-in">
       <clipPath id={id}><rect x={x} y={y} width={w} height={h} rx={rr} /></clipPath>
-      <rect x={x} y={y + 2} width={w} height={h} rx={rr} fill="var(--rf-shadow)" />
       <rect x={x} y={y} width={w} height={h} rx={rr} fill={`var(--rf-c${k % 9})`} />
       <g clipPath={`url(#${id})`}>
-        <g className="rf-grow" style={{ animationDelay: `${delay}s`, stroke: ink }} fill="none">{marks}</g>
-        <rect x={x} y={y} width={w} height={h} fill="var(--rf-shine)" fillOpacity={0.08} />
+        <g className="rf-grow" style={{ animationDelay: `${delay}s` }} fill="none" stroke="var(--rf-furrow)" strokeLinecap="round">{marks}</g>
       </g>
-      {/* A hedgerow: a row of round bushes over a thin line. */}
-      <rect x={x} y={y} width={w} height={h} rx={rr} fill="none" stroke="var(--rf-hedge)" strokeWidth={3.2} strokeDasharray="0.1 4.4" strokeLinecap="round" />
-      <rect x={x} y={y} width={w} height={h} rx={rr} fill="none" stroke="var(--rf-hedge)" strokeOpacity={0.55} strokeWidth={1.1} />
-    </g>
-  );
-}
-
-/** A number sign: pale while its field is open, green once the field round it is the right size, red when it is too big. */
-function Sign({ cx, cy, cell, n, state }: { cx: number; cy: number; cell: number; n: number; state: 'open' | 'done' | 'over' }) {
-  const sw = cell * 0.66, sh = cell * 0.54;
-  return (
-    <g pointerEvents="none">
-      <rect x={cx - sw / 2} y={cy - sh / 2} width={sw} height={sh} rx={cell * 0.14} fill={state === 'open' ? 'var(--rf-sign)' : state === 'done' ? 'var(--rf-done)' : 'var(--rf-over)'}
-        stroke={state === 'open' ? 'var(--rf-sign-edge)' : 'none'} strokeWidth={1.2} style={{ transition: 'fill 250ms ease' }} />
-      <text x={cx} y={cy + cell * 0.02} textAnchor="middle" dominantBaseline="central" fontSize={cell * 0.4} fontWeight={700}
-        fill={state === 'open' ? 'var(--rf-ink)' : '#fff'} className="num">{n}</text>
     </g>
   );
 }
@@ -126,20 +114,7 @@ function Board({ p, st, commit, marks, width, readOnly, solved }: BoardProps<Rec
   els.push(<rect key="bg" width={W} height={H} rx={cell * 0.24} fill="var(--rf-bg)" />);
   for (let i = 0; i < R * C; i++) {
     const x = pad + (i % C) * cell, y = pad + Math.floor(i / C) * cell;
-    const odd = (Math.floor(i / C) + (i % C)) % 2 === 1;
-    els.push(<rect key={`e${i}`} x={x + 1.5} y={y + 1.5} width={cell - 3} height={cell - 3} rx={cell * 0.14} fill={odd ? 'var(--rf-soil)' : 'var(--rf-soil-2)'} />);
-    els.push(<path key={`u${i}`} d={[1, 2, 3].map((k) => `M${x + 6} ${y + (k * cell) / 4}H${x + cell - 6}`).join('')} stroke="var(--rf-furrow)" strokeWidth={0.9} />);
-  }
-  {
-    // Hedge bushes along the edge of the board, placed the same way every time.
-    let h = R * 131 + C * 17;
-    const rnd = () => { h = (h * 1103515245 + 12345) & 0x7fffffff; return h / 0x7fffffff; };
-    for (let k = 0; k < (R + C) * 6; k++) {
-      const t = rnd(), side = Math.floor(rnd() * 4), o = rnd() * 3.5;
-      const x = side < 2 ? 2 + t * (W - 4) : side === 2 ? 1.5 + o : W - 1.5 - o;
-      const y = side >= 2 ? 2 + t * (H - 4) : side === 0 ? 1.5 + o : H - 1.5 - o;
-      els.push(<circle key={`b${k}`} cx={x} cy={y} r={1.6 + rnd() * 1.4} fill="var(--rf-hedge)" fillOpacity={0.35 + rnd() * 0.25} />);
-    }
+    els.push(<rect key={`e${i}`} x={x + 1.5} y={y + 1.5} width={cell - 3} height={cell - 3} rx={cell * 0.14} fill="var(--rf-soil)" />);
   }
   bx.forEach((b, k) => {
     if (!b.n) return;
@@ -163,7 +138,12 @@ function Board({ p, st, commit, marks, width, readOnly, solved }: BoardProps<Rec
   p.clues.forEach((q, k) => {
     const cx = pad + (q.i % C) * cell + cell / 2, cy = pad + Math.floor(q.i / C) * cell + cell / 2;
     const n = bx[k].n, state = n > q.n ? 'over' : n === q.n ? 'done' : 'open';
-    els.push(<Sign key={`q${k}`} cx={cx} cy={cy} cell={cell} n={q.n} state={state} />);
+    const sw = cell * 0.66, sh = cell * 0.54;
+    els.push(<g key={`q${k}`} pointerEvents="none">
+      <rect x={cx - sw / 2} y={cy - sh / 2} width={sw} height={sh} rx={cell * 0.14} fill={state === 'open' ? 'var(--rf-sign)' : state === 'done' ? 'var(--rf-done)' : 'var(--rf-over)'}
+        stroke={state === 'open' ? 'var(--rf-sign-edge)' : 'none'} strokeWidth={1.2} style={{ transition: 'fill 250ms ease' }} />
+      <text x={cx} y={cy + cell * 0.02} textAnchor="middle" dominantBaseline="central" fontSize={cell * 0.4} fontWeight={700}
+        fill={state === 'open' ? 'var(--rf-ink)' : '#fff'} className="num">{q.n}</text></g>);
   });
   if (drag) {
     const s = span(drag.a, drag.b);
@@ -189,31 +169,21 @@ function Board({ p, st, commit, marks, width, readOnly, solved }: BoardProps<Rec
 }
 
 function Rules() {
-  // Digits are number signs; a capital letter is the same sign once its field is right (A = 1, B = 2 …), a lower-case one when its field is too big.
-  const draw = (ch: string, s: number) => {
-    const state = ch >= 'A' && ch <= 'I' ? 'done' : ch >= 'a' && ch <= 'i' ? 'over' : 'open';
-    const n = state === 'done' ? ch.charCodeAt(0) - 64 : state === 'over' ? ch.charCodeAt(0) - 96 : +ch;
-    return <Sign cx={s / 2} cy={s / 2} cell={s} n={n} state={state} />;
-  };
-  const fill = (_ch: string, i: number) => (i % 2 ? 'var(--rf-soil)' : 'var(--rf-soil-2)');
-  const field = (r: number, c: number, h: number, w: number, s: number, k: number) => (
-    <Field key={`${r}${c}${h}${w}`} k={k} x={c * s + 1.5} y={r * s + 1.5} w={w * s - 3} h={h * s - 3} rr={s * 0.16} delay={0} />
+  const { draw } = std();
+  const box = (r: number, c: number, h: number, w: number, s: number, bad?: boolean) => (
+    <rect key={`${r}${c}${h}${w}`} className="ht-pop" x={c * s + 3} y={r * s + 3} width={w * s - 6} height={h * s - 6} rx={s * 0.2} fill={bad ? 'var(--error)' : 'var(--accent)'} fillOpacity={0.14} stroke={bad ? 'var(--error)' : 'var(--rects-ink)'} strokeWidth={2.4} />
   );
-  const plot = (r: number, c: number, h: number, w: number, s: number) => (
-    <g key="plot"><rect x={c * s + 1.5} y={r * s + 1.5} width={w * s - 3} height={h * s - 3} rx={s * 0.16} fill="var(--rf-plot)" />
-      <rect x={c * s + 2.5} y={r * s + 2.5} width={w * s - 5} height={h * s - 5} rx={s * 0.16 - 1} fill="none" stroke="var(--rf-fence)" strokeWidth={2} strokeDasharray="5 4" /></g>
-  );
+  const G = '4../..3/.2.';
   const all: [number, number, number, number][] = [[0, 0, 2, 2], [0, 2, 3, 1], [2, 0, 1, 2]];
-  const frames = ['4../..3/.2.', 'D../..3/.2.', 'D../..C/.2.', 'D../..C/.B.'];
   return (
     <HowTo
       goal="Split the whole grid into rectangular fields, each holding one number that equals its area."
       rules={[
-        { show: <Scene bed="var(--rf-bg)" fill={fill} draw={draw} cell={42} frames={frames} under={(k, s) => <g>{all.slice(0, k).map(([r, c, h, w], j) => field(r, c, h, w, s, j))}</g>} />, text: 'Split the whole grid into rectangular fields, each holding exactly one number.' },
-        { show: <Pair good={<Scene bed="var(--rf-bg)" fill={fill} draw={draw} cell={34} frames={['.B.']} under={(_k, s) => field(0, 0, 1, 2, s, 2)} />} bad={<Scene bed="var(--rf-bg)" fill={fill} draw={draw} cell={34} frames={['.b.']} under={(_k, s) => plot(0, 0, 1, 3, s)} />} />, text: 'The number is the field’s area: a 6 could be 1×6, 2×3, 3×2 or 6×1.' },
+        { show: <Scene draw={draw} cell={42} frames={[G, G, G, G]} under={(k, s) => <g>{all.slice(0, k).map(([r, c, h, w]) => box(r, c, h, w, s))}</g>} />, text: 'Split the whole grid into rectangular fields, each holding exactly one number.' },
+        { show: <Pair good={<Scene draw={draw} cell={34} frames={['.2.']} under={(_k, s) => box(0, 0, 1, 2, s)} />} bad={<Scene draw={draw} cell={34} frames={['.2.']} under={(_k, s) => box(0, 0, 1, 3, s, true)} />} />, text: 'The number is the field’s area: a 6 could be 1×6, 2×3, 3×2 or 6×1.' },
       ]}
       controls={[['drag', 'Drag from corner to corner to draw a box'], ['tap', 'Tap a box to remove it']]}
-      notes={['A sign turns green when its field is the right size, and red if the box drawn round it is bigger than it.']}
+      notes={['A number turns red if the box drawn round it is bigger than it.']}
     />
   );
 }
