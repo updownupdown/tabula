@@ -24,17 +24,20 @@ export const Boat = ({ x, y, s, wrong }: { x: number; y: number; s: number; wron
 
 type Lamp = 'open' | 'done' | 'over';
 
-/** A lighthouse seen from above: red and white bands round the lamp, with its number on top. */
+/** A lighthouse seen from above: red and white bands round the lamp, with its number on top. Its lamp lights up gold once it sees exactly its number of boats. */
 export const Tower = ({ x, y, s, n, state }: { x: number; y: number; s: number; n: number; state: Lamp }) => {
-  const over = state === 'over';
+  const over = state === 'over', done = state === 'done';
+  const face = over ? 'var(--lh-lamp-over)' : done ? 'var(--lh-lamp-done)' : 'var(--lh-lamp)';
+  const ink = over ? 'var(--lh-num-over)' : done ? 'var(--lh-num-done)' : 'var(--lh-num)';
   return (
     <g pointerEvents="none">
       <circle cx={x + s * 0.02} cy={y + s * 0.07} r={s * 0.37} fill="#000" fillOpacity={0.22} />
+      {done && <circle cx={x} cy={y} r={s * 0.44} fill="none" stroke="var(--lh-lamp-done)" strokeWidth={Math.max(2, s * 0.05)} />}
       <circle cx={x} cy={y} r={s * 0.37} fill="var(--lh-band)" />
-      <circle cx={x} cy={y} r={s * 0.285} fill={over ? 'var(--lh-lamp-over)' : 'var(--lh-lamp)'} style={{ transition: 'fill .3s' }} />
-      {!over && <circle cx={x} cy={y} r={s * 0.285} fill="none" stroke="var(--lh-band)" strokeWidth={Math.max(1, s * 0.03)} strokeDasharray={`${s * 0.047} ${s * 0.047}`} />}
+      <circle cx={x} cy={y} r={s * 0.285} fill={face} style={{ transition: 'fill .3s' }} />
+      {state === 'open' && <circle cx={x} cy={y} r={s * 0.285} fill="none" stroke="var(--lh-band)" strokeWidth={Math.max(1, s * 0.03)} strokeDasharray={`${s * 0.047} ${s * 0.047}`} />}
       {over && <circle cx={x} cy={y} r={s * 0.45} fill="none" stroke="var(--error)" strokeWidth={2} strokeDasharray="3 2" />}
-      <text x={x} y={y + 1} textAnchor="middle" dominantBaseline="central" fontSize={s * 0.4} fontWeight={700} fill={over ? 'var(--lh-num-over)' : 'var(--lh-num)'} className="num">{n}</text>
+      <text x={x} y={y + 1} textAnchor="middle" dominantBaseline="central" fontSize={s * 0.4} fontWeight={done ? 800 : 700} fill={ink} className="num" style={{ transition: 'fill .3s' }}>{n}</text>
     </g>
   );
 };
@@ -210,25 +213,27 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<LH
 }
 
 function Rules() {
-  // "2" a lighthouse that sees two boats, "b" a boat, "r" rock round a lighthouse, "~" open water.
+  // "2" a lighthouse that sees two boats, "B" the same lighthouse once it sees exactly two (A = 1, B = 2 …), "b" a boat, "r" rock round a lighthouse, "~" open water.
   const art = (ch: string, s: number) => {
-    if (ch >= '0' && ch <= '9') return <g><circle cx={s / 2} cy={s / 2} r={s * 0.32} fill="var(--lh-lamp)" stroke="var(--lh-tower)" strokeWidth={1.6} /><text x={s / 2} y={s / 2 + 1} textAnchor="middle" dominantBaseline="central" fontSize={s * 0.36} fontWeight={700} fill="var(--lh-num)" className="num">{ch}</text></g>;
-    if (ch === 'b') return <path d={`M${s * 0.2} ${s * 0.52}h${s * 0.6}l${-s * 0.1} ${s * 0.16}h${-s * 0.4}z M${s / 2} ${s * 0.22}v${s * 0.28}l${s * 0.2} 0z`} fill="var(--lh-hull)" />;
+    if (ch >= '0' && ch <= '9') return <Tower x={s / 2} y={s / 2} s={s} n={+ch} state="open" />;
+    if (ch >= 'A' && ch <= 'I') return <Tower x={s / 2} y={s / 2} s={s} n={ch.charCodeAt(0) - 64} state="done" />;
+    if (ch === 'b') return <Boat x={s / 2} y={s / 2} s={s} />;
     if (ch === 'r' || ch === '~') return null;
     return undefined;
   };
-  const { draw, fill } = std({ extra: art, fillExtra: (ch) => (ch === 'r' || (ch >= '0' && ch <= '9') ? 'var(--lh-grass)' : ch === '~' ? 'var(--lh-water)' : 'var(--lh-sea)') });
-  const sc = (g: string, m?: string) => <Scene draw={draw} fill={fill} cell={28} frames={[{ g, m }]} />;
+  const land = (ch: string) => ch === 'r' || (ch >= '0' && ch <= '9') || (ch >= 'A' && ch <= 'I');
+  const { draw, fill } = std({ extra: art, fillExtra: (ch) => (land(ch) ? 'var(--lh-grass)' : 'var(--lh-sea)') });
+  const sc = (g: string, m?: string) => <Scene bed="var(--lh-bed)" draw={draw} fill={fill} cell={28} frames={[{ g, m }]} />;
   return (
     <HowTo
       goal="Place boats so every lighthouse sees exactly its number of them along its row and column."
       rules={[
-        { show: <Scene draw={draw} fill={fill} cell={34} frames={[{ g: '...../.rrr./.r2r./.rrr./.....', m: '..a../..a../aa.aa/..a../..a..' }, '..b../.rrr./.r2r./.rrr./.....', '..b../.rrr./br2r./.rrr./.....']} />, text: 'Each lighthouse counts the boats in its whole row and column together.' },
+        { show: <Scene bed="var(--lh-bed)" draw={draw} fill={fill} cell={34} frames={[{ g: '...../.rrr./.r2r./.rrr./.....', m: '..a../..a../aa.aa/..a../..a..' }, '..b../.rrr./.r2r./.rrr./.....', '..b../.rrr./brBr./.rrr./.....']} />, text: 'Each lighthouse counts the boats in its whole row and column together. Its lamp lights up gold once it sees exactly its number.' },
         { show: <Pair good={sc('b.b/.../b..')} bad={sc('b../.b./...', 'r../.r./...')} />, text: 'Boats take one cell and never touch each other, not even at a corner.' },
-        { show: <Scene draw={draw} fill={fill} cell={30} frames={['.../.1./...', 'rrr/r1r/rrr']} />, text: 'Boats never touch a lighthouse either, so the cells around it are rock.' },
+        { show: <Scene bed="var(--lh-bed)" draw={draw} fill={fill} cell={30} frames={['.../.1./...', 'rrr/r1r/rrr']} />, text: 'Boats never touch a lighthouse either, so the cells around it are rock.' },
       ]}
       controls={[['tap', 'Boat, then water, then clear'], ['hold', 'Water straight away'], ['drag', 'Water on several. Start on water to clear.']]}
-      notes={['Every boat is in the row or column of at least one lighthouse.']}
+      notes={['Every boat is in the row or column of at least one lighthouse.', 'A lighthouse that sees too many boats turns red.']}
     />
   );
 }

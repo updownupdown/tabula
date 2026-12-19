@@ -1,4 +1,4 @@
-/** Bridges pieces: rounded sand islands and plank bridges over a teal sea. */
+/** Bridges pieces: rounded island tiles and plank bridges over a teal sea. */
 
 /** A smooth, slightly irregular closed shape around (x, y): every island has its own coastline. */
 export function blob(x: number, y: number, R: number, seed: number, wob = 0.055) {
@@ -14,17 +14,14 @@ export function blob(x: number, y: number, R: number, seed: number, wob = 0.055)
   return d + 'Z';
 }
 
-/** An island: a rounded square of sand, bigger and greener the more bridges it takes. */
+/** An island: a rounded square tile whose colour tells its state: sand while it needs more bridges, green with just enough, red with too many. */
 export function Island({ x, y, R, n, done = false, over = false, font }: { x: number; y: number; R: number; n?: number; done?: boolean; over?: boolean; font?: number; seed?: number }) {
-  const tier = n === undefined ? 1 : n >= 5 ? 2 : n >= 3 ? 1 : 0;
-  const h = R * [1.11, 1.25, 1.39][tier], rr = R * 0.5, k = over ? 'over' : done ? 'done' : 'open';
+  const h = R * 1.25, rr = R * 0.5, k = over ? 'over' : done ? 'done' : 'open';
   return (
     <>
       <rect x={x - h + R * 0.04} y={y - h + R * 0.12} width={h * 2} height={h * 2} rx={rr} fill="var(--br-shadow)" />
-      <rect x={x - h} y={y - h} width={h * 2} height={h * 2} rx={rr} fill="var(--br-sand)" />
-      {tier > 0 && <rect x={x - h + R * 0.15} y={y - h + R * 0.15} width={h * 2 - R * 0.3} height={h * 2 - R * 0.3} rx={rr * 0.75} fill={tier === 2 ? 'var(--br-grass-2)' : 'var(--br-grass)'} />}
-      {over && <rect x={x - h - 2} y={y - h - 2} width={h * 2 + 4} height={h * 2 + 4} rx={rr + 2} fill="none" stroke="var(--error)" strokeWidth={2.6} />}
-      {done && <><path d={`M${x + h - R * 0.2} ${y - h + 2}v${-R * 0.5}`} stroke="var(--br-open-ink)" strokeWidth={1.2} /><path d={`M${x + h - R * 0.2} ${y - h + 2 - R * 0.5}l${R * 0.4} ${R * 0.14}l${-R * 0.4} ${R * 0.14}z`} fill="var(--br-flag)" /></>}
+      <rect x={x - h} y={y - h} width={h * 2} height={h * 2} rx={rr} fill={`var(--br-${k})`} stroke={`var(--br-${k}-edge)`} strokeWidth={Math.max(1.2, R * 0.08)} style={{ transition: 'fill 260ms, stroke 260ms' }} />
+      <rect x={x - h + R * 0.2} y={y - h + R * 0.2} width={h * 2 - R * 0.4} height={h * 2 - R * 0.4} rx={rr * 0.7} fill={`var(--br-${k}-in)`} style={{ transition: 'fill 260ms' }} />
       {n !== undefined && <text x={x} y={y + 0.5} textAnchor="middle" dominantBaseline="central" fontSize={font ?? R * 1.5} fontWeight={800}
         fill={`var(--br-${k}-ink)`} className="num" style={{ fontFamily: 'var(--font)', transition: 'fill 260ms' }}>{n}</text>}
     </>

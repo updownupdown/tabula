@@ -8,10 +8,10 @@ import { writeFileSync } from 'node:fs';
 
 const BASE = {
   // Puzzles
-  arrows: '#33475b', between: '#a85a3a', binary: '#b4683f', blocks: '#b9775f', bridges: '#2f5d7c', cages: '#244470',
+  arrows: '#33475b', between: '#a85a3a', binary: '#b4683f', blocks: '#b9775f', bridges: '#2d7a82', cages: '#244470',
   colournono: '#538fa8', 'cross-sums': '#6b4f3a', detour: '#3f8dbd', dominoes: '#2f5a46', dotpairs: '#2e6b8a', doubles: '#2d6640',
   fleet: '#2667a3', futoshiki: '#3b5a4a', galaxies: '#3e4291', islands: '#2f8ea2', killer: '#2f5fa7', letters: '#2f62a8',
-  lighthouses: '#234a75', lights: '#414a5c', links: '#2e8a57', loop: '#5f8a45', magnets: '#a63a34', mines: '#5f8f4a',
+  lighthouses: '#2f4a66', lights: '#414a5c', links: '#2e8a57', loop: '#5f8a45', magnets: '#a63a34', mines: '#5f8f4a',
   mosaic: '#5b3a86', network: '#2f6fae', nonograms: '#7d6f58', numberplace: '#1f7a78', numpath: '#2b3a5a', pearls: '#6a4a6e',
   rects: '#5f9a4e', regions: '#9a620e', ripples: '#4f7f8f', rooms: '#b8704a', shade: '#5a5f6e', sight: '#c4652f',
   signpost: '#2f5fa7', slant: '#c65a4a', stars: '#2a4280', statues: '#5f8a4c', tanks: '#3f8fb0', tetro: '#5e8f8a',

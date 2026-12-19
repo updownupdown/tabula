@@ -4,7 +4,7 @@
   --c-between: #a85a3a; --c-between-sky: #ffe9e1; --c-between-tint: #ffdacb; --c-between-ink: #67311a;
   --c-binary: #a95e35; --c-binary-sky: #feeae0; --c-binary-tint: #ffdac8; --c-binary-ink: #663214;
   --c-blocks: #a1614a; --c-blocks-sky: #fee9e2; --c-blocks-tint: #fcdbcf; --c-blocks-ink: #67301c;
-  --c-bridges: #2f5d7c; --c-bridges-sky: #e2f1fc; --c-bridges-tint: #d1e6f7; --c-bridges-ink: #174765;
+  --c-bridges: #2d7a82; --c-bridges-sky: #def3f6; --c-bridges-tint: #caeaee; --c-bridges-ink: #004c53;
   --c-cages: #335380; --c-cages-sky: #e5efff; --c-cages-tint: #d3e5fd; --c-cages-ink: #23436e;
   --c-colournono: #417d96; --c-colournono-sky: #e0f2fa; --c-colournono-tint: #cde8f4; --c-colournono-ink: #014a60;
   --c-cross-sums: #6b4f3a; --c-cross-sums-sky: #f7ece5; --c-cross-sums-tint: #efe0d5; --c-cross-sums-ink: #563c27;
@@ -18,7 +18,7 @@
   --c-islands: #1e8295; --c-islands-sky: #dbf4fa; --c-islands-tint: #c5ebf4; --c-islands-ink: #004b58;
   --c-killer: #2f5fa7; --c-killer-sky: #e5efff; --c-killer-tint: #d3e4fe; --c-killer-ink: #24426f;
   --c-letters: #2f62a8; --c-letters-sky: #e5efff; --c-letters-tint: #d2e5fe; --c-letters-ink: #23426f;
-  --c-lighthouses: #2d5480; --c-lighthouses-sky: #e4f0fe; --c-lighthouses-tint: #d1e5fd; --c-lighthouses-ink: #1d446e;
+  --c-lighthouses: #3a5572; --c-lighthouses-sky: #e6f0fa; --c-lighthouses-tint: #d6e5f4; --c-lighthouses-ink: #2a4460;
   --c-lights: #495365; --c-lights-sky: #ebeff5; --c-lights-tint: #dee3ed; --c-lights-ink: #3a4254;
   --c-links: #2c8855; --c-links-sky: #dff5e5; --c-links-tint: #caedd5; --c-links-ink: #0f4f2e;
   --c-loop: #58823e; --c-loop-sky: #e6f4de; --c-loop-tint: #d5ebca; --c-loop-ink: #2e4c1a;
@@ -98,7 +98,7 @@
   --c-between: #c17150; --c-between-sky: #352119; --c-between-tint: #482a1e; --c-between-ink: #f7baa2;
   --c-binary: #c0734a; --c-binary-sky: #352117; --c-binary-tint: #482b1c; --c-binary-ink: #f6bc9e;
   --c-blocks: #b8765e; --c-blocks-sky: #34211a; --c-blocks-tint: #472b21; --c-blocks-ink: #f0bdab;
-  --c-bridges: #5280a1; --c-bridges-sky: #1b2832; --c-bridges-tint: #223543; --c-bridges-ink: #aed0e9;
+  --c-bridges: #4c969f; --c-bridges-sky: #162a2c; --c-bridges-tint: #19383c; --c-bridges-ink: #a3d5db;
   --c-cages: #5476a6; --c-cages-sky: #1d2735; --c-cages-tint: #253448; --c-cages-ink: #b2cdf1;
   --c-colournono: #5692ab; --c-colournono-sky: #192930; --c-colournono-tint: #1d3741; --c-colournono-ink: #a8d2e5;
   --c-cross-sums: #8f715b; --c-cross-sums-sky: #2d241e; --c-cross-sums-tint: #3d3026; --c-cross-sums-ink: #ddc6b5;
@@ -112,7 +112,7 @@
   --c-islands: #3a97ab; --c-islands-sky: #122a30; --c-islands-tint: #123941; --c-islands-ink: #9bd6e4;
   --c-killer: #5183ce; --c-killer-sky: #1c2738; --c-killer-tint: #23334c; --c-killer-ink: #acccfe;
   --c-letters: #5286cf; --c-letters-sky: #1b2737; --c-letters-tint: #22334c; --c-letters-ink: #aacdff;
-  --c-lighthouses: #4f77a5; --c-lighthouses-sky: #1c2735; --c-lighthouses-tint: #233448; --c-lighthouses-ink: #afcef1;
+  --c-lighthouses: #5b7796; --c-lighthouses-sky: #1f2730; --c-lighthouses-tint: #283441; --c-lighthouses-ink: #b7cde5;
   --c-lights: #69758d; --c-lights-sky: #24262c; --c-lights-tint: #2f333b; --c-lights-ink: #c3cbda;
   --c-links: #449e69; --c-links-sky: #182c1f; --c-links-tint: #1c3a28; --c-links-ink: #a1dbb4;
   --c-loop: #6c9852; --c-loop-sky: #1f2a19; --c-loop-tint: #28391e; --c-loop-ink: #b6d6a4;
@@ -192,7 +192,7 @@
   --c-between: #c17150; --c-between-sky: #352119; --c-between-tint: #482a1e; --c-between-ink: #f7baa2;
   --c-binary: #c0734a; --c-binary-sky: #352117; --c-binary-tint: #482b1c; --c-binary-ink: #f6bc9e;
   --c-blocks: #b8765e; --c-blocks-sky: #34211a; --c-blocks-tint: #472b21; --c-blocks-ink: #f0bdab;
-  --c-bridges: #5280a1; --c-bridges-sky: #1b2832; --c-bridges-tint: #223543; --c-bridges-ink: #aed0e9;
+  --c-bridges: #4c969f; --c-bridges-sky: #162a2c; --c-bridges-tint: #19383c; --c-bridges-ink: #a3d5db;
   --c-cages: #5476a6; --c-cages-sky: #1d2735; --c-cages-tint: #253448; --c-cages-ink: #b2cdf1;
   --c-colournono: #5692ab; --c-colournono-sky: #192930; --c-colournono-tint: #1d3741; --c-colournono-ink: #a8d2e5;
   --c-cross-sums: #8f715b; --c-cross-sums-sky: #2d241e; --c-cross-sums-tint: #3d3026; --c-cross-sums-ink: #ddc6b5;
@@ -206,7 +206,7 @@
   --c-islands: #3a97ab; --c-islands-sky: #122a30; --c-islands-tint: #123941; --c-islands-ink: #9bd6e4;
   --c-killer: #5183ce; --c-killer-sky: #1c2738; --c-killer-tint: #23334c; --c-killer-ink: #acccfe;
   --c-letters: #5286cf; --c-letters-sky: #1b2737; --c-letters-tint: #22334c; --c-letters-ink: #aacdff;
-  --c-lighthouses: #4f77a5; --c-lighthouses-sky: #1c2735; --c-lighthouses-tint: #233448; --c-lighthouses-ink: #afcef1;
+  --c-lighthouses: #5b7796; --c-lighthouses-sky: #1f2730; --c-lighthouses-tint: #283441; --c-lighthouses-ink: #b7cde5;
   --c-lights: #69758d; --c-lights-sky: #24262c; --c-lights-tint: #2f333b; --c-lights-ink: #c3cbda;
   --c-links: #449e69; --c-links-sky: #182c1f; --c-links-tint: #1c3a28; --c-links-ink: #a1dbb4;
   --c-loop: #6c9852; --c-loop-sky: #1f2a19; --c-loop-tint: #28391e; --c-loop-ink: #b6d6a4;
