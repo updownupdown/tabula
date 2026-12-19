@@ -113,24 +113,25 @@ function Board({ p, st, commit, marks, width, readOnly, solved }: BoardProps<Bri
     const src = from.current?.j === j ? p.isl[from.current.k] : null;
     const ox = src ? cx(src.c) : (x1 + x2) / 2, oy = src ? cy(src.r) : (y1 + y2) / 2;
     const anim = k && fresh ? (e.horiz ? 'br-build-h' : 'br-build-v') : undefined;
-    const off = cell * 0.12;
+    const off = cell * 0.17;
     const dx = e.horiz ? 0 : off, dy = e.horiz ? off : 0;
     lines.push(
       <g key={`b${j}-${k}`} className={anim} style={anim ? { transformOrigin: `${ox}px ${oy}px` } : undefined}>
         {v === 1
-          ? <Plank x1={x1} y1={y1} x2={x2} y2={y2} w={cell * 0.24} wrong={wrong} />
-          : <><Plank x1={x1 - dx} y1={y1 - dy} x2={x2 - dx} y2={y2 - dy} w={cell * 0.24} wrong={wrong} /><Plank x1={x1 + dx} y1={y1 + dy} x2={x2 + dx} y2={y2 + dy} w={cell * 0.24} wrong={wrong} /></>}
+          ? <Plank x1={x1} y1={y1} x2={x2} y2={y2} w={cell * 0.24} width={cell * 0.2} wrong={wrong} />
+          : <><Plank x1={x1 - dx} y1={y1 - dy} x2={x2 - dx} y2={y2 - dy} w={cell * 0.24} width={cell * 0.13} wrong={wrong} /><Plank x1={x1 + dx} y1={y1 + dy} x2={x2 + dx} y2={y2 + dy} w={cell * 0.24} width={cell * 0.13} wrong={wrong} /></>}
       </g>,
     );
   }
   const occupied = new Set(p.isl.map((s) => s.r * cols + s.c));
   for (const ed of p.edges) for (let j = 0; j < ed.cells.length; j++) if (st.v[p.edges.indexOf(ed)]) occupied.add(ed.cells[j]);
-  // Small chart crosses mark every open square of sea.
+  // Faint wavelets and dots mark every open square of sea.
   const waves = [];
   const t = Math.max(2, cell * 0.055);
   for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
     if (occupied.has(r * cols + c)) continue;
-    waves.push(<path key={`${r}-${c}`} d={`M${cx(c) - t} ${cy(r)}h${2 * t}M${cx(c)} ${cy(r) - t}v${2 * t}`} stroke="var(--br-dot)" strokeWidth={1} strokeLinecap="round" />);
+    if ((r * 7 + c * 3) % 4 === 0) waves.push(<path key={`${r}-${c}`} d={wave(cx(c) + ((r * 5 + c) % 3 - 1) * t, cy(r) + ((r + c * 3) % 3 - 1) * t, t * 1.6)} fill="none" stroke="var(--br-dot)" strokeWidth={1.1} strokeLinecap="round" />);
+    else waves.push(<circle key={`${r}-${c}`} cx={cx(c)} cy={cy(r)} r={1} fill="var(--br-dot)" />);
   }
   const islands = p.isl.map((s, k) => {
     const done = doneNow[k], over = sums[k] > s.n;
@@ -139,7 +140,7 @@ function Board({ p, st, commit, marks, width, readOnly, solved }: BoardProps<Bri
       <g key={k}>
         {rip > 0 && fresh && <circle key={`r${rip}`} className="br-ripple" cx={cx(s.c)} cy={cy(s.r)} r={R * 1.15} stroke="var(--br-route)" strokeOpacity={0.5} strokeWidth={2} />}
         <g key={`i${bump}-${solved ? 'w' : ''}`} className={`th-piece${solved ? ' th-wave' : bump && fresh ? ' th-bump' : ''}`} style={solved ? { animationDelay: `${(s.r + s.c) * 55}ms` } : undefined}>
-          <Island x={cx(s.c)} y={cy(s.r)} R={R} n={s.n} done={done} over={over} font={R * 1.12} seed={s.r * 13 + s.c * 7} />
+          <Island x={cx(s.c)} y={cy(s.r)} R={R} n={s.n} done={done} over={over} font={R * 1.5} seed={s.r * 13 + s.c * 7} />
         </g>
       </g>
     );

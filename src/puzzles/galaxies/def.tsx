@@ -65,6 +65,7 @@ function Board({ p, st, commit, preview, marks, width, readOnly, solved }: Board
   const svg = useRef<SVGSVGElement>(null);
   const drag = useRef<{ base: St; d: number; erase: boolean; cells: number[] } | null>(null);
   const tint = useMemo(() => tints(p), [p]);
+  const uid = `gx${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
 
   const where = (e: React.PointerEvent) => {
     const r = svg.current!.getBoundingClientRect();
@@ -120,6 +121,8 @@ function Board({ p, st, commit, preview, marks, width, readOnly, solved }: Board
     if (v && sel === v - 1 && !readOnly) fill = `color-mix(in srgb, var(--gx-${tint[v - 1] + 1}) 66%, var(--gx-lift))`;
     if (marks.wrong.has(i)) fill = 'color-mix(in srgb, var(--error) 22%, var(--gx-cell))';
     els.push(<rect key={`c${i}`} x={x} y={y} width={cell} height={cell} fill={fill} style={{ transition: 'fill .15s' }} />);
+    // Each galaxy glows brightest at its own core, like a nebula.
+    if (v && !marks.wrong.has(i)) els.push(<rect key={`g${i}`} x={x} y={y} width={cell} height={cell} fill={`url(#${uid}n${v - 1})`} pointerEvents="none" />);
     // Cells the chosen dot cannot reach (no room opposite) are dimmed.
     if (!v) els.push(<circle key={`o${i}`} cx={x + cell / 2} cy={y + cell / 2} r={Math.max(1, cell * 0.028)} fill="var(--gx-open)" pointerEvents="none" />);
     if (reach && !v && reach[i] < 0) els.push(<rect key={`n${i}`} x={x} y={y} width={cell} height={cell} fill="var(--gx-shade)" />);
@@ -162,6 +165,11 @@ function Board({ p, st, commit, preview, marks, width, readOnly, solved }: Board
       <svg ref={svg} className="pz-svg" width={W} height={W} viewBox={`0 0 ${W} ${W}`} onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp}
         onPointerCancel={() => { drag.current = null; preview(null); }} role="group" aria-label={`${N} by ${N} galaxies puzzle`} style={{ touchAction: 'none' }}>
         <defs>
+          {p.dots.map(([Y, X], d) => (
+            <radialGradient key={d} id={`${uid}n${d}`} gradientUnits="userSpaceOnUse" cx={pad + (X * cell) / 2} cy={pad + (Y * cell) / 2} r={cell * 2.2}>
+              <stop offset="0" stopColor="var(--gx-core)" stopOpacity={0.3} /><stop offset="0.5" stopColor="var(--gx-core)" stopOpacity={0.1} /><stop offset="1" stopColor="var(--gx-core)" stopOpacity={0} />
+            </radialGradient>
+          ))}
           <radialGradient id="gx-glow"><stop offset="0" stopColor="var(--gx-halo)" stopOpacity={0.3} /><stop offset="1" stopColor="var(--gx-halo)" stopOpacity={0} /></radialGradient>
           <radialGradient id="gx-glow-on"><stop offset="0" stopColor="var(--gx-dot-on)" stopOpacity={0.75} /><stop offset="0.45" stopColor="var(--gx-dot-on)" stopOpacity={0.22} /><stop offset="1" stopColor="var(--gx-dot-on)" stopOpacity={0} /></radialGradient>
         </defs>
