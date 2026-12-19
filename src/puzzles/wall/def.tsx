@@ -124,6 +124,13 @@ function Board({ p, st, commit, preview, marks, width, readOnly, solved }: Board
     else if (marks.focus.has(i)) over.push(<rect key={`f${i}`} x={x + 2} y={y + 2} width={cell - 4} height={cell - 4} rx={cell * 0.16} fill="var(--accent)" fillOpacity={0.14} />);
   }
 
+  // A 2×2 block that is all wall breaks a rule, so ring it in red as soon as it appears.
+  for (let r = 0; r + 1 < N; r++) for (let c = 0; c + 1 < N; c++) {
+    const i = r * N + c;
+    if (st.v[i] !== SHADED || st.v[i + 1] !== SHADED || st.v[i + N] !== SHADED || st.v[i + N + 1] !== SHADED) continue;
+    over.push(<rect key={`q${i}`} className="th-pop th-piece" pointerEvents="none" x={pad + c * cell + 2} y={pad + r * cell + 2} width={cell * 2 - 4} height={cell * 2 - 4} rx={cell * 0.2} fill="var(--error)" fillOpacity={0.18} stroke="var(--error)" strokeWidth={3} />);
+  }
+
   return (
     <>
       <div className="pz-board" style={{ width: W, padding: 0, background: 'var(--wl-board)', overflow: 'hidden' }}>
@@ -140,10 +147,11 @@ function Rules() {
   const { draw, fill } = std({ shade: 'var(--wl-brick)', fillExtra: (ch) => (ch >= '0' && ch <= '9' ? 'var(--wl-clue)' : undefined) });
   return (
     <HowTo
-      goal="Build one joined-up wall so every clue sees exactly its runs of wall around it."
+      goal="Build one joined-up wall, with no 2×2 block of wall anywhere, so every clue sees exactly its runs of wall around it."
       rules={[
         { show: <Scene draw={draw} fill={fill} cell={38} frames={[{ g: '.../.3./...', m: 'aaa/a.a/aaa' }, '#../.3./...', '##./.3./...', '###/.3./...']} />, text: 'A clue gives the lengths of the runs of wall in the eight cells around it. Here one run of 3.' },
-        { show: <Pair good={<Scene draw={draw} fill={fill} cell={30} frames={['###/#2./#..']} />} bad={<Scene draw={draw} fill={fill} cell={30} frames={[{ g: '##./##./...', m: 'rr./rr./...' }]} />} />, text: 'All the wall joins up into one piece, and no 2×2 block is all wall. Clue cells are never wall.' },
+        { show: <Pair good={<Scene draw={draw} fill={fill} cell={30} frames={['##./.#./.##']} />} bad={<Scene draw={draw} fill={fill} cell={30} frames={[{ g: '##./.../.##', m: 'rr./.../.rr' }]} />} />, text: 'All the wall joins up side by side into one piece. Clue cells are never wall.' },
+        { show: <Pair good={<Scene draw={draw} fill={fill} cell={30} frames={['##./#../...']} />} bad={<Scene draw={draw} fill={fill} cell={30} frames={[{ g: '##./##./...', m: 'rr./rr./...' }]} />} />, text: 'No 2×2 block is ever all wall, even when the clues around it would allow one. A full block shows in red.' },
       ]}
       controls={SHADE_CONTROLS('wall', 'grass')}
       notes={['A 0 means no wall around the clue. Runs are separated by at least one cell of grass.']}
