@@ -1,4 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
+import type { Rules } from './fun';
+
 /** One difficulty setting from a pack script's plan. */
 export interface Row {
   grade: number;
@@ -16,6 +18,8 @@ export interface Made {
 
 export interface Recipe {
   load: () => Promise<any>;
+  /** The puzzle's rules, whose hint steps measure how fun a candidate is to solve (see fun.ts). */
+  rules?: () => Promise<Rules>;
   rows: Row[];
   /** One attempt: a puzzle that passes this row's difficulty test, or null. */
   make: (m: any, row: any, seed: number) => Made | null;
