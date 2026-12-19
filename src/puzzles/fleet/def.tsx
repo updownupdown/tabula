@@ -37,7 +37,7 @@ function sunk(N: number, ship: (i: number) => boolean, water: (i: number) => boo
  * direction is known it fills its cell as a square; once a neighbour joins,
  * it runs straight through.
  */
-function hullShape(x: number, y: number, s: number, links: boolean[], mid: boolean, r: number, ext: number) {
+function hullShape(x: number, y: number, s: number, links: boolean[], mid: boolean, r: number, ext: number, bow?: 'up' | 'right' | null, short?: boolean) {
   const cx = x + s / 2, cy = y + s / 2;
   const parts: React.ReactElement[] = [];
   if (mid && !links.some(Boolean)) {
@@ -46,7 +46,12 @@ function hullShape(x: number, y: number, s: number, links: boolean[], mid: boole
     return parts;
   }
   if (mid) parts.push(<rect key="m" x={cx - r} y={cy - r} width={2 * r} height={2 * r} />);
-  else parts.push(<circle key="c" cx={cx} cy={cy} r={r} />);
+  else if (bow) {
+    // The front of a ship: a gentle point, softer on a two-square ship.
+    const tip = r * (short ? 1.2 : 1.4);
+    const d = `M${cx - r} ${cy}V${cy - r * 0.15}C${cx - r} ${cy - r * 0.85} ${cx - r * 0.6} ${cy - tip * 0.85} ${cx} ${cy - tip}C${cx + r * 0.6} ${cy - tip * 0.85} ${cx + r} ${cy - r * 0.85} ${cx + r} ${cy - r * 0.15}V${cy}Z`;
+    parts.push(<path key="b" d={d} transform={bow === 'right' ? `rotate(90 ${cx} ${cy})` : undefined} />);
+  } else parts.push(<circle key="c" cx={cx} cy={cy} r={r} />);
   // down, left, up, right
   if (links[0]) parts.push(<rect key="d" x={cx - r} y={cy} width={2 * r} height={s / 2 + ext} />);
   if (links[1]) parts.push(<rect key="l" x={x - ext} y={cy - r} width={s / 2 + ext} height={2 * r} />);
@@ -55,14 +60,30 @@ function hullShape(x: number, y: number, s: number, links: boolean[], mid: boole
   return parts;
 }
 
+/** Which end of a ship gets the bow: the top of an upright ship, the right of a lying one. */
+function bowOf(links: boolean[], mid: boolean): 'up' | 'right' | null {
+  if (mid || links.filter(Boolean).length !== 1) return null;
+  return links[0] ? 'up' : links[1] ? 'right' : null;
+}
+
+/** Rivets on a piece that was given at the start. */
+function rivets(x: number, y: number, s: number, vertical: boolean, single: boolean, key: string) {
+  const pts = single ? [[0.5, 0.36], [0.37, 0.6], [0.63, 0.6]] : vertical ? [[0.39, 0.3], [0.61, 0.3], [0.39, 0.7], [0.61, 0.7]] : [[0.3, 0.39], [0.3, 0.61], [0.7, 0.39], [0.7, 0.61]];
+  return (
+    <g key={key} pointerEvents="none">
+      {pts.map(([a, b], j) => <g key={j}><circle cx={x + a * s} cy={y + b * s} r={Math.max(1.1, s * 0.034)} fill="var(--fl-rivet)" /><circle cx={x + a * s - 0.4} cy={y + b * s - 0.4} r={Math.max(0.5, s * 0.015)} fill="var(--fl-brass-hi)" /></g>)}
+    </g>
+  );
+}
+
 /** One ship cell on its own, for the How to play pictures. */
 function Hull({ x, y, s, links, mid, given }: { x: number; y: number; s: number; links: boolean[]; mid: boolean; given: boolean }) {
-  const r = s * 0.3, k = Math.max(2, s * 0.06);
+  const r = s * 0.3, k = Math.max(2, s * 0.06), bow = bowOf(links, mid);
   return (
     <g>
-      <g fill="rgba(0,0,0,0.28)" transform={`translate(0 ${Math.max(1.5, s * 0.05)})`}>{hullShape(x, y, s, links, mid, r, 0.5)}</g>
-      <g fill={given ? 'var(--fl-brass)' : 'var(--fl-ship)'}>{hullShape(x, y, s, links, mid, r, 0.5)}</g>
-      <g fill={given ? 'var(--fl-brass-hi)' : 'var(--fl-ship-hi)'}>{hullShape(x, y, s, links, mid, r - k, 0.5)}</g>
+      <g fill="rgba(0,0,0,0.28)" transform={`translate(0 ${Math.max(1.5, s * 0.05)})`}>{hullShape(x, y, s, links, mid, r, 0.5, bow)}</g>
+      <g fill={given ? 'var(--fl-brass)' : 'var(--fl-ship)'}>{hullShape(x, y, s, links, mid, r, 0.5, bow)}</g>
+      <g fill={given ? 'var(--fl-brass-hi)' : 'var(--fl-ship-hi)'}>{hullShape(x, y, s, links, mid, r - k, 0.5, bow)}</g>
     </g>
   );
 }
@@ -108,26 +129,42 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<Fl
     }
   }
   // Ships in three passes (shadow, hull, deck) so joined cells meet without seams.
-  const shade: React.ReactElement[] = [], hull: React.ReactElement[] = [], deck: React.ReactElement[] = [];
+  const shade: React.ReactElement[] = [], hull: React.ReactElement[] = [], deck: React.ReactElement[] = [], trim: React.ReactElement[] = [];
   const hr = cell * 0.3, rim = Math.max(2, cell * 0.06);
-  for (let i = 0; i < N * N; i++) {
-    if (!isShip(i)) continue;
-    const x = ox + (i % N) * cell, y = oy + Math.floor(i / N) * cell, g = p.givens[i];
-    // Your pieces join a neighbour only where it can carry on: a given piece shows its own shape and nothing more.
+  const linksOf = (i: number) => {
+    const g = p.givens[i];
     let links = [0, 1, 2, 3].map((k) => { const j = nb(i, k); return j >= 0 && isShip(j) && (!p.givens[j] || opens(j, (k + 2) % 4)); });
     if (g >= 4) links = [0, 1, 2, 3].map((k) => k === g - 4);
     if (g === G_SINGLE) links = [false, false, false, false];
-    // A given middle carries on both ways: once one side joins, the other side runs on too.
     if (g === G_MID) links = links.map((l, k) => l || links[(k + 2) % 4]);
+    return links;
+  };
+  for (let i = 0; i < N * N; i++) {
+    if (!isShip(i)) continue;
+    const x = ox + (i % N) * cell, y = oy + Math.floor(i / N) * cell, g = p.givens[i];
+    const links = linksOf(i);
     const mid = g === G_MID, cls = g ? undefined : 'fl-hull';
-    shade.push(<g key={`a${i}`} className={cls}>{hullShape(x, y, cell, links, mid, hr, 0.5)}</g>);
-    hull.push(<g key={`b${i}`} className={cls} fill={g ? 'var(--fl-brass)' : 'var(--fl-ship)'}>{hullShape(x, y, cell, links, mid, hr, 0.5)}</g>);
-    deck.push(<g key={`c${i}`} className={cls} fill={g ? 'var(--fl-brass-hi)' : 'var(--fl-ship-hi)'}>{hullShape(x, y, cell, links, mid, hr - rim, 0.5)}</g>);
+    const bow = bowOf(links, mid);
+    // A two-square ship gets a softer point.
+    const k = links.findIndex(Boolean), j = k >= 0 ? nb(i, k) : -1;
+    const short = !!bow && j >= 0 && linksOf(j).filter(Boolean).length === 1;
+    shade.push(<g key={`a${i}`} className={cls}>{hullShape(x, y, cell, links, mid, hr, 0.5, bow, short)}</g>);
+    hull.push(<g key={`b${i}`} className={cls} fill={g ? 'var(--fl-brass)' : 'var(--fl-ship)'}>{hullShape(x, y, cell, links, mid, hr, 0.5, bow, short)}</g>);
+    deck.push(<g key={`c${i}`} className={cls} fill={g ? 'var(--fl-brass-hi)' : 'var(--fl-ship-hi)'}>{hullShape(x, y, cell, links, mid, hr - rim, 0.5, bow, short)}</g>);
+    // A keel line along the deck of longer ships.
+    const vert = links[0] || links[2], flat = links[1] || links[3];
+    if (vert || flat) {
+      const cx = x + cell / 2, cy = y + cell / 2, col = g ? 'var(--fl-rivet)' : 'var(--fl-ship-line)';
+      const d = vert ? `M${cx} ${bow === 'up' ? cy - cell * 0.12 : links[2] ? y : cy}V${links[0] ? y + cell : cy}`
+        : `M${links[3] ? x + cell : cx} ${cy}H${bow === 'right' ? cx + cell * 0.12 : links[1] ? x : cx}`;
+      trim.push(<path key={`k${i}`} className={cls} d={d} stroke={col} strokeWidth={1} />);
+    }
+    if (g) trim.push(rivets(x, y, cell, !!vert, !vert && !flat, `r${i}`));
   }
   els.push(
     <g key="ships" pointerEvents="none">
       <g fill="rgba(0,0,0,0.28)" transform={`translate(0 ${Math.max(1.5, cell * 0.05)})`}>{shade}</g>
-      {hull}{deck}
+      {hull}{deck}{trim}
     </g>,
   );
   for (let i = 0; i < N * N; i++) {

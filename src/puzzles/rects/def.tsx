@@ -29,32 +29,31 @@ function assign(p: Rects, st: St, k: number, r0: number, c0: number, r1: number,
   return next;
 }
 
-const KINDS = ['wheat', 'rows', 'lav', 'rows', 'grass', 'wheat', 'rows', 'plough', 'rows'];
+// Crops seen from above: rows across, rows down, scattered leaves, or round heads.
+const KINDS = ['across', 'down', 'leaf', 'across', 'heads', 'down', 'across', 'leaf', 'heads'] as const;
 
-/** A finished field: a crop in its own colour; its furrows fade in once as it fills. */
 function Field({ k, x, y, w, h, rr, delay }: { k: number; x: number; y: number; w: number; h: number; rr: number; delay: number }) {
   const kind = KINDS[k % KINDS.length], id = `rf${k}`;
   let seed = k * 7919 + 17;
   const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  const ink = `color-mix(in srgb, var(--rf-c${k % 9}) 76%, #000)`;
   const marks: React.ReactNode[] = [];
-  if (kind === 'rows' || kind === 'plough' || kind === 'lav') {
-    const sw = kind === 'lav' ? 3.4 : 2, dash = kind === 'lav' ? '3 3' : undefined;
-    if (w >= h) for (let yy = y + 5; yy < y + h; yy += 8) marks.push(<path key={yy} d={`M${x} ${yy}q${w / 4} -2 ${w / 2} 0t${w / 2} 0`} strokeWidth={sw} strokeDasharray={dash} />);
-    else for (let xx = x + 5; xx < x + w; xx += 8) marks.push(<path key={xx} d={`M${xx} ${y}q-2 ${h / 4} 0 ${h / 2}t0 ${h / 2}`} strokeWidth={sw} strokeDasharray={dash} />);
-  } else {
-    const n = Math.floor((w * h) / (kind === 'wheat' ? 55 : 70));
-    for (let j = 0; j < n; j++) {
-      const px = x + rnd() * w, py = y + rnd() * h;
-      marks.push(<path key={j} d={kind === 'wheat' ? `M${px} ${py}q1 -3 3 -5` : `M${px} ${py}l1.2 -4M${px + 2} ${py}l-.6 -3.4`} strokeWidth={kind === 'wheat' ? 1.2 : 1.1} />);
-    }
-  }
+  if (kind === 'across') for (let yy = y + 4; yy < y + h; yy += 5) marks.push(<path key={yy} d={`M${x} ${yy}H${x + w}`} strokeWidth={1.4} />);
+  else if (kind === 'down') for (let xx = x + 4; xx < x + w; xx += 6) marks.push(<path key={xx} d={`M${xx} ${y}V${y + h}`} strokeWidth={2} />);
+  else if (kind === 'heads') { for (let yy = y + 8; yy < y + h; yy += 11) for (let xx = x + 8; xx < x + w; xx += 11) marks.push(<circle key={`${xx}-${yy}`} cx={xx} cy={yy} r={3.8} style={{ fill: ink }} stroke="none" />); }
+  else { const n = Math.floor((w * h) / 18); for (let j = 0; j < n; j++) marks.push(<circle key={j} cx={x + rnd() * w} cy={y + rnd() * h} r={1.2} style={{ fill: ink }} stroke="none" />); }
   return (
     <g className="rc-in">
       <clipPath id={id}><rect x={x} y={y} width={w} height={h} rx={rr} /></clipPath>
+      <rect x={x} y={y + 2} width={w} height={h} rx={rr} fill="var(--rf-shadow)" />
       <rect x={x} y={y} width={w} height={h} rx={rr} fill={`var(--rf-c${k % 9})`} />
       <g clipPath={`url(#${id})`}>
-        <g className="rf-grow" style={{ animationDelay: `${delay}s` }} fill="none" stroke="var(--rf-furrow)" strokeLinecap="round">{marks}</g>
+        <g className="rf-grow" style={{ animationDelay: `${delay}s`, stroke: ink }} fill="none">{marks}</g>
+        <rect x={x} y={y} width={w} height={h} fill="var(--rf-shine)" fillOpacity={0.08} />
       </g>
+      {/* A hedgerow: a row of round bushes over a thin line. */}
+      <rect x={x} y={y} width={w} height={h} rx={rr} fill="none" stroke="var(--rf-hedge)" strokeWidth={3.2} strokeDasharray="0.1 4.4" strokeLinecap="round" />
+      <rect x={x} y={y} width={w} height={h} rx={rr} fill="none" stroke="var(--rf-hedge)" strokeOpacity={0.55} strokeWidth={1.1} />
     </g>
   );
 }
@@ -114,7 +113,20 @@ function Board({ p, st, commit, marks, width, readOnly, solved }: BoardProps<Rec
   els.push(<rect key="bg" width={W} height={H} rx={cell * 0.24} fill="var(--rf-bg)" />);
   for (let i = 0; i < R * C; i++) {
     const x = pad + (i % C) * cell, y = pad + Math.floor(i / C) * cell;
-    els.push(<rect key={`e${i}`} x={x + 1.5} y={y + 1.5} width={cell - 3} height={cell - 3} rx={cell * 0.14} fill="var(--rf-soil)" />);
+    const odd = (Math.floor(i / C) + (i % C)) % 2 === 1;
+    els.push(<rect key={`e${i}`} x={x + 1.5} y={y + 1.5} width={cell - 3} height={cell - 3} rx={cell * 0.14} fill={odd ? 'var(--rf-soil)' : 'var(--rf-soil-2)'} />);
+    els.push(<path key={`u${i}`} d={[1, 2, 3].map((k) => `M${x + 6} ${y + (k * cell) / 4}H${x + cell - 6}`).join('')} stroke="var(--rf-furrow)" strokeWidth={0.9} />);
+  }
+  {
+    // Hedge bushes along the edge of the board, placed the same way every time.
+    let h = R * 131 + C * 17;
+    const rnd = () => { h = (h * 1103515245 + 12345) & 0x7fffffff; return h / 0x7fffffff; };
+    for (let k = 0; k < (R + C) * 6; k++) {
+      const t = rnd(), side = Math.floor(rnd() * 4), o = rnd() * 3.5;
+      const x = side < 2 ? 2 + t * (W - 4) : side === 2 ? 1.5 + o : W - 1.5 - o;
+      const y = side >= 2 ? 2 + t * (H - 4) : side === 0 ? 1.5 + o : H - 1.5 - o;
+      els.push(<circle key={`b${k}`} cx={x} cy={y} r={1.6 + rnd() * 1.4} fill="var(--rf-hedge)" fillOpacity={0.35 + rnd() * 0.25} />);
+    }
   }
   bx.forEach((b, k) => {
     if (!b.n) return;
