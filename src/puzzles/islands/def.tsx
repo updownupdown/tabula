@@ -275,7 +275,7 @@ export const islands: PuzzleDef<IslandsData, Islands> = {
   solved: (p, st, sol) =>
     st.v.every((x, i) => p.clues[i] || (x === SEA) === (sol[i] === SEA)) ||
     st.v.every((x, i) => (!!p.clues[i] || x === LAND) === (sol[i] !== SEA)),
-  finish: (p, _st, sol) => ({ v: Uint8Array.from(sol, (x, i) => (p.clues[i] ? 0 : x === SEA ? SEA : 0)) }),
+  finish: (p, _st, sol) => ({ v: Uint8Array.from(sol, (x, i) => (p.clues[i] ? 0 : x === SEA ? SEA : LAND)) }),
   deductions: (p, st) => deductions(p, st.v),
   creditMax: 6,
   techniques: TECHNIQUES,
