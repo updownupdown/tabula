@@ -66,13 +66,16 @@ function Board({ p, st, commit, preview, marks, width, readOnly, solved }: Board
     const c = i % cols, r = Math.floor(i / cols);
     return { l: c > 0 && f(i - 1), r: c < cols - 1 && f(i + 1), t: r > 0 && f(i - cols), b: r < rows - 1 && f(i + cols) };
   };
-  // An island goes red as soon as it is plainly wrong: it holds two numbers, it has grown past its number,
-  // or it is closed in by sea at the wrong size (or with no number at all).
-  const bad = new Set<number>();
+  // Each island shows how it stands. It goes green once it holds one number and has exactly that many
+  // cells, whether or not the sea around it is marked yet. It goes red as soon as it is plainly wrong:
+  // it holds two numbers, it has grown past its number, or it is closed in by sea at the wrong size
+  // (or with no number at all).
+  const bad = new Set<number>(), done = new Set<number>();
+  let allDone = true;
   {
     const seen = new Uint8Array(rows * cols);
     for (let s0 = 0; s0 < rows * cols; s0++) {
-      if (seen[s0] || !land(s0) || solved) continue;
+      if (seen[s0] || !land(s0)) continue;
       const part = [s0], clues: number[] = [];
       let open = false;
       seen[s0] = 1;
@@ -85,8 +88,37 @@ function Board({ p, st, commit, preview, marks, width, readOnly, solved }: Board
           else if (!sea(n)) open = true;
         }
       }
-      const wrongSize = clues.length > 1 || (clues.length === 1 && part.length > clues[0]) || (!open && (clues.length !== 1 || part.length !== clues[0]));
-      if (wrongSize) part.forEach((k) => bad.add(k));
+      const full = clues.length === 1 && part.length === clues[0];
+      const wrongSize = clues.length > 1 || (clues.length === 1 && part.length > clues[0]) || (!open && !full);
+      if (full) part.forEach((k) => done.add(k));
+      else allDone = false;
+      if (wrongSize && !solved) part.forEach((k) => bad.add(k));
+    }
+  }
+  // Once every island has its size, any cell left blank can only be sea, so the sea rules apply to it too.
+  const seaish = (i: number) => sea(i) || (allDone && !land(i));
+  const seaBad = new Set<number>();
+  const pools: number[] = [];
+  if (!solved) {
+    // A 2×2 block of sea breaks a rule.
+    for (let r = 0; r + 1 < rows; r++) for (let c = 0; c + 1 < cols; c++) {
+      const i = r * cols + c;
+      if (seaish(i) && seaish(i + 1) && seaish(i + cols) && seaish(i + cols + 1)) pools.push(i);
+    }
+    // So does sea walled off from the rest by land: every piece but the biggest is shown.
+    const seen = new Uint8Array(rows * cols);
+    const pieces: number[][] = [];
+    for (let s0 = 0; s0 < rows * cols; s0++) {
+      if (seen[s0] || land(s0)) continue;
+      const part = [s0];
+      seen[s0] = 1;
+      for (let q = 0; q < part.length; q++) for (const n of p.nb[part[q]]) if (!seen[n] && !land(n)) { seen[n] = 1; part.push(n); }
+      const wet = part.filter(seaish);
+      if (wet.length) pieces.push(wet);
+    }
+    if (pieces.length > 1) {
+      const big = pieces.reduce((a, b) => (b.length > a.length ? b : a));
+      for (const w of pieces) if (w !== big) w.forEach((i) => seaBad.add(i));
     }
   }
   // Where a shape turns an inside corner, fill the corner with a curve that follows its neighbour's rounded corner,
@@ -119,21 +151,33 @@ function Board({ p, st, commit, preview, marks, width, readOnly, solved }: Board
     } else if (land(i)) {
       const j = join(i, land);
       // A thin line of surf around every island.
-      const off = bad.has(i);
+      const off = bad.has(i), ok = !off && done.has(i);
       foam.push(<path key={`fo${i}`} d={joinedCell(x, y, cell, j, -0.5, cell * 0.24)} fill={off ? 'var(--isl-bad-foam)' : 'var(--isl-foam)'} />);
       fillet(x, y, i, land, -0.5, round + 1, 'fo', off ? 'var(--isl-bad-foam)' : 'var(--isl-foam)', foam);
-      lip.push(<path key={`p${i}`} d={joinedCell(x, y + cell * 0.07, cell, j, 1.5, round)} fill="var(--isl-sand-2)" />);
-      fillet(x, y, i, land, 1.5, round + 3, 'p', 'var(--isl-sand-2)', lip, cell * 0.07);
-      sand.push(<path key={`l${i}`} d={joinedCell(x, y, cell, j, 1.5, round)} fill={off ? 'var(--isl-bad)' : 'var(--isl-sand)'} />);
-      fillet(x, y, i, land, 1.5, round + 3, 'l', off ? 'var(--isl-bad)' : 'var(--isl-sand)', sand);
-      if (p.clues[i]) top.push(<text key={`n${i}`} x={x + cell / 2} y={y + cell / 2 + 1} textAnchor="middle" dominantBaseline="central" fontSize={cell * 0.46} fontWeight={600} fill={off ? 'var(--error)' : 'var(--isl-ink)'} className="num" pointerEvents="none">{p.clues[i]}</text>);
-      else if (solved && (r * 7 + c * 11) % 3 === 0) top.push(<g key={`palm${i}`} className="th-piece th-pop" style={{ animationDelay: `${200 + (r + c) * 60}ms`, transformOrigin: '50% 100%' }}><Palm x={x + cell / 2} y={y + cell * 0.5} s={cell * 0.8} /></g>);
-      else top.push(<path key={`t${i}`} className={`th-piece${anim}`} style={{ transformOrigin: '50% 100%' }} d={tuftPath(x + cell / 2, y + cell * 0.64, cell * 0.014)} fill={wrong ? 'var(--error)' : 'var(--isl-grass)'} pointerEvents="none" />);
+      const face = off ? 'var(--isl-bad)' : ok ? 'var(--isl-done)' : 'var(--isl-sand)';
+      const edge = off ? 'var(--isl-bad-2)' : ok ? 'var(--isl-done-2)' : 'var(--isl-sand-2)';
+      lip.push(<path key={`p${i}`} d={joinedCell(x, y + cell * 0.07, cell, j, 1.5, round)} fill={edge} style={{ transition: 'fill 250ms' }} />);
+      fillet(x, y, i, land, 1.5, round + 3, 'p', edge, lip, cell * 0.07);
+      sand.push(<path key={`l${i}`} d={joinedCell(x, y, cell, j, 1.5, round)} fill={face} style={{ transition: 'fill 250ms' }} />);
+      fillet(x, y, i, land, 1.5, round + 3, 'l', face, sand);
+      if (p.clues[i]) top.push(<text key={`n${i}`} x={x + cell / 2} y={y + cell / 2 + 1} textAnchor="middle" dominantBaseline="central" fontSize={cell * 0.46} fontWeight={600} fill={off ? 'var(--isl-bad-ink)' : ok ? 'var(--isl-done-ink)' : 'var(--isl-ink)'} className="num" pointerEvents="none">{p.clues[i]}</text>);
+      else if (solved && (r * 7 + c * 11) % 3 === 0) top.push(<g key={`palm${i}`} className="th-piece th-pop" style={{ animationDelay: `${200 + (r + c) * 60}ms`, transformOrigin: '50% 100%', ['--palm-leaf' as string]: 'var(--isl-done-leaf)' }}><Palm x={x + cell / 2} y={y + cell * 0.5} s={cell * 0.8} /></g>);
+      else top.push(<path key={`t${i}`} className={`th-piece${anim}`} style={{ transformOrigin: '50% 100%' }} d={tuftPath(x + cell / 2, y + cell * 0.64, cell * 0.014)} fill={wrong ? 'var(--error)' : off ? 'var(--isl-bad-ink)' : ok ? 'var(--isl-done-grass)' : 'var(--isl-grass)'} pointerEvents="none" />);
     } else {
       water.push(<rect key={`u${i}`} x={x + 1.5} y={y + 1.5} width={cell - 3} height={cell - 3} rx={cell * 0.2} fill="var(--isl-open)" />);
     }
     if (marks.focus.has(i) && !marks.hl.has(i)) top.push(<rect key={`f${i}`} x={x + 3} y={y + 3} width={cell - 6} height={cell - 6} rx={cell * 0.16} fill="var(--accent)" fillOpacity={0.14} pointerEvents="none" />);
     if (marks.hl.has(i)) top.push(<rect key={`h${i}`} className="hl" x={x + 2.5} y={y + 2.5} width={cell - 5} height={cell - 5} rx={cell * 0.16} fill="none" stroke="var(--accent)" strokeWidth={3} pointerEvents="none" />);
+  }
+
+  // Sea that breaks a rule: a red ring round each 2×2 pool, a red wash over sea that is cut off.
+  for (const i of seaBad) {
+    const x = pad + (i % cols) * cell, y = pad + Math.floor(i / cols) * cell;
+    top.push(<rect key={`cut${i}`} className="th-pop th-piece" pointerEvents="none" x={x + 3} y={y + 3} width={cell - 6} height={cell - 6} rx={cell * 0.16} fill="var(--error)" fillOpacity={0.22} stroke="var(--error)" strokeWidth={2.5} />);
+  }
+  for (const i of pools) {
+    const x = pad + (i % cols) * cell, y = pad + Math.floor(i / cols) * cell;
+    top.push(<rect key={`pool${i}`} className="th-pop th-piece" pointerEvents="none" x={x + 2} y={y + 2} width={cell * 2 - 4} height={cell * 2 - 4} rx={cell * 0.2} fill="var(--error)" fillOpacity={0.18} stroke="var(--error)" strokeWidth={3} />);
   }
 
   return (
@@ -149,31 +193,39 @@ function Board({ p, st, commit, preview, marks, width, readOnly, solved }: Board
 }
 
 function Rules() {
-  // "#" sea, "+" land, a digit a clue on land; drawn as on the board.
-  const land = (ch: string) => ch === '+' || (ch >= '1' && ch <= '9');
-  const fill = (ch: string) => (ch === '#' ? 'var(--isl-sea)' : land(ch) ? 'var(--isl-sand-2)' : 'var(--isl-open)');
+  // "#" sea, "+" land, a digit a clue on land; drawn as on the board. An island that has its size is green:
+  // "*" its land and a capital letter its number (A = 1, B = 2 …).
+  const land = (ch: string) => ch === '+' || ch === '*' || (ch >= '1' && ch <= '9') || (ch >= 'A' && ch <= 'I');
+  const ok = (ch: string) => ch === '*' || (ch >= 'A' && ch <= 'I');
+  const fill = (ch: string) => (ch === '#' ? 'var(--isl-sea)' : ok(ch) ? 'var(--isl-done-2)' : land(ch) ? 'var(--isl-sand-2)' : 'var(--isl-open)');
   const draw = (ch: string, s: number) => {
     if (ch === '#') { const k = s * 0.075; return <path d={`M${s * 0.3} ${s * 0.52}q${k} ${-k} ${k * 2} 0t${k * 2} 0`} fill="none" stroke="var(--isl-wave)" strokeWidth={Math.max(1.2, s * 0.032)} strokeLinecap="round" />; }
     if (!land(ch)) return null;
+    const g = ok(ch);
     return (
       <>
-        <rect x={1} y={1} width={s - 2} height={s - 2 - s * 0.07} rx={s * 0.18} fill="var(--isl-sand)" />
-        {ch === '+'
-          ? <path d={tuftPath(s / 2, s * 0.6, s * 0.014)} fill="var(--isl-grass)" />
-          : <text x={s / 2} y={s / 2 - s * 0.02} textAnchor="middle" dominantBaseline="central" fontSize={s * 0.46} fontWeight={600} fill="var(--isl-ink)" className="num">{ch}</text>}
+        <rect x={1} y={1} width={s - 2} height={s - 2 - s * 0.07} rx={s * 0.18} fill={g ? 'var(--isl-done)' : 'var(--isl-sand)'} />
+        {ch === '+' || ch === '*'
+          ? <path d={tuftPath(s / 2, s * 0.6, s * 0.014)} fill={g ? 'var(--isl-done-grass)' : 'var(--isl-grass)'} />
+          : <text x={s / 2} y={s / 2 - s * 0.02} textAnchor="middle" dominantBaseline="central" fontSize={s * 0.46} fontWeight={600} fill={g ? 'var(--isl-done-ink)' : 'var(--isl-ink)'} className="num">{g ? ch.charCodeAt(0) - 64 : ch}</text>}
       </>
     );
   };
   const sc = (g: string, m?: string) => <Scene bed="var(--isl-board)" draw={draw} fill={fill} cell={32} frames={[{ g, m }]} />;
   return (
     <HowTo
-      goal="Decide which cells are island and which are sea, so each number sits on an island of its size and the sea joins up."
+      goal="Decide which cells are island and which are sea, so each number sits on an island of its size, the sea joins up and it never pools."
       rules={[
-        { show: <Scene bed="var(--isl-board)" draw={draw} fill={fill} cell={38} frames={['3../.../..1', '3+./+../..1', '3+#/+##/##1']} />, text: 'Each number sits on an island of exactly that many cells. Everything else is sea.' },
-        { show: <Pair good={sc('2+#1')} bad={sc('2+1#', '.rr.')} />, text: 'Islands never touch side by side (corners are fine), and all the sea joins up.' },
-        { show: <Pair good={sc('##/#1')} bad={sc('##/##', 'rr/rr')} />, text: 'The sea never forms a 2×2 pool.' },
+        { show: <Scene bed="var(--isl-board)" draw={draw} fill={fill} cell={38} frames={['3../.../..A', '3+./+../..A', 'C*#/*##/##A']} />, text: 'Each number sits on an island of exactly that many cells, and turns green once it has them. Everything else is sea.' },
+        { show: <Pair good={sc('B*#A')} bad={sc('2+1#', '.rr.')} />, text: 'Islands never touch side by side. Corners are fine.' },
+        { show: <Pair good={sc('#A#/###/B*#')} bad={sc('#A#/A##/#A#', 'r../.../r..')} />, text: 'All the sea joins up: no sea can be walled in by islands.' },
+        { show: <Pair good={sc('##/#A')} bad={sc('##/##', 'rr/rr')} />, text: 'The sea never forms a 2×2 pool.' },
       ]}
       controls={[['tap', 'Sea, then land, then clear'], ['hold', 'Land straight away'], ['drag', 'Paint the same along the way']]}
+      notes={[
+        'An island turns green when it has its size, and red when it is plainly wrong.',
+        'Once every island is green, any cell left blank counts as sea. A red ring then means a 2×2 pool, and red sea means sea that is walled in, so an island needs another shape.',
+      ]}
     />
   );
 }
@@ -223,7 +275,7 @@ export const islands: PuzzleDef<IslandsData, Islands> = {
   solved: (p, st, sol) =>
     st.v.every((x, i) => p.clues[i] || (x === SEA) === (sol[i] === SEA)) ||
     st.v.every((x, i) => (!!p.clues[i] || x === LAND) === (sol[i] !== SEA)),
-  finish: (p, _st, sol) => ({ v: Uint8Array.from(sol, (x, i) => (p.clues[i] ? 0 : x === SEA ? SEA : 0)) }),
+  finish: (p, _st, sol) => ({ v: Uint8Array.from(sol, (x, i) => (p.clues[i] ? 0 : x === SEA ? SEA : LAND)) }),
   deductions: (p, st) => deductions(p, st.v),
   creditMax: 6,
   techniques: TECHNIQUES,

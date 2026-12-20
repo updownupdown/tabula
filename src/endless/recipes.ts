@@ -387,21 +387,22 @@ export const RECIPES: Record<string, Recipe> = {
     load: () => import('../puzzles/islands/generator'),
     rules: () => import('../puzzles/islands/engine').then((e) => rulesFor('islands', e)),
     rows: [
-      { grade: 2, size: 6, tiers: [1, 2] },
-      { grade: 2, size: 7, tiers: [1, 2] },
-      { grade: 3, size: 8, tiers: [2, 3] },
-      { grade: 3, size: 7, tiers: [3] },
-      { grade: 4, size: 9, tiers: [3] },
-      { grade: 4, size: 7, tiers: [5] },
-      { grade: 5, size: 8, tiers: [5] },
-      { grade: 5, size: 10, tiers: [3, 5] },
+      { grade: 2, size: 6, tiers: [1, 2], guesses: 0 },
+      { grade: 2, size: 7, tiers: [2, 3], guesses: 0 },
+      { grade: 3, size: 7, tiers: [3, 4], guesses: 0 },
+      { grade: 3, size: 8, tiers: [2, 3], guesses: 0, slow: true },
+      { grade: 4, size: 8, tiers: [4, 5], guesses: 1, slow: true },
+      { grade: 4, size: 9, tiers: [3, 4], guesses: 0, slow: true },
+      { grade: 5, size: 9, tiers: [5], guesses: 2, slow: true },
+      { grade: 5, size: 10, tiers: [4, 5], guesses: 2, slow: true },
     ] as any[],
     make: (m, spec, seed) => {
-      const g = m.generate(spec.size, spec.size, seed);
-      if (!g || !spec.tiers.includes(g.tier)) return null;
+      const g = m.generate(spec.size, spec.size, seed, 5, m.SHAPES[spec.size]);
+      if (!g || !spec.tiers.includes(g.tier) || g.techs.filter((t: string) => t === 'what-if').length > spec.guesses) return null;
       return { d: g.d, sol: g.sol };
     },
   },
+
   // scripts/gen-killer.ts
   "killer": {
     load: () => import('../puzzles/killer/generator'),
