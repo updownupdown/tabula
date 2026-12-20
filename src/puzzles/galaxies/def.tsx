@@ -139,6 +139,25 @@ function Board({ p, st, commit, preview, marks, width, readOnly, solved }: Board
       else if (!(a && a === b)) lines.push(<line key={`l${i}-${j}`} x1={x1} y1={y1} x2={x2} y2={y2} stroke="var(--gx-grid)" strokeWidth={1} />);
     }
   }
+  // A galaxy must be one joined piece: cells of it that have come apart from its dot show red.
+  if (!solved) {
+    const seen = new Uint8Array(N * N);
+    p.dots.forEach(([Y, X], d) => {
+      const core: number[] = [];
+      for (let i = 0; i < N * N; i++) if (st.v[i] === d + 1 && Math.abs(2 * Math.floor(i / N) + 1 - Y) <= 1 && Math.abs(2 * (i % N) + 1 - X) <= 1) core.push(i);
+      const joined = new Set(core);
+      for (let q = [...core]; q.length; ) {
+        const k = q.pop()!, r = Math.floor(k / N), c = k % N;
+        for (const n of [r > 0 ? k - N : -1, r < N - 1 ? k + N : -1, c > 0 ? k - 1 : -1, c < N - 1 ? k + 1 : -1]) if (n >= 0 && st.v[n] === d + 1 && !joined.has(n)) { joined.add(n); q.push(n); }
+      }
+      for (let i = 0; i < N * N; i++) {
+        if (st.v[i] !== d + 1 || joined.has(i) || seen[i]) continue;
+        seen[i] = 1;
+        const x = pad + (i % N) * cell, y = pad + Math.floor(i / N) * cell;
+        over.push(<rect key={`apart${i}`} className="th-pop th-piece" pointerEvents="none" x={x + 3} y={y + 3} width={cell - 6} height={cell - 6} rx={cell * 0.16} fill="var(--error)" fillOpacity={0.2} stroke="var(--error)" strokeWidth={2.5} />);
+      }
+    });
+  }
   // Faint background stars, the same every time for a given board.
   const stars: ReactElement[] = [];
   for (let i = 0; i < N * N; i++) {
@@ -202,13 +221,14 @@ function Rules() {
   const sky = { bare: true, bed: 'var(--gx-cell)', edge: 'var(--gx-wall)', lines: 'var(--gx-grid)', draw } as const;
   return (
     <HowTo
-      goal="Split the whole grid into galaxies, one around each dot, each looking the same turned half way round."
+      goal="Split the whole grid into galaxies, one around each dot, each one joined piece that looks the same turned half way round."
       rules={[
         { show: <Scene {...sky} cell={42} frames={['.../.../...', '.../A../...', 'A../A../A..', 'A../ABB/A..', 'ABB/ABB/ABB']} over={dots([[1.5, 0.5], [1.5, 2]])} />, text: 'Split the grid into galaxies, one around each dot. Every cell belongs to exactly one.' },
         { show: <Pair good={<Scene {...sky} cell={34} frames={['AA/AA']} over={dots([[1, 1]])} />} bad={<Scene {...sky} cell={34} frames={[{ g: 'AA/A.', m: 'rr/r.' }]} over={dots([[1, 1]])} />} />, text: 'Turned half way round its dot, a galaxy looks exactly the same. A dot can sit in a cell, on an edge or on a corner.' },
+        { show: <Pair good={<Scene {...sky} cell={30} frames={['.A./.A./.A.']} over={dots([[1.5, 1.5]])} />} bad={<Scene {...sky} cell={30} frames={[{ g: 'A../.A./..A', m: 'r../.../..r' }]} over={dots([[1.5, 1.5]])} />} />, text: 'Each galaxy is one joined piece: its cells link up side by side, not only at corners.' },
       ]}
       controls={[['tap', 'Tap a dot to choose its galaxy'], ['drag', 'Tap or drag across cells to add them. The cell opposite joins too.'], ['erase', 'Tap a cell of the chosen galaxy to take it out']]}
-      notes={['The cells touching a dot start in its galaxy.']}
+      notes={['The cells touching a dot start in its galaxy.', 'Cells of a galaxy that have come apart from its dot show red.']}
     />
   );
 }

@@ -19,8 +19,9 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<Te
   const svg = useRef<SVGSVGElement>(null);
   const g = useRef<{ start: number; val: number; painting: boolean; long: boolean; timer?: ReturnType<typeof setTimeout>; next: St } | null>(null);
 
-  // Finished pieces take their shape's colour; a region with too many shaded cells shows red.
-  const { shapeOf, over } = useMemo(() => {
+  // Finished pieces take their shape's colour. A region with too many shaded cells shows red, and so do
+  // two finished pieces of the same shape that touch across a border. A fully shaded 2×2 gets a red ring.
+  const { shapeOf, over, pools } = useMemo(() => {
     const shapeOf = new Int8Array(R * C).fill(-1);
     const over = new Set<number>();
     p.cells.forEach((cs, k) => {
@@ -29,7 +30,16 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<Te
       const sh = cs.filter((x) => st.v[x] === SHADED);
       if (sh.length > 4) for (const x of sh) over.add(x);
     });
-    return { shapeOf, over };
+    for (let i = 0; i < R * C; i++) for (const j of p.nb[i]) {
+      if (p.region[i] === p.region[j] || shapeOf[i] < 0 || shapeOf[i] !== shapeOf[j]) continue;
+      for (const k of [p.region[i], p.region[j]]) p.cells[k].forEach((x) => { if (shapeOf[x] >= 0) over.add(x); });
+    }
+    const pools: number[] = [];
+    for (let r = 0; r + 1 < R; r++) for (let c = 0; c + 1 < C; c++) {
+      const i = r * C + c;
+      if ([i, i + 1, i + C, i + C + 1].every((x) => st.v[x] === SHADED)) pools.push(i);
+    }
+    return { shapeOf, over, pools };
   }, [p, st, R, C]);
 
   const cellAt = (e: React.PointerEvent) => {
@@ -108,6 +118,10 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<Te
     if (c + 1 < C && p.region[i] !== p.region[i + 1]) lines.push(<path key={`v${i}`} d={`M${x + cell} ${y}V${y + cell}`} stroke="var(--tt-wall)" strokeWidth={3} strokeLinecap="round" />);
     if (r + 1 < R && p.region[i] !== p.region[i + C]) lines.push(<path key={`h${i}`} d={`M${x} ${y + cell}H${x + cell}`} stroke="var(--tt-wall)" strokeWidth={3} strokeLinecap="round" />);
   }
+  for (const i of pools) {
+    const x = pad + (i % C) * cell, y = pad + Math.floor(i / C) * cell;
+    blocks.push(<rect key={`q${i}`} className="th-pop th-piece" pointerEvents="none" x={x + 2} y={y + 2} width={cell * 2 - 4} height={cell * 2 - 4} rx={cell * 0.2} fill="var(--error)" fillOpacity={0.18} stroke="var(--error)" strokeWidth={3} />);
+  }
 
   return (
     <div className="pz-board" style={{ width: W, padding: 0, background: 'var(--tt-board)' }}>
@@ -126,13 +140,15 @@ function Rules() {
   const walls = (map: string) => (_: number, s: number) => <Walls map={map} s={s} color="var(--tt-wall)" />;
   return (
     <HowTo
-      goal="Shade one four-cell shape in every region so all the shapes join up and no two alike touch."
+      goal="Shade one four-cell shape in every region so all the shapes join up, no two alike touch and no 2×2 block is shaded."
       rules={[
         { show: <Scene draw={draw} fill={fill} cell={32} over={walls('aaab/aabb/aabb')} frames={['..../..../....', '#.../#.../....', '#.../#.../##..', '#..#/#.##/###.']} />, text: 'In every outlined region, shade four cells that join up into one shape: an L, I, T or S.' },
         { show: <Pair good={<Scene draw={draw} fill={fill} cell={26} over={walls('aabb/aabb/aabb')} frames={['#..#/#.##/##.#']} />} bad={<Scene draw={draw} fill={fill} cell={26} over={walls('aabb/aabb/aabb')} frames={[{ g: '#..#/#..#/####', m: 'r..r/r..r/rrrr' }]} />} />, text: 'Two of the same shape never touch across a border. Turned or mirrored shapes count as the same.' },
-        { show: <Pair good={<Scene draw={draw} fill={fill} cell={28} frames={['##./.#./.##']} />} bad={<Scene draw={draw} fill={fill} cell={28} frames={[{ g: '##./##./...', m: 'rr./rr./...' }]} />} />, text: 'All the shaded cells join into one piece, and no 2×2 block is fully shaded.' },
+        { show: <Pair good={<Scene draw={draw} fill={fill} cell={28} frames={['##./.#./.##']} />} bad={<Scene draw={draw} fill={fill} cell={28} frames={[{ g: '##../..../..##', m: 'rr../..../..rr' }]} />} />, text: 'All the shaded cells join into one piece, across region borders too.' },
+        { show: <Pair good={<Scene draw={draw} fill={fill} cell={28} frames={['##./.##']} />} bad={<Scene draw={draw} fill={fill} cell={28} frames={[{ g: '##./##.', m: 'rr./rr.' }]} />} />, text: 'No 2×2 block is ever fully shaded.' },
       ]}
       controls={SHADE_CONTROLS('shade', 'a cross')}
+      notes={['A fully shaded 2×2 gets a red ring, and two matching shapes that touch turn red.']}
     />
   );
 }

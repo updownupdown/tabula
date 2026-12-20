@@ -1,6 +1,7 @@
 import { useId, useMemo, useRef } from 'react';
 import { haptic } from '../../app/sound';
 import { BoardProps, cloneSt, PuzzleDef, holdMs } from '../kit';
+import { cutOff } from '../joined';
 import { lazyPack } from '../lazyPack';
 import { HowTo, Scene, Pair, std, Walls } from '../../app/HowTo';
 import { deductions, load, Rooms, RoomsData, SHADED, TECHNIQUES, WHITE } from './engine';
@@ -93,6 +94,11 @@ function Board({ p, st, commit, marks, width, readOnly }: BoardProps<Rooms>) {
     }
   }
 
+  // Open cells walled off from the rest break the "joins up" rule, so they show red as soon as they are cut off.
+  for (const i of cutOff(R, C, (i) => st.v[i] === 1, (i) => st.v[i] === 2)) {
+    const x = pad + (i % C) * cell, y = pad + Math.floor(i / C) * cell;
+    props.push(<rect key={`cut${i}`} className="th-pop th-piece" pointerEvents="none" x={x + 3} y={y + 3} width={cell - 6} height={cell - 6} rx={cell * 0.16} fill="var(--error)" fillOpacity={0.18} stroke="var(--error)" strokeWidth={2.5} />);
+  }
   return (
     <div className="pz-board" style={{ width: W, padding: 0, background: 'var(--rm-beam)' }}>
       <svg ref={svg} className="pz-svg" width={W} height={H} viewBox={`0 0 ${W} ${H}`} onPointerDown={down} onPointerUp={up}
@@ -196,14 +202,15 @@ function Rules() {
   const sc = (g: string, map: string, m?: string, cell = 30) => <Scene draw={draw} fill={fill} cell={cell} over={walls(map)} frames={[{ g, m }]} />;
   return (
     <HowTo
-      goal="Place potted plants so every room has its number, no plants touch, and the open floor stays in one piece."
+      goal="Place potted plants so every room has its number, no plants touch, the open floor stays in one piece and no straight run of floor crosses two walls."
       rules={[
         { show: <Scene draw={draw} fill={fill} cell={36} over={walls('aab/aab/ccc')} frames={['2../.../...', '2#./.../...', '2#./#../...']} />, text: 'Place potted plants in some cells. A number in a room says how many plants it holds.' },
         { show: <Pair good={sc('#.#/.#.', 'aaa/aaa')} bad={sc('##./...', 'aaa/aaa', 'rr./...')} />, text: 'Plants never touch side by side. Corners are fine.' },
         { show: <Pair good={sc('#../..#', 'aaa/aaa')} bad={sc('.#./#..', 'aaa/aaa', 'r../...')} />, text: 'All the open floor stays joined in one piece.' },
-        { show: <Pair good={sc('..#.', 'abbc')} bad={sc('....', 'abbc', 'rrrr')} />, text: 'A straight run of open floor never crosses two walls.' },
+        { show: <Pair good={sc('..#.', 'abbc')} bad={sc('....', 'abbc', 'rrrr')} />, text: 'A straight run of open floor never passes through three rooms: it can cross one wall, never two.' },
       ]}
       controls={[['tap', 'A plant, then a mat (open floor), then clear'], ['hold', 'A mat straight away']]}
+      notes={['Open floor walled off from the rest shows red.']}
     />
   );
 }

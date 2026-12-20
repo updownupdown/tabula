@@ -19,7 +19,7 @@ export function TentsRules() {
       rules={[
         {
           show: <Pair good={<Scene cell={34} draw={draw} frames={['.../.T^/...']} />} bad={<Scene cell={34} draw={draw} frames={[{ g: '..^/.T./...', m: '..r/.../...' }]} />} />,
-          text: 'Every tree gets one tent, right above, below, left or right of it. Never diagonally.',
+          text: 'Every tree gets its own tent, right above, below, left or right of it. Never diagonally. A tent belongs to one tree, so there are as many tents as trees, even where a tent sits beside two trees.',
         },
         {
           show: <Pair good={<Scene cell={30} draw={draw} frames={['^.^./T.T./....']} />} bad={<Scene cell={30} draw={draw} frames={[{ g: '^.../T^../.T..', m: 'r.../.r../....' }]} />} />,

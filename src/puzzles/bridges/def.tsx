@@ -146,6 +146,21 @@ function Board({ p, st, commit, marks, width, readOnly, solved }: BoardProps<Bri
     );
   });
 
+  // Every island can have its bridges and the map still be in separate groups. Once all are green,
+  // ring the islands that are not joined to the biggest group, since everything must connect.
+  const apart: React.ReactNode[] = [];
+  if (!solved && doneNow.every(Boolean)) {
+    const group = p.isl.map((_, k) => k);
+    const find = (k: number): number => (group[k] === k ? k : (group[k] = find(group[k])));
+    p.edges.forEach((e, j) => { if (st.v[j] > 0) group[find(e.a)] = find(e.b); });
+    const size = new Map<number, number>();
+    p.isl.forEach((_, k) => size.set(find(k), (size.get(find(k)) ?? 0) + 1));
+    if (size.size > 1) {
+      const main = [...size.entries()].reduce((a, b) => (b[1] > a[1] ? b : a))[0];
+      p.isl.forEach((s, k) => { if (find(k) !== main) apart.push(<circle key={`ap${k}`} className="th-pop" pointerEvents="none" cx={cx(s.c)} cy={cy(s.r)} r={R * 1.3} fill="none" stroke="var(--error)" strokeWidth={3} strokeDasharray="5 4" />); });
+    }
+  }
+
   const seaId = `brsea${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
   return (
     <div className="pz-board" style={{ width: W, background: 'linear-gradient(180deg, var(--br-sea-hi), var(--br-sea))' }}>
@@ -157,6 +172,7 @@ function Board({ p, st, commit, marks, width, readOnly, solved }: BoardProps<Bri
         <g>{waves}</g>
         {lines}
         {islands}
+        {apart}
       </svg>
     </div>
   );
@@ -187,7 +203,7 @@ function Rules() {
         { show: <Pair good={<Scene bare bed="var(--br-sea)" draw={draw} cell={30} frames={['1.2/.../..1']} under={(_k, s) => <g>{br([0, 0], [0, 2], 1, s)}{br([0, 2], [2, 2], 1, s)}</g>} />} bad={<Scene bare bed="var(--br-sea)" draw={draw} cell={30} frames={['1.1/.../1.1']} under={(_k, s) => <g>{br([0, 0], [0, 2], 1, s, true)}{br([2, 0], [2, 2], 1, s, true)}</g>} />} />, text: 'In the end every island is connected to every other one.' },
       ]}
       controls={[['drag', 'Drag from an island to a neighbour for a bridge'], ['tap', 'Or tap the water between them. Again for two, once more to remove.']]}
-      notes={['An island turns green when it has just enough bridges, and red if it has too many.']}
+      notes={['An island turns green when it has just enough bridges, and red if it has too many.', 'Once every island is green, any island not joined to the rest gets a red ring.']}
     />
   );
 }
