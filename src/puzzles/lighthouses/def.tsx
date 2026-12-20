@@ -228,12 +228,12 @@ function Rules() {
     <HowTo
       goal="Place boats so every lighthouse sees exactly its number of them along its row and column."
       rules={[
-        { show: <Scene bed="var(--lh-bed)" draw={draw} fill={fill} cell={34} frames={[{ g: '...../.rrr./.r2r./.rrr./.....', m: '..a../..a../aa.aa/..a../..a..' }, '..b../.rrr./.r2r./.rrr./.....', '..b../.rrr./brBr./.rrr./.....']} />, text: 'Each lighthouse counts the boats in its whole row and column together. Its lamp lights up gold once it sees exactly its number.' },
+        { show: <Scene bed="var(--lh-bed)" draw={draw} fill={fill} cell={34} frames={[{ g: '...../.rrr./.r2r./.rrr./.....', m: '..a../..a../aa.aa/..a../..a..' }, '..b../.rrr./.r2r./.rrr./.....', '..b../.rrr./brBr./.rrr./.....']} />, text: 'Each lighthouse counts the boats in its whole row and column together. Its lamp lights up gold once it sees exactly its number. Every boat is seen by at least one lighthouse.' },
         { show: <Pair good={sc('b.b/.../b..')} bad={sc('b../.b./...', 'r../.r./...')} />, text: 'Boats take one cell and never touch each other, not even at a corner.' },
         { show: <Scene bed="var(--lh-bed)" draw={draw} fill={fill} cell={30} frames={['.../.1./...', 'rrr/r1r/rrr']} />, text: 'Boats never touch a lighthouse either, so the cells around it are rock.' },
       ]}
       controls={[['tap', 'Boat, then water, then clear'], ['hold', 'Water straight away'], ['drag', 'Water on several. Start on water to clear.']]}
-      notes={['Every boat is in the row or column of at least one lighthouse.', 'A lighthouse that sees too many boats turns red.']}
+      notes={['A lighthouse that sees too many boats turns red.']}
     />
   );
 }

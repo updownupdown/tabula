@@ -1,6 +1,7 @@
 import { useRef } from 'react';
 import { haptic } from '../../app/sound';
 import { BoardProps, cloneSt, PuzzleDef, holdMs } from '../kit';
+import { cutOff } from '../joined';
 import { lazyPack } from '../lazyPack';
 import { HowTo, Scene, Pair, std } from '../../app/HowTo';
 import { deductions, KEPT, load, Shade, ShadeData, SHADED, TECHNIQUES } from './engine';
@@ -64,6 +65,11 @@ function Board({ p, st, commit, marks, width, readOnly }: BoardProps<Shade>) {
       fill={v === SHADED ? 'var(--sd-off-ink)' : v === KEPT ? 'var(--sd-on-ink)' : 'var(--sd-open-ink)'} className="num" pointerEvents="none">{p.n[i]}</text>);
   }
 
+  // Open cells walled off from the rest break the "joins up" rule, so they show red as soon as they are cut off.
+  for (const i of cutOff(N, N, (i) => st.v[i] === 1, (i) => st.v[i] === 2)) {
+    const x = pad + (i % N) * cell, y = pad + Math.floor(i / N) * cell;
+    els.push(<rect key={`cut${i}`} className="th-pop th-piece" pointerEvents="none" x={x + 3} y={y + 3} width={cell - 6} height={cell - 6} rx={cell * 0.16} fill="var(--error)" fillOpacity={0.18} stroke="var(--error)" strokeWidth={2.5} />);
+  }
   return (
     <div className="pz-board" style={{ width: W, padding: 0, background: 'var(--sd-card)' }}>
       <svg ref={svg} className="pz-svg" width={W} height={W} viewBox={`0 0 ${W} ${W}`} onPointerDown={down} onPointerUp={up}
@@ -88,6 +94,7 @@ function Rules() {
         { show: <Pair good={sc('A12/34B')} bad={sc('1A2/B34', 'r../...')} />, text: 'All the lit cells stay joined in one piece.' },
       ]}
       controls={[['tap', 'Off, then lit (stays on), then clear'], ['hold', 'Lit straight away']]}
+      notes={['Lit cells walled off from the rest show red.']}
     />
   );
 }

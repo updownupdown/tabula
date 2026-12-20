@@ -1,6 +1,7 @@
 import { useRef } from 'react';
 import { haptic } from '../../app/sound';
 import { BoardProps, cloneSt, PuzzleDef, holdMs } from '../kit';
+import { cutOff } from '../joined';
 import { lazyPack } from '../lazyPack';
 import { HowTo, Scene, Pair, std } from '../../app/HowTo';
 import { deductions, load, SHADED, Sight, SightData, TECHNIQUES, WHITE } from './engine';
@@ -100,6 +101,11 @@ function Board({ p, st, commit, marks, width, readOnly }: BoardProps<Sight>) {
   }
   els.push(...tops);
 
+  // Open cells walled off from the rest break the "joins up" rule, so they show red as soon as they are cut off.
+  for (const i of cutOff(R, C, (i) => st.v[i] === 1, (i) => st.v[i] === 2 || p.clues[i] > 0)) {
+    const x = pad + (i % C) * cell, y = pad + Math.floor(i / C) * cell;
+    tops.push(<rect key={`cut${i}`} className="th-pop th-piece" pointerEvents="none" x={x + 3} y={y + 3} width={cell - 6} height={cell - 6} rx={cell * 0.16} fill="var(--error)" fillOpacity={0.18} stroke="var(--error)" strokeWidth={2.5} />);
+  }
   return (
     <div className="pz-board" style={{ width: W, padding: 0, background: 'var(--sg-bg)' }}>
       <svg ref={svg} className="pz-svg" width={W} height={H} viewBox={`0 0 ${W} ${H}`} onPointerDown={down} onPointerUp={up}
@@ -123,6 +129,7 @@ function Rules() {
         { show: <Pair good={sc('#../..#')} bad={sc('.#./#..', 'r../...')} />, text: 'All the open cells stay joined in one piece.' },
       ]}
       controls={[['tap', 'A tree, then grass (open), then clear'], ['hold', 'Grass straight away']]}
+      notes={['Grass walled off from the rest shows red.']}
     />
   );
 }

@@ -37,9 +37,9 @@ export const TECHNIQUES: Technique[] = [
   { id: 'edges', name: 'Edges and neighbours', tier: 1, summary: 'No pipe can point off the board, and a pipe end must meet a pipe end next door. Turns that break this are out.' },
   { id: 'no-loop', name: 'No loops', tier: 2, summary: 'Two tiles already joined some other way can\'t be joined again, or the pipes would form a loop.' },
   { id: 'way-out', name: 'Only way out', tier: 3, summary: 'A group of joined tiles must reach the rest. When it has only one possible way out, that way must be used.' },
+  { id: 'short-chain', name: 'Short chain', tier: 4, summary: 'Turn a tile one way and take two easy steps. If a pipe is already left open, a loop closes or a group is sealed off, that way is out.' },
   { id: 'what-if', name: 'What if', tier: 5, summary: 'Imagine a tile turned one way and follow the easier steps. If something breaks, it turns another way.' },
 ];
-const TIER: Record<string, number> = Object.fromEntries(TECHNIQUES.map((t) => [t.id, t.tier]));
 
 /** Solver state: for each tile, a 16-bit set of masks still possible. */
 type C = Uint16Array;
@@ -133,8 +133,8 @@ function wayOut(p: Network, c: C): boolean | null {
   return false;
 }
 
-function reduce(p: Network, c: C, maxTier: number, used: Set<string>): boolean {
-  for (let guard = 0; guard < 4000; guard++) {
+function reduce(p: Network, c: C, maxTier: number, used: Set<string>, limit = 4000): boolean {
+  for (let guard = 0; guard < limit; guard++) {
     if (c.some((x) => !x)) return false;
     if (match(p, c)) { used.add('edges'); continue; }
     if (maxTier >= 2 && noLoop(p, c)) { used.add('no-loop'); continue; }
@@ -146,6 +146,20 @@ function reduce(p: Network, c: C, maxTier: number, used: Set<string>): boolean {
     return !c.some((x) => !x);
   }
   return !c.some((x) => !x);
+}
+
+/** A turn that breaks a rule within two easy steps is out. */
+function shortChain(p: Network, c: C): boolean {
+  for (let i = 0; i < c.length; i++) {
+    const ms = masks(c[i]);
+    if (ms.length < 2) continue;
+    for (const m of ms) {
+      const t = c.slice();
+      t[i] = 1 << m;
+      if (!reduce(p, t, 3, new Set(), 2) || t.some((x) => !x) || wayOut(p, t) === null) { c[i] &= ~(1 << m); return true; }
+    }
+  }
+  return false;
 }
 
 function whatIf(p: Network, c: C): boolean {
@@ -166,21 +180,38 @@ const single = (set: number) => (set && !(set & (set - 1)) ? 31 - Math.clz32(set
 /** Turn counts that show mask m for tile i. */
 const turnsFor = (p: Network, i: number, m: number) => p.options[i].find((o) => o.mask === m)!.turns;
 
+/**
+ * One technique at a time, easiest first, from the start: the first tiles the
+ * steps settle that are not yet turned that way are the hint, named by the
+ * step that settled them.
+ */
 export function deductions(p: Network, v: ArrayLike<number>): Deduction[] {
   const c = init(p);
-  for (const maxTier of [1, 2, 3, 5]) {
-    const used = new Set<string>();
-    if (!reduce(p, c, Math.min(maxTier, 3), used)) return [];
-    const wrongNow = () => [...c.keys()].filter((i) => { const m = single(c[i]); return m >= 0 && turn(p.tiles[i], v[i]) !== m; });
-    if (maxTier === 5) {
-      let guard = 0;
-      while (!wrongNow().length && guard++ < 400 && whatIf(p, c)) { used.add('what-if'); reduce(p, c, 3, used); }
+  const wrong = (set: Iterable<number>) => [...set].filter((i) => { const m = single(c[i]); return m >= 0 && turn(p.tiles[i], v[i]) !== m; });
+  const out = (tech: string, tiles: number[]) => tiles.map((i) => ({ technique: tech, set: [{ i, v: turnsFor(p, i, single(c[i])) }], focus: [i] }));
+  // Tiles settled from the start (a locked tile, or one with a single look).
+  const first = wrong(c.keys());
+  if (first.length) return out('edges', first);
+  const steps: [string, () => boolean | null][] = [
+    ['edges', () => match(p, c)],
+    ['no-loop', () => noLoop(p, c)],
+    ['way-out', () => wayOut(p, c)],
+    ['short-chain', () => shortChain(p, c)],
+    ['what-if', () => whatIf(p, c)],
+  ];
+  for (let guard = 0; guard < 4000; guard++) {
+    let moved = false;
+    for (const [tech, f] of steps) {
+      const before = c.slice();
+      const r = f();
+      if (r === null || c.some((x) => !x)) return [];
+      if (!r) continue;
+      const fresh = wrong([...c.keys()].filter((i) => single(before[i]) < 0 && single(c[i]) >= 0));
+      if (fresh.length) return out(tech, fresh);
+      moved = true;
+      break;
     }
-    const ready = wrongNow();
-    if (ready.length) {
-      const tech = [...used].sort((a, b) => TIER[b] - TIER[a])[0] ?? 'edges';
-      return ready.map((i) => ({ technique: tech, set: [{ i, v: turnsFor(p, i, single(c[i])) }], focus: [i] }));
-    }
+    if (!moved) return [];
   }
   return [];
 }
@@ -192,6 +223,12 @@ export function grade(p: Network): { tier: number; steps: number } {
     reduce(p, c, maxTier, new Set());
     steps++;
     if (c.every((x) => single(x) >= 0)) return { tier: maxTier, steps };
+  }
+  {
+    const t = c.slice();
+    let ok = true;
+    for (let guard = 0; guard < 400 && !t.every((x) => single(x) >= 0); guard++) { if (!shortChain(p, t)) { ok = false; break; } reduce(p, t, 3, new Set()); steps++; }
+    if (ok && t.every((x) => single(x) >= 0)) return { tier: 4, steps };
   }
   let guard = 0;
   while (!c.every((x) => single(x) >= 0) && guard++ < 400) { if (!whatIf(p, c)) return { tier: 0, steps }; reduce(p, c, 3, new Set()); steps++; }

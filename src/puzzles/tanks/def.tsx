@@ -135,7 +135,7 @@ function Rules() {
       rules={[
         { show: <Scene draw={draw} fill={fill} cell={34} over={walls('aa/aa/aa')} step={900} frames={['../../..', '../../##', '../##/##']} />, text: 'Water fills a tank from the bottom up and settles flat. A tank can be empty, full, or anything in between.' },
         { show: <Pair good={<Scene draw={draw} fill={fill} cell={30} over={walls('aa/aa')} frames={['../##']} />} bad={<Scene draw={draw} fill={fill} cell={30} over={walls('aa/aa')} frames={[{ g: '##/.#', m: 'rr/r.' }]} />} />, text: 'In each tank, a row is either all water or all dry.' },
-        { show: <Scene draw={draw} fill={fill} cell={34} over={walls('aab/aab')} top={[1, 1, 2]} left={[1, 3]} frames={['.../...', '.../##.', '..#/##.', '..#/###']} />, text: 'The numbers along the top and left count the water cells in that column or row.' },
+        { show: <Scene draw={draw} fill={fill} cell={34} over={walls('aab/aab')} top={[1, 1, 2]} left={[1, 3]} frames={['.../...', '.../##.', '..#/##.', '..#/###']} />, text: 'The numbers along the top and left count the water cells in that column or row. A row or column with no number can hold any amount.' },
       ]}
       controls={[['tap', 'Water, then dot (dry), then clear'], ['hold', 'Dot straight away'], ['drag', 'Paint the same along the way']]}
     />

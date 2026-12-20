@@ -79,6 +79,33 @@ function Board({ p, st, commit, preview, marks, width, readOnly, solved }: Board
     if (marks.focus.has(i) && !marks.hl.has(i)) els.push(<rect key={`f${i}`} x={x + 2} y={y + 2} width={cell - 4} height={cell - 4} rx={6} fill="var(--accent)" fillOpacity={0.16} />);
     if (marks.hl.has(i)) els.push(<rect key={`h${i}`} className="hl" x={x + 2} y={y + 2} width={cell - 4} height={cell - 4} rx={6} fill="none" stroke="var(--accent)" strokeWidth={3} />);
   }
+  // Rule breaks show as they happen: a red ring round a 2×2 of one colour, and a red ring round stones
+  // that can no longer join the rest of their colour (walled in by the other colour).
+  if (!solved) {
+    const ring = (key: string, x: number, y: number, w: number) => els.push(<rect key={key} className="th-pop th-piece" pointerEvents="none" x={x} y={y} width={w} height={w} rx={w * 0.2} fill="var(--error)" fillOpacity={0.16} stroke="var(--error)" strokeWidth={3} />);
+    for (let r = 0; r + 1 < N; r++) for (let c = 0; c + 1 < N; c++) {
+      const i = r * N + c, v = st.v[i];
+      if (v && st.v[i + 1] === v && st.v[i + N] === v && st.v[i + N + 1] === v) ring(`q${i}`, pad + c * cell + 2, pad + r * cell + 2, cell * 2 - 4);
+    }
+    for (const colour of [BLACK, WHITE]) {
+      const seen = new Uint8Array(N * N);
+      const groups: number[][] = [];
+      for (let s0 = 0; s0 < N * N; s0++) {
+        if (seen[s0] || (st.v[s0] && st.v[s0] !== colour)) continue;
+        const part = [s0];
+        seen[s0] = 1;
+        for (let q = 0; q < part.length; q++) {
+          const k = part[q], r = Math.floor(k / N), c = k % N;
+          for (const n of [r > 0 ? k - N : -1, r < N - 1 ? k + N : -1, c > 0 ? k - 1 : -1, c < N - 1 ? k + 1 : -1]) if (n >= 0 && !seen[n] && (!st.v[n] || st.v[n] === colour)) { seen[n] = 1; part.push(n); }
+        }
+        const stones = part.filter((k) => st.v[k] === colour);
+        if (stones.length) groups.push(stones);
+      }
+      if (groups.length < 2) continue;
+      const big = groups.reduce((a, b) => (b.length > a.length ? b : a));
+      for (const gp of groups) if (gp !== big) for (const k of gp) ring(`cut${colour}${k}`, pad + (k % N) * cell + 3, pad + Math.floor(k / N) * cell + 3, cell - 6);
+    }
+  }
 
   return (
     <div className="pz-board" style={{ width: W, padding: 0, background: 'var(--yy-board)' }}>
@@ -102,7 +129,7 @@ function Rules() {
         { show: <Pair good={sc('BW/WW')} bad={sc('WW/WW', 'rr/rr')} />, text: 'No 2×2 square is all one colour.' },
       ]}
       controls={[['tap', 'Black, then white, then clear'], ['hold', 'White straight away'], ['drag', 'Paint the same along the way']]}
-      notes={['Stones with an engraved ring are given.']}
+      notes={['Stones with an engraved ring are given.', 'A 2×2 of one colour gets a red ring, and so do stones walled off from the rest of their colour.']}
     />
   );
 }

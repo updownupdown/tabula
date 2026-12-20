@@ -1,5 +1,6 @@
 import { useRef, type ReactElement } from 'react';
 import { BoardProps, cloneSt, PuzzleDef, St, cyc3 } from '../kit';
+import { cutOff } from '../joined';
 import { holdMark } from '../marks';
 import { lazyPack } from '../lazyPack';
 import { HowTo, Scene, Pair, SHADE_CONTROLS } from '../../app/HowTo';
@@ -111,6 +112,11 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<St
     }
   }
 
+  // Open cells walled off from the rest break the "joins up" rule, so they show red as soon as they are cut off.
+  for (const i of cutOff(N, N, (i) => st.v[i] === 1, (i) => st.v[i] === 2 || p.circle[i] === 2)) {
+    const x = pad + (i % N) * cell, y = pad + Math.floor(i / N) * cell;
+    top.push(<rect key={`cut${i}`} className="th-pop th-piece" pointerEvents="none" x={x + 3} y={y + 3} width={cell - 6} height={cell - 6} rx={cell * 0.16} fill="var(--error)" fillOpacity={0.18} stroke="var(--error)" strokeWidth={2.5} />);
+  }
   return (
     <>
     {/* The set of pieces sits above the board, like Fleet's ships; placed pieces fade. */}
@@ -152,10 +158,12 @@ function Rules() {
       goal="Place every stone piece on the lawn so the circles are right and the open lawn stays in one piece."
       rules={[
         { show: <Scene bed="var(--su-board)" draw={draw} fill={fill} cell={36} frames={['.../.../...', '#../.../...', '#../#../...', '#../#../##.']} />, text: 'Place every piece shown above the grid once, as stone blocks. Pieces may be turned and flipped.' },
-        { show: <Pair good={sc('##../#..#/...#')} bad={sc('##../#.#./..#.', '..../..r./..r.')} />, text: 'Pieces never touch side by side (corners are fine), and all the open lawn joins up.' },
+        { show: <Pair good={sc('##../#..#/...#')} bad={sc('##../#.#./..#.', '..../..r./..r.')} />, text: 'Pieces never touch side by side. Corners are fine.' },
+        { show: <Pair good={sc('#.../.#../....')} bad={sc('#.../.#../#...', '..../r.../....')} />, text: 'All the open lawn joins up: no patch of lawn can be walled in by stone or the edge.' },
         { show: <Pair good={sc('B#o/...')} bad={sc('##W/@..', '..r/r..')} />, text: 'Black circles are always under a stone; white circles never are.' },
       ]}
       controls={SHADE_CONTROLS('stone', 'grass')}
+      notes={['Lawn walled off from the rest shows red.']}
     />
   );
 }
