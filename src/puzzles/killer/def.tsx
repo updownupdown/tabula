@@ -113,7 +113,11 @@ function Board({ p, st, commit, marks, width, readOnly, opts, solved }: BoardPro
     const ds = cs.map((j) => st.v[j]);
     const full = ds.every(Boolean);
     const total = ds.reduce((a, b) => a + b, 0);
-    const state = full ? (total === p.sums[k] ? 'done' : 'off') : 'open';
+    const placed = ds.filter(Boolean);
+    // Wrong as soon as it can be told: a digit twice in the cage, or more than the sum even with 1s in the empty cells.
+    const clash = new Set(placed).size < placed.length;
+    const over = total + (ds.length - placed.length) > p.sums[k];
+    const state = clash || over ? 'off' : full ? (total === p.sums[k] ? 'done' : 'off') : 'open';
     const t = String(p.sums[k]);
     labels.push(
       <g key={`l${k}`} pointerEvents="none">
@@ -163,7 +167,7 @@ function Rules() {
         { show: <Pair good={<Scene draw={draw} cell={40} over={(_, s) => cage(s, 2, 4)} frames={['ac']} />} bad={<Scene draw={draw} cell={40} over={(_, s) => cage(s, 2, 4)} frames={[{ g: 'bb', m: 'rr' }]} />} />, text: 'A digit never repeats inside a cage.' },
       ]}
       controls={DIGIT_CONTROLS}
-      notes={['Every row, column and box of a 9×9 adds up to 45 (21 on a 6×6). It’s often the key.']}
+      notes={['Every row, column and box of a 9×9 adds up to 45 (21 on a 6×6). It’s often the key.', 'A cage’s sum turns green when it is filled and right, and red as soon as it can’t be: a digit twice, or already too much.']}
     />
   );
 }

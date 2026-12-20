@@ -52,13 +52,26 @@ function Board({ p, st, commit, marks, width, readOnly, opts }: BoardProps<Regio
   const els: React.ReactNode[] = [], fine: React.ReactNode[] = [], lines: React.ReactNode[] = [];
   els.push(<rect key="bg" width={W} height={H} rx={cell * 0.2} fill="var(--rg-paper)" />);
   const lw = Math.max(2.2, cell * 0.052);
+  // Clear breaks show at once: a digit touching itself (corners too), twice in a region, or bigger than its region.
+  const clash = new Set<number>();
+  for (let i = 0; i < R * C; i++) {
+    const v = st.v[i];
+    if (!v) continue;
+    if (v > p.cells[p.region[i]].length) clash.add(i);
+    for (const j of p.cells[p.region[i]]) if (j !== i && st.v[j] === v) clash.add(i);
+    const r = Math.floor(i / C), c = i % C;
+    for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) {
+      const rr = r + dr, cc = c + dc;
+      if ((dr || dc) && rr >= 0 && cc >= 0 && rr < R && cc < C && st.v[rr * C + cc] === v) clash.add(i);
+    }
+  }
   for (let i = 0; i < R * C; i++) {
     const { x, y } = at(i);
     const r = Math.floor(i / C), c = i % C;
     const v = st.v[i];
     const isSel = !readOnly && sel === i;
     const sameD = !readOnly && selV && v === selV;
-    const wrong = marks.wrong.has(i);
+    const wrong = marks.wrong.has(i) || clash.has(i);
     // Every digit has its own colour. Givens sit on a tinted chip in a deeper shade; yours are the plain colour.
     const col = `var(--rg-d${Math.min(v, 9)})`;
     let bg: string | null = null;
@@ -111,7 +124,7 @@ function Rules() {
         { show: <Pair good={<Scene draw={draw} cell={34} frames={['b.b/.a./...']} />} bad={<Scene draw={draw} cell={34} frames={[{ g: 'b../.b./...', m: 'r../.r./...' }]} />} />, text: 'The same digit never touches itself, not even at a corner, and not across a region’s edge.' },
       ]}
       controls={DIGIT_CONTROLS}
-      notes={['The digit pad greys out digits too big for the region you’ve picked.']}
+      notes={['The digit pad greys out digits too big for the region you’ve picked.', 'A digit gets a red ring as soon as it touches its twin, repeats in its region or is too big for it.']}
     />
   );
 }

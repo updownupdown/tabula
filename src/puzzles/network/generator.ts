@@ -1,17 +1,13 @@
 import { makeRng, shuffle } from '../../engine/rng';
-import { grade, load, Network, solutions, turn } from './engine';
+import { grade, load, nb, Network, solutions, turn } from './engine';
 
-/** A random spanning tree of the grid, as one mask per tile. */
-function tree(N: number, rnd: () => number): number[] {
+/** A random spanning tree of the grid (round the edges too when it wraps), as one mask per tile. */
+function tree(N: number, rnd: () => number, wrap: boolean): number[] {
   const n = N * N, ms = new Array(n).fill(0), seen = new Uint8Array(n);
   const start = Math.floor(rnd() * n), frontier: [number, number, number][] = [];
   const add = (i: number) => {
     seen[i] = 1;
-    const r = Math.floor(i / N), c = i % N;
-    if (r > 0) frontier.push([i, i - N, 0]);
-    if (c < N - 1) frontier.push([i, i + 1, 1]);
-    if (r < N - 1) frontier.push([i, i + N, 2]);
-    if (c > 0) frontier.push([i, i - 1, 3]);
+    for (let d = 0; d < 4; d++) { const j = nb(N, i, d, wrap); if (j >= 0 && j !== i) frontier.push([i, j, d]); }
   };
   add(start);
   while (frontier.length) {
@@ -27,16 +23,17 @@ function tree(N: number, rnd: () => number): number[] {
   return ms;
 }
 
-export function generate(N: number, seed: number, maxTier: number) {
+export function generate(N: number, seed: number, maxTier: number, wrap = false) {
   const rnd = makeRng(seed);
   for (let attempt = 0; attempt < 30; attempt++) {
-    const sol = tree(N, rnd);
-    // Crosses (four arms) say nothing when turned; keep them rare.
-    if (sol.filter((m) => m === 15).length > N / 3) continue;
+    const sol = tree(N, rnd, wrap);
+    // Crosses (four arms) say nothing when turned; keep them rare. On a board that wraps, a cross would be
+    // the only fixed point to start from, so there are none at all.
+    if (sol.filter((m) => m === 15).length > (wrap ? 0 : N / 3)) continue;
     const turns = sol.map(() => Math.floor(rnd() * 4));
     const tiles = sol.map((m, i) => turn(m, (4 - turns[i]) & 3));
     const locked = new Array(N * N).fill(0);
-    const build = (): Network => load({ size: N, tiles, locked });
+    const build = (): Network => load({ size: N, tiles, locked, ...(wrap ? { wrap } : {}) });
     // Lock tiles where a second answer differs, until the answer is unique.
     for (let guard = 0; guard < N * N; guard++) {
       const sols = solutions(build(), 2);
@@ -65,7 +62,7 @@ export function generate(N: number, seed: number, maxTier: number) {
     const start = tiles.map((m, i) => (locked[i] ? sol[i] : m));
     // The answer: quarter turns from each starting tile.
     const ans = start.map((m, i) => [0, 1, 2, 3].find((t) => turn(m, t) === sol[i])!);
-    return { d: { size: N, tiles: start, locked }, sol: ans, tier: g.tier, steps: g.steps };
+    return { d: { size: N, tiles: start, locked, ...(wrap ? { wrap } : {}) }, sol: ans, tier: g.tier, steps: g.steps };
   }
   return null;
 }

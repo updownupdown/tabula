@@ -106,9 +106,9 @@ function Board({ p, st, commit, marks, width, readOnly, opts, solved }: BoardPro
     ];
     items.forEach(([clue, cells2, x, y], s) => {
       if (!clue) return;
-      const met = firstSeen(cells2) === clue;
+      const seen = firstSeen(cells2), met = seen === clue, off = seen > 0 && !met;
       clues.push(<text key={`c${k}-${s}`} x={x} y={y} textAnchor="middle" dominantBaseline="central" fontSize={cell * 0.42} fontWeight={650}
-        fill={met ? 'var(--lt-done)' : `var(--lt-${clue})`} style={{ transition: 'fill .25s' }}>{LETTER(clue)}</text>);
+        fill={met ? 'var(--lt-done)' : off ? 'var(--error)' : `var(--lt-${clue})`} style={{ transition: 'fill .25s' }}>{LETTER(clue)}</text>);
     });
   }
 
@@ -140,6 +140,7 @@ function Rules() {
         { show: <Scene draw={draw} cell={38} left={['B']} step={900} frames={[{ g: 'xBCA' }, { g: 'xBCA', m: 'a...' }, { g: 'xBCA', m: 'ag..' }]} />, text: 'A letter outside is the first letter you meet looking in from that side. Blanks don’t count.' },
       ]}
       controls={[['pick', 'Tap a cell, then a letter, or × for blank.'], DIGIT_CONTROLS[1]]}
+      notes={['An outside letter turns green when it is the first one seen from its side, and red when another letter is seen first.']}
     />
   );
 }

@@ -60,6 +60,12 @@ function Board({ p, st, commit, marks, width, readOnly, opts, solved }: BoardPro
   const maxSize = Math.max(...p.cells.map((c) => c.length));
   // A region full of different digits settles: its tint deepens a touch.
   const full = p.cells.map((cs) => cs.every((i) => st.v[i]) && new Set(cs.map((i) => st.v[i])).size === cs.length);
+  // Clear breaks show at once: a digit too big for its region, twice in it, or too close to its twin in a line.
+  const clash = new Set<number>();
+  for (let i = 0; i < R * C; i++) {
+    const v = st.v[i];
+    if (v && (v > p.cells[p.region[i]].length || peersOf(p, i, v).some((j) => st.v[j] === v))) clash.add(i);
+  }
 
   // A pond: pale water cells, stone kerbs between regions, and a faint ring round every digit.
   const els = [];
@@ -69,9 +75,9 @@ function Board({ p, st, commit, marks, width, readOnly, opts, solved }: BoardPro
     const v = st.v[i];
     const isSel = !readOnly && sel === i;
     const sameD = !readOnly && selV && v === selV;
-    const wrong = marks.wrong.has(i);
+    const wrong = marks.wrong.has(i) || clash.has(i);
     let fill = given(i) ? 'var(--rp-given)' : 'var(--rp-cell)';
-    if (full[p.region[i]]) fill = `color-mix(in srgb, var(--rp-pen) 8%, ${fill})`;
+    if (full[p.region[i]]) fill = `color-mix(in srgb, var(--rp-pen) 15%, ${fill})`;
     if (p.region[i] === selRegion || near.has(i)) fill = `color-mix(in srgb, var(--rp-pen) 10%, ${fill})`;
     if (sameD || isSel) fill = 'color-mix(in srgb, var(--rp-pen) 20%, var(--rp-cell))';
     if (wrong) fill = 'color-mix(in srgb, var(--error) 14%, var(--rp-cell))';
@@ -142,7 +148,7 @@ function Rules() {
         { show: <Pair good={<Scene draw={draw} cell={32} frames={[{ g: 'bacb', m: '.gg.' }]} />} bad={<Scene draw={draw} cell={32} frames={[{ g: 'bab.', m: 'r.r.' }]} />} />, text: 'Two of the same digit in a row or column need at least that many cells between them: two 2s need two cells between.' },
       ]}
       controls={DIGIT_CONTROLS}
-      notes={['The rule crosses region edges.', 'Picking a digit shows how far it reaches along its row and column.']}
+      notes={['The rule crosses region edges.', 'Picking a digit shows how far it reaches along its row and column.', 'A digit turns red as soon as it is too close to its twin, repeats in its region or is too big for it. A finished region takes a deeper tint.']}
     />
   );
 }

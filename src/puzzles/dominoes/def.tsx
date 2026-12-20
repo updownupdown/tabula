@@ -109,6 +109,11 @@ function Board({ p, st, commit, preview, marks, width, readOnly, solved }: Board
     return { x: A.x + inset, y: A.y + inset, w: B.x - A.x + cell - inset * 2, h: B.y - A.y + cell - inset * 2 };
   };
 
+  // Wrong as soon as it can be told: a pair laid twice, or two dominoes on one cell.
+  const pairCount = new Map<number, number>(), cellCount = new Map<number, number>();
+  st.v.forEach((x, e) => { if (x !== DOMINO) return; pairCount.set(p.pairOf[e], (pairCount.get(p.pairOf[e]) ?? 0) + 1); for (const i of p.ends[e]) cellCount.set(i, (cellCount.get(i) ?? 0) + 1); });
+  const clash = (e: number) => (pairCount.get(p.pairOf[e]) ?? 0) > 1 || p.ends[e].some((i) => (cellCount.get(i) ?? 0) > 1);
+
   const base: ReactElement[] = [], tiles: ReactElement[] = [], walls: ReactElement[] = [], over: ReactElement[] = [], nums: ReactElement[] = [];
   for (let i = 0; i < R * C; i++) {
     const { x, y } = xy(i);
@@ -119,7 +124,7 @@ function Board({ p, st, commit, preview, marks, width, readOnly, solved }: Board
       fill="var(--dm-num)" className="num" style={{ pointerEvents: 'none' }}>{p.n[i]}</text>);
   }
   p.ends.forEach(([a, b], e) => {
-    const v = st.v[e], wrong = marks.wrong.has(e);
+    const v = st.v[e], wrong = marks.wrong.has(e) || (v === DOMINO && !solved && clash(e));
     if (v === DOMINO) {
       const s = span(e, 3);
       const A = xy(a), across = b === a + 1;
@@ -192,7 +197,7 @@ function Rules() {
         { show: <Pair good={<Scene draw={draw} cell={30} frames={[G]} under={(_k, s) => <g>{set.map(([r, c, h]) => tile(r, c, h, s))}</g>} />} bad={<Scene draw={draw} cell={30} frames={['0101/1100']} under={(_k, s) => <g>{tile(0, 0, true, s, true)}{tile(0, 2, true, s, true)}{tile(1, 0, true, s)}{tile(1, 2, true, s)}</g>} />} />, text: 'Every pair, from 0–0 up to the highest double, appears exactly once.' },
       ]}
       controls={[['drag', 'Drag from a number to its neighbour to lay a domino. Again to lift it.'], ['tap', 'Tap near a side for a line: those two aren’t one domino']]}
-      notes={['The set below the grid fades each pair once you’ve placed it.']}
+      notes={['The set below the grid fades each pair once you’ve placed it.', 'A domino turns red if its pair is already on the board, or if it overlaps another one.']}
     />
   );
 }

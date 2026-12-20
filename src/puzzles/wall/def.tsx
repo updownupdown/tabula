@@ -100,9 +100,11 @@ function Board({ p, st, commit, preview, marks, width, readOnly, solved }: Board
           <circle cx={x + cell * 0.78} cy={y + cell * 0.3} r={cell * 0.02} fill="var(--wl-stone-lip)" opacity={0.5} />
         </g>,
       );
-      let m = 0, open = false;
-      p.ring[i].forEach((j, k) => { if (j >= 0 && st.v[j] === SHADED) m |= 1 << k; if (j >= 0 && !st.v[j] && !p.clues[j]) open = true; });
-      nums.push(<ClueText key={`n${i}`} x={x} y={y} s={cell} nums={p.clues[i]!} faded={!open && runs(m).join(',') === p.clues[i]!.join(',')} />);
+      let m = 0, grass = 0, open = false;
+      p.ring[i].forEach((j, k) => { if (j >= 0 && st.v[j] === SHADED) m |= 1 << k; if (j >= 0 && st.v[j] === EMPTY) grass |= 1 << k; if (j >= 0 && !st.v[j] && !p.clues[j]) open = true; });
+      // Red as soon as no way of finishing the cells around it can match its numbers.
+      const dead = !solved && !(p.fits.get(i) ?? []).some((f) => (f & m) === m && !(f & grass));
+      nums.push(<ClueText key={`n${i}`} x={x} y={y} s={cell} nums={p.clues[i]!} faded={!dead && !open && runs(m).join(',') === p.clues[i]!.join(',')} fill={dead ? 'var(--error)' : undefined} />);
     } else if (v === SHADED) {
       // Touching shaded cells join into one stretch of wall, bricks running across the joins.
       const d = joinedCell(x, y, cell, { l: sh(r, c - 1), r: sh(r, c + 1), t: sh(r - 1, c), b: sh(r + 1, c) }, g, rx);
@@ -154,7 +156,7 @@ function Rules() {
         { show: <Pair good={<Scene draw={draw} fill={fill} cell={30} frames={['##./#../...']} />} bad={<Scene draw={draw} fill={fill} cell={30} frames={[{ g: '##./##./...', m: 'rr./rr./...' }]} />} />, text: 'No 2×2 block is ever all wall, even when the clues around it would allow one. A full block shows in red.' },
       ]}
       controls={SHADE_CONTROLS('wall', 'grass')}
-      notes={['A 0 means no wall around the clue. Runs are separated by at least one cell of grass.']}
+      notes={['A 0 means no wall around the clue. Runs are separated by at least one cell of grass.', 'A clue turns red as soon as the wall and grass around it can’t match its numbers any more.']}
     />
   );
 }

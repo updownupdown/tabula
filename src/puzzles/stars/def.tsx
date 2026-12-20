@@ -52,6 +52,12 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<St
     for (const m of [rows, cols, regs]) for (const a of m.values()) if (a.length > p.k) a.forEach((i) => out.add(i));
     return out;
   }, [st, p, N]);
+  // A region with all its stars, none of them clashing, glows faintly, so it is plain which are finished.
+  const doneReg = useMemo(() => {
+    const n = new Map<number, number>(), bad = new Set<number>();
+    for (let i = 0; i < N * N; i++) if (st.v[i] === STAR) { n.set(p.region[i], (n.get(p.region[i]) ?? 0) + 1); if (clash.has(i)) bad.add(p.region[i]); }
+    return new Set([...n].filter(([r, k]) => k === p.k && !bad.has(r)).map(([r]) => r));
+  }, [st, p, N, clash]);
   // Faint stardust, placed the same way every time.
   const dust = useMemo(() => {
     const out: [number, number, number, number][] = [];
@@ -68,6 +74,7 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<St
   for (let i = 0; i < N * N; i++) {
     const c = i % N, r = Math.floor(i / N);
     const x = pad + c * cell, y = pad + r * cell;
+    if (doneReg.has(p.region[i])) els.push(<rect key={`dn${i}`} x={x} y={y} width={cell} height={cell} fill="var(--st-glow)" fillOpacity={0.14} style={{ transition: 'fill-opacity .3s' }} />);
     if (marks.focus.has(i) && !marks.hl.has(i)) els.push(<rect key={`f${i}`} x={x + 3} y={y + 3} width={cell - 6} height={cell - 6} rx={6} fill="var(--accent)" fillOpacity={0.25} />);
     const v = st.v[i];
     if (v === STAR) {
@@ -119,6 +126,7 @@ function Rules() {
         { show: <Pair good={<Scene draw={draw} cell={30} frames={['*../..*/...']} />} bad={<Scene draw={draw} cell={30} frames={[{ g: '*../.*./...', m: 'r../.r./...' }]} />} />, text: 'Stars never touch, not even at a corner.' },
       ]}
       controls={[['tap', 'Star, then a plus (no star), then clear'], ['hold', 'A plus straight away'], ['drag', 'Plus several cells. Start on a plus to clear.']]}
+      notes={['A region glows once it has all its stars. Stars that touch, or one too many in a line or region, turn red.']}
     />
   );
 }

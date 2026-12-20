@@ -98,7 +98,9 @@ function Board({ p, st, commit, marks, width, readOnly, opts, solved }: BoardPro
     const A = at(a), B = at(b);
     const cx = (A.x + B.x) / 2 + cell / 2, cy = (A.y + B.y) / 2 + cell / 2;
     const dx = Math.sign(A.x - B.x), dy = Math.sign(A.y - B.y);
-    return <Sign key={k} cx={cx} cy={cy} dx={dx} dy={dy} s={gap} color="var(--ft-sign)" />;
+    // A sign whose two digits are both in and the wrong way round shows red at once.
+    const va = p.givens[a] || st.v[a], vb = p.givens[b] || st.v[b];
+    return <Sign key={k} cx={cx} cy={cy} dx={dx} dy={dy} s={gap} color={va && vb && va >= vb ? 'var(--ft-wrong)' : 'var(--ft-sign)'} />;
   });
 
   return (
@@ -132,7 +134,7 @@ function Rules() {
         },
       ]}
       controls={DIGIT_CONTROLS}
-      notes={['Printed digits are fixed.']}
+      notes={['Printed digits are fixed.', 'A sign turns red when the two digits beside it are the wrong way round.']}
     />
   );
 }
