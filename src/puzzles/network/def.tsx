@@ -150,6 +150,18 @@ function Board({ p, st, commit, marks, width, readOnly, solved }: BoardProps<Net
           {els}
           {rings}
         </g>
+        {/* A board that wraps round has open edges: a dashed border, with a notch wherever a pipe runs off. */}
+        {p.wrap && <g pointerEvents="none">
+          <rect x={1.5} y={1.5} width={W - 3} height={W - 3} rx={12} fill="none" stroke="var(--nw-pipe)" strokeOpacity={0.75} strokeWidth={3} strokeDasharray="6 6" />
+          {Array.from({ length: N }, (_, k) => [
+            [k, 0, 0], [k * N + N - 1, 1, 0], [(N - 1) * N + k, 2, 0], [k * N, 3, 0],
+          ].map(([i, d]) => {
+            if (!(turn(p.tiles[i], st.v[i]) & (1 << d))) return null;
+            const r = Math.floor(i / N), c = i % N, cx = (c + 0.5) * cell, cy = (r + 0.5) * cell;
+            const x = d === 1 ? W : d === 3 ? 0 : cx, y = d === 0 ? 0 : d === 2 ? W : cy;
+            return <circle key={`wr${i}-${d}`} cx={x} cy={y} r={cell * 0.09} fill={on[i] ? 'var(--nw-water)' : 'var(--nw-pipe)'} />;
+          })).flat()}
+        </g>}
       </svg>
     </div>
   );
@@ -173,7 +185,7 @@ function Rules() {
         { show: <Pair good={<Scene draw={draw} fill={fill} cell={34} frames={['FH/CH']} />} bad={<Scene draw={draw} fill={fill} cell={34} frames={[{ g: 'FL/CI', m: 'rr/rr' }]} />} />, text: 'No loops: there is exactly one way between any two tiles.' },
       ]}
       controls={[['turn', 'Tap a tile to turn it a quarter turn']]}
-      notes={['Water runs through pipes joined to the tower, and a house lights up once it is reached.', 'Lighter tiles are already turned the right way.']}
+      notes={['Water runs through pipes joined to the tower, and a house lights up once it is reached.', 'Lighter tiles are already turned the right way.', 'Boards marked “wraps” have no edges: a pipe that runs off one side comes back in on the opposite side, and the dashed border shows it.']}
     />
   );
 }
@@ -212,7 +224,7 @@ export const network: PuzzleDef<NetworkData, Network> = {
   name: 'Network',
   pack,
   load: (e) => load(e.d),
-  sizeLabel: (p) => `${p.size}×${p.size}`,
+  sizeLabel: (p) => `${p.size}×${p.size}${p.wrap ? ' · wraps' : ''}`,
   empty: (p) => ({ v: new Uint8Array(p.size * p.size) }),
   // Only tiles you have turned count as mistakes; the scrambled start is not yours.
   wrong: (p, st, sol) => { const w: number[] = []; st.v.forEach((x, i) => { if (x && turn(p.tiles[i], x) !== turn(p.tiles[i], sol[i])) w.push(i); }); return w; },

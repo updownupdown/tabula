@@ -97,7 +97,12 @@ function Board({ p, st, commit, marks, width, readOnly, opts, solved }: BoardPro
     const { x, y } = at(i);
     const ds = cg.cells.map((j) => st.v[j]);
     const full = ds.every(Boolean);
-    const state = full ? (meets(cg, ds) ? 'done' : 'off') : 'open';
+    const placed = ds.filter(Boolean), empty = ds.length - placed.length;
+    // A + or × cage can be wrong before it is full: past the target even with 1s still to come,
+    // or (for ×) a product the target can't be divided by.
+    const sum = placed.reduce((a, b) => a + b, 0), prod = placed.reduce((a, b) => a * b, 1);
+    const early = !full && placed.length > 0 && ((cg.op === '+' && sum + empty > cg.target) || (cg.op === '×' && cg.target % prod !== 0));
+    const state = early ? 'off' : full ? (meets(cg, ds) ? 'done' : 'off') : 'open';
     els.push(<text key={`l${k}`} x={x + cell * 0.12} y={y + cell * 0.22} fontSize={Math.max(10, cell * 0.22)} fontWeight={650} pointerEvents="none"
       fill={state === 'off' ? 'var(--cg-wrong)' : state === 'done' ? 'var(--cg-done)' : 'var(--cg-label)'} className="num">{label(cg)}</text>);
   });
@@ -133,7 +138,7 @@ function Rules() {
         { show: <Scene draw={draw} cell={46} over={(_, s) => cages(s)} frames={['.../...', 'bc./...', 'bca/..b', 'bca/dab']} />, text: 'Each cage reaches its target: added (+), multiplied (×), the difference (−), or the larger divided by the smaller (÷).' },
       ]}
       controls={DIGIT_CONTROLS}
-      notes={['A digit may repeat in a cage if the copies are in different rows and columns. A one-cell cage just gives its digit.']}
+      notes={['A digit may repeat in a cage if the copies are in different rows and columns. A one-cell cage just gives its digit.', 'A cage’s label turns green when it is filled and right. A + or × cage turns red as soon as its digits can no longer make the target.']}
     />
   );
 }

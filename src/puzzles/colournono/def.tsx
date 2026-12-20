@@ -15,6 +15,15 @@ function lineDone(p: ColourNono, st: St, k: number) {
   return sameRuns(cluesOf(lineIdx(p, k).map((i) => st.v[i])), clueOf(p, k));
 }
 
+/** A line with more cells of some colour than its clues hold is wrong already. */
+function lineOver(p: ColourNono, st: St, k: number) {
+  const want = new Map<number, number>();
+  for (const [n, col] of clueOf(p, k)) want.set(col, (want.get(col) ?? 0) + n);
+  const have = new Map<number, number>();
+  for (const i of lineIdx(p, k)) { const v = st.v[i]; if (v > 0 && v <= p.colours) have.set(v, (have.get(v) ?? 0) + 1); }
+  return [...have].some(([col, n]) => n > (want.get(col) ?? 0));
+}
+
 function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<ColourNono>) {
   const { rows, cols, colours: C, pal } = p;
   const [mode, setMode] = useState<number>(1);
@@ -110,6 +119,8 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<Co
       <text x={cx} y={cy + 0.5} fontSize={fs * 1.08} textAnchor="middle" dominantBaseline="central" fill={ink(pal, col)} fontWeight={700} className="num">{n}</text>
     </g>
   );
+  for (let r = 0; r < rows; r++) if (lineOver(p, st, r)) els.push(<rect key={`ro${r}`} x={pad / 2} y={top + r * cell + 1} width={left - pad / 2 - 1} height={cell - 2} rx={4} fill="var(--error)" opacity={0.18} />);
+  for (let c = 0; c < cols; c++) if (lineOver(p, st, rows + c)) els.push(<rect key={`co${c}`} x={left + c * cell + 1} y={pad / 2} width={cell - 2} height={top - pad / 2 - 1} rx={4} fill="var(--error)" opacity={0.18} />);
   for (let r = 0; r < rows; r++) {
     const done = lineDone(p, st, r);
     const clue = p.rowClues[r];
@@ -193,6 +204,7 @@ function Rules() {
         { show: <Pair good={sc('RRB.R.')} bad={sc('RRR...', 'rrr...')} goodLabel="Colours may touch" badLabel="Same colour needs a gap" />, text: 'Runs of different colours may touch. Runs of the same colour need at least one empty cell between them.' },
       ]}
       controls={[['switch', 'Pick a colour or Cross under the board'], ['tap', 'Put it. Tap again to clear.'], ['hold', 'Cross'], ['drag', 'Paint along a row or column']]}
+      notes={['A line’s clues fade once it matches, and turn red when it has more cells of a colour than its clues add up to.']}
     />
   );
 }

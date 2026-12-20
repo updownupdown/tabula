@@ -14,6 +14,8 @@ export interface NetworkData {
   tiles: number[];
   /** Tiles shown already turned the right way (locked), else 0. */
   locked: number[];
+  /** Pipes may run off one edge and come back on the opposite edge. */
+  wrap?: boolean;
 }
 export interface Network extends NetworkData {
   /** For each tile, the distinct masks its turns can make, and a turn count for each. */
@@ -36,6 +38,7 @@ export function load(d: NetworkData): Network {
 export const TECHNIQUES: Technique[] = [
   { id: 'edges', name: 'Edges and neighbours', tier: 1, summary: 'No pipe can point off the board, and a pipe end must meet a pipe end next door. Turns that break this are out.' },
   { id: 'no-loop', name: 'No loops', tier: 2, summary: 'Two tiles already joined some other way can\'t be joined again, or the pipes would form a loop.' },
+  { id: 'closed-off', name: 'Nothing closed off', tier: 2, summary: 'A turn that would join pipes into a group with no open ends left, short of the whole network, is out. Two dead ends can never face each other.' },
   { id: 'way-out', name: 'Only way out', tier: 3, summary: 'A group of joined tiles must reach the rest. When it has only one possible way out, that way must be used.' },
   { id: 'short-chain', name: 'Short chain', tier: 4, summary: 'Turn a tile one way and take two easy steps. If a pipe is already left open, a loop closes or a group is sealed off, that way is out.' },
   { id: 'what-if', name: 'What if', tier: 5, summary: 'Imagine a tile turned one way and follow the easier steps. If something breaks, it turns another way.' },
@@ -52,7 +55,7 @@ function init(p: Network): C {
     for (const o of p.options[i]) {
       if (p.locked[i] && o.mask !== p.locked[i]) continue;
       // Nothing may point off the board.
-      if ((o.mask & 1 && r === 0) || (o.mask & 2 && c === N - 1) || (o.mask & 4 && r === N - 1) || (o.mask & 8 && c === 0)) continue;
+      if (!p.wrap && ((o.mask & 1 && r === 0) || (o.mask & 2 && c === N - 1) || (o.mask & 4 && r === N - 1) || (o.mask & 8 && c === 0))) continue;
       set |= 1 << o.mask;
     }
     return set;
@@ -67,13 +70,18 @@ function arm(set: number, d: number) {
   return yes && no ? -1 : yes ? 1 : 0;
 }
 const keep = (set: number, f: (m: number) => boolean) => { let out = 0; for (const m of masks(set)) if (f(m)) out |= 1 << m; return out; };
-const nb = (N: number, i: number, d: number) => { const r = Math.floor(i / N) + DR[d], c = (i % N) + DC[d]; return r < 0 || c < 0 || r >= N || c >= N ? -1 : r * N + c; };
+/** The tile next to i in direction d: off the board is -1, unless the board wraps round. */
+export const nb = (N: number, i: number, d: number, wrap = false) => {
+  let r = Math.floor(i / N) + DR[d], c = (i % N) + DC[d];
+  if (wrap) { r = (r + N) % N; c = (c + N) % N; }
+  return r < 0 || c < 0 || r >= N || c >= N ? -1 : r * N + c;
+};
 
 function match(p: Network, c: C): boolean {
   const N = p.size;
   let changed = false;
   for (let i = 0; i < c.length; i++) for (let d = 0; d < 4; d++) {
-    const j = nb(N, i, d);
+    const j = nb(N, i, d, p.wrap);
     if (j < 0) continue;
     const a = arm(c[j], opposite(d));
     if (a < 0) continue;
@@ -88,7 +96,7 @@ function joined(p: Network, c: C) {
   const N = p.size, up = Int32Array.from({ length: c.length }, (_, i) => i);
   const find = (x: number): number => { while (up[x] !== x) { up[x] = up[up[x]]; x = up[x]; } return x; };
   for (let i = 0; i < c.length; i++) for (const d of [1, 2]) {
-    const j = nb(N, i, d);
+    const j = nb(N, i, d, p.wrap);
     if (j >= 0 && arm(c[i], d) === 1) up[find(i)] = find(j);
   }
   return find;
@@ -98,7 +106,7 @@ function noLoop(p: Network, c: C): boolean {
   const N = p.size, find = joined(p, c);
   let changed = false;
   for (let i = 0; i < c.length; i++) for (const d of [1, 2]) {
-    const j = nb(N, i, d);
+    const j = nb(N, i, d, p.wrap);
     if (j < 0 || arm(c[i], d) !== -1 || find(i) !== find(j)) continue;
     c[i] = keep(c[i], (m) => !(m & (1 << d)));
     changed = true;
@@ -114,7 +122,7 @@ function wayOut(p: Network, c: C): boolean | null {
     const g = find(i);
     size.set(g, (size.get(g) ?? 0) + 1);
     for (let d = 0; d < 4; d++) {
-      const j = nb(N, i, d);
+      const j = nb(N, i, d, p.wrap);
       if (j < 0 || find(j) === g || arm(c[i], d) === 0) continue;
       if (!outs.has(g)) outs.set(g, []);
       outs.get(g)!.push([i, d]);
@@ -138,6 +146,7 @@ function reduce(p: Network, c: C, maxTier: number, used: Set<string>, limit = 40
     if (c.some((x) => !x)) return false;
     if (match(p, c)) { used.add('edges'); continue; }
     if (maxTier >= 2 && noLoop(p, c)) { used.add('no-loop'); continue; }
+    if (maxTier >= 2 && closedOff(p, c)) { used.add('closed-off'); continue; }
     if (maxTier >= 3) {
       const w = wayOut(p, c);
       if (w === null) return false;
@@ -146,6 +155,21 @@ function reduce(p: Network, c: C, maxTier: number, used: Set<string>, limit = 40
     return !c.some((x) => !x);
   }
   return !c.some((x) => !x);
+}
+
+/** A turn that, with its neighbours' sure ends, seals a group off from the rest is out. */
+function closedOff(p: Network, c: C): boolean {
+  for (let i = 0; i < c.length; i++) {
+    const ms = masks(c[i]);
+    if (ms.length < 2) continue;
+    for (const m of ms) {
+      const t = c.slice();
+      t[i] = 1 << m;
+      match(p, t);
+      if (t.some((x) => !x) || wayOut(p, t) === null) { c[i] &= ~(1 << m); return true; }
+    }
+  }
+  return false;
 }
 
 /** A turn that breaks a rule within two easy steps is out. */
@@ -195,6 +219,7 @@ export function deductions(p: Network, v: ArrayLike<number>): Deduction[] {
   const steps: [string, () => boolean | null][] = [
     ['edges', () => match(p, c)],
     ['no-loop', () => noLoop(p, c)],
+    ['closed-off', () => closedOff(p, c)],
     ['way-out', () => wayOut(p, c)],
     ['short-chain', () => shortChain(p, c)],
     ['what-if', () => whatIf(p, c)],
@@ -242,7 +267,7 @@ export function solutions(p: Network, limit = 2): number[][] {
     if (!reduce(p, c, 3, new Set())) return;
     let best = -1, bc = 99;
     for (let i = 0; i < c.length; i++) { const n = masks(c[i]).length; if (n > 1 && n < bc) { bc = n; best = i; } }
-    if (best < 0) { const ms = Array.from(c, single); if (isSolvedMasks(p.size, ms)) out.push(ms); return; }
+    if (best < 0) { const ms = Array.from(c, single); if (isSolvedMasks(p.size, ms, p.wrap)) out.push(ms); return; }
     for (const m of masks(c[best])) {
       const t = c.slice();
       t[best] = 1 << m;
@@ -264,7 +289,7 @@ export function lit(p: Network, v: ArrayLike<number>): Uint8Array {
     const i = stack.pop()!;
     for (let d = 0; d < 4; d++) {
       if (!(ms[i] & (1 << d))) continue;
-      const j = nb(N, i, d);
+      const j = nb(N, i, d, p.wrap);
       if (j < 0 || out[j] || !(ms[j] & (1 << opposite(d)))) continue;
       out[j] = 1;
       stack.push(j);
@@ -273,11 +298,11 @@ export function lit(p: Network, v: ArrayLike<number>): Uint8Array {
   return out;
 }
 
-export function isSolvedMasks(N: number, ms: number[]): boolean {
+export function isSolvedMasks(N: number, ms: number[], wrap = false): boolean {
   let links = 0;
   for (let i = 0; i < N * N; i++) for (let d = 0; d < 4; d++) {
     if (!(ms[i] & (1 << d))) continue;
-    const j = nb(N, i, d);
+    const j = nb(N, i, d, wrap);
     if (j < 0 || !(ms[j] & (1 << opposite(d)))) return false;
     links++;
   }
@@ -289,9 +314,9 @@ export function isSolvedMasks(N: number, ms: number[]): boolean {
   while (stack.length) {
     const i = stack.pop()!;
     k++;
-    for (let d = 0; d < 4; d++) { const j = nb(N, i, d); if (ms[i] & (1 << d) && j >= 0 && !seen[j]) { seen[j] = 1; stack.push(j); } }
+    for (let d = 0; d < 4; d++) { const j = nb(N, i, d, wrap); if (ms[i] & (1 << d) && j >= 0 && !seen[j]) { seen[j] = 1; stack.push(j); } }
   }
   return k === N * N;
 }
 
-export const isSolved = (p: Network, v: ArrayLike<number>) => isSolvedMasks(p.size, p.tiles.map((m, i) => turn(m, v[i] ?? 0)));
+export const isSolved = (p: Network, v: ArrayLike<number>) => isSolvedMasks(p.size, p.tiles.map((m, i) => turn(m, v[i] ?? 0)), p.wrap);

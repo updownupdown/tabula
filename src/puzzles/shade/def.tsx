@@ -50,11 +50,22 @@ function Board({ p, st, commit, marks, width, readOnly }: BoardProps<Shade>) {
     commit(next, next.v[cur.i] === SHADED ? 'place' : 'soft');
   };
 
+  // Clear rule breaks show red as they happen: two off cells side by side, or two lit cells with the same number in a line.
+  const bad = new Set<number>();
+  for (let i = 0; i < N * N; i++) {
+    const r = Math.floor(i / N), c = i % N;
+    if (st.v[i] === SHADED && ((c + 1 < N && st.v[i + 1] === SHADED) || (r + 1 < N && st.v[i + N] === SHADED))) { bad.add(i); bad.add(c + 1 < N && st.v[i + 1] === SHADED ? i + 1 : i + N); if (r + 1 < N && st.v[i + N] === SHADED) bad.add(i + N); }
+    if (st.v[i] === KEPT) for (let k = 0; k < N; k++) {
+      const j = r * N + k, j2 = k * N + c;
+      if (j !== i && st.v[j] === KEPT && p.n[j] === p.n[i]) { bad.add(i); bad.add(j); }
+      if (j2 !== i && st.v[j2] === KEPT && p.n[j2] === p.n[i]) { bad.add(i); bad.add(j2); }
+    }
+  }
   const els = [];
   for (let i = 0; i < N * N; i++) {
     const x = pad + (i % N) * cell, y = pad + Math.floor(i / N) * cell;
     const v = st.v[i];
-    const wrong = marks.wrong.has(i);
+    const wrong = marks.wrong.has(i) || bad.has(i);
     const r = cell * 0.15, ins = 2.5;
     const fill = v === SHADED ? (wrong ? 'var(--error)' : 'var(--sd-off)') : v === KEPT ? 'var(--sd-on)' : 'var(--sd-open)';
     els.push(<rect key={`b${i}`} x={x + ins} y={y + ins} width={cell - 2 * ins} height={cell - 2 * ins} rx={r} fill={fill} className={v === SHADED ? 'shade-in' : undefined}
@@ -94,7 +105,7 @@ function Rules() {
         { show: <Pair good={sc('A12/34B')} bad={sc('1A2/B34', 'r../...')} />, text: 'All the lit cells stay joined in one piece.' },
       ]}
       controls={[['tap', 'Off, then lit (stays on), then clear'], ['hold', 'Lit straight away']]}
-      notes={['Lit cells walled off from the rest show red.']}
+      notes={['Lit cells walled off from the rest show red, and so do two off cells side by side or two lit cells with the same number in a line.']}
     />
   );
 }

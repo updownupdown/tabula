@@ -4,7 +4,7 @@ import { GridSweeps } from '../fx';
 import { BoardProps, cloneSt, PuzzleDef, St } from '../kit';
 import { lazyPack } from '../lazyPack';
 import { HowTo, DIGIT_CONTROLS, Scene, Pair, std } from '../../app/HowTo';
-import { BLACK, deductions, Dots, DotsData, load, TECHNIQUES, WHITE } from './engine';
+import { BLACK, deductions, dotFor, Dots, DotsData, load, TECHNIQUES, WHITE } from './engine';
 import { useBig } from '../../app/layout';
 
 const pack = lazyPack<DotsData>('dotpairs', () => import('../../packs/dotpairs.json'));
@@ -19,13 +19,14 @@ function peersOf(N: number, i: number) {
 }
 
 /** A white or black dot sitting on the line between two cells. */
-function Dot({ cx, cy, r, kind }: { cx: number; cy: number; r: number; kind: number }) {
+function Dot({ cx, cy, r, kind, bad }: { cx: number; cy: number; r: number; kind: number; bad?: boolean }) {
   // A pearl resting on the linen: soft shadow, then the bead.
   const black = kind === BLACK;
   return (
     <g>
       <circle cx={cx} cy={cy + r * 0.22} r={r} fill="var(--dt-shadow)" />
       <circle cx={cx} cy={cy} r={r} fill={black ? 'var(--dt-black)' : 'var(--dt-white)'} stroke={black ? 'var(--dt-brim)' : 'var(--dt-rim)'} strokeWidth={Math.max(1.2, r * 0.16)} />
+      {bad && <circle className="th-pop" cx={cx} cy={cy} r={r * 1.45} fill="none" stroke="var(--error)" strokeWidth={Math.max(2, r * 0.3)} />}
     </g>
   );
 }
@@ -96,10 +97,13 @@ function Board({ p, st, commit, marks, width, readOnly, opts, solved }: BoardPro
     );
   }
   const signs = p.ends.map(([a, b], k) => {
-    if (!p.dots[k]) return null;
     const A = at(a), B = at(b);
     const cx = (A.x + B.x) / 2 + cell / 2, cy = (A.y + B.y) / 2 + cell / 2;
-    return <Dot key={k} cx={cx} cy={cy} r={Math.max(5, cell * 0.12)} kind={p.dots[k]} />;
+    // A dot whose two digits are both in and don't fit it gets a red ring at once, and so does the
+    // gap between two digits that would need a dot where there is none.
+    const va = p.givens[a] || st.v[a], vb = p.givens[b] || st.v[b];
+    if (!p.dots[k]) return va && vb && dotFor(va, vb) ? <circle key={k} className="th-pop" cx={cx} cy={cy} r={Math.max(5, cell * 0.12) * 1.2} fill="none" stroke="var(--error)" strokeWidth={2.5} strokeDasharray="3 3" /> : null;
+    return <Dot key={k} cx={cx} cy={cy} r={Math.max(5, cell * 0.12)} kind={p.dots[k]} bad={!!(va && vb && dotFor(va, vb) !== p.dots[k])} />;
   });
 
   return (
@@ -132,7 +136,7 @@ function Rules() {
         { show: <Pair good={pair('cf', true)} bad={pair('ce', true, true)} />, text: 'A black dot joins two digits where one is double the other, like 3 and 6.' },
       ]}
       controls={DIGIT_CONTROLS}
-      notes={['Every dot is shown: two neighbours with no dot are neither one apart nor double.', '1 and 2 always get a black dot.']}
+      notes={['Every dot is shown: two neighbours with no dot are neither one apart nor double.', '1 and 2 always get a black dot.', 'A red ring marks a dot (or a gap) that the two digits beside it don’t fit.']}
     />
   );
 }

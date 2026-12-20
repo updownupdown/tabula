@@ -83,13 +83,21 @@ function Board({ p, st, commit, marks, width, readOnly }: BoardProps<Balloons>) 
   };
 
   const done = doneRegions(p, st.v);
+  // A region with two balloons or two weights is wrong at once: they show red.
+  const twice = new Set<number>();
+  p.regions.forEach((g) => {
+    for (const kind of [BALLOON, WEIGHT]) {
+      const at = g.filter((i) => (p.givens[i] || st.v[i]) === kind);
+      if (at.length > 1) at.forEach((i) => twice.add(i));
+    }
+  });
   const cells: React.ReactNode[] = [], blacks: React.ReactNode[] = [], pieces: React.ReactNode[] = [], lines: React.ReactNode[] = [];
   for (let i = 0; i < R * C; i++) {
     const r = Math.floor(i / C), c = i % C, x = pad + c * cell, y = pad + r * cell;
     if (p.black[i]) { blacks.push(<rect key={`b${i}`} x={x - 0.5} y={y - 0.5} width={cell + 1} height={cell + 1} fill="var(--bl-black)" />); continue; }
     const fill = done.has(p.region[i]) ? 'var(--bl-done)' : p.givens[i] ? 'var(--bl-given)' : 'var(--bl-cell)';
     cells.push(<rect key={`c${i}`} x={x} y={y} width={cell} height={cell} fill={fill} style={{ transition: 'fill 250ms ease' }} />);
-    const v = p.givens[i] || st.v[i], wrong = marks.wrong.has(i);
+    const v = p.givens[i] || st.v[i], wrong = marks.wrong.has(i) || twice.has(i);
     if (v === BALLOON) pieces.push(<g key={`p${i}`} className="ink-drop"><BalloonIcon x={x} y={y} s={cell} fill={wrong ? 'var(--error)' : undefined} /></g>);
     else if (v === WEIGHT) pieces.push(<g key={`p${i}`} className="ink-drop"><WeightIcon x={x} y={y} s={cell} fill={wrong ? 'var(--error)' : undefined} /></g>);
     else if (v === DOT) pieces.push(<circle key={`p${i}`} cx={x + cell / 2} cy={y + cell / 2} r={Math.max(2.2, cell * 0.065)} fill={wrong ? 'var(--error)' : 'var(--bl-dot)'} />);

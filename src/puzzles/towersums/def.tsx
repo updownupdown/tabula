@@ -86,11 +86,23 @@ function Board({ p, st, commit, marks, width, readOnly, opts, solved }: BoardPro
   // Sums on all four sides fade once their line is full and adds up.
   const clues: ReactElement[] = [];
   const met = (cells: number[], sum: number) => cells.every((k) => st.v[k]) && towersumsSum(cells.map((k) => st.v[k])) === sum;
+  // A sum turns red as soon as it is plainly wrong: the towers seen so far from that side (up to the first
+  // empty cell) already add up to more, or the tallest tower is in and the total seen is not the sum.
+  const off = (cells: number[], sum: number) => {
+    let seen = 0, top = 0;
+    for (const k of cells) {
+      const h = st.v[k];
+      if (!h) return seen > sum;
+      if (h > top) { seen += h; top = h; }
+      if (h === N) return seen !== sum;
+    }
+    return seen !== sum;
+  };
   const far = ox + N * cell + edge / 2, near = pad + edge / 2;
   const clue = (key: string, x: number, y: number, sum: number, cells: number[]) => {
     if (sum < 0) return;
     clues.push(<text key={key} x={x} y={y} textAnchor="middle" dominantBaseline="central" fontSize={cell * (sum > 9 ? 0.34 : 0.38)} fontWeight={650}
-      fill={met(cells, sum) ? 'var(--tw-done)' : 'var(--tw-clue)'} className="num" style={{ transition: 'fill .25s' }}>{sum}</text>);
+      fill={met(cells, sum) ? 'var(--tw-done)' : off(cells, sum) ? 'var(--error)' : 'var(--tw-clue)'} className="num" style={{ transition: 'fill .25s' }}>{sum}</text>);
   };
   for (let k = 0; k < N; k++) {
     const col = Array.from({ length: N }, (_, r) => r * N + k), row = Array.from({ length: N }, (_, c) => k * N + c);
@@ -134,7 +146,7 @@ function Rules() {
         },
       ]}
       controls={DIGIT_CONTROLS}
-      notes={['Some lines have no sum. A sum fades once its line is full and adds up.']}
+      notes={['Some lines have no sum. A sum fades once its line is full and adds up, and turns red as soon as the towers seen already make it impossible.']}
     />
   );
 }
