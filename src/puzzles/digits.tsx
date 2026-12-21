@@ -2,7 +2,7 @@
  * Shared pieces for puzzles where you write digits into cells: the number
  * pad, pencil marks, and keyboard input.
  */
-import { useEffect } from 'react';
+import { useEffect, type ReactNode } from 'react';
 import { cloneSt, St } from './kit';
 
 const Eraser = () => (
@@ -16,10 +16,14 @@ const Pencil = () => (
   </svg>
 );
 
-export function NumPad({ digits, onDigit, onErase, notes, onNotes, done, disabled, label = String }: {
+export function NumPad({ digits, onDigit, onErase, notes, onNotes, done, disabled, label = String, face, left }: {
   digits: number[];
   /** How to show each value on its key: letters, say, instead of digits. */
   label?: (d: number) => string;
+  /** A picture to put on each key in place of its label. */
+  face?: (d: number) => ReactNode;
+  /** How many of each value are still to place, shown small under it. */
+  left?: (d: number) => number;
   onDigit: (d: number) => void;
   onErase: () => void;
   notes: boolean;
@@ -31,8 +35,9 @@ export function NumPad({ digits, onDigit, onErase, notes, onNotes, done, disable
   return (
     <div className="numpad" style={{ gridTemplateColumns: `repeat(${Math.max(digits.length, 4)}, 1fr)` }}>
       {digits.map((d) => (
-        <button key={d} className={`num${done?.has(d) ? ' done' : ''}${notes ? ' noting' : ''}`} disabled={disabled} onClick={() => onDigit(d)} aria-label={`${notes ? 'Note' : 'Write'} ${label(d)}`}>
-          {label(d)}
+        <button key={d} className={`num${done?.has(d) ? ' done' : ''}${notes ? ' noting' : ''}${face || left ? ' tall' : ''}`} disabled={disabled} onClick={() => onDigit(d)} aria-label={`${notes ? 'Note' : 'Write'} ${label(d)}${left ? `, ${left(d)} left` : ''}`}>
+          {face ? face(d) : label(d)}
+          {left && <small aria-hidden="true">{left(d) || ''}</small>}
         </button>
       ))}
       <div className="numpad-actions" style={{ gridColumn: '1 / -1' }}>

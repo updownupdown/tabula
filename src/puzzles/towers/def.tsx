@@ -6,12 +6,12 @@ import { lazyPack } from '../lazyPack';
 import { HowTo, DIGIT_CONTROLS, Scene, std } from '../../app/HowTo';
 import { clueCells, deductions, Towers, TowersData, TECHNIQUES } from './engine';
 import { useBig } from '../../app/layout';
-import { CityGrid, Roof } from './roof';
+import { Building, CluePin } from './skyline';
 
 const pack = lazyPack<TowersData>('towers', () => import('../../packs/towers.json'));
 
 /** Clue band, as a fraction of a cell. */
-const BAND = 0.72;
+const BAND = 0.77;
 
 function peersOf(N: number, i: number) {
   const r = Math.floor(i / N), c = i % N, out: number[] = [];
@@ -38,7 +38,7 @@ function Board({ p, st, commit, marks, width, readOnly, opts, solved }: BoardPro
   const N = p.size;
   const [sel, setSel] = useState<number | null>(null);
   const [notes, setNotes] = useState(false);
-  const pad = 6;
+  const pad = 0;
   const cell = Math.min(60 * useBig(), (width - pad * 2) / (N + 2 * BAND));
   const band = cell * BAND;
   const W = N * cell + 2 * band + pad * 2;
@@ -74,59 +74,50 @@ function Board({ p, st, commit, marks, width, readOnly, opts, solved }: BoardPro
   for (let d = 1; d <= N; d++) if (counts[d] >= N) done.add(d);
 
   const els = [];
-  // The grid sits on one rounded panel; cells are drawn as tiles on it.
-  els.push(<rect key="board" width={W} height={W} rx={12} fill="var(--tw-board)" />, <rect key="bg" x={ox} y={oy} width={N * cell} height={N * cell} rx={4} fill="var(--tw-cell)" />);
+  // A block of streets: every cell is a plot, and a tower stands on it once its height is written.
+  const kerb = cell * 0.07;
+  els.push(<rect key="board" width={W} height={W} rx={12} fill="var(--sk-board)" />, <rect key="bg" x={ox - kerb} y={oy - kerb} width={N * cell + 2 * kerb} height={N * cell + 2 * kerb} rx={cell * 0.15} fill="var(--sk-street)" />);
   for (let i = 0; i < N * N; i++) {
     const { x, y } = at(i);
     const v = st.v[i];
     const isSel = !readOnly && sel === i;
     const inLine = !readOnly && sel !== null && (Math.floor(sel / N) === Math.floor(i / N) || sel % N === i % N);
-    const same = !readOnly && selV && v === selV;
-    const wrong = marks.wrong.has(i);
-    let fill = 'var(--tw-cell)';
-    if (inLine) fill = 'var(--tw-line)';
-    if (same || isSel) fill = 'var(--tw-sel)';
-    if (wrong) fill = 'color-mix(in srgb, var(--error) 14%, var(--tw-cell))';
-    // A thin bar along the bottom of each cell shows its height at a glance.
-    const bar = v ? (v / N) * (cell - 10) : 0;
+    const same = !readOnly && selV > 0 && v === selV;
+    const wrong = marks.wrong.has(i), g = cell * 0.036;
+    const box = { x: x + g, y: y + g, width: cell - 2 * g, height: cell - 2 * g, rx: cell * 0.08 };
     els.push(
       <g key={i} onPointerDown={readOnly ? undefined : () => setSel(i)} style={{ cursor: readOnly ? 'default' : 'pointer' }}>
-        <rect x={x} y={y} width={cell} height={cell} fill={fill} />
-        {v > 0 && <Roof key={`b${v}`} x={x} y={y} s={cell} h={v} N={N} />}
-        {v > 0 && opts.bars && <rect x={x + 5} y={y + cell - 6} width={bar} height={2.5} rx={1.25} fill="var(--accent)" opacity={0.45} />}
-        {v ? (
-          <text key={`${v}`} x={x + cell / 2} y={y + cell / 2 + 1} textAnchor="middle" dominantBaseline="central" fontSize={cell * 0.42}
-            fontWeight={given(i) ? 700 : 500} fill={wrong ? 'var(--error)' : 'var(--tw-ink)'} className={given(i) ? 'num' : 'num pen-in'}>{v}</text>
-        ) : (
-          <NoteMarks x={x} y={y} size={cell} mask={st.notes?.[i] ?? 0} max={N} color="var(--tw-note)" />
-        )}
-        {marks.hl.has(i) && <rect className="hl" x={x + 2.5} y={y + 2.5} width={cell - 5} height={cell - 5} rx={cell * 0.14} fill="none" stroke="var(--accent)" strokeWidth={3} />}
-        {marks.focus.has(i) && !marks.hl.has(i) && <rect x={x + 2.5} y={y + 2.5} width={cell - 5} height={cell - 5} rx={cell * 0.14} fill="none" stroke="var(--accent)" strokeOpacity={0.5} strokeWidth={2} strokeDasharray="4 4" />}
+        <rect x={x} y={y} width={cell} height={cell} fill="transparent" />
+        <rect {...box} fill={isSel || same ? 'var(--sk-sel)' : inLine ? 'var(--sk-line)' : 'var(--sk-plot)'} style={{ transition: 'fill 160ms ease' }} />
+        {v > 0 ? <Building key={`b${v}`} x={x} y={y} s={cell} h={v} N={N} given={given(i)} wrong={wrong} still={given(i)} />
+          : <NoteMarks x={x} y={y} size={cell} mask={st.notes?.[i] ?? 0} max={N} color="var(--sk-note)" />}
+        {isSel && <rect {...box} fill="none" stroke="var(--sk-ring)" strokeWidth={2.6} />}
+        {marks.hl.has(i) && <rect className="hl" {...box} fill="none" stroke="var(--accent)" strokeWidth={3} />}
+        {marks.focus.has(i) && !marks.hl.has(i) && <rect {...box} fill="none" stroke="var(--accent)" strokeOpacity={0.6} strokeWidth={2} strokeDasharray="4 4" />}
       </g>,
     );
   }
-  els.push(<CityGrid key="grid" ox={ox} oy={oy} cell={cell} N={N} />);
-  if (sel !== null && !readOnly) { const { x, y } = at(sel); els.push(<rect key="sel" x={x + 1.5} y={y + 1.5} width={cell - 3} height={cell - 3} rx={cell * 0.1} fill="none" stroke="var(--tw-ring)" strokeWidth={2.5} pointerEvents="none" />); }
   for (let k = 0; k < 4 * N; k++) {
     const clue = p.clues[k];
     if (!clue) continue;
     const side = Math.floor(k / N), j = k % N;
-    const cx = side < 2 ? ox + (j + 0.5) * cell : side === 2 ? pad + band / 2 : ox + N * cell + band / 2;
-    const cy = side >= 2 ? oy + (j + 0.5) * cell : side === 0 ? pad + band / 2 : oy + N * cell + band / 2;
-    const s = clueState(N, st.v, k, clue);
+    // The pin sits a touch back from the middle of the band, so its tip stops short of the grid.
+    const mid = band * 0.47, end = W - mid;
+    const cx = side < 2 ? ox + (j + 0.5) * cell : side === 2 ? mid : end;
+    const cy = side >= 2 ? oy + (j + 0.5) * cell : side === 0 ? mid : end;
     const hot = sel !== null && !readOnly && (side < 2 ? sel % N === j : Math.floor(sel / N) === j);
-    const col = s === 'over' ? 'var(--error)' : s === 'done' ? 'var(--tw-done)' : hot ? 'var(--tw-ring)' : 'var(--tw-clue)';
-    els.push(<text key={`c${k}`} x={cx} y={cy + 1} textAnchor="middle" dominantBaseline="central" fontSize={cell * 0.4} fontWeight={600} fill={col} className="num">{clue}</text>);
+    els.push(<CluePin key={`c${k}`} x={cx} y={cy} s={cell} dr={side === 0 ? 1 : side === 1 ? -1 : 0} dc={side === 2 ? 1 : side === 3 ? -1 : 0} n={clue} state={clueState(N, st.v, k, clue)} hot={hot} />);
   }
 
   return (
     <>
       <div className="pz-board" style={{ width: W, padding: 0 }}>
-        <svg className="pz-svg" width={W} height={W} viewBox={`0 0 ${W} ${W}`} role="group" aria-label={`${N} by ${N} Towers`}>{els}<GridSweeps color="var(--tw-ring)" n={N} v={st.v} wrong={marks.wrong} at={at} cell={cell} solved={solved} /></svg>
+        <svg className="pz-svg" width={W} height={W} viewBox={`0 0 ${W} ${W}`} role="group" aria-label={`${N} by ${N} Towers`}>{els}<GridSweeps color="var(--sk-ring)" n={N} v={st.v} wrong={marks.wrong} at={at} cell={cell} solved={solved} /></svg>
       </div>
       {!readOnly && (
         <NumPad digits={Array.from({ length: N }, (_, k) => k + 1)} onDigit={write} onErase={erase} notes={notes}
-          onNotes={() => setNotes((x) => !x)} done={done} disabled={sel === null || given(sel)} />
+          onNotes={() => setNotes((x) => !x)} done={done}
+          face={(d) => <svg width={44} height={44} viewBox="0 0 44 44" aria-hidden="true"><Building x={0} y={-1} s={44} h={d} N={N} still /></svg>} disabled={sel === null || given(sel)} />
       )}
     </>
   );
@@ -155,7 +146,7 @@ function Rules() {
         },
       ]}
       controls={[['pick', 'Tap a cell, then a height. The same height again clears it.'], DIGIT_CONTROLS[1]]}
-      notes={['Printed heights are fixed. A 1 means the tallest tower is right next to it.']}
+      notes={['Towers with a dark rim are fixed. A 1 means the tallest tower is right next to it.']}
     />
   );
 }
@@ -214,9 +205,8 @@ export const towers: PuzzleDef<TowersData, Towers> = {
   Art,
   options: [
     { key: 'tidy', label: 'Tidy notes', sub: 'Writing a height removes it from the notes in its row and column.', def: true },
-    { key: 'bars', label: 'Height bars', sub: 'A small bar under each number shows how tall the tower is.', def: true },
   ],
-  theme: { accent: 'var(--towers)', tint: 'var(--towers-tint)', ink: 'var(--towers-ink)', sky: 'var(--towers-sky)', fade: 'var(--towers-fade)', pen: 'var(--tw-ink)' },
+  theme: { accent: 'var(--towers)', tint: 'var(--towers-tint)', ink: 'var(--towers-ink)', sky: 'var(--towers-sky)', fade: 'var(--towers-fade)', pen: 'var(--sk-ink)' },
   kicker: 'Japan · 1990s',
   intro: 'Fill the city with towers, each height once per row and column. The numbers outside count the rooftops you can see.',
 };

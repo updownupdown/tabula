@@ -1,10 +1,11 @@
-import { useRef } from 'react';
+import { useId, useMemo, useRef } from 'react';
 import { BoardProps, cloneSt, PuzzleDef, St, cyc3 } from '../kit';
 import { holdMark } from '../marks';
 import { lazyPack } from '../lazyPack';
 import { HowTo, Scene, Pair, std, Walls } from '../../app/HowTo';
 import { deductions, DRY, load, Tanks, TanksData, TECHNIQUES, WATER } from './engine';
 import { useBig } from '../../app/layout';
+import { outline } from '../shapes';
 
 const pack = lazyPack<TanksData>('tanks', () => import('../../packs/tanks.json'));
 
@@ -62,39 +63,39 @@ function Board({ p, st, commit, preview, marks, width, readOnly, solved }: Board
     if (prev.current) { const was = prev.current; fresh.current = new Set(); st.v.forEach((v, i) => { if (v === WATER && was[i] !== WATER) fresh.current.add(i); }); }
     prev.current = st.v;
   }
-  const els = [], lines = [], clues = [];
+  const id = `tk${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
+  const shapes = useMemo(() => p.cells.map((cs) => outline(cs, C, cell, ox, oy, cell * 0.066, cell * 0.2)), [p, C, cell, ox, oy]);
+  const water: React.ReactNode[][] = p.cells.map(() => []);
+  const els: React.ReactNode[] = [], lines: React.ReactNode[] = [], clues: React.ReactNode[] = [];
   for (let i = 0; i < R * C; i++) {
     const c = i % C, r = Math.floor(i / C);
     const x = ox + c * cell, y = oy + r * cell;
     const v = st.v[i];
     const wrong = marks.wrong.has(i);
-    els.push(<rect key={`t${i}`} x={x} y={y} width={cell} height={cell} fill="var(--wt-cell)" />);
+    const g = p.region[i];
     if (v === WATER) {
-      // Water meets the cell above with a soft surface line when the cell above is dry or another tank.
-      const surface = r === 0 || p.region[i - C] !== p.region[i] || st.v[i - C] !== WATER;
-      const top = surface ? cell * 0.12 : 0;
-      els.push(
+      // The surface ripples where the cell above is dry; the wave runs on from cell to cell.
+      const surface = r === 0 || p.region[i - C] !== g || st.v[i - C] !== WATER;
+      const roof = r === 0 || p.region[i - C] !== g;
+      const top = y + (surface ? cell * (roof ? 0.25 : 0.16) : -0.3), q = cell / 8;
+      const wave = `M${x - 0.3} ${top}q${q} ${-q * 0.68} ${2 * q} 0t${2 * q} 0t${2 * q} 0t${2 * q + 0.6} 0`;
+      water[g].push(
         <g key={`w${i}`} className={fresh.current.has(i) ? 'tk-fill' : undefined}>
-          <rect x={x - 0.3} y={y + top} width={cell + 0.6} height={cell - top + 0.3} fill={wrong ? 'var(--error)' : 'var(--wt-water)'} />
-          {surface && !wrong && <rect x={x - 0.3} y={y + top} width={cell + 0.6} height={Math.max(2.5, cell * 0.07)} fill="var(--wt-surface)" />}
-          {solved && !wrong && (r * 3 + c * 5) % 4 === 1 && <>
-            <circle cx={x + cell * 0.3} cy={y + cell * 0.7} r={cell * 0.045} fill="none" stroke="var(--wt-bubble)" strokeWidth={1.2} className={solved ? 'tk-bubble' : undefined} style={solved ? { animationDelay: `${(r + c) * 70}ms` } : undefined} />
-            <circle cx={x + cell * 0.42} cy={y + cell * 0.52} r={cell * 0.03} fill="none" stroke="var(--wt-bubble)" strokeWidth={1} className={solved ? 'tk-bubble' : undefined} style={solved ? { animationDelay: `${(r + c) * 70 + 150}ms` } : undefined} />
+          {surface ? <path d={`${wave}V${y + cell + 0.3}H${x - 0.3}Z`} fill={wrong ? 'var(--error)' : `url(#${id}w)`} /> : <rect x={x - 0.3} y={top} width={cell + 0.6} height={cell + 0.6} fill={wrong ? 'var(--error)' : `url(#${id}w)`} />}
+          {surface && !wrong && <path d={wave} fill="none" stroke="var(--wt-surface)" strokeWidth={Math.max(1.8, cell * 0.054)} />}
+          {!wrong && (r * 3 + c * 5) % 4 === 1 && <>
+            <circle cx={x + cell * 0.34} cy={y + cell * 0.68} r={cell * 0.058} fill="none" stroke="var(--wt-bubble)" strokeWidth={1.3} className={solved ? 'tk-bubble' : undefined} style={solved ? { animationDelay: `${(r + c) * 70}ms` } : undefined} />
+            <circle cx={x + cell * 0.47} cy={y + cell * 0.52} r={cell * 0.036} fill="none" stroke="var(--wt-bubble)" strokeWidth={1.1} className={solved ? 'tk-bubble' : undefined} style={solved ? { animationDelay: `${(r + c) * 70 + 150}ms` } : undefined} />
           </>}
         </g>,
       );
     }
-    if (v === DRY) els.push(<circle key={`d${i}`} cx={x + cell / 2} cy={y + cell / 2} r={Math.max(2.4, cell * 0.07)} fill={wrong ? 'var(--error)' : 'var(--wt-dot)'} />);
+    if (v === DRY) { const q = Math.max(3, cell * 0.09), cx = x + cell / 2, cy = y + cell / 2; els.push(<path key={`d${i}`} className="mark-in" d={`M${cx - q} ${cy - q}l${2 * q} ${2 * q}M${cx + q} ${cy - q}l${-2 * q} ${2 * q}`} stroke={wrong ? 'var(--error)' : 'var(--wt-dot)'} strokeWidth={2} strokeLinecap="round" />); }
     if (marks.focus.has(i) && !marks.hl.has(i)) els.push(<rect key={`f${i}`} x={x + 3} y={y + 3} width={cell - 6} height={cell - 6} rx={6} fill="var(--accent)" fillOpacity={0.14} />);
     if (marks.hl.has(i)) els.push(<rect key={`h${i}`} className="hl" x={x + 2.5} y={y + 2.5} width={cell - 5} height={cell - 5} rx={6} fill="none" stroke="var(--accent)" strokeWidth={3} />);
-    if (c + 1 < C) {
-      const thick = p.region[i] !== p.region[i + 1];
-      lines.push(<path key={`v${i}`} d={`M${x + cell} ${y}V${y + cell}`} stroke={thick ? 'var(--wt-wall)' : 'var(--wt-grid)'} strokeWidth={thick ? 2.6 : 1} strokeLinecap="round" />);
-    }
-    if (r + 1 < R) {
-      const thick = p.region[i] !== p.region[i + C];
-      lines.push(<path key={`h${i}`} d={`M${x} ${y + cell}H${x + cell}`} stroke={thick ? 'var(--wt-wall)' : 'var(--wt-grid)'} strokeWidth={thick ? 2.6 : 1} strokeLinecap="round" />);
-    }
+    // Faint ticks between the cells of one tank, so an empty tank can still be counted.
+    if (c + 1 < C && p.region[i + 1] === g) lines.push(<path key={`v${i}`} d={`M${x + cell} ${y + cell * 0.2}v${cell * 0.6}`} stroke="var(--wt-grid)" strokeWidth={1.2} strokeLinecap="round" />);
+    if (r + 1 < R && p.region[i + C] === g) lines.push(<path key={`h-${i}`} d={`M${x + cell * 0.2} ${y + cell}h${cell * 0.6}`} stroke="var(--wt-grid)" strokeWidth={1.2} strokeLinecap="round" />);
   }
   // Counts: red once a line holds more water than it says.
   const count = (cells: number[]) => cells.filter((i) => st.v[i] === WATER).length;
@@ -102,13 +103,13 @@ function Board({ p, st, commit, preview, marks, width, readOnly, solved }: Board
     const k = p.rowClues[r];
     if (k < 0) continue;
     const n = count(Array.from({ length: C }, (_, c) => r * C + c));
-    clues.push(<text key={`r${r}`} x={pad + lw / 2} y={oy + r * cell + cell / 2 + 1} textAnchor="middle" dominantBaseline="central" fontSize={cell * 0.44} fontWeight={650} fill={n > k ? 'var(--error)' : n === k ? 'var(--wt-done)' : 'var(--wt-clue)'} className="num">{k}</text>);
+    clues.push(<text key={`r${r}`} x={pad + lw / 2} y={oy + r * cell + cell / 2 + 1} textAnchor="middle" dominantBaseline="central" fontSize={cell * 0.48} fontWeight={700} fill={n > k ? 'var(--error)' : n === k ? 'var(--wt-done)' : 'var(--wt-clue)'} className="num">{k}</text>);
   }
   for (let c = 0; c < C; c++) {
     const k = p.colClues[c];
     if (k < 0) continue;
     const n = count(Array.from({ length: R }, (_, r) => r * C + c));
-    clues.push(<text key={`c${c}`} x={ox + c * cell + cell / 2} y={pad + th / 2 + 1} textAnchor="middle" dominantBaseline="central" fontSize={cell * 0.44} fontWeight={650} fill={n > k ? 'var(--error)' : n === k ? 'var(--wt-done)' : 'var(--wt-clue)'} className="num">{k}</text>);
+    clues.push(<text key={`c${c}`} x={ox + c * cell + cell / 2} y={pad + th / 2 + 1} textAnchor="middle" dominantBaseline="central" fontSize={cell * 0.48} fontWeight={700} fill={n > k ? 'var(--error)' : n === k ? 'var(--wt-done)' : 'var(--wt-clue)'} className="num">{k}</text>);
   }
 
   return (
@@ -116,11 +117,16 @@ function Board({ p, st, commit, preview, marks, width, readOnly, solved }: Board
       <svg ref={svg} className="pz-svg" width={W} height={H} viewBox={`0 0 ${W} ${H}`} onPointerDown={down} onPointerMove={move} onPointerUp={up}
         onPointerCancel={() => { g.current = null; preview(null); }} role="group" aria-label={`${R} by ${C} water tanks puzzle`} style={{ touchAction: 'none' }}>
         <defs>
-          <clipPath id="tk-clip"><rect x={ox} y={oy} width={C * cell} height={R * cell} rx={cell * 0.16} /></clipPath></defs>
-        <rect width={W} height={H} rx={cell * 0.24} fill="var(--wt-board)" />
+          <linearGradient id={`${id}w`} gradientUnits="userSpaceOnUse" x1={0} y1={oy} x2={0} y2={oy + R * cell}><stop offset="0" stopColor="var(--wt-shallow)" /><stop offset="1" stopColor="var(--wt-deep)" /></linearGradient>
+          {shapes.map((d, k) => <clipPath key={k} id={`${id}c${k}`}><path d={d} /></clipPath>)}
+        </defs>
+        <rect width={W} height={H} rx={12} fill="var(--wt-board)" />
         {clues}
-        <g clipPath="url(#tk-clip)">{els}{lines}</g>
-        <rect x={ox} y={oy} width={C * cell} height={R * cell} rx={cell * 0.16} fill="none" stroke="var(--wt-wall)" strokeWidth={2.6} />
+        {shapes.map((d, k) => <path key={`g${k}`} d={d} fill="var(--wt-cell)" />)}
+        {lines}
+        {water.map((ws, k) => <g key={`w${k}`} clipPath={`url(#${id}c${k})`}>{ws}</g>)}
+        {shapes.map((d, k) => <path key={`o${k}`} d={d} fill="none" stroke="var(--wt-wall)" strokeWidth={Math.max(1.8, cell * 0.058)} strokeLinejoin="round" pointerEvents="none" />)}
+        {els}
       </svg>
     </div>
   );
@@ -137,7 +143,7 @@ function Rules() {
         { show: <Pair good={<Scene draw={draw} fill={fill} cell={30} over={walls('aa/aa')} frames={['../##']} />} bad={<Scene draw={draw} fill={fill} cell={30} over={walls('aa/aa')} frames={[{ g: '##/.#', m: 'rr/r.' }]} />} />, text: 'In each tank, a row is either all water or all dry.' },
         { show: <Scene draw={draw} fill={fill} cell={34} over={walls('aab/aab')} top={[1, 1, 2]} left={[1, 3]} frames={['.../...', '.../##.', '..#/##.', '..#/###']} />, text: 'The numbers along the top and left count the water cells in that column or row. A row or column with no number can hold any amount.' },
       ]}
-      controls={[['tap', 'Water, then dot (dry), then clear'], ['hold', 'Dot straight away'], ['drag', 'Paint the same along the way']]}
+      controls={[['tap', 'Water, then a cross (dry), then clear'], ['hold', 'A cross straight away'], ['drag', 'Paint the same along the way']]}
     />
   );
 }
