@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react';
 import type { GameBoardProps, GameDef, Side } from '../kit';
 import { DraughtsMove, DraughtsState, evaluate, initial, isKing, moves, order, outcome, play, sideOf } from './rules';
 import { useBig } from '../../app/layout';
+import { useRoute } from '../route';
+import { Ghost } from '../marks';
 import { HowTo, Scene } from '../../app/HowTo';
 
 const Piece = ({ x, y, r, side, king }: { x: number; y: number; r: number; side: number; king: boolean }) => {
@@ -17,7 +18,7 @@ const Piece = ({ x, y, r, side, king }: { x: number; y: number; r: number; side:
   );
 };
 
-function Board({ s, moves: legal, onMove, last, you, width }: GameBoardProps<DraughtsState, DraughtsMove>) {
+function Board({ s, moves: legal, onMove, last, prev, prevMove, you, width }: GameBoardProps<DraughtsState, DraughtsMove>) {
   const W = Math.min(width, 440 * useBig());
   const pad = 8, sq = (W - pad * 2) / 8;
   const flip = you === 1;
@@ -26,25 +27,10 @@ function Board({ s, moves: legal, onMove, last, you, width }: GameBoardProps<Dra
     if (flip) { r = 7 - r; c = 7 - c; }
     return { x: pad + c * sq, y: pad + r * sq };
   };
-  const [sel, setSel] = useState<number | null>(null);
-  useEffect(() => setSel(null), [s]);
-  const movable = new Set(legal.map((m) => m.path[0]));
-  // Auto-select when only one piece can move.
-  const active = sel ?? (movable.size === 1 ? [...movable][0] : null);
-  const fromSel = active !== null ? legal.filter((m) => m.path[0] === active) : [];
-  const dests = new Map<number, DraughtsMove>();
-  for (const m of fromSel) {
-    const to = m.path[m.path.length - 1];
-    const prev = dests.get(to);
-    if (!prev || m.caps.length > prev.caps.length) dests.set(to, m);
-  }
+  const { active, movable, targets, tap, pick, sofar } = useRoute(legal, (m) => m.path, s, onMove);
   const lastSet = new Set(last ? last.path : []);
-  const tap = (i: number) => {
-    if (!legal.length) return;
-    if (movable.has(i)) { setSel(i === sel ? null : i); return; }
-    const m = dests.get(i);
-    if (m) onMove(m);
-  };
+  // What the last move took, from the position before it: faded where it stood.
+  const taken = prev && prevMove ? prevMove.caps.filter((i) => prev.b[i] > 0) : [];
   const mustTake = legal.some((m) => m.caps.length);
 
   return (
@@ -55,7 +41,7 @@ function Board({ s, moves: legal, onMove, last, you, width }: GameBoardProps<Dra
             const { x, y } = pos(i);
             const dk = ((i >> 3) + (i & 7)) % 2 === 1;
             const x0 = s.b[i];
-            const isDest = dests.has(i);
+            const isDest = targets.has(i);
             return (
               <g key={i} onClick={dk ? () => tap(i) : undefined} style={{ cursor: dk ? 'pointer' : 'default' }}>
                 <rect x={x} y={y} width={sq} height={sq} fill={dk ? 'var(--draughts-dark)' : 'var(--draughts-light)'} />
@@ -67,10 +53,12 @@ function Board({ s, moves: legal, onMove, last, you, width }: GameBoardProps<Dra
               </g>
             );
           })}
+          {taken.map((i) => { const { x, y } = pos(i); return <Ghost key={`g${i}`} x={x + sq / 2} y={y + sq / 2 - 1} r={sq * 0.38}><Piece x={x + sq / 2} y={y + sq / 2 - 1} r={sq * 0.38} side={sideOf(prev!.b[i])} king={isKing(prev!.b[i])} /></Ghost>; })}
+          {sofar && <polyline points={sofar.map((i) => { const { x, y } = pos(i); return `${x + sq / 2},${y + sq / 2}`; }).join(' ')} fill="none" stroke="var(--accent)" strokeWidth={3} strokeOpacity={0.6} strokeLinecap="round" strokeLinejoin="round" pointerEvents="none" />}
         </svg>
       </div>
       <div className="muted" style={{ fontSize: 14, minHeight: 20, textAlign: 'center' }}>
-        {legal.length ? (mustTake ? 'You must take: a capture is available.' : active === null ? 'Tap a piece to move.' : 'Now tap where it goes.') : ''}
+        {pick ? 'More than one way ends there: tap the squares it lands on, in order.' : legal.length ? (mustTake ? 'You must take: a capture is available.' : active === null ? 'Tap a piece to move.' : 'Now tap where it goes.') : ''}
       </div>
     </div>
   );
@@ -89,9 +77,9 @@ function Rules() {
       puzzle={false}
       goal="Take all your opponent’s pieces, or leave them with no move."
       rules={[
-        { show: <Scene draw={draw} fill={fill} cell={38} gap={0} step={1200} frames={['..../..../..../r...', '..../..../.r../....', '..../..r./..../....']} />, text: 'Pieces move one square diagonally forward, on the dark squares. Red moves first.' },
-        { show: <Scene draw={draw} fill={fill} cell={38} gap={0} step={1300} frames={['..../..../.w../r...', '..../..r./..../....']} />, text: 'Jump an opposing piece to the empty square beyond to take it. Taking is compulsory, and you keep jumping while you can.' },
-        { show: <Scene draw={draw} fill={fill} cell={38} gap={0} step={1300} frames={['..../r.../..../....', '.R../..../..../....']} />, text: 'Reach the far row to become a king, which moves and jumps backwards too.' },
+        { show: <Scene draw={draw} fill={fill} cell={38} gap={0} step={1200} frames={['..../..../..../r...', '..../..../.r../....', '..../..r./..../....']} />, text: 'Pieces move one square diagonally forward, on the dark squares.' },
+        { show: <Scene draw={draw} fill={fill} cell={38} gap={0} step={1300} frames={['..../..../.w../r...', '..../..r./..../....']} />, text: 'Jump an opposing piece to the empty square beyond to take it. Pieces jump forwards only; kings either way. Taking is compulsory and you keep jumping while you can, but you may choose any capture, even one that takes fewer.' },
+        { show: <Scene draw={draw} fill={fill} cell={38} gap={0} step={1300} frames={['..../r.../..../....', '.R../..../..../....']} />, text: 'Reach the far row to become a king, which moves and jumps backwards too. Being crowned ends the move, even in the middle of a run of jumps.' },
         { text: 'Take all their pieces or leave them with no move to win. Forty moves each with only kings moving and nothing taken is a draw.' },
       ]}
       controls={[['move', 'Tap a piece, then a highlighted square'], ['tap', 'For a multiple jump, tap where it ends']]}

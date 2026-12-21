@@ -3,6 +3,7 @@ import type { GameBoardProps, GameDef, Side } from '../kit';
 import { evaluate, initial, LINES, moves, NHMove, NHState, outcome, play, same, turn } from './rules';
 import { useBig } from '../../app/layout';
 import { HowTo, Scene, Pair } from '../../app/HowTo';
+import { FromMark, Prompt } from '../marks';
 
 const Stone = ({ x, y, r, side }: { x: number; y: number; r: number; side: Side }) => (
   <g>
@@ -33,6 +34,7 @@ function Board({ s, moves: legal, onMove, last, width }: GameBoardProps<NHState,
     <div style={{ width: W, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8 }}>
       <svg width={W} height={W} viewBox={`0 0 ${W} ${W}`} role="group" aria-label="Nine Holes board" style={{ borderRadius: 28, boxShadow: 'var(--lift)', background: 'var(--nh-board)' }}>
         {[0, 1, 2].map((k) => <g key={k}><line x1={pad} x2={W - pad} y1={pad + k * sp} y2={pad + k * sp} stroke="var(--nh-line)" strokeWidth={3} strokeLinecap="round" /><line y1={pad} y2={W - pad} x1={pad + k * sp} x2={pad + k * sp} stroke="var(--nh-line)" strokeWidth={3} strokeLinecap="round" /></g>)}
+        {last && last.f >= 0 && <line x1={px(last.f)} y1={py(last.f)} x2={px(last.t)} y2={py(last.t)} stroke="var(--accent)" strokeWidth={5} strokeLinecap="round" opacity={0.35} pointerEvents="none" />}
         {win && <line x1={px(win[0])} y1={py(win[0])} x2={px(win[2])} y2={py(win[2])} stroke="var(--accent)" strokeWidth={r * 0.9} strokeLinecap="round" opacity={0.3} className="nh-win" />}
         {Array.from({ length: 9 }, (_, i) => {
           const v = s.b[i], fresh = last?.t === i;
@@ -41,6 +43,8 @@ function Board({ s, moves: legal, onMove, last, width }: GameBoardProps<NHState,
               <circle cx={px(i)} cy={py(i)} r={sp * 0.42} fill="transparent" />
               <circle cx={px(i)} cy={py(i)} r={r * 1.08} fill="var(--nh-hole)" />
               {v > 0 && <g key={fresh ? `m${s.n}` : 'p'} className={fresh ? 'nh-drop' : undefined}><Stone x={px(i)} y={py(i) - 1} r={r} side={(v - 1) as Side} /></g>}
+              {fresh && v > 0 && <circle cx={px(i)} cy={py(i) - 1} r={r * 0.2} fill="var(--accent)" stroke="var(--card)" strokeWidth={1.2} pointerEvents="none" />}
+              {last && last.f === i && !v && !dests.has(i) && <FromMark x={px(i)} y={py(i)} r={r * 0.9} />}
               {sel === i && <circle cx={px(i)} cy={py(i) - 1} r={r + 6} fill="none" stroke="var(--accent)" strokeWidth={3} />}
               {!placing && sel === null && from.has(i) && <circle cx={px(i)} cy={py(i) - 1} r={r + 6} fill="none" stroke="var(--accent)" strokeOpacity={0.5} strokeWidth={1.6} />}
               {dests.has(i) && <circle cx={px(i)} cy={py(i)} r={r * 0.3} fill="var(--accent)" opacity={placing ? 0.45 : 0.9} />}
@@ -48,9 +52,7 @@ function Board({ s, moves: legal, onMove, last, width }: GameBoardProps<NHState,
           );
         })}
       </svg>
-      <div className="muted" style={{ fontSize: 14, minHeight: 20, textAlign: 'center' }}>
-        {legal.length ? (placing ? 'Tap an empty hole to place a stone.' : sel === null ? 'Tap a stone to move it.' : 'Now tap the hole it moves to.') : ''}
-      </div>
+      <Prompt>{legal.length ? (placing ? 'Tap an empty hole to place a stone.' : sel === null ? 'Tap a ringed stone to move it.' : 'Now tap the hole it moves to.') : ''}</Prompt>
     </div>
   );
 }
@@ -78,7 +80,7 @@ function Rules() {
         { show: <Pair good={<Scene {...nh} cell={30} frames={[{ g: 'lll/..d/d.d', m: 'ggg/.../...' }]} />} bad={<Scene {...nh} cell={30} frames={[{ g: 'l.d/dl./d.l', m: 'r../.r./..r' }]} />} />, text: 'Three in a row, across or down, wins. Diagonals don’t count.' },
       ]}
       controls={[['tap', 'Tap a hole to place a stone'], ['move', 'Then tap a stone, then the hole to move to']]}
-      notes={['If forty moves each pass without a row, the game is drawn.']}
+      notes={['If none of your stones can move, you lose. If forty moves each pass without a row, the game is drawn.']}
     />
   );
 }

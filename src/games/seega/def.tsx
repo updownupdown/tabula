@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { GameBoardProps, GameDef, Side } from '../kit';
-import { captures, CENTRE, evaluate, initial, moves, N, onBoard, order, outcome, play, S, same, SMove, SState, turn } from './rules';
+import { captures, CENTRE, evaluate, initial, moves, N, onBoard, order, outcome, placing, play, S, same, SMove, SState, turn } from './rules';
+import { FromMark, Ghost, Prompt, who } from '../marks';
 import { useBig } from '../../app/layout';
 import { HowTo } from '../../app/HowTo';
 
@@ -13,7 +14,7 @@ const Piece = ({ x, y, r, side }: { x: number; y: number; r: number; side: Side 
   </g>
 );
 
-function Board({ s, moves: legal, onMove, last, width }: GameBoardProps<SState, SMove>) {
+function Board({ s, moves: legal, onMove, last, prev, prevMove, you, width }: GameBoardProps<SState, SMove>) {
   const W = Math.min(width, 380 * useBig()), pad = W * 0.05, cell = (W - pad * 2) / S;
   const px = (i: number) => pad + (i % S) * cell + cell / 2, py = (i: number) => pad + Math.floor(i / S) * cell + cell / 2;
   const [sel, setSel] = useState<number | null>(null);
@@ -32,20 +33,27 @@ function Board({ s, moves: legal, onMove, last, width }: GameBoardProps<SState, 
     if (from.has(i) && s.chain < 0) { setSel(i === sel ? null : i); return; }
     if (drops.has(i)) onMove({ f: -1, t: i });
   };
-  // Captured pieces fade out where they stood.
-  const [gone, setGone] = useState<{ i: number; side: Side }[]>([]);
-  const [prev, setPrev] = useState(s);
-  if (prev !== s) {
-    setPrev(s);
-    setGone(prev.b.map((v, i) => (v && !s.b[i] && last && last.f !== i ? { i, side: (v - 1) as Side } : null)).filter((x): x is { i: number; side: Side } => !!x));
-  }
+  // The last move: where it started, where it landed, and what it took (kept until the next move).
+  const pm = prevMove && prevMove.f !== -2 ? prevMove : null;
+  const gone = prev && pm ? prev.b.map((v, i) => (v && !s.b[i] && i !== pm.f ? { i, side: (v - 1) as Side } : null)).filter((x): x is { i: number; side: Side } => !!x) : [];
+  // Ring the pieces that can move when only some of them can (early on, most are boxed in).
+  const ringMovable = sel === null && s.chain < 0 && from.size > 0 && from.size < onBoard(s, s.turn);
+  // A side with no move was skipped: the same side moves again.
+  const skipped = !!(prev && prevMove && prevMove.f !== -1 && s.chain < 0 && !placing(s) && !outcome(s) && turn(prev) === turn(s));
 
   let hint = '';
+  const skipNote = skipped ? `${who((1 - s.turn) as Side, you)} had no move, so ${s.turn === you ? 'you go' : 'they go'} again.` : '';
   if (legal.length) {
     if (drops.size) hint = `Tap an empty square to place a piece (${s.placed === 0 ? 'two' : 'one more'} this turn). The centre stays empty.`;
-    else if (s.chain >= 0) hint = 'Capture! This piece can capture again, or end your turn.';
-    else hint = sel === null ? 'Tap a piece to move it.' : 'Tap a dot to step there. A red dot captures.';
-  }
+    else if (s.chain >= 0) hint = 'This piece can capture again, or end your turn.';
+    else if (skipNote) hint = `${skipNote} ${sel === null ? 'Tap a piece to move it.' : ''}`.trim();
+    else if (sel !== null) hint = 'Tap a dot to step there. A red dot captures.';
+    else {
+      const took = gone.length && prev && prev.turn !== you ? `They took ${gone.length === 1 ? 'a piece' : `${gone.length} pieces`}. ` : '';
+      hint = took + (ringMovable ? 'Tap a ringed piece to move it.' : 'Tap a piece to move it.');
+    }
+  } else if (skipNote) hint = skipNote;
+  else if (gone.length && prev) hint = `${who(prev.turn, you)} took ${gone.length === 1 ? 'a piece' : `${gone.length} pieces`}.`;
   return (
     <div style={{ width: W, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10 }}>
       <svg width={W} height={W} viewBox={`0 0 ${W} ${W}`} role="group" aria-label="Seega board" style={{ borderRadius: 24, boxShadow: 'var(--lift)', background: 'var(--sa-board)' }}>
@@ -64,15 +72,18 @@ function Board({ s, moves: legal, onMove, last, width }: GameBoardProps<SState, 
             <g key={i} onClick={() => tap(i)} style={{ cursor: legal.length ? 'pointer' : 'default' }}>
               <rect x={x - cell / 2} y={y - cell / 2} width={cell} height={cell} fill="transparent" />
               {v > 0 && <g key={landed ? `m${s.ply}` : 'p'} className={landed ? 'sa-drop' : undefined}><Piece x={x} y={y} r={cell * 0.32} side={(v - 1) as Side} /></g>}
+              {ringMovable && from.has(i) && <circle cx={x} cy={y} r={cell * 0.42} fill="none" stroke="var(--accent)" strokeWidth={1.6} opacity={0.55} />}
+              {pm && pm.t === i && v > 0 && <circle cx={x} cy={y} r={cell * 0.07} fill="var(--accent)" opacity={0.85} pointerEvents="none" />}
+              {pm && pm.f === i && !v && <FromMark x={x} y={y} r={cell * 0.3} />}
               {sel === i && <circle cx={x} cy={y} r={cell * 0.42} fill="none" stroke="var(--accent)" strokeWidth={2.8} />}
               {dm && dm.f >= 0 && <circle className="sa-dot" cx={x} cy={y} r={cell * 0.12} fill={takes(dm) ? 'var(--error)' : 'var(--accent)'} />}
               {sel === null && drops.has(i) && <circle cx={x} cy={y} r={cell * 0.07} fill="var(--accent)" opacity={0.4} />}
             </g>
           );
         })}
-        {gone.map((g) => <g key={`${s.ply}-${g.i}`} className="sa-gone" pointerEvents="none"><Piece x={px(g.i)} y={py(g.i)} r={cell * 0.32} side={g.side} /></g>)}
+        {gone.map((g) => <Ghost key={`${s.ply}-${g.i}`} x={px(g.i)} y={py(g.i)} r={cell * 0.32}><Piece x={px(g.i)} y={py(g.i)} r={cell * 0.32} side={g.side} /></Ghost>)}
       </svg>
-      <div className="muted" style={{ fontSize: 14, minHeight: 20, textAlign: 'center', padding: '0 12px' }}>{hint}</div>
+      <Prompt>{hint}</Prompt>
       {stop && <button className="pill-btn" onClick={() => onMove(stop)}>End turn</button>}
     </div>
   );
@@ -94,7 +105,7 @@ function Rules() {
         { text: "After a capture, the same piece may keep moving as long as every step captures again. Capture all the enemy pieces to win." },
       ]}
       controls={[["tap", "Tap empty squares to place"], ["move", "Tap a piece, then a dot to step. A red dot captures."], ["button", "End turn stops a capturing run"]]}
-      notes={["A piece on the centre square can’t be captured, and moving in between two enemy pieces is safe. A side that can’t move is skipped. After fifty moves without a capture, or if neither side can move, whoever has more pieces wins; equal pieces is a draw. Rules vary from place to place; these follow the classic account."]}
+      notes={["A piece on the centre square can’t be captured, and moving in between two enemy pieces is safe. A side that can’t move is skipped, and the other side moves again. After 25 moves each without a capture, or if neither side can move, whoever has more pieces wins; equal pieces is a draw. The same count decides a game that reaches 200 moves each, with every placed piece counting as a move. Rules vary from place to place; these follow the classic account."]}
     />
   );
 }

@@ -163,7 +163,8 @@ export function outcome(s: GoState): Outcome | null {
   if (s.passes < 2 && s.n < MAX_PLIES) return null;
   const { black, white } = areaScore(s.b);
   const fmt = (x: number) => (Number.isInteger(x) ? String(x) : x.toFixed(1));
-  return { winner: black > white ? 0 : 1, reason: `Black ${fmt(black)}, White ${fmt(white)} with komi.` };
+  const limit = s.passes < 2 ? 'Move limit reached. ' : '';
+  return { winner: black > white ? 0 : 1, reason: `${limit}Black ${fmt(black)}, White ${fmt(white)} with komi.` };
 }
 
 export function evaluate(s: GoState): number {

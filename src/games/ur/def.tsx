@@ -3,6 +3,7 @@ import type { GameBoardProps, GameDef, Side } from '../kit';
 import { captures, chance, evaluate, initial, moves, OFF, order, outcome, PIECES, play, ROSETTES, same, turn, UrMove, UrState } from './rules';
 import { useBig } from '../../app/layout';
 import { HowTo } from '../../app/HowTo';
+import { FromMark, Ghost, Prompt, who } from '../marks';
 
 /** Where route square x of a side sits: [row, col] on the 3 × 8 board. */
 const spot = (x: number, top: boolean): [number, number] => {
@@ -35,13 +36,13 @@ const Rosette = ({ x, y, s }: { x: number; y: number; s: number }) => (
 );
 
 /** Four pyramid dice. Which ones show their white tips is just for looks. */
-function Dice({ n, seed, size = 26 }: { n: number | null; seed: number; size?: number }) {
+function Dice({ n, seed, size = 26, dim }: { n: number | null; seed: number; size?: number; dim?: boolean }) {
   const order = [0, 1, 2, 3].sort((a, b) => ((a * 7 + seed * 13) % 11) - ((b * 7 + seed * 13) % 11));
   const up = new Set(n === null ? [] : order.slice(0, n));
   return (
-    <div style={{ display: 'flex', gap: 6 }} aria-hidden="true">
+    <div style={{ display: 'flex', gap: 6, opacity: dim ? 0.35 : 1, transition: 'opacity 200ms ease' }} aria-hidden="true">
       {[0, 1, 2, 3].map((k) => (
-        <svg key={`${k}-${seed}`} width={size} height={size} viewBox="0 0 26 26" className={n !== null ? 'ur-die' : undefined} style={{ animationDelay: `${k * 50}ms` }}>
+        <svg key={`${k}-${seed}`} width={size} height={size} viewBox="0 0 26 26" className={n !== null && !dim ? 'ur-die' : undefined} style={{ animationDelay: `${k * 50}ms` }}>
           <path d="M13 2L24 22H2Z" fill="var(--ur-die)" stroke="var(--ur-die-edge)" strokeWidth="1.2" strokeLinejoin="round" />
           <path d="M13 2L13 22" stroke="var(--ur-die-edge)" strokeWidth="1" opacity="0.5" />
           {up.has(k) && <circle cx="13" cy="6.5" r="2.6" fill="var(--ur-tip)" />}
@@ -51,7 +52,7 @@ function Dice({ n, seed, size = 26 }: { n: number | null; seed: number; size?: n
   );
 }
 
-function Board({ s, moves: legal, onMove, last, you, width, roll }: GameBoardProps<UrState, UrMove>) {
+function Board({ s, moves: legal, onMove, prev, prevMove, you, width, roll }: GameBoardProps<UrState, UrMove>) {
   const W = Math.min(width, 440 * useBig());
   const pad = 8, sq = (W - pad * 2) / 8, H = sq * 3 + pad * 2;
   const top = (side: Side) => side !== you;
@@ -72,8 +73,14 @@ function Board({ s, moves: legal, onMove, last, you, width, roll }: GameBoardPro
     if (pick) { const t = pick.to < OFF ? xy(pick.to, me) : null; if (t && Math.abs(t.x - (pad + (c + 0.5) * sq)) < 1 && Math.abs(t.y - (pad + (r + 0.5) * sq)) < 1) { onMove(pick); return; } }
     for (const m of steps) { if (m.from === 0) continue; const f = xy(m.from, me); if (Math.abs(f.x - (pad + (c + 0.5) * sq)) < 1 && Math.abs(f.y - (pad + (r + 0.5) * sq)) < 1) { tapFrom(m.from); return; } }
   };
-  const lastTo = last && 'to' in last ? last.to : -1;
-  const lastSide = (s.side === 0 ? 1 : 0) as Side; // usually the mover; good enough for the highlight
+  // The last move, kept on show until the next: from, to, and any piece it sent home.
+  const lm = prev && prevMove && prev.roll !== null && !('roll' in prevMove) ? prevMove : null;
+  const lastSide: Side = prev ? prev.side : 0;
+  const lmv = lm && 'to' in lm ? lm : null;
+  const lastTo = lmv ? lmv.to : -1;
+  const took = !!(lmv && prev && captures(prev, lmv));
+  const pileX = { wait: pad + 4.5 * sq, done: pad + 5.5 * sq };
+  const pileY = (side: Side) => pad + ((top(side) ? 0 : 2) + 0.5) * sq;
   const cells: React.ReactElement[] = [];
   for (let r = 0; r < 3; r++) for (let c = 0; c < 8; c++) {
     if (!isCell(r, c)) continue;
@@ -84,6 +91,17 @@ function Board({ s, moves: legal, onMove, last, you, width, roll }: GameBoardPro
     </g>);
   }
   const stones: React.ReactElement[] = [];
+  if (lmv) {
+    const o = lmv.from === 0 ? { x: pileX.wait, y: pileY(lastSide) } : xy(lmv.from, lastSide);
+    const d = lmv.to === OFF ? { x: pileX.done, y: pileY(lastSide) } : xy(lmv.to, lastSide);
+    if (lmv.from !== 0) stones.push(<FromMark key="from" x={o.x} y={o.y - 1} r={sq * 0.36} />);
+    stones.push(<rect key="to" x={d.x - sq / 2 + 4} y={d.y - sq / 2 + 4} width={sq - 8} height={sq - 8} rx={sq * 0.14} fill="none" stroke="var(--accent)" strokeWidth={1.6} opacity={0.8} pointerEvents="none" />);
+    if (took) {
+      // The piece it sent home, faded, just off the square it stood on.
+      const gx = d.x + sq * 0.2, gy = d.y - sq * 0.2;
+      stones.push(<Ghost key={`g${s.n}`} x={gx} y={gy} r={sq * 0.26}><Stone x={gx} y={gy} r={sq * 0.26} side={(1 - lastSide) as Side} /></Ghost>);
+    }
+  }
   for (const side of [0, 1] as Side[]) {
     for (const x of new Set(s.p[side])) {
       if (x === 0 || x === OFF) continue;
@@ -97,7 +115,7 @@ function Board({ s, moves: legal, onMove, last, you, width, roll }: GameBoardPro
     }
     // Waiting pieces at the start (gap, left) and finished pieces (gap, right).
     const waiting = s.p[side].filter((x) => x === 0).length, done = s.p[side].filter((x) => x === OFF).length;
-    const row = top(side) ? 0 : 2, gy = pad + (row + 0.5) * sq;
+    const gy = pileY(side);
     const pile = (n: number, cx: number, key: string, tappable: boolean) => (
       <g key={key} onClick={() => tappable && tapFrom(0)} style={{ cursor: tappable ? 'pointer' : 'default' }}>
         <rect x={cx - sq * 0.46} y={gy - sq * 0.44} width={sq * 0.92} height={sq * 0.88} rx={sq * 0.2} fill="var(--ur-tray)" />
@@ -106,10 +124,26 @@ function Board({ s, moves: legal, onMove, last, you, width, roll }: GameBoardPro
         {tappable && <circle cx={cx} cy={gy - 1} r={sq * 0.38} fill="none" stroke="var(--accent)" strokeWidth={pick?.from === 0 ? 3 : 1.6} strokeOpacity={pick?.from === 0 ? 1 : 0.55} />}
       </g>
     );
-    stones.push(pile(waiting, pad + 4.5 * sq, `w${side}`, side === me && steps.some((m) => m.from === 0)));
-    stones.push(<g key={`d${side}`} className={done && lastTo === OFF && side === lastSide ? 'ur-hop' : undefined}>{pile(done, pad + 5.5 * sq, `o${side}`, false)}</g>);
+    stones.push(pile(waiting, pileX.wait, `w${side}`, side === me && steps.some((m) => m.from === 0)));
+    stones.push(<g key={`d${side}-${done && lastTo === OFF && side === lastSide ? s.n : ''}`} className={done && lastTo === OFF && side === lastSide ? 'ur-hop' : undefined}>{pile(done, pileX.done, `o${side}`, false)}</g>);
+    if (lmv && lmv.from === 0 && side === lastSide) stones.push(<FromMark key="fromw" x={pileX.wait} y={gy - 1} r={sq * 0.36} />);
   }
-  const target = pick ? (pick.to < OFF ? xy(pick.to, me) : { x: pad + 5.5 * sq, y: pad + ((top(me) ? 0 : 2) + 0.5) * sq }) : null;
+  const target = pick ? (pick.to < OFF ? xy(pick.to, me) : { x: pileX.done, y: pileY(me) }) : null;
+  const r0 = prev?.roll ?? null;
+  let said = '';
+  if (lm && r0 !== null) {
+    const W0 = who(lastSide, you);
+    if ('pass' in lm) said = `${W0} rolled ${r0}, no move.`;
+    else if (took) said = lastSide === you ? `You rolled ${r0} and sent a piece home.` : `They rolled ${r0} and sent your piece home.`;
+    else if (lastTo === OFF) said = `${W0} rolled ${r0} and bore a piece off.`;
+    else if (ROSETTES.has(lastTo)) said = `${W0} rolled ${r0} onto a rosette.`;
+    else said = `${W0} rolled ${r0}.`;
+  }
+  let words = said;
+  if (roll) words = said ? `${said}${lmv && ROSETTES.has(lmv.to) && lastSide === you ? ' Roll again.' : ''}` : 'Your roll.';
+  else if (s.roll !== null && s.side !== you) words = `They rolled ${s.roll}.`;
+  else if (pass) words = s.roll === 0 ? 'You rolled 0. Pass the turn.' : `No move with a ${s.roll}. Pass the turn.`;
+  else if (steps.length) words = pick ? (pick.to === OFF ? 'Tap the marked tray to bear off.' : ROSETTES.has(pick.to) ? 'Tap the marked rosette: you roll again.' : captures(s, pick) ? 'Tap the marked square to send that piece home.' : 'Tap the marked square to move there.') : 'Tap a piece to move it.';
   return (
     <div style={{ width: W, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12 }}>
       <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="group" aria-label="Royal Game of Ur board" style={{ borderRadius: 18, boxShadow: 'var(--lift)', background: 'var(--ur-frame)' }}>
@@ -119,14 +153,12 @@ function Board({ s, moves: legal, onMove, last, you, width, roll }: GameBoardPro
         {target && <rect x={target.x - sq / 2} y={target.y - sq / 2} width={sq} height={sq} fill="transparent" onClick={() => onMove(pick!)} style={{ cursor: 'pointer' }} />}
       </svg>
       <div style={{ display: 'flex', alignItems: 'center', gap: 14, minHeight: 44 }}>
-        <Dice n={s.roll} seed={s.n} />
+        {s.roll !== null ? <Dice n={s.roll} seed={s.n} /> : <Dice n={r0} seed={prev?.n ?? 0} dim />}
         {roll ? <button className="big-btn ur-roll" onClick={roll} style={{ background: 'var(--accent)', color: '#fff', height: 44, padding: '0 22px', flex: 'none' }}>Roll</button>
           : s.roll !== null ? <span className="num" style={{ fontSize: 22, fontWeight: 650 }}>{s.roll}</span> : null}
         {pass && <button className="big-btn" onClick={() => onMove(pass)} style={{ background: 'var(--sunk)', height: 44, padding: '0 18px', flex: 'none' }}>{s.roll === 0 ? 'Pass' : 'No move · pass'}</button>}
       </div>
-      <div className="muted" style={{ fontSize: 14, minHeight: 20, textAlign: 'center' }}>
-        {roll ? 'Roll the four dice.' : steps.length ? (pick ? 'Tap the marked square to move there.' : 'Tap a piece to move it.') : ''}
-      </div>
+      <Prompt>{words}</Prompt>
     </div>
   );
 }
@@ -144,7 +176,8 @@ function Rules() {
         { text: "Each player has seven pieces to bring round the board and off the end. You enter on your own row, run along the shared middle row, and come back onto your own row to finish." },
         { show: <div className="ht-icon"><Dice n={2} seed={1} size={14} /></div>, text: "Roll four pyramid dice: count the white tips, 0 to 4. Move one piece exactly that many squares. You can’t land on your own piece. Taking a piece off needs the exact count." },
         { show: <div className="ht-icon"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect x="1" y="1" width="28" height="28" rx="6" fill="var(--ur-rosette-sq)" /><Rosette x={15} y={15} s={28} /></svg></div>, text: "Land on a rosette and you roll again. The middle rosette is safe: no one can land on a piece standing there." },
-        { text: "Land on an enemy piece in the middle row and it goes back to the start." },
+        { text: "Land on an enemy piece in the middle row and it goes back to the start. Pieces on your own row are safe." },
+        { text: "A roll of 0, or a roll no piece can use, loses the turn." },
         { text: "The first to bring all seven pieces off the board wins." },
       ]}
       controls={[["roll", "Tap Roll"], ["move", "Tap a piece, then the marked square"], ["button", "No move? Tap Pass."]]}

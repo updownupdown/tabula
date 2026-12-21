@@ -3,6 +3,7 @@ import type { GameBoardProps, GameDef, Side } from '../kit';
 import { candidates, evaluate, GomokuState, initial, moves, N, outcome, play } from './rules';
 import { useBig } from '../../app/layout';
 import { HowTo, Scene } from '../../app/HowTo';
+import { Prompt } from '../marks';
 
 const Stone = ({ cx, cy, r, side, ghost }: { cx: number; cy: number; r: number; side: number; ghost?: boolean }) => (
   <g opacity={ghost ? 0.5 : 1} pointerEvents="none">
@@ -36,7 +37,12 @@ function Board({ s, moves: legal, onMove, last, width }: GameBoardProps<GomokuSt
   const pos = (i: number) => [off + (i % N) * m, off + Math.floor(i / N) * m];
   const stars = [3, 7, 11].flatMap((r) => [3, 7, 11].map((c) => r * N + c));
   const winSet = new Set(s.win ?? []);
+  // Crossings where the other side would make five next turn (not shown when you can win at once).
+  const fives = (side: Side) => legal.filter((i) => play({ ...s, turn: side }, i).win).length;
+  const threat = legal.length > 0 && ghost == null && s.n >= 7 && !fives(turn) ? fives((1 - turn) as Side) : 0;
+  const say = !legal.length ? '' : ghost != null ? 'Tap again to play there, or tap another crossing.' : threat > 1 ? 'They threaten five in two places.' : threat ? 'They threaten five in a row: block it.' : 'Tap a crossing to place a stone.';
   return (
+    <>
     <div style={{ width: W, borderRadius: 18, background: 'var(--gomoku-wood)', boxShadow: 'var(--lift), inset 0 0 0 1px rgba(0,0,0,.08)' }}>
       <svg width={W} height={W} viewBox={`0 0 ${W} ${W}`} onPointerUp={tap} role="group" aria-label="Five in a row board" style={{ touchAction: 'manipulation' }}>
         {Array.from({ length: N }, (_, k) => (
@@ -56,6 +62,8 @@ function Board({ s, moves: legal, onMove, last, width }: GameBoardProps<GomokuSt
         {ghost != null && (() => { const [x, y] = pos(ghost); return <><Stone cx={x} cy={y} r={m * 0.44} side={turn} ghost /><circle cx={x} cy={y} r={m * 0.56} fill="none" stroke="var(--accent)" strokeWidth={2} strokeDasharray="3 3" pointerEvents="none" /></>; })()}
       </svg>
     </div>
+    <Prompt>{say}</Prompt>
+    </>
   );
 }
 
@@ -76,6 +84,7 @@ function Rules() {
       goal="Be the first to get five stones in an unbroken line."
       rules={[
         { show: <Scene bare draw={draw} cell={34} step={700} frames={F} under={lines(5)} />, text: 'Take turns placing a stone on any empty crossing. Black goes first. Five or more in an unbroken line wins: across, down or diagonally.' },
+        { text: 'If the board fills up with no line of five, it’s a draw.' },
       ]}
       controls={[['tap', 'Tap a crossing to try your stone there'], ['tap', 'Tap it again to play. Tap elsewhere to change your mind.']]}
     />

@@ -3,6 +3,7 @@ import type { GameBoardProps, GameDef, Side } from '../kit';
 import { C, candidates, count, evaluate, FMove, FState, FStep, initial, LINKS, moves, N, order, outcome, play, R, same, turn } from './rules';
 import { useBig } from '../../app/layout';
 import { HowTo } from '../../app/HowTo';
+import { FromMark, Ghost, Prompt, who } from '../marks';
 
 const Piece = ({ x, y, r, side }: { x: number; y: number; r: number; side: number }) => (
   <g>
@@ -12,7 +13,7 @@ const Piece = ({ x, y, r, side }: { x: number; y: number; r: number; side: numbe
   </g>
 );
 
-function Board({ s, moves: legal, onMove, last, width }: GameBoardProps<FState, FMove>) {
+function Board({ s, moves: legal, onMove, prev, prevMove: last, you, width }: GameBoardProps<FState, FMove>) {
   const W = Math.min(width, 410 * useBig());
   const pad = W * 0.065, sp = (W - pad * 2) / (C - 1), H = pad * 2 + sp * (R - 1);
   const px = (i: number) => pad + (i % C) * sp, py = (i: number) => pad + Math.floor(i / C) * sp;
@@ -73,13 +74,16 @@ function Board({ s, moves: legal, onMove, last, width }: GameBoardProps<FState, 
   const lastPath = last ? [last.from, ...last.steps.map((x) => x.to)] : [];
   const lastTo = lastPath.length ? lastPath[lastPath.length - 1] : -1;
   const trail = active !== null && prog.length ? [active, ...prog.map((x) => x.to)] : [];
-  // Pieces just taken fade out where they stood.
-  const [gone, setGone] = useState<{ i: number; side: number; k: string }[]>([]);
-  const [prev, setPrev] = useState(s);
-  if (prev !== s) {
-    setPrev(s);
-    setGone(last ? last.steps.flatMap((x) => x.caps).map((i) => ({ i, side: prev.b[i] - 1, k: `${i}-${s.ply}` })).filter((g) => g.side >= 0) : []);
-  }
+  // What the last move took, kept faintly until the next move.
+  const gone = prev && last ? last.steps.flatMap((x) => x.caps).map((i) => ({ i, side: prev.b[i] - 1 })).filter((g) => g.side >= 0 && !b[g.i]) : [];
+  // A tap anywhere on the board goes to the nearest point, so the small points are easy to hit.
+  const nearest = (ev: React.MouseEvent<SVGSVGElement>) => {
+    const box = ev.currentTarget.getBoundingClientRect();
+    const x = ((ev.clientX - box.left) * W) / box.width, y = ((ev.clientY - box.top) * H) / box.height;
+    let best = -1, bd = Infinity;
+    for (let i = 0; i < N; i++) { const d = Math.hypot(px(i) - x, py(i) - y); if (d < bd) { bd = d; best = i; } }
+    return bd <= sp * 0.75 ? best : -1;
+  };
   const mustTake = legal.some((m) => m.steps[0].caps.length);
   const choosing = pick !== null ? next.get(pick)! : null;
 
@@ -87,12 +91,12 @@ function Board({ s, moves: legal, onMove, last, width }: GameBoardProps<FState, 
   if (legal.length) {
     if (choosing) hint = 'This move can take either way. Tap a piece in the line you want to take.';
     else if (prog.length) hint = 'You can keep taking with the same piece, or end your turn.';
-    else if (active === null) hint = mustTake ? 'You must take. Tap a piece that can capture.' : 'Tap a piece to move it.';
+    else if (active === null) hint = (prev && gone.length && prev.turn !== you ? `They took ${gone.length === 1 ? 'a piece' : `${gone.length} pieces`}. ` : '') + (mustTake ? 'You must take. Tap a piece that can capture.' : 'Tap a piece to move it.');
     else hint = mustTake ? 'Step towards a piece to take it, or away from one.' : 'Tap where it goes.';
-  }
+  } else if (prev && gone.length) hint = `${who(prev.turn, you)} took ${gone.length === 1 ? 'a piece' : `${gone.length} pieces`}.`;
   return (
     <div style={{ width: W, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10 }}>
-      <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="group" aria-label="Fanorona board" style={{ borderRadius: 22, boxShadow: 'var(--lift)', background: 'var(--fn-board)' }}>
+      <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="group" aria-label="Fanorona board" onClick={(ev) => { const i = nearest(ev); if (i >= 0) tap(i); }} style={{ borderRadius: 22, boxShadow: 'var(--lift)', background: 'var(--fn-board)' }}>
         <rect x={pad * 0.45} y={pad * 0.45} width={W - pad * 0.9} height={H - pad * 0.9} rx={16} fill="none" stroke="var(--fn-line)" strokeOpacity={0.3} strokeWidth={1.2} />
         {lines}
         {lastPath.length > 1 && !trail.length && <polyline points={lastPath.map((i) => `${px(i)},${py(i)}`).join(' ')} fill="none" stroke="var(--accent)" strokeWidth={3} strokeOpacity={0.4} strokeLinecap="round" strokeLinejoin="round" />}
@@ -101,10 +105,11 @@ function Board({ s, moves: legal, onMove, last, width }: GameBoardProps<FState, 
           const x = px(i), y = py(i), v = b[i];
           const takeMe = choosing?.some((o) => o.caps.includes(i));
           return (
-            <g key={i} onClick={() => tap(i)} style={{ cursor: legal.length ? 'pointer' : 'default' }}>
+            <g key={i} style={{ cursor: legal.length ? 'pointer' : 'default' }}>
               <circle cx={x} cy={y} r={sp * 0.48} fill="transparent" />
               <circle cx={x} cy={y} r={sp * 0.065} fill="var(--fn-line)" />
               {v > 0 && <g key={lastTo === i && !prog.length ? `m${s.ply}` : here === i ? `h${prog.length}` : 'p'} className={(lastTo === i && !prog.length) || (here === i && prog.length) ? 'fn-land' : undefined}><Piece x={x} y={y - 1} r={sp * 0.29} side={v - 1} /></g>}
+              {last && !trail.length && last.from === i && !v && <FromMark x={x} y={y} r={sp * 0.22} />}
               {here === i && <circle cx={x} cy={y - 1} r={sp * 0.37} fill="none" stroke="var(--accent)" strokeWidth={2.6} />}
               {active === null && from.has(i) && <circle cx={x} cy={y - 1} r={sp * 0.37} fill="none" stroke="var(--accent)" strokeOpacity={0.5} strokeWidth={1.5} />}
               {next.has(i) && pick === null && <circle className="fn-dot" cx={x} cy={y} r={sp * 0.13} fill="var(--accent)" />}
@@ -113,10 +118,15 @@ function Board({ s, moves: legal, onMove, last, width }: GameBoardProps<FState, 
             </g>
           );
         })}
-        {gone.map((g) => <g key={g.k} className="fn-gone" pointerEvents="none"><Piece x={px(g.i)} y={py(g.i) - 1} r={sp * 0.29} side={g.side} /></g>)}
+        {!prog.length && gone.map((g) => <Ghost key={`${g.i}-${s.ply}`} x={px(g.i)} y={py(g.i) - 1} r={sp * 0.29}><Piece x={px(g.i)} y={py(g.i) - 1} r={sp * 0.29} side={g.side} /></Ghost>)}
       </svg>
-      <div className="muted" style={{ fontSize: 14, minHeight: 20, textAlign: 'center', padding: '0 12px' }}>{hint}</div>
-      {done && legal.length > 0 && <button className="pill-btn" style={{ background: "var(--accent)", color: "#fff", fontWeight: 600 }} onClick={() => onMove(done)}>End turn here</button>}
+      <Prompt>{hint}</Prompt>
+      {prog.length > 0 && legal.length > 0 && (
+        <div style={{ display: 'flex', gap: 8 }}>
+          {done && <button className="pill-btn" style={{ background: "var(--accent)", color: "#fff", fontWeight: 600 }} onClick={() => onMove(done)}>End turn here</button>}
+          <button className="pill-btn" onClick={() => { setProg([]); setPick(null); setSel(null); }}>Start again</button>
+        </div>
+      )}
     </div>
   );
 }
@@ -144,14 +154,14 @@ function Rules() {
       puzzle={false}
       goal="Take every enemy piece by approaching or withdrawing."
       rules={[
-        { text: "Twenty-two pieces each fill the board, all but the centre point. Light moves first. A piece steps one point along a line to an empty point." },
+        { text: "Twenty-two pieces each fill the board, all but the centre point. A piece steps one point along a line to an empty point." },
         { show: <div className="ht-icon"><Diagram kind="approach" /></div>, text: <><span><b>Approach.</b> Step straight towards an enemy piece just beyond where you land, and you take it and every enemy piece right behind it in that line.</span></> },
         { show: <div className="ht-icon"><Diagram kind="withdraw" /></div>, text: <><span><b>Withdrawal.</b> Step straight away from an enemy piece right next to you, and you take it and the unbroken line behind it.</span></> },
         { text: "If you can take, you must. Your piece may keep taking, but never in the same direction twice running and never back onto a point it visited this turn. You can stop whenever you like." },
         { text: "Take every enemy piece to win." },
       ]}
-      controls={[["move", "Tap a piece, then where it goes"], ["tap", "If it could take both ways, tap a piece in the line to take"], ["button", "Mid-chain, tap the next point or End turn"]]}
-      notes={["Diagonal lines run only through every other point, so some points are stronger than others. On the very first turn of the game, only one capture is allowed. Twenty-five moves each without a capture is a draw."]}
+      controls={[["move", "Tap a piece, then where it goes"], ["tap", "If it could take both ways, tap a piece in the line to take"], ["button", "Mid-chain, tap the next point or End turn. Start again takes back the steps so far and lets you choose again"]]}
+      notes={["Diagonal lines run only through every other point, so some points are stronger than others. On the very first turn of the game, only one capture is allowed. Twenty-five moves each without a capture is a draw, and so is a game that reaches 150 moves each."]}
     />
   );
 }

@@ -15,12 +15,17 @@ function Rules() {
       puzzle={false}
       goal="Defenders: get the king to the edge of the board. Attackers: capture the king first."
       rules={[
-        { text: "The king starts on the throne in the middle with eight defenders in a cross. Sixteen attackers wait at the edges and move first." },
+        { text: "The king starts on the throne in the middle with eight defenders in a cross. Sixteen attackers wait at the edges." },
         { show: <div className="ht-icon"><svg width="34" height="20" viewBox="0 0 34 20" aria-hidden="true"><Piece x={7} y={10} r={6} kind={A} /><path d="M15 10h16M27 6l4 4-4 4" fill="none" stroke="var(--tablut-ink)" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg></div>, text: "Every piece moves any distance in a straight line, like a rook, without jumping. Only the king may stop on the throne, and only he may cross it." },
         { show: <div className="ht-icon"><svg width="44" height="20" viewBox="0 0 44 20" aria-hidden="true"><Piece x={8} y={10} r={6} kind={A} /><Piece x={22} y={10} r={6} kind={D} /><Piece x={36} y={10} r={6} kind={A} /></svg></div>, text: "Trap an enemy piece between two of yours, across or down, to take it. The empty throne can stand in for one of yours. The king helps capture." },
         { text: "The defenders win if the king reaches any square on the edge of the board. The attackers win by capturing the king: two attackers on opposite sides out in the open, three beside the throne, or all four around it on the throne. A side with no move loses." },
       ]}
       controls={[["move", "Tap a piece, then where it goes. Larger dots capture."]]}
+      notes={[
+        "Only the move that closes a trap takes, and only next to the piece that moved, so you can safely move in between two enemy pieces.",
+        "A gold line marks a clear run for the king to the edge: the defenders win next move unless the attackers block it.",
+        "After 120 moves each with no result, the game is a draw.",
+      ]}
     />
   );
 }

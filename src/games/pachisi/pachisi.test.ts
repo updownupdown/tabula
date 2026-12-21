@@ -37,4 +37,10 @@ describe('pachisi', () => {
     }
     expect(outcome(s)).not.toBeNull();
   }, 60000);
+  it('a piece one short of home goes home with any throw', () => {
+    const s = { p: [[81, 82, 82, 82], [-1, -1, -1, -1]] as [number[], number[]], side: 0 as const, roll: 4, n: 10 };
+    const ms = moves(s);
+    expect(ms).toEqual([{ piece: 0 }]);
+    expect(outcome(play(s, ms[0]))?.winner).toBe(0);
+  });
 });

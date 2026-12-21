@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react';
 import type { GameBoardProps, GameDef, Side } from '../kit';
 import { evaluate, FGMove, FGState, FOX_TAKES, GEESE, initial, LINKS, moves, N, order, outcome, play, POINTS } from './rules';
 import { useBig } from '../../app/layout';
+import { useRoute } from '../route';
+import { Ghost } from '../marks';
 import { HowTo } from '../../app/HowTo';
 
 const Goose = ({ x, y, r }: { x: number; y: number; r: number }) => (
@@ -24,27 +25,13 @@ const Fox = ({ x, y, r }: { x: number; y: number; r: number }) => (
   </g>
 );
 
-function Board({ s, moves: legal, onMove, last, width }: GameBoardProps<FGState, FGMove>) {
+function Board({ s, moves: legal, onMove, last, prev, prevMove, width }: GameBoardProps<FGState, FGMove>) {
   const W = Math.min(width, 420 * useBig());
   const pad = W * 0.08, sp = (W - pad * 2) / (N - 1);
   const px = (i: number) => pad + (i % N) * sp, py = (i: number) => pad + Math.floor(i / N) * sp;
-  const [sel, setSel] = useState<number | null>(null);
-  useEffect(() => setSel(null), [s]);
-  const from = new Set(legal.map((m) => m.path[0]));
-  const active = sel ?? (from.size === 1 ? [...from][0] : null);
-  const dests = new Map<number, FGMove>();
-  if (active !== null) for (const m of legal) {
-    if (m.path[0] !== active) continue;
-    const to = m.path[m.path.length - 1];
-    const prev = dests.get(to);
-    if (!prev || m.caps.length > prev.caps.length) dests.set(to, m);
-  }
-  const tap = (i: number) => {
-    if (!legal.length) return;
-    if (from.has(i) && !dests.has(i)) { setSel(i === sel ? null : i); return; }
-    const m = dests.get(i);
-    if (m) onMove(m);
-  };
+  const { active, movable: from, targets, tap, pick, sofar } = useRoute(legal, (m) => m.path, s, onMove);
+  // The best capture among the routes to a point, for the dot's colour.
+  const capAt = (i: number) => (targets.get(i) ?? []).some((m) => m.caps.length > 0);
   const lines: React.ReactElement[] = [];
   for (const i of POINTS) for (const { j } of LINKS[i]) if (j > i) lines.push(<line key={`${i}-${j}`} x1={px(i)} y1={py(i)} x2={px(j)} y2={py(j)} stroke="var(--fg-line)" strokeWidth={2} strokeLinecap="round" />);
   const lastTo = last ? last.path[last.path.length - 1] : -1;
@@ -65,14 +52,15 @@ function Board({ s, moves: legal, onMove, last, width }: GameBoardProps<FGState,
               {v === 2 && <g key={`f${lastTo === i ? s.n : ''}`} className={lastTo === i ? 'fg-step' : undefined}><Fox x={x} y={y} r={sp * 0.36} /></g>}
               {active === i && <circle cx={x} cy={y} r={sp * 0.44} fill="none" stroke="var(--foxgeese)" strokeWidth={3} />}
               {active === null && from.has(i) && <circle cx={x} cy={y} r={sp * 0.44} fill="none" stroke="var(--foxgeese)" strokeOpacity={0.5} strokeWidth={1.6} />}
-              {dests.has(i) && <circle cx={x} cy={y} r={sp * 0.14} fill={dests.get(i)!.caps.length ? 'var(--fg-fox)' : 'var(--foxgeese)'} />}
+              {targets.has(i) && <circle cx={x} cy={y} r={sp * 0.14} fill={capAt(i) ? 'var(--fg-fox)' : 'var(--foxgeese)'} />}
             </g>
           );
         })}
-        {last?.caps.map((c) => <g key={`c${c}-${s.n}`} className="fg-gone" pointerEvents="none"><Goose x={px(c)} y={py(c) - 1} r={sp * 0.34} /></g>)}
+        {prev && prevMove?.caps.map((c) => <Ghost key={`c${c}`} x={px(c)} y={py(c) - 1} r={sp * 0.34}><Goose x={px(c)} y={py(c) - 1} r={sp * 0.34} /></Ghost>)}
+        {sofar && <polyline points={sofar.map((i) => `${px(i)},${py(i)}`).join(' ')} fill="none" stroke="var(--foxgeese)" strokeWidth={3} strokeOpacity={0.6} strokeLinecap="round" strokeLinejoin="round" pointerEvents="none" />}
       </svg>
       <div className="muted" style={{ fontSize: 14, minHeight: 20, textAlign: 'center' }}>
-        {legal.length ? (s.turn === 1 ? (mustLook ? 'A jump is open: take a goose, or step away.' : 'Tap where the fox goes.') : active === null ? 'Tap a goose to move it.' : 'Now tap where it goes. Never backwards.') : ''}
+        {pick ? 'More than one way ends there: tap the points it lands on, in order.' : legal.length ? (s.turn === 1 ? (mustLook ? 'A jump is open: take a goose, or step away.' : 'Tap where the fox goes.') : active === null ? 'Tap a goose to move it.' : 'Now tap where it goes. Never backwards.') : ''}
       </div>
     </div>
   );
@@ -88,8 +76,8 @@ function Rules() {
       puzzle={false}
       goal={`Geese: hem the fox in so it can’t move. Fox: take ${FOX_TAKES} geese.`}
       rules={[
-        { text: "Thirteen geese start along the top and move first. A goose steps one point along a line, forwards or sideways, never back. Geese cannot jump." },
-        { text: "The fox steps one point along a line in any direction, or jumps a goose to the empty point straight beyond it and takes it. It may chain jumps in one move." },
+        { text: "Thirteen geese start along the top. A goose steps one point along a line, forwards or sideways, never back. Geese cannot jump." },
+        { text: "The fox steps one point along a line in any direction, or jumps a goose to the empty point straight beyond it and takes it. It may chain jumps in one move. The fox never has to jump." },
         { show: <div className="ht-icon"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><path d="M3 15h24M15 3v24M6 6l18 18M24 6L6 24" stroke="var(--fg-line)" strokeWidth="1.6" strokeLinecap="round" /></svg></div>, text: "Every point joins its neighbours across and down; half the points also have diagonal lines." },
         { text: <>The geese win by hemming the fox in so it cannot move. The fox wins by taking {FOX_TAKES} geese, if the geese get stuck, or if it is still free after 120 moves each.</> },
       ]}

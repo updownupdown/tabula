@@ -1,7 +1,9 @@
+import { useEffect, useState } from 'react';
 import type { GameBoardProps, GameDef, Side } from '../kit';
 import { choose, evaluate, GoState, initial, moves, N, NB, NN, outcome, PASS, play } from './rules';
 import { useBig } from '../../app/layout';
 import { HowTo, Scene } from '../../app/HowTo';
+import { Ghost, who } from '../marks';
 
 const Stone = ({ cx, cy, r, side, ghost }: { cx: number; cy: number; r: number; side: number; ghost?: boolean }) => (
   <g opacity={ghost ? 0.5 : 1} pointerEvents="none">
@@ -34,12 +36,19 @@ function owners(b: number[]): number[] {
   return own;
 }
 
-function Board({ s, moves: legal, onMove, last, width }: GameBoardProps<GoState, number>) {
+/**
+ * The crossings are close together on a phone, so the first tap shows a
+ * faint stone where yours would go and a second tap plays it.
+ */
+function Board({ s, moves: legal, onMove, last, prev, prevMove, you, width }: GameBoardProps<GoState, number>) {
   const W = Math.min(width, 460 * useBig());
   const m = W / (N + 0.4);
   const off = m * 0.7;
   const myTurn = legal.length > 0;
   const ok = new Set(legal);
+  const [preview, setPreview] = useState<number | null>(null);
+  const [why, setWhy] = useState('');
+  useEffect(() => { setPreview(null); setWhy(''); }, [s]);
   const tap = (e: React.PointerEvent<SVGSVGElement>) => {
     if (!myTurn) return;
     const r = e.currentTarget.getBoundingClientRect();
@@ -47,12 +56,27 @@ function Board({ s, moves: legal, onMove, last, width }: GameBoardProps<GoState,
     const c = Math.round((x - off) / m), rr = Math.round((y - off) / m);
     if (c < 0 || rr < 0 || c >= N || rr >= N) return;
     const i = rr * N + c;
-    if (ok.has(i)) onMove(i);
+    if (ok.has(i)) {
+      setWhy('');
+      if (preview === i) { setPreview(null); onMove(i); } else setPreview(i);
+      return;
+    }
+    setPreview(null);
+    if (s.b[i]) setWhy('');
+    else if (i === s.ko) setWhy('Ko: you can’t retake straight back. Play elsewhere first.');
+    else setWhy('A stone there would have no empty point beside it.');
   };
   const pos = (i: number) => [off + (i % N) * m, off + Math.floor(i / N) * m];
   const over = !!outcome(s);
   const own = over ? owners(s.b) : null;
   const passedNow = !over && s.passes === 1 && last === PASS;
+  // Stones the last move captured: on the board before it, gone now.
+  const gone = prev && prevMove !== null && prevMove !== PASS ? prev.b.map((v, i) => (v && !s.b[i] ? v : 0)) : null;
+  const took = gone ? gone.filter(Boolean).length : 0;
+  const say = why || (preview !== null ? 'Tap again to play there, or tap another crossing.'
+    : passedNow ? 'They passed. Pass too to end the game and count.'
+    : took && prev ? `${who(prev.turn, you)} captured ${took} ${took === 1 ? 'stone' : 'stones'}.`
+    : myTurn ? 'Tap a crossing to play there, or pass.' : '');
   return (
     <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12 }}>
       <div style={{ width: W, borderRadius: 18, background: 'var(--go-wood)', boxShadow: 'var(--lift), inset 0 0 0 1px rgba(0,0,0,.08)' }}>
@@ -69,6 +93,12 @@ function Board({ s, moves: legal, onMove, last, width }: GameBoardProps<GoState,
             const [x, y] = pos(i);
             return <g key={`${i}-${v}`} className={i === last ? 'gomoku-drop' : undefined}><Stone cx={x} cy={y} r={m * 0.46} side={v - 1} /></g>;
           })}
+          {gone && gone.map((v, i) => {
+            if (!v) return null;
+            const [x, y] = pos(i);
+            return <Ghost key={`g${i}`} x={x} y={y} r={m * 0.46}><Stone cx={x} cy={y} r={m * 0.46} side={v - 1} /></Ghost>;
+          })}
+          {preview !== null && (() => { const [x, y] = pos(preview); return <><Stone cx={x} cy={y} r={m * 0.46} side={s.turn} ghost /><circle cx={x} cy={y} r={m * 0.56} fill="none" stroke="var(--accent)" strokeWidth={2} strokeDasharray="3 3" pointerEvents="none" /></>; })()}
           {own && own.map((o, i) => {
             if (!o) return null;
             const [x, y] = pos(i);
@@ -79,7 +109,7 @@ function Board({ s, moves: legal, onMove, last, width }: GameBoardProps<GoState,
         </svg>
       </div>
       <div className="go-under">
-        <span>{passedNow ? 'They passed. Pass too to end the game and count.' : ''}</span>
+        <span>{say}</span>
         {myTurn && <button className="pill-btn" onClick={() => onMove(PASS)}>Pass</button>}
       </div>
     </div>
@@ -102,11 +132,11 @@ function Rules() {
       rules={[
         { text: 'Take turns placing a stone on any empty crossing. Black goes first. Stones never move once placed.' },
         { show: <Scene bare draw={draw} cell={40} step={1300} frames={['.b./bwb/...', { g: '.b./bwb/.b.', m: '.../.r./...' }, '.b./b.b/.b.']} under={lines(3)} />, text: 'A stone or joined group needs at least one empty point beside it. Take its last one and the whole group is captured.' },
-        { text: 'You can’t play where your stone would have no empty point, unless it captures. Nor can you retake a single stone straight back (ko): play elsewhere first.' },
+        { text: 'You can’t play where your stone would have no empty point, unless it captures. Nor can you retake a single stone straight back (ko): play elsewhere first. A small square marks the point you can’t retake this turn.' },
         { text: 'When neither side wants to play, both pass. You score your stones on the board plus the empty points only your stones surround. White gets 7½ extra for moving second.' },
       ]}
-      controls={[['tap', 'Tap a crossing to play there'], ['button', 'Pass is under the board']]}
-      notes={['The board is counted as it stands, so capture stones that can’t escape before you pass.']}
+      controls={[['tap', 'Tap a crossing to try your stone there'], ['tap', 'Tap it again to play. Tap elsewhere to change your mind.'], ['button', 'Pass is under the board']]}
+      notes={['The board is counted as it stands, so capture stones that can’t escape before you pass.', 'After 110 moves each the game stops and the board is counted as it stands.']}
     />
   );
 }

@@ -2,6 +2,7 @@ import type { GameBoardProps, GameDef, Side } from '../kit';
 import { count, evaluate, initial, moves, order, outcome, play, ReversiMove, ReversiState } from './rules';
 import { useBig } from '../../app/layout';
 import { HowTo, Scene } from '../../app/HowTo';
+import { Prompt, who } from '../marks';
 
 const Disc = ({ x, y, r, side }: { x: number; y: number; r: number; side: number }) => (
   <g>
@@ -11,12 +12,20 @@ const Disc = ({ x, y, r, side }: { x: number; y: number; r: number; side: number
   </g>
 );
 
-function Board({ s, moves: legal, onMove, last, you, width }: GameBoardProps<ReversiState, ReversiMove>) {
+function Board({ s, moves: legal, onMove, last, prev, prevMove, you, width }: GameBoardProps<ReversiState, ReversiMove>) {
   const W = Math.min(width, 440 * useBig());
   const pad = 8, sq = (W - pad * 2) / 8;
   const can = new Set(legal);
   const passOnly = legal.length === 1 && legal[0] === -1;
-  // Discs that just turned, to animate them.
+  // Discs the last move turned over, from the position it was played in: marked lightly until the next move.
+  const placed = prevMove !== null && prevMove >= 0 ? prevMove : -1;
+  const flipped = new Set<number>();
+  if (prev && placed >= 0) for (let i = 0; i < 64; i++) if (i !== placed && prev.b[i] >= 0 && prev.b[i] !== s.b[i]) flipped.add(i);
+  const passed = prev && prevMove === -1 ? prev.turn : null;
+  let hint = '';
+  if (legal.length) hint = (passed !== null && passed !== you ? 'They had no move and passed. ' : '') + 'Tap a dotted square. It must flip at least one disc.';
+  else if (passed !== null) hint = `${who(passed, you)} had no move and passed.`;
+  else if (prev && placed >= 0 && flipped.size) hint = `${who(prev.turn, you)} flipped ${flipped.size === 1 ? 'one disc' : `${flipped.size} discs`}.`;
   return (
     <div style={{ width: W, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8 }}>
       <div style={{ width: W, borderRadius: 18, background: 'var(--reversi-frame)', boxShadow: 'var(--lift)' }}>
@@ -36,19 +45,21 @@ function Board({ s, moves: legal, onMove, last, you, width }: GameBoardProps<Rev
             return (
               <g key={i} onClick={legalHere ? () => onMove(i) : undefined} style={{ cursor: legalHere ? 'pointer' : 'default' }}>
                 <rect x={x - sq / 2} y={y - sq / 2} width={sq} height={sq} fill="transparent" />
-                {v >= 0 && <g key={`${i}-${v}`} style={{ animation: last === i ? 'pop 0.22s ease-out' : 'none', transformOrigin: `${x}px ${y}px` }}><Disc x={x} y={y} r={sq * 0.4} side={v} /></g>}
+                {placed === i && <rect x={x - sq / 2 + 1} y={y - sq / 2 + 1} width={sq - 2} height={sq - 2} fill="#fff" opacity={0.1} pointerEvents="none" />}
+                {v >= 0 && <g key={`${i}-${v}`} style={{ animation: last === i ? 'pop 0.22s ease-out' : flipped.has(i) && last === placed ? 'pop 0.26s ease-out 0.12s both' : 'none', transformOrigin: `${x}px ${y}px` }}><Disc x={x} y={y} r={sq * 0.4} side={v} /></g>}
                 {legalHere && <circle cx={x} cy={y} r={sq * 0.12} fill={you === 0 ? 'var(--reversi-dark)' : 'var(--reversi-light)'} opacity={0.45} />}
-                {last === i && v >= 0 && <circle cx={x} cy={y} r={sq * 0.08} fill={v === 0 ? 'var(--reversi-light)' : 'var(--reversi-dark)'} opacity={0.7} />}
+                {placed === i && v >= 0 && <circle cx={x} cy={y} r={sq * 0.1} fill={v === 0 ? 'var(--reversi-light)' : 'var(--reversi-dark)'} opacity={0.8} pointerEvents="none" />}
+                {flipped.has(i) && v >= 0 && <circle cx={x} cy={y} r={sq * 0.09} fill="none" stroke={v === 0 ? 'var(--reversi-light)' : 'var(--reversi-dark)'} strokeWidth={1.4} opacity={0.5} pointerEvents="none" />}
               </g>
             );
           })}
         </svg>
       </div>
-      <div className="muted" style={{ fontSize: 14, minHeight: 20, textAlign: 'center' }}>
-        {passOnly ? (
+      {passOnly ? (
+        <div style={{ minHeight: 20, textAlign: 'center' }}>
           <button className="pill-btn" onClick={() => onMove(-1)} style={{ padding: '8px 18px', borderRadius: 999, border: 0, background: 'var(--accent)', color: '#fff', fontWeight: 600, fontSize: 15 }}>No move: pass</button>
-        ) : legal.length ? 'Tap a dotted square. It must flip at least one disc.' : ''}
-      </div>
+        </div>
+      ) : <Prompt>{hint}</Prompt>}
     </div>
   );
 }
@@ -66,8 +77,8 @@ function Rules() {
       goal="Finish with more discs of your colour on the board."
       rules={[
         { show: <Scene draw={draw} fill={fill} cell={44} step={1300} frames={['dll.', 'dlld', 'dddd']} />, text: 'Place a disc so it traps a straight line of the other colour between it and one of yours. Every trapped disc flips.' },
-        { show: <Scene draw={draw} fill={fill} cell={42} step={1300} frames={['d.d/.ll/dl.', 'd.d/.ll/dld', 'd.d/.dd/ddd']} />, text: 'Lines run across, up and down, or diagonally, and one move can flip several at once. Dark moves first.' },
-        { text: 'If you can’t flip anything, you pass. When neither side can move, the side with more discs wins.' },
+        { show: <Scene draw={draw} fill={fill} cell={42} step={1300} frames={['d.d/.ll/dl.', 'd.d/.ll/dld', 'd.d/.dd/ddd']} />, text: 'Lines run across, up and down, or diagonally, and one move can flip several at once.' },
+        { text: 'If you can’t flip anything, you pass. When neither side can move, the game ends and the side with more discs wins; equal discs is a draw.' },
       ]}
       controls={[['tap', 'Tap a dotted square to place a disc']]}
       notes={['Corners can never be flipped. The squares touching an empty corner are risky: taking them often hands the corner over.', 'Fewer discs in the middle game is usually fine; more choice of moves matters more.']}

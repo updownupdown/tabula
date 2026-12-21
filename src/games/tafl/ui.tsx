@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import type { GameBoardProps } from '../kit';
 import { A, K, Tafl, TaflMove, TaflState } from './core';
 import { useBig } from '../../app/layout';
+import { Ghost, Prompt } from '../marks';
 
 export const Piece = ({ x, y, r, kind }: { x: number; y: number; r: number; kind: number }) => {
   const dark = kind === A;
@@ -24,11 +25,12 @@ export const Knot = ({ x, y, s }: { x: number; y: number; s: number }) => (
 );
 
 export function makeBoard(T: Tafl, name: string) {
-  const { N, THRONE, CORNERS, captures, isGoal } = T;
+  const { N, THRONE, CORNERS, captures, isGoal, kingRuns, outcome } = T;
+  const goal = CORNERS.length ? 'a corner' : 'the edge';
   // In edge games the whole rim is the goal: tint it a little.
   const rim = (i: number) => !CORNERS.length && isGoal(i);
   const special = (i: number) => i === THRONE || CORNERS.includes(i);
-  return function Board({ s, moves: legal, onMove, last, width }: GameBoardProps<TaflState, TaflMove>) {
+  return function Board({ s, moves: legal, onMove, last, prev, prevMove, you, width }: GameBoardProps<TaflState, TaflMove>) {
   const W = Math.min(width, 440 * useBig());
   const pad = 10, sq = (W - pad * 2) / N;
   const [sel, setSel] = useState<number | null>(null);
@@ -43,15 +45,25 @@ export function makeBoard(T: Tafl, name: string) {
     if (m) onMove(m);
   };
   const x0 = (i: number) => pad + (i % N) * sq, y0 = (i: number) => pad + Math.floor(i / N) * sq;
-  // Pieces the last move took, to fade them out where they stood.
-  const [gone, setGone] = useState<{ i: number; kind: number; n: number }[]>([]);
-  const [prev, setPrev] = useState(s);
-  if (prev !== s) {
-    setPrev(s);
-    const g: { i: number; kind: number; n: number }[] = [];
-    if (s.n === prev.n + 1 && last) for (let i = 0; i < N * N; i++) if (prev.b[i] && !s.b[i] && i !== last.f) g.push({ i, kind: prev.b[i], n: s.n });
-    setGone(g);
-  }
+  const cx = (i: number) => x0(i) + sq / 2, cy = (i: number) => y0(i) + sq / 2;
+  // The last move and what it took, kept until the next move.
+  const pm = prevMove;
+  const gone: { i: number; kind: number }[] = [];
+  if (prev && pm) for (let i = 0; i < N * N; i++) if (prev.b[i] && !s.b[i] && i !== pm.f) gone.push({ i, kind: prev.b[i] });
+  const over = outcome(s);
+  const king = s.b.indexOf(K);
+  // A clear run for the king to a goal square: the defenders win next move unless it's blocked.
+  const runs = over ? [] : kingRuns(s.b);
+  const dot = Math.max(sq * 0.13, 5), bigDot = Math.max(sq * 0.17, 6.5);
+
+  let hint = '';
+  if (legal.length) {
+    const took = prev && pm && gone.length && prev.turn !== you ? `They took ${gone.length === 1 ? 'a piece' : `${gone.length} pieces`}. ` : '';
+    if (sel !== null) hint = 'Now tap where it goes, in a straight line.';
+    else if (runs.length) hint = you === 1 ? `The king has a clear run to ${goal}.` : `The king has ${runs.length > 1 ? 'two clear runs' : 'a clear run'} to ${goal}: block it.`;
+    else hint = `${took}Tap a piece to move it.`;
+  } else if (!over && runs.length) hint = `The king has a clear run to ${goal}.`;
+  else if (prev && pm && gone.length) hint = `${prev.turn === you ? 'You' : 'They'} took ${gone.length === 1 ? 'a piece' : `${gone.length} pieces`}.`;
   return (
     <div style={{ width: W, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8 }}>
       <svg width={W} height={W} viewBox={`0 0 ${W} ${W}`} role="group" aria-label={name} style={{ borderRadius: 20, boxShadow: 'var(--lift)', background: 'var(--bd-frame)' }}>
@@ -65,19 +77,29 @@ export function makeBoard(T: Tafl, name: string) {
               <rect x={x + 1} y={y + 1} width={sq - 2} height={sq - 2} rx={sq * 0.14} fill={sp ? 'var(--bd-special)' : (Math.floor(i / N) + (i % N)) % 2 ? 'var(--bd-sq)' : 'var(--bd-sq-2)'} />
               {sp && <Knot x={x} y={y} s={sq} />}
               {rim(i) && <rect x={x + 1} y={y + 1} width={sq - 2} height={sq - 2} rx={sq * 0.14} fill="var(--accent)" opacity={0.1} />}
-              {last && (i === last.f || i === last.t) && <rect x={x + 1} y={y + 1} width={sq - 2} height={sq - 2} rx={sq * 0.14} fill="var(--accent)" opacity={0.18} />}
+              {pm && (i === pm.f || i === pm.t) && <rect x={x + 1} y={y + 1} width={sq - 2} height={sq - 2} rx={sq * 0.14} fill="var(--accent)" opacity={0.18} />}
               {v > 0 && <g key={last && last.t === i ? `m${s.n}` : 'p'} className={last && last.t === i ? 'bd-slide' : undefined}><Piece x={x + sq / 2} y={y + sq / 2 - 1} r={sq * 0.34} kind={v} /></g>}
               {sel === i && <circle cx={x + sq / 2} cy={y + sq / 2 - 1} r={sq * 0.42} fill="none" stroke="var(--accent)" strokeWidth={3} />}
               {sel === null && from.has(i) && s.b[i] === K && <circle cx={x + sq / 2} cy={y + sq / 2 - 1} r={sq * 0.42} fill="none" stroke="var(--accent)" strokeOpacity={0.5} strokeWidth={1.6} />}
-              {isDest && <circle cx={x + sq / 2} cy={y + sq / 2} r={sq * (take ? 0.17 : 0.13)} fill={take ? 'var(--bd-take)' : 'var(--accent)'} opacity={0.9} />}
+              {isDest && <circle cx={x + sq / 2} cy={y + sq / 2} r={take ? bigDot : dot} fill={take ? 'var(--bd-take)' : 'var(--accent)'} opacity={0.9} />}
             </g>
           );
         })}
-        {gone.map((g) => <g key={`${g.i}-${g.n}`} className="bd-gone" pointerEvents="none"><Piece x={x0(g.i) + sq / 2} y={y0(g.i) + sq / 2 - 1} r={sq * 0.34} kind={g.kind} /></g>)}
+        {runs.map((line, k) => {
+          const end = line[line.length - 1];
+          // Start just outside the king, towards the goal.
+          const dx = Math.sign(cx(line[0]) - cx(king)), dy = Math.sign(cy(line[0]) - cy(king));
+          return (
+            <g key={`run${k}`} pointerEvents="none">
+              <line x1={cx(king) + dx * sq * 0.46} y1={cy(king) + dy * sq * 0.46} x2={cx(end)} y2={cy(end)} stroke="var(--bd-gold)" strokeWidth={Math.max(3, sq * 0.1)} strokeLinecap="round" opacity={0.45} />
+              <circle cx={cx(end)} cy={cy(end)} r={sq * 0.36} fill="none" stroke="var(--bd-gold)" strokeWidth={2} opacity={0.7} />
+            </g>
+          );
+        })}
+        {gone.map((g) => <Ghost key={`${g.i}-${s.n}`} x={cx(g.i)} y={cy(g.i) - 1} r={sq * 0.34}><Piece x={cx(g.i)} y={cy(g.i) - 1} r={sq * 0.34} kind={g.kind} /></Ghost>)}
+        {s.kingTaken && king >= 0 && <circle cx={cx(king)} cy={cy(king) - 1} r={sq * 0.44} fill="none" stroke="var(--error)" strokeWidth={2.4} pointerEvents="none" />}
       </svg>
-      <div className="muted" style={{ fontSize: 14, minHeight: 20, textAlign: 'center' }}>
-        {legal.length ? (sel === null ? 'Tap a piece to move it.' : 'Now tap where it goes, in a straight line.') : ''}
-      </div>
+      <Prompt>{hint}</Prompt>
     </div>
   );
   };

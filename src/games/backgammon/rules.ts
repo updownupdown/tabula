@@ -23,8 +23,8 @@ export function initial(): BGState {
 export const turn = (s: BGState): Side => s.side;
 
 export function outcome(s: BGState): Outcome | null {
-  if (s.off[0] === 15) return { winner: 0, reason: 'All fifteen borne off' };
-  if (s.off[1] === 15) return { winner: 1, reason: 'All fifteen borne off' };
+  if (s.off[0] === 15) return { winner: 0, reason: 'All fifteen borne off.' };
+  if (s.off[1] === 15) return { winner: 1, reason: 'All fifteen borne off.' };
   return null;
 }
 

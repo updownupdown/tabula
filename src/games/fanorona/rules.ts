@@ -108,7 +108,7 @@ export function outcome(s: FState): Outcome | null {
   for (const side of [0, 1] as Side[]) if (!count(s.b, side)) return { winner: (1 - side) as Side, reason: `${NAMES[side]} has no pieces left.` };
   if (!movesFor(s).length) return { winner: (1 - s.turn) as Side, reason: `${NAMES[s.turn]} cannot move.` };
   if (s.quiet >= QUIET_LIMIT) return { winner: -1, reason: 'Twenty-five moves each without a capture.' };
-  if (s.ply >= PLY_LIMIT) return { winner: -1, reason: 'The game ran long without a winner.' };
+  if (s.ply >= PLY_LIMIT) return { winner: -1, reason: '150 moves each without a winner.' };
   return null;
 }
 

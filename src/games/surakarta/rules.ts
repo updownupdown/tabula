@@ -110,7 +110,7 @@ export function outcome(s: SKState): Outcome | null {
   if (!movesFor(s).length) return { winner: (1 - s.turn) as Side, reason: `${NAMES[s.turn]} cannot move.` };
   if (s.quiet >= QUIET_LIMIT || s.ply >= PLY_LIMIT) {
     const a = count(s.b, 0), d = count(s.b, 1);
-    const why = s.quiet >= QUIET_LIMIT ? 'Thirty moves each without a capture' : 'The game ran its full length';
+    const why = s.quiet >= QUIET_LIMIT ? 'Thirty moves each without a capture' : 'The game reached 120 moves each';
     if (a === d) return { winner: -1, reason: `${why}, with equal pieces.` };
     return { winner: a > d ? 0 : 1, reason: `${why}; ${NAMES[a > d ? 0 : 1]} has more pieces.` };
   }

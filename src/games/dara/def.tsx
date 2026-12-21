@@ -3,6 +3,7 @@ import type { GameBoardProps, GameDef, Side } from '../kit';
 import { C, candidates, DMove, DState, evaluate, initial, makesThree, moves, N, onBoard, outcome, play, R, same, three, total, turn } from './rules';
 import { useBig } from '../../app/layout';
 import { HowTo } from '../../app/HowTo';
+import { FromMark, Ghost, Prompt, who } from '../marks';
 
 /** Cowrie shells (light) against dark river stones. */
 const Piece = ({ x, y, r, side }: { x: number; y: number; r: number; side: Side }) => side === 0 ? (
@@ -21,12 +22,13 @@ const Piece = ({ x, y, r, side }: { x: number; y: number; r: number; side: Side 
   </g>
 );
 
-function Board({ s, moves: legal, onMove, last, width }: GameBoardProps<DState, DMove>) {
+function Board({ s, moves: legal, onMove, last, prev, prevMove, you, width }: GameBoardProps<DState, DMove>) {
   const W = Math.min(width, 390 * useBig()), pad = W * 0.05, cell = (W - pad * 2) / C, H = pad * 2 + cell * R;
   const px = (i: number) => pad + (i % C) * cell + cell / 2, py = (i: number) => pad + Math.floor(i / C) * cell + cell / 2;
   const [sel, setSel] = useState<number | null>(null);
   const [pend, setPend] = useState<DMove | null>(null);
-  useEffect(() => { setSel(null); setPend(null); }, [s]);
+  const [why, setWhy] = useState('');
+  useEffect(() => { setSel(null); setPend(null); setWhy(''); }, [s]);
   const me = s.turn + 1;
   const drops = new Set(legal.filter((m) => m.f < 0).map((m) => m.t));
   const from = new Set(legal.filter((m) => m.f >= 0).map((m) => m.f));
@@ -44,6 +46,7 @@ function Board({ s, moves: legal, onMove, last, width }: GameBoardProps<DState, 
 
   const tap = (i: number) => {
     if (!legal.length) return;
+    setWhy('');
     if (pend) { const m = capOpts.find((x) => x.cap === i); if (m) onMove(m); return; }
     if (sel !== null && dests.has(i)) {
       const m = dests.get(i)!;
@@ -51,19 +54,20 @@ function Board({ s, moves: legal, onMove, last, width }: GameBoardProps<DState, 
       return;
     }
     if (from.has(i)) { setSel(i === sel ? null : i); return; }
-    if (drops.has(i)) onMove(legal.find((x) => x.f < 0 && x.t === i)!);
+    if (drops.has(i)) { onMove(legal.find((x) => x.f < 0 && x.t === i)!); return; }
+    if (drops.size && !s.b[i]) setWhy('That would make three, which isn’t allowed while dropping.');
   };
-  // The piece just removed fades out where it stood.
-  const [gone, setGone] = useState<{ i: number; side: Side; k: string } | null>(null);
-  const [prev, setPrev] = useState(s);
-  if (prev !== s) { setPrev(s); setGone(last && last.cap !== undefined && prev.b[last.cap] ? { i: last.cap, side: (prev.b[last.cap] - 1) as Side, k: `${s.ply}` } : null); }
+  // The piece the last move removed stays as a ghost until the next move.
+  const gone = prev && prevMove && prevMove.cap !== undefined && prev.b[prevMove.cap] ? { i: prevMove.cap, side: (prev.b[prevMove.cap] - 1) as Side } : null;
 
   let hint = '';
   if (legal.length) {
-    if (pend) hint = 'Three in a row! Tap an enemy piece to remove it.';
-    else if (drops.size) hint = 'Tap an empty square to drop a piece. No threes while dropping.';
-    else hint = sel === null ? 'Tap a piece to move it.' : 'Tap a dot to step there.';
-  }
+    if (pend) hint = 'Three in a row: tap an enemy piece to remove it.';
+    else if (why) hint = why;
+    else if (gone && prev && sel === null) hint = `${who(prev.turn, you)} made three and took one of your pieces.`;
+    else if (drops.size) hint = 'Tap a dotted square to drop a piece. No threes while dropping.';
+    else hint = sel === null ? 'Tap a ringed piece to move it.' : 'Tap a dot to step there.';
+  } else if (gone && prev) hint = `${who(prev.turn, you)} made three and took a piece.`;
   return (
     <div style={{ width: W, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10 }}>
       <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="group" aria-label="Dara board" style={{ borderRadius: 24, boxShadow: 'var(--lift)', background: 'var(--dr-board)' }}>
@@ -71,6 +75,7 @@ function Board({ s, moves: legal, onMove, last, width }: GameBoardProps<DState, 
         {Array.from({ length: N }, (_, i) => {
           const x = px(i), y = py(i), v = b[i];
           const landed = last && last.t === i && !pend;
+          const fresh = prevMove && prevMove.t === i && !pend && v > 0;
           const target = pend && capOpts.some((m) => m.cap === i);
           return (
             <g key={i} onClick={() => tap(i)} style={{ cursor: legal.length ? 'pointer' : 'default' }}>
@@ -78,16 +83,19 @@ function Board({ s, moves: legal, onMove, last, width }: GameBoardProps<DState, 
               <ellipse cx={x} cy={y + 1} rx={cell * 0.36} ry={cell * 0.33} fill="var(--dr-hole)" />
               <ellipse cx={x} cy={y - cell * 0.04} rx={cell * 0.33} ry={cell * 0.27} fill="var(--dr-hole-deep)" opacity={0.5} />
               {v > 0 && <g key={landed ? `m${s.ply}` : 'p'} className={landed ? 'dr-drop' : undefined}><Piece x={x} y={y - 1} r={cell * 0.27} side={(v - 1) as Side} /></g>}
+              {fresh && <circle cx={x} cy={y - 1} r={cell * 0.065} fill="var(--accent)" stroke="var(--card)" strokeWidth={1.2} pointerEvents="none" />}
+              {!pend && prevMove && prevMove.f === i && !v && <FromMark x={x} y={y} r={cell * 0.3} />}
               {sel === i && !pend && <circle cx={x} cy={y} r={cell * 0.42} fill="none" stroke="var(--accent)" strokeWidth={2.8} />}
+              {sel === null && !pend && from.has(i) && <circle cx={x} cy={y} r={cell * 0.42} fill="none" stroke="var(--accent)" strokeOpacity={0.5} strokeWidth={1.6} />}
               {!pend && dests.has(i) && <circle className="dr-dot" cx={x} cy={y} r={cell * 0.12} fill={makesThree(s, dests.get(i)!) ? 'var(--error)' : 'var(--accent)'} />}
-              {!pend && sel === null && drops.has(i) && <circle cx={x} cy={y} r={cell * 0.06} fill="var(--accent)" opacity={0.35} />}
+              {!pend && sel === null && drops.has(i) && <circle cx={x} cy={y} r={cell * 0.09} fill="var(--accent)" opacity={0.55} />}
               {target && <circle className="dr-dot" cx={x} cy={y} r={cell * 0.42} fill="none" stroke="var(--error)" strokeWidth={2.6} />}
             </g>
           );
         })}
-        {gone && <g key={gone.k} className="dr-gone" pointerEvents="none"><Piece x={px(gone.i)} y={py(gone.i) - 1} r={cell * 0.27} side={gone.side} /></g>}
+        {gone && !pend && !b[gone.i] && <Ghost x={px(gone.i)} y={py(gone.i) - 1} r={cell * 0.27}><Piece x={px(gone.i)} y={py(gone.i) - 1} r={cell * 0.27} side={gone.side} /></Ghost>}
       </svg>
-      <div className="muted" style={{ fontSize: 14, minHeight: 20, textAlign: 'center', padding: '0 12px' }}>{hint}</div>
+      <Prompt>{hint}</Prompt>
       {pend && <button className="pill-btn" onClick={() => setPend(null)}>Back</button>}
     </div>
   );
@@ -103,13 +111,13 @@ function Rules() {
       puzzle={false}
       goal="Make lines of three to remove enemy pieces until your opponent is down to two."
       rules={[
-        { text: "Each side has twelve pieces. First, take turns dropping them on empty squares. While dropping, you may not make three in a row." },
+        { text: "Each side has twelve pieces. First, take turns dropping them on empty squares. While dropping, you may not make three in a row (unless every empty square would)." },
         { text: "Once all are down, a turn moves one piece one square up, down, left or right, onto an empty square." },
         { text: "Make a line of exactly three of your pieces, across or down, and you remove any one enemy piece. A line of four or more doesn’t count." },
         { text: "A side down to two pieces can never make three, and loses." },
       ]}
       controls={[["tap", "Tap an empty square to drop a piece"], ["move", "Tap a piece, then a dot to step. A red dot makes three."], ["tap", "Then tap the enemy piece to take"]]}
-      notes={["A side that can’t move loses. After sixty moves without a capture, whoever has more pieces wins; equal pieces is a draw. Rules vary from village to village; these are the common ones."]}
+      notes={["A side that can’t move loses.", "After thirty moves each without a capture, or 150 moves each in all, the game stops: whoever has more pieces wins, and equal pieces is a draw.", "Rules vary from village to village; these are the common ones."]}
     />
   );
 }

@@ -30,9 +30,9 @@ export function initial(): SenetState {
 export const turn = (s: SenetState): Side => s.side;
 
 export function outcome(s: SenetState): Outcome | null {
-  if (s.off[0] === PIECES) return { winner: 0, reason: 'All five pieces through' };
-  if (s.off[1] === PIECES) return { winner: 1, reason: 'All five pieces through' };
-  if (s.n >= PLY_LIMIT) return { winner: -1, reason: 'The game ran too long' };
+  if (s.off[0] === PIECES) return { winner: 0, reason: 'All five pieces through.' };
+  if (s.off[1] === PIECES) return { winner: 1, reason: 'All five pieces through.' };
+  if (s.n >= PLY_LIMIT) return { winner: -1, reason: 'A very long game: a draw.' };
   return null;
 }
 

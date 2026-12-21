@@ -3,6 +3,7 @@ import type { GameBoardProps, GameDef, Side } from '../kit';
 import { CENTRE, evaluate, initial, moves, MTMove, MTState, outcome, play, same, turn } from './rules';
 import { useBig } from '../../app/layout';
 import { HowTo } from '../../app/HowTo';
+import { FromMark, Prompt } from '../marks';
 
 const Piece = ({ x, y, r, side }: { x: number; y: number; r: number; side: Side }) => (
   <g>
@@ -32,7 +33,7 @@ function Star({ cx, cy, R, w }: { cx: number; cy: number; R: number; w: number }
   );
 }
 
-function Board({ s, moves: legal, onMove, last, width }: GameBoardProps<MTState, MTMove>) {
+function Board({ s, moves: legal, onMove, prevMove: last, width }: GameBoardProps<MTState, MTMove>) {
   const W = Math.min(width, 380 * useBig()), cx = W / 2, cy = W / 2, R = W * 0.38;
   const P = starPoints(cx, cy, R);
   const [sel, setSel] = useState<number | null>(null);
@@ -56,7 +57,8 @@ function Board({ s, moves: legal, onMove, last, width }: GameBoardProps<MTState,
         <circle cx={cx} cy={cy} r={W * 0.47} fill="none" stroke="var(--mt-ring)" strokeWidth={2} strokeDasharray="2 6" strokeLinecap="round" />
         <Star cx={cx} cy={cy} R={R} w={W * 0.05} />
         <circle cx={cx} cy={cy} r={W * 0.075} fill="var(--mt-arm)" stroke="var(--mt-line)" strokeWidth={1.6} />
-        {last && <line x1={P[last.f].x} y1={P[last.f].y} x2={P[last.t].x} y2={P[last.t].y} stroke="var(--accent)" strokeOpacity={0.35} strokeWidth={5} strokeLinecap="round" />}
+        {last && <line x1={P[last.f].x} y1={P[last.f].y} x2={P[last.t].x} y2={P[last.t].y} stroke="var(--accent)" strokeOpacity={0.35} strokeWidth={5} strokeLinecap="round" pointerEvents="none" />}
+        {last && !s.b[last.f] && !(active !== null && dest && dest.t === last.f) && <FromMark x={P[last.f].x} y={P[last.f].y} r={r + 3} />}
         {P.map((p, i) => (
           <g key={i} onClick={() => tap(i)} style={{ cursor: legal.length ? 'pointer' : 'default' }}>
             <circle cx={p.x} cy={p.y} r={r * 1.5} fill="transparent" />
@@ -67,9 +69,7 @@ function Board({ s, moves: legal, onMove, last, width }: GameBoardProps<MTState,
           </g>
         ))}
       </svg>
-      <div className="muted" style={{ fontSize: 14, minHeight: 20, textAlign: 'center' }}>
-        {legal.length ? (active === null ? 'Tap a piece to move it.' : 'Tap the marked point, or the piece again.') : ''}
-      </div>
+      <Prompt>{legal.length ? (active === null ? 'Tap a piece to move it.' : 'Tap the marked point, or the piece again.') : ''}</Prompt>
     </div>
   );
 }

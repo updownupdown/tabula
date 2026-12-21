@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react';
 import type { GameBoardProps, GameDef, Side } from '../kit';
 import { TurkMove as DraughtsMove, TurkState as DraughtsState, evaluate, initial, isKing, moves, N, order, outcome, play, sideOf } from './rules';
 import { useBig } from '../../app/layout';
+import { useRoute } from '../route';
+import { Ghost } from '../marks';
 import { HowTo } from '../../app/HowTo';
 
 const Piece = ({ x, y, r, side, king }: { x: number; y: number; r: number; side: number; king: boolean }) => {
@@ -17,7 +18,7 @@ const Piece = ({ x, y, r, side, king }: { x: number; y: number; r: number; side:
   );
 };
 
-function Board({ s, moves: legal, onMove, last, you, width }: GameBoardProps<DraughtsState, DraughtsMove>) {
+function Board({ s, moves: legal, onMove, last, prev, prevMove, you, width }: GameBoardProps<DraughtsState, DraughtsMove>) {
   const W = Math.min(width, 440 * useBig());
   const pad = 8, sq = (W - pad * 2) / N;
   const flip = you === 1;
@@ -26,25 +27,10 @@ function Board({ s, moves: legal, onMove, last, you, width }: GameBoardProps<Dra
     if (flip) { r = N - 1 - r; c = N - 1 - c; }
     return { x: pad + c * sq, y: pad + r * sq };
   };
-  const [sel, setSel] = useState<number | null>(null);
-  useEffect(() => setSel(null), [s]);
-  const movable = new Set(legal.map((m) => m.path[0]));
-  // Auto-select when only one piece can move.
-  const active = sel ?? (movable.size === 1 ? [...movable][0] : null);
-  const fromSel = active !== null ? legal.filter((m) => m.path[0] === active) : [];
-  const dests = new Map<number, DraughtsMove>();
-  for (const m of fromSel) {
-    const to = m.path[m.path.length - 1];
-    const prev = dests.get(to);
-    if (!prev || m.caps.length > prev.caps.length) dests.set(to, m);
-  }
+  const { active, movable, targets, tap, pick, sofar } = useRoute(legal, (m) => m.path, s, onMove);
   const lastSet = new Set(last ? last.path : []);
-  const tap = (i: number) => {
-    if (!legal.length) return;
-    if (movable.has(i)) { setSel(i === sel ? null : i); return; }
-    const m = dests.get(i);
-    if (m) onMove(m);
-  };
+  // What the last move took, from the position before it: faded where it stood.
+  const taken = prev && prevMove ? prevMove.caps.filter((i) => prev.b[i] > 0) : [];
   const mustTake = legal.some((m) => m.caps.length);
 
   return (
@@ -55,7 +41,7 @@ function Board({ s, moves: legal, onMove, last, you, width }: GameBoardProps<Dra
             const { x, y } = pos(i);
             const dk = true;
             const x0 = s.b[i];
-            const isDest = dests.has(i);
+            const isDest = targets.has(i);
             return (
               <g key={i} onClick={dk ? () => tap(i) : undefined} style={{ cursor: dk ? 'pointer' : 'default' }}>
                 <rect x={x} y={y} width={sq} height={sq} fill={(Math.floor(i / N) + (i % N)) % 2 ? 'var(--turk-dark)' : 'var(--turk-light)'} stroke="var(--turk-line)" strokeWidth={1} />
@@ -67,10 +53,12 @@ function Board({ s, moves: legal, onMove, last, you, width }: GameBoardProps<Dra
               </g>
             );
           })}
+          {taken.map((i) => { const { x, y } = pos(i); return <Ghost key={`g${i}`} x={x + sq / 2} y={y + sq / 2 - 1} r={sq * 0.4}><Piece x={x + sq / 2} y={y + sq / 2 - 1} r={sq * 0.4} side={sideOf(prev!.b[i])} king={isKing(prev!.b[i])} /></Ghost>; })}
+          {sofar && <polyline points={sofar.map((i) => { const { x, y } = pos(i); return `${x + sq / 2},${y + sq / 2}`; }).join(' ')} fill="none" stroke="var(--accent)" strokeWidth={3} strokeOpacity={0.6} strokeLinecap="round" strokeLinejoin="round" pointerEvents="none" />}
         </svg>
       </div>
       <div className="muted" style={{ fontSize: 14, minHeight: 20, textAlign: 'center' }}>
-        {legal.length ? (mustTake ? 'You must take: a capture is available.' : active === null ? 'Tap a piece to move.' : 'Now tap where it goes.') : ''}
+        {pick ? 'More than one way ends there: tap the squares it lands on, in order.' : legal.length ? (mustTake ? `You must take, and take the most you can: ${legal[0].caps.length} ${legal[0].caps.length === 1 ? 'piece' : 'pieces'}.` : active === null ? 'Tap a piece to move.' : 'Now tap where it goes.') : ''}
       </div>
     </div>
   );
@@ -86,9 +74,9 @@ function Rules() {
       puzzle={false}
       goal="Take all your opponent’s pieces, or leave them with no move."
       rules={[
-        { text: "Sixteen pieces each, on every square of the board. Pieces step one square forward or sideways, never diagonally or back. White moves first." },
+        { text: "Sixteen pieces each, on every square of the board. Pieces step one square forward or sideways, never diagonally or back." },
         { show: <div className="ht-icon"><svg width="44" height="22" viewBox="0 0 44 22" aria-hidden="true"><Piece x={8} y={11} r={6} side={0} king={false} /><Piece x={22} y={11} r={6} side={1} king={false} /><path d="M10 4H36" stroke="var(--turk-ink)" strokeWidth="1.6" strokeDasharray="2 2" /></svg></div>, text: "Jump an enemy piece straight ahead or to the side to take it. It's lifted at once. Taking is compulsory, and you must take the most pieces you can." },
-        { show: <div className="ht-icon"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><Piece x={14} y={14} r={11} side={0} king /></svg></div>, text: "Reach the far row to become a king. Kings fly along rows and columns, and take from a distance." },
+        { show: <div className="ht-icon"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><Piece x={14} y={14} r={11} side={0} king /></svg></div>, text: "Reach the far row to become a king. Kings fly along rows and columns, and take from a distance. A piece that reaches the far row in the middle of a capture finishes it as an ordinary piece, then is crowned." },
       ]}
       controls={[["move", "Tap a piece, then a highlighted square"], ["tap", "For a multiple capture, tap where it ends"]]}
       notes={["A capturing piece can't turn straight back on itself between jumps. A lone king beats a lone piece. Thirty moves each with nothing taken and no man stepping forward is a draw."]}
