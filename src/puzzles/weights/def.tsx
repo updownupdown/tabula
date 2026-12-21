@@ -11,8 +11,8 @@ const pack = lazyPack<WeightsData>('weights', () => import('../../packs/weights.
 function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<Weights>) {
   const N = p.size;
   const pad = 6;
-  const cell = Math.min(50 * useBig(), (width - pad * 2) / (N + 1.4));
-  const lab = cell * 0.62, tot = cell * 0.78;
+  const cell = Math.min(50 * useBig(), (width - pad * 2) / (N + 1.44));
+  const lab = cell * 0.56, tot = cell * 0.88;
   const ox = pad + lab, oy = pad + lab;
   const W = ox + N * cell + tot + pad, H = oy + N * cell + tot + pad;
   const svg = useRef<SVGSVGElement>(null);
@@ -60,15 +60,16 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<We
     const c = i % N, r = Math.floor(i / N);
     const x = ox + c * cell, y = oy + r * cell, cx = x + cell / 2, cy = y + cell / 2;
     const v = st.v[i], wrong = marks.wrong.has(i);
-    els.push(<rect key={`b${i}`} x={x + 3} y={y + 3} width={cell - 6} height={cell - 6} rx={cell * 0.16} fill="var(--wg-cell)" />);
+    els.push(<rect key={`b${i}`} x={x + 3} y={y + 3} width={cell - 6} height={cell - 6} rx={cell * 0.16} fill={v === EMPTY ? 'var(--wg-off)' : 'var(--wg-cell)'} style={{ transition: 'fill 200ms ease' }} />);
     if (v === SHADED) {
-      // A weighted cube, rose to aubergine as its column's worth goes up.
-      const n = c + 1, col = wrong ? 'var(--error)' : `var(--wg-${Math.min(n, 8)})`, z = cell * 0.76, rr = cell * 0.18;
+      // A bar, wider the more it is worth to its row and taller the more it is worth to its column.
+      const n = c + 1, col = wrong ? 'var(--error)' : `var(--wg-${Math.min(n, 8)})`, rr = cell * 0.1, lip = cell * 0.055;
+      const bw = cell * (0.46 + (0.42 * n) / N), bh = cell * (0.42 + (0.4 * (r + 1)) / N);
       els.push(<g key={`s${i}`} className="shade-in">
-        <rect x={cx - z / 2} y={cy - z / 2 + cell * 0.055} width={z} height={z} rx={rr} fill={`color-mix(in srgb, ${col} 72%, #000)`} />
-        <rect x={cx - z / 2} y={cy - z / 2} width={z} height={z} rx={rr} fill={col} />
-        <rect x={cx - z / 2 + cell * 0.055} y={cy - z / 2 + cell * 0.055} width={z - cell * 0.11} height={z - cell * 0.15} rx={rr * 0.8} fill={`color-mix(in srgb, ${col} 86%, #fff)`} />
-        <text x={cx} y={cy - 0.5} textAnchor="middle" dominantBaseline="central" fontSize={cell * 0.39} fontWeight={700} fill={n >= 5 || wrong ? '#fff' : '#2a1a2c'} className="num">{n}</text>
+        <rect x={cx - bw / 2} y={cy - bh / 2} width={bw} height={bh + lip} rx={rr} fill={`color-mix(in srgb, ${col} 68%, #2a1a2c)`} />
+        <rect x={cx - bw / 2} y={cy - bh / 2} width={bw} height={bh} rx={rr} fill={col} />
+        <rect x={cx - bw / 2 + cell * 0.05} y={cy - bh / 2 + cell * 0.05} width={bw - cell * 0.1} height={bh - cell * 0.1} rx={rr * 0.6} fill="none" stroke={n >= 5 || wrong ? '#fff' : '#2a1a2c'} strokeOpacity={0.16} strokeWidth={1} />
+        <text x={cx} y={cy + 0.5} textAnchor="middle" dominantBaseline="central" fontSize={cell * 0.39} fontWeight={700} fill={n >= 5 || wrong ? '#fff' : '#2a1a2c'} className="num">{n}</text>
       </g>);
     }
     if (v === EMPTY) { const q = Math.max(3.5, cell * 0.075); els.push(<path key={`d${i}`} d={`M${cx - q} ${cy - q}l${2 * q} ${2 * q}M${cx + q} ${cy - q}l${-2 * q} ${2 * q}`} stroke={wrong ? 'var(--error)' : 'var(--wg-x)'} strokeWidth={2} strokeLinecap="round" />); }
@@ -87,14 +88,22 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<We
     const over = have > ln.total, done = !over && have === ln.total && open === 0;
     const row = k < N, j = row ? k : k - N;
     const x = row ? ox + N * cell + tot / 2 : ox + j * cell + cell / 2, y = row ? oy + j * cell + cell / 2 : oy + N * cell + tot / 2;
-    labels.push(<text key={`t${k}`} x={x} y={y} textAnchor="middle" dominantBaseline="central" fontSize={cell * 0.4} fontWeight={700} opacity={done ? 0.32 : 1} fill={over ? 'var(--error)' : 'var(--wg-ink2)'} className="num" style={{ transition: 'opacity 250ms ease' }}>{ln.total}</text>);
+    // The line under a total fills up as weights go in.
+    const L = cell * 0.7, lh = Math.max(3.5, cell * 0.1), ly = y + cell * 0.2;
+    labels.push(
+      <g key={`t${k}`}>
+        <text x={x} y={y - cell * 0.07} textAnchor="middle" dominantBaseline="central" fontSize={cell * 0.42} fontWeight={700} fill={over ? 'var(--error)' : done ? 'var(--wg-done)' : 'var(--wg-ink2)'} className="num">{ln.total}</text>
+        <rect x={x - L / 2} y={ly} width={L} height={lh} rx={lh / 2} fill="var(--wg-track)" />
+        {have > 0 && <rect x={x - L / 2} y={ly} width={L * Math.min(1, have / ln.total)} height={lh} rx={lh / 2} fill={over ? 'var(--error)' : done ? 'var(--wg-fill-done)' : 'var(--wg-fill)'} style={{ transition: 'width 240ms ease, fill 240ms ease' }} />}
+      </g>,
+    );
   });
 
   return (
     <div className="pz-board" style={{ width: W, padding: 0, background: 'var(--wg-board)' }}>
       <svg ref={svg} className="pz-svg" width={W} height={H} viewBox={`0 0 ${W} ${H}`} onPointerDown={down} onPointerMove={move} onPointerUp={up}
         onPointerCancel={() => { g.current = null; preview(null); }} role="group" aria-label={`${N} by ${N} weights puzzle`} style={{ touchAction: 'none' }}>
-        <rect width={W} height={H} rx={cell * 0.24} fill="var(--wg-board)" />
+        <rect width={W} height={H} rx={12} fill="var(--wg-board)" />
         {els}{labels}
       </svg>
     </div>
@@ -102,7 +111,7 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<We
 }
 
 function Rules() {
-  const { draw, fill } = std({ shade: 'var(--wg-shade)' });
+  const { draw, fill } = std({ shade: 'var(--wg-6)' });
   return (
     <HowTo
       goal="Place weights so that every row and every column adds up to its bold number."
@@ -111,6 +120,7 @@ function Rules() {
         { show: <Scene draw={draw} fill={fill} cell={36} left={[1, 2, 3]} bottom={[4]} clue={(side, _k, f) => (side === 'b' && f === 2 ? 'var(--done)' : side === 'l' ? 'var(--muted)' : undefined)} frames={['./././', '#/./.', '#/./#']} />, text: 'Columns work the same way, with each cell worth the small number beside its row: 1 + 3 = 4.' },
       ]}
       controls={SHADE_CONTROLS('a weight', 'a cross')}
+      notes={['The number on a weight is what it is worth to its row. The lower the row, the taller the weight and the more it is worth to its column.', 'The line under each total fills up as you go.']}
     />
   );
 }

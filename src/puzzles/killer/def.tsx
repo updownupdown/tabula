@@ -6,32 +6,35 @@ import { lazyPack } from '../lazyPack';
 import { HowTo, DIGIT_CONTROLS, Scene, Pair, std, Walls, Corner } from '../../app/HowTo';
 import { deductions, KS, KSData, load, TECHNIQUES } from './engine';
 import { useBig } from '../../app/layout';
+import { outline, regionColours } from '../shapes';
 
 const pack = lazyPack<KSData>('killer', () => import('../../packs/killer.json'));
 
-/** Dashed inset outline segments for one cell of a cage. */
-function cageEdges(p: KS, i: number, x: number, y: number, s: number, e: number): string {
-  const N = p.size, r = Math.floor(i / N), c = i % N, k = p.cage[i];
-  const inC = (dr: number, dc: number) => {
-    const rr = r + dr, cc = c + dc;
-    return rr >= 0 && cc >= 0 && rr < N && cc < N && p.cage[rr * N + cc] === k;
-  };
-  const d: string[] = [];
-  const end = (side: boolean, corner: boolean, base: number, dir: 1 | -1) => (side ? (corner ? base + dir * e : base) : base - dir * e);
-  if (!inC(-1, 0)) d.push(`M${end(inC(0, -1), inC(-1, -1), x, -1)} ${y + e}H${end(inC(0, 1), inC(-1, 1), x + s, 1)}`);
-  if (!inC(1, 0)) d.push(`M${end(inC(0, -1), inC(1, -1), x, -1)} ${y + s - e}H${end(inC(0, 1), inC(1, 1), x + s, 1)}`);
-  if (!inC(0, -1)) d.push(`M${x + e} ${end(inC(-1, 0), inC(-1, -1), y, -1)}V${end(inC(1, 0), inC(1, -1), y + s, 1)}`);
-  if (!inC(0, 1)) d.push(`M${x + s - e} ${end(inC(-1, 0), inC(-1, 1), y, -1)}V${end(inC(1, 0), inC(1, 1), y + s, 1)}`);
-  return d.join('');
+/** The chosen cage under the board: its total, the digits in it so far, and what is still to come. */
+function CageStrip({ sum, digits, width }: { sum?: number; digits: number[]; width: number }) {
+  const have = digits.reduce((a, x) => a + x, 0), rest = (sum ?? 0) - have;
+  return (
+    <div className="ks-strip" style={{ maxWidth: Math.max(300, width) }} aria-live="off">
+      {sum === undefined ? <span className="ks-strip-idle">Choose a cell to add up its cage</span> : (
+        <>
+          <b className="num">{sum}</b>
+          <span className="ks-chips">{digits.map((d, k) => <i key={k} className={`num${d ? ' on' : ''}`}>{d || ''}</i>)}</span>
+          <span className={`ks-rest num${rest < 0 ? ' over' : ''}`}>{rest < 0 ? `${-rest} over` : `${rest} to go`}</span>
+        </>
+      )}
+    </div>
+  );
 }
 
 function Board({ p, st, commit, marks, width, readOnly, opts, solved }: BoardProps<KS>) {
   const N = p.size;
   const [sel, setSel] = useState<number | null>(null);
   const [notes, setNotes] = useState(false);
-  const pad = 4;
-  const cell = Math.min(50 * useBig(), (width - pad * 2) / N);
-  const W = N * cell + pad * 2;
+  // The cages run right to the edge of the card.
+  const pad = 0;
+  const cell = Math.min(50 * useBig(), width / N);
+  const W = N * cell;
+  const tones = useMemo(() => regionColours(p.cage, N, p.cages.length), [p, N]);
   const sweepUnits = useMemo(() => {
     const u = boxUnits(N, p.bw, p.bh);
     p.cage.forEach((k, i) => { (u[`k${k}`] ??= []).push(i); });
@@ -67,84 +70,79 @@ function Board({ p, st, commit, marks, width, readOnly, opts, solved }: BoardPro
   const done = new Set<number>();
   for (let d = 1; d <= N; d++) if (counts[d] >= N) done.add(d);
   const selCage = sel !== null && !readOnly ? p.cage[sel] : -1;
-  const lineSet = sel !== null && !readOnly ? new Set(p.units.filter((u) => u.includes(sel)).flat()) : null;
-
-  const fills: string[] = [];
-  const cells: React.ReactElement[] = [], outlines: React.ReactElement[] = [], labels: React.ReactElement[] = [], overlays: React.ReactElement[] = [];
-  for (let i = 0; i < N * N; i++) {
-    const { x, y } = at(i);
-    const v = st.v[i];
-    const isSel = !readOnly && sel === i;
-    const wrong = marks.wrong.has(i);
-    let fill = given(i) ? 'var(--ks-given)' : 'var(--ks-paper)';
-    if (p.cage[i] === selCage) fill = 'color-mix(in srgb, var(--ks-pen) 5%, var(--ks-paper))';
-    if (lineSet?.has(i)) fill = 'color-mix(in srgb, var(--ks-pen) 8%, var(--ks-paper))';
-    if (!readOnly && selV && v === selV) fill = 'var(--ks-same)';
-    if (isSel) fill = 'var(--ks-same)';
-    if (wrong) fill = 'color-mix(in srgb, var(--error) 14%, var(--ks-paper))';
-    fills[i] = fill;
-    cells.push(
-      <g key={i} onPointerDown={readOnly ? undefined : () => setSel(i)} style={{ cursor: readOnly ? 'default' : 'pointer' }}>
-        <rect x={x} y={y} width={cell} height={cell} fill={fill} />
-        {v ? (
-          <text key={`${v}`} x={x + cell / 2} y={y + cell / 2 + 1} textAnchor="middle" dominantBaseline="central" fontSize={cell * 0.5}
-            fontWeight={given(i) ? 650 : 450} fill={wrong ? 'var(--error)' : given(i) ? 'var(--ink)' : 'var(--ks-pen)'} className={given(i) ? 'num' : 'num pen-in'}>{v}</text>
-        ) : (
-          <NoteMarks x={x + cell * 0.04} y={y + cell * 0.1} size={cell * 0.9} mask={st.notes?.[i] ?? 0} max={N} color="var(--muted)" />
-        )}
-      </g>,
-    );
-    outlines.push(<path key={`o${i}`} d={cageEdges(p, i, x, y, cell, cell * 0.09)} stroke="var(--ks-cage)" strokeWidth={1.1} strokeDasharray="3 2.5" fill="none" pointerEvents="none" />);
-    if (isSel) overlays.push(<rect key="sel" x={x + 1.5} y={y + 1.5} width={cell - 3} height={cell - 3} rx={cell * 0.12} fill="none" stroke="var(--ks-pen)" strokeWidth={2.5} pointerEvents="none" />);
-    if (marks.hl.has(i)) overlays.push(<rect key={`h${i}`} className="hl" x={x + 2} y={y + 2} width={cell - 4} height={cell - 4} rx={cell * 0.12} fill="none" stroke="var(--accent)" strokeWidth={3} pointerEvents="none" />);
-    else if (marks.focus.has(i)) overlays.push(<rect key={`f${i}`} x={x + 2} y={y + 2} width={cell - 4} height={cell - 4} rx={cell * 0.12} fill="var(--accent)" fillOpacity={0.1} pointerEvents="none" />);
-  }
-  // Thin cell lines, then the thicker box lines.
-  const grid = [];
-  for (let k = 1; k < N; k++) {
-    const thickC = k % p.bw === 0, thickR = k % p.bh === 0;
-    grid.push(<line key={`c${k}`} x1={pad + k * cell} y1={pad} x2={pad + k * cell} y2={pad + N * cell} stroke={thickC ? 'var(--ks-box)' : 'var(--ks-grid)'} strokeWidth={thickC ? 2 : 1} />);
-    grid.push(<line key={`r${k}`} x1={pad} y1={pad + k * cell} x2={pad + N * cell} y2={pad + k * cell} stroke={thickR ? 'var(--ks-box)' : 'var(--ks-grid)'} strokeWidth={thickR ? 2 : 1} />);
-  }
-  const fs = Math.max(10.5, cell * 0.24);
-  p.cages.forEach((cs, k) => {
-    const i = p.head[k];
-    const { x, y } = at(i);
-    const ds = cs.map((j) => st.v[j]);
-    const full = ds.every(Boolean);
-    const total = ds.reduce((a, b) => a + b, 0);
-    const placed = ds.filter(Boolean);
+  const states = p.cages.map((cs, k) => {
+    const ds = cs.map((j) => st.v[j]), placed = ds.filter(Boolean);
+    const total = placed.reduce((a, b) => a + b, 0), full = placed.length === ds.length;
     // Wrong as soon as it can be told: a digit twice in the cage, or more than the sum even with 1s in the empty cells.
     const clash = new Set(placed).size < placed.length;
     const over = total + (ds.length - placed.length) > p.sums[k];
-    const state = clash || over ? 'off' : full ? (total === p.sums[k] ? 'done' : 'off') : 'open';
-    const t = String(p.sums[k]);
-    labels.push(
-      <g key={`l${k}`} pointerEvents="none">
-        <rect x={x + cell * 0.05} y={y + cell * 0.05} width={t.length * fs * 0.62 + 3} height={fs + 1} rx={2} fill={fills[i]} />
-        <text x={x + cell * 0.05 + 1.5} y={y + cell * 0.05 + fs * 0.52 + 0.5} dominantBaseline="central" fontSize={fs} fontWeight={650}
-          fill={state === 'off' ? 'var(--error)' : state === 'done' ? 'var(--ks-done)' : 'var(--ks-label)'} className="num">{t}</text>
+    return clash || over ? 'off' : full ? (total === p.sums[k] ? 'done' : 'off') : 'open';
+  });
+
+  // Each cage is one block of colour, paler once it adds up.
+  const blocks = p.cages.map((cs, k) => (
+    <path key={k} d={outline(cs, N, cell, pad, pad, cell * 0.032, cell * 0.17)} fill={states[k] === 'done' ? `color-mix(in srgb, var(--ks-c${tones[k] + 1}) 55%, var(--ks-paper))` : `var(--ks-c${tones[k] + 1})`}
+      stroke={k === selCage ? `var(--ks-d${tones[k] + 1})` : 'none'} strokeWidth={2.6} style={{ transition: 'fill 300ms ease' }} />
+  ));
+  const cells: React.ReactElement[] = [], labels: React.ReactElement[] = [], overlays: React.ReactElement[] = [];
+  for (let i = 0; i < N * N; i++) {
+    const { x, y } = at(i), r = Math.floor(i / N), c = i % N;
+    const v = st.v[i];
+    const isSel = !readOnly && sel === i;
+    const wrong = marks.wrong.has(i);
+    // Digits sit a little low and right, clear of the cage's total.
+    const cx = x + cell * 0.56, cy = y + cell * 0.6;
+    cells.push(
+      <g key={i} onPointerDown={readOnly ? undefined : () => setSel(i)} style={{ cursor: readOnly ? 'default' : 'pointer' }}>
+        <rect x={x} y={y} width={cell} height={cell} fill="transparent" />
+        {(c + 1) % p.bw !== 0 && p.cage[i + 1] === p.cage[i] && <path d={`M${x + cell} ${y + cell * 0.16}v${cell * 0.68}`} stroke="var(--ks-grid)" strokeWidth={1.2} strokeLinecap="round" />}
+        {(r + 1) % p.bh !== 0 && p.cage[i + N] === p.cage[i] && <path d={`M${x + cell * 0.16} ${y + cell}h${cell * 0.68}`} stroke="var(--ks-grid)" strokeWidth={1.2} strokeLinecap="round" />}
+        {wrong && <rect x={x + 2.5} y={y + 2.5} width={cell - 5} height={cell - 5} rx={cell * 0.14} fill="color-mix(in srgb, var(--error) 22%, var(--ks-paper))" />}
+        {isSel && <rect x={x + 2.5} y={y + 2.5} width={cell - 5} height={cell - 5} rx={cell * 0.14} fill="var(--ks-sel)" stroke="var(--ks-box)" strokeWidth={2.6} />}
+        {!isSel && !wrong && !readOnly && selV > 0 && v === selV && <circle cx={cx} cy={cy} r={cell * 0.335} fill="var(--ks-sel)" />}
+        {v ? (
+          <text key={`${v}`} x={cx} y={cy + 1} textAnchor="middle" dominantBaseline="central" fontSize={cell * 0.56}
+            fontWeight={given(i) ? 750 : 550} fill={wrong ? 'var(--error)' : given(i) ? 'var(--ks-ink)' : 'var(--ks-pen)'} className={given(i) ? 'num' : 'num pen-in'}>{v}</text>
+        ) : (
+          <NoteMarks x={x + cell * 0.07} y={y + cell * 0.12} size={cell * 0.86} mask={st.notes?.[i] ?? 0} max={N} color="var(--ks-note)" />
+        )}
       </g>,
+    );
+    if (marks.hl.has(i)) overlays.push(<rect key={`h${i}`} className="hl" x={x + 2} y={y + 2} width={cell - 4} height={cell - 4} rx={cell * 0.14} fill="none" stroke="var(--accent)" strokeWidth={3} pointerEvents="none" />);
+    else if (marks.focus.has(i)) overlays.push(<rect key={`f${i}`} x={x + 2} y={y + 2} width={cell - 4} height={cell - 4} rx={cell * 0.14} fill="var(--accent)" fillOpacity={0.12} pointerEvents="none" />);
+  }
+  // Only the boxes are ruled; the cages show the cells between them.
+  const grid = [];
+  for (let k = 1; k < N; k++) {
+    if (k % p.bw === 0) grid.push(<line key={`c${k}`} x1={k * cell} y1={0} x2={k * cell} y2={W} stroke="var(--ks-box)" strokeWidth={2.2} />);
+    if (k % p.bh === 0) grid.push(<line key={`r${k}`} x1={0} y1={k * cell} x2={W} y2={k * cell} stroke="var(--ks-box)" strokeWidth={2.2} />);
+  }
+  const fs = Math.max(11, cell * 0.3);
+  p.cages.forEach((_, k) => {
+    const { x, y } = at(p.head[k]);
+    labels.push(
+      <text key={`l${k}`} x={x + cell * 0.11} y={y + cell * 0.11 + fs * 0.45} dominantBaseline="central" fontSize={fs} fontWeight={700} pointerEvents="none"
+        fill={states[k] === 'off' ? 'var(--error)' : states[k] === 'done' ? 'var(--ks-done)' : 'var(--ks-label)'} className="num">{p.sums[k]}</text>,
     );
   });
 
   return (
     <>
       <div className="pz-board" style={{ width: W, padding: 0 }}>
-        <svg className="pz-svg" width={W} height={W} viewBox={`0 0 ${W} ${W}`} role="group" aria-label={`${N} by ${N} killer sums`}>
-          <rect x={pad - 1} y={pad - 1} width={N * cell + 2} height={N * cell + 2} rx={cell * 0.14} fill="var(--ks-paper)" />
-          <g style={{ clipPath: `inset(${pad}px round ${cell * 0.12}px)` }}>{cells}</g>
-          {grid}
-          {outlines}
+        <svg className="pz-svg" width={W} height={W} viewBox={`0 0 ${W} ${W}`} role="group" aria-label={`${N} by ${N} killer sums`} style={{ borderRadius: 12 }}>
+          <rect width={W} height={W} rx={12} fill="var(--ks-paper)" />
+          <g pointerEvents="none">{blocks}</g>
+          {cells}
+          <g pointerEvents="none">{grid}</g>
           {labels}
-          <rect x={pad} y={pad} width={N * cell} height={N * cell} rx={cell * 0.12} fill="none" stroke="var(--ks-box)" strokeWidth={2.4} />
           {overlays}
         <GridSweeps color="var(--ks-pen)" n={N} v={st.v} wrong={marks.wrong} at={at} cell={cell} solved={solved} units={sweepUnits}
             ok={(u, cs) => u[0] !== 'k' || cs.reduce((t, i) => t + st.v[i], 0) === p.sums[Number(u.slice(1))]} /></svg>
       </div>
+      {!readOnly && <CageStrip width={W} sum={selCage >= 0 ? p.sums[selCage] : undefined} digits={selCage >= 0 ? p.cages[selCage].map((i) => st.v[i]) : []} />}
       {!readOnly && (
         <NumPad digits={Array.from({ length: N }, (_, k) => k + 1)} onDigit={write} onErase={erase} notes={notes}
-          onNotes={() => setNotes((x) => !x)} done={done} disabled={sel === null || given(sel)} />
+          onNotes={() => setNotes((x) => !x)} done={done} left={(d) => Math.max(0, N - counts[d])} disabled={sel === null || given(sel)} />
       )}
     </>
   );
@@ -154,7 +152,7 @@ function Rules() {
   const { draw } = std();
   const cage = (s: number, cols: number, total: number) => (
     <g>
-      <rect x={3} y={3} width={cols * s - 6} height={s - 6} rx={s * 0.14} fill="none" stroke="var(--ink)" strokeWidth={1.4} strokeDasharray="4 3" />
+      <rect x={2} y={2} width={cols * s - 4} height={s - 4} rx={s * 0.16} fill="var(--ks-c1)" fillOpacity={0.55} stroke="var(--ks-d1)" strokeWidth={1.8} style={{ mixBlendMode: 'multiply' }} />
       <Corner r={0} c={0} s={s} t={total} />
     </g>
   );
@@ -163,11 +161,11 @@ function Rules() {
       goal="Fill the grid so every row, column and box has each digit once and every cage adds up to its total."
       rules={[
         { show: <Scene draw={draw} cell={30} over={(_, s) => <Walls map="aaabbb/aaabbb" s={s} />} frames={['1.5.../.6..3.', '1c5d../b6..3.', '1c5dfb/b6da3e']} />, text: 'Every row, column and outlined box holds each digit once, as in classic number place.' },
-        { show: <Scene draw={draw} cell={40} over={(_, s) => cage(s, 3, 7)} frames={['...', 'd..', 'db.', 'dba']} />, text: 'The digits in a dashed cage add up to the total in its corner. Here 4 + 2 + 1 = 7.' },
+        { show: <Scene draw={draw} cell={40} over={(_, s) => cage(s, 3, 7)} frames={['...', 'd..', 'db.', 'dba']} />, text: 'The digits in a coloured cage add up to the total in its corner. Here 4 + 2 + 1 = 7.' },
         { show: <Pair good={<Scene draw={draw} cell={40} over={(_, s) => cage(s, 2, 4)} frames={['ac']} />} bad={<Scene draw={draw} cell={40} over={(_, s) => cage(s, 2, 4)} frames={[{ g: 'bb', m: 'rr' }]} />} />, text: 'A digit never repeats inside a cage.' },
       ]}
       controls={DIGIT_CONTROLS}
-      notes={['Every row, column and box of a 9×9 adds up to 45 (21 on a 6×6). It’s often the key.', 'A cage’s sum turns green when it is filled and right, and red as soon as it can’t be: a digit twice, or already too much.']}
+      notes={['Every row, column and box of a 9×9 adds up to 45 (21 on a 6×6). It’s often the key.', 'The strip under the board adds up the chosen cage. The small number on each key is how many of that digit are left.', 'A cage turns paler when it is filled and right, and its sum turns red as soon as it can’t be: a digit twice, or already too much.']}
     />
   );
 }
@@ -253,5 +251,5 @@ export const killer: PuzzleDef<KSData, KS> = {
   ],
   theme: { accent: 'var(--killer)', tint: 'var(--killer-tint)', ink: 'var(--killer-ink)', sky: 'var(--killer-sky)', fade: 'var(--killer-fade)', pen: 'var(--ks-pen)' },
   kicker: 'United Kingdom · 2005',
-  intro: 'Number Place with no printed digits: dashed cages add up to their totals, and digits never repeat in a cage.',
+  intro: 'Number Place with no printed digits: coloured cages add up to their totals, and digits never repeat in a cage.',
 };

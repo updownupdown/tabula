@@ -1,6 +1,6 @@
-import { useRef } from 'react';
+import { useMemo, useRef } from 'react';
 import { BoardProps, cloneSt, PuzzleDef, St, cyc3 } from '../kit';
-import { drawRef } from '../fx';
+import { contour, outline } from '../shapes';
 import { lazyPack } from '../lazyPack';
 import { HowTo, Pair, Scene, through } from '../../app/HowTo';
 import { CountryRoad, CountryRoadData, deductions, isSolved, load, TECHNIQUES } from './engine';
@@ -10,10 +10,20 @@ const pack = lazyPack<CountryRoadData>('countryroad', () => import('../../packs/
 
 const visitedCells = (p: CountryRoad, v: ArrayLike<number>) => p.region.map((_, i) => p.vertEdges[i].some((e) => v[e] === 1));
 
+function Marker({ x, y, r, n, state }: { x: number; y: number; r: number; n: number; state: 'over' | 'done' | 'todo' }) {
+  return (
+    <g pointerEvents="none">
+      <circle cx={x} cy={y} r={r} fill={state === 'over' ? 'var(--error)' : state === 'done' ? 'var(--cr-sign-done)' : 'var(--cr-sign)'} stroke="var(--cr-sign-rim)" strokeWidth={r * 0.15} style={{ transition: 'fill 250ms ease' }} />
+      <text x={x} y={y + 0.5} textAnchor="middle" dominantBaseline="central" fontSize={r * 1.42} fontWeight={750} className="num" fill="#fff">{n}</text>
+    </g>
+  );
+}
+
 function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<CountryRoad>) {
   const { R, C } = p;
-  const cell = Math.min(52 * useBig(), (width - 12) / C);
-  const pad = 6;
+  // The map runs right to the edge of the card.
+  const pad = 0;
+  const cell = Math.min(52 * useBig(), width / C);
   const W = C * cell + pad * 2, Hh = R * cell + pad * 2;
   const svg = useRef<SVGSVGElement>(null);
   const vx = (v: number) => pad + (v % C) * cell + cell / 2, vy = (v: number) => pad + Math.floor(v / C) * cell + cell / 2;
@@ -79,58 +89,65 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<Co
   const N = R * C;
   const vis = visitedCells(p, st.v);
   const regionCount = p.regions.map((cells) => cells.filter((i) => vis[i]).length);
-  const els: React.ReactNode[] = [];
-  for (let i = 0; i < N; i++) els.push(<rect key={`c${i}`} x={pad + (i % C) * cell} y={pad + Math.floor(i / C) * cell} width={cell} height={cell} fill="var(--cr-field)" />);
-  for (let k = 1; k < C; k++) els.push(<path key={`gv${k}`} d={`M${pad + k * cell} ${pad}V${pad + R * cell}`} stroke="var(--cr-grid)" strokeWidth={1} />);
-  for (let k = 1; k < R; k++) els.push(<path key={`gh${k}`} d={`M${pad} ${pad + k * cell}H${pad + C * cell}`} stroke="var(--cr-grid)" strokeWidth={1} />);
+  const deg = p.region.map((_, i) => p.vertEdges[i].filter((e) => st.v[e] === 1).length);
+  // A field is finished once the road runs through it in one stretch, with no loose end, for as many cells as its number.
+  const crossed = p.border.map((es) => es.filter((e) => st.v[e] === 1).length);
+  const fieldDone = p.regions.map((cs, k) => crossed[k] === 2 && cs.every((i) => deg[i] !== 1) && (p.nums[k] < 0 || p.nums[k] === regionCount[k]));
+  const shapes = useMemo(() => p.regions.map((cs) => outline(cs, C, cell, 0, 0, 0, 0)), [p, C, cell]);
+  const hills = useMemo(() => [[0.71, 0.27, 1], [0.23, 0.77, 1.15]].flatMap(([u, v, b]) => Array.from({ length: 6 }, (_, k) => contour(u * W, v * Hh, (k + 1) * W * 0.067 * b, b * 2 + k * 0.12))), [W, Hh]);
+  const els: React.ReactNode[] = shapes.map((d, k) => <path key={`r${k}`} d={d} fill={fieldDone[k] ? 'var(--cr-field-done)' : 'var(--cr-field)'} style={{ transition: 'fill 350ms ease' }} />);
+  els.push(<path key="hills" d={hills.join('')} fill="none" stroke="var(--cr-contour)" strokeWidth={1} pointerEvents="none" />);
   const focusDots = new Set<number>();
   marks.focus.forEach((e) => p.edgeVerts[e].forEach((v) => focusDots.add(v)));
   focusDots.forEach((v) => els.push(<rect key={`f${v}`} x={vx(v) - cell / 2 + 2} y={vy(v) - cell / 2 + 2} width={cell - 4} height={cell - 4} rx={cell * 0.16} fill="var(--accent)" opacity={0.16} />));
-  const ew = Math.max(2.5, cell * 0.075);
+  const ew = Math.max(2, cell * 0.047);
   for (let i = 0; i < N; i++) {
     const r = Math.floor(i / C), c = i % C, x = pad + c * cell, y = pad + r * cell;
     if (c + 1 < C && p.region[i] !== p.region[i + 1]) els.push(<path key={`er${i}`} d={`M${x + cell} ${y}v${cell}`} stroke="var(--cr-hedge)" strokeWidth={ew} strokeLinecap="round" />);
     if (r + 1 < R && p.region[i] !== p.region[i + C]) els.push(<path key={`eb${i}`} d={`M${x} ${y + cell}h${cell}`} stroke="var(--cr-hedge)" strokeWidth={ew} strokeLinecap="round" />);
   }
-  els.push(<rect key="out" x={pad} y={pad} width={C * cell} height={R * cell} fill="none" stroke="var(--cr-hedge)" strokeWidth={ew} />);
+  // A small post in every cell the road hasn't reached.
+  for (let v = 0; v < N; v++) if (!vis[v] && !p.vertEdges[v].every((e) => st.v[e] === 2)) els.push(<circle key={`p${v}`} cx={vx(v)} cy={vy(v)} r={Math.max(1.8, cell * 0.047)} fill="var(--cr-post)" />);
   const done = isSolved(p, st.v);
-  const lw = Math.max(5, cell * 0.2), lin = Math.max(3, cell * 0.12);
-  const edges: React.ReactNode[] = [], fill: React.ReactNode[] = [];
+  const lw = cell * 0.29, lin = cell * 0.21;
   for (let e = 0; e < p.nE; e++) {
     const [a, b] = p.edgeVerts[e];
     const x1 = vx(a), y1 = vy(a), x2 = vx(b), y2 = vy(b);
-    const wrong = marks.wrong.has(e);
-    if (marks.hl.has(e)) els.push(<line key={`h${e}`} className="hl" x1={x1} y1={y1} x2={x2} y2={y2} stroke="var(--accent)" strokeOpacity={0.45} strokeWidth={cell * 0.34} strokeLinecap="round" />);
-    if (st.v[e] === 1) {
-      edges.push(<line key={e} ref={drawRef} pathLength={1} x1={x1} y1={y1} x2={x2} y2={y2} stroke={wrong ? 'var(--error)' : 'var(--cr-lane-edge)'} strokeWidth={lw} strokeLinecap="round" />);
-      fill.push(<line key={e} ref={drawRef} pathLength={1} x1={x1} y1={y1} x2={x2} y2={y2} stroke={wrong ? 'var(--error)' : done ? 'var(--cr-lane-done)' : 'var(--cr-lane)'} strokeWidth={lin} strokeLinecap="round" style={{ transition: 'stroke 300ms ease' }} />);
-    } else if (st.v[e] === 2) {
+    if (marks.hl.has(e)) els.push(<line key={`h${e}`} className="hl" x1={x1} y1={y1} x2={x2} y2={y2} stroke="var(--accent)" strokeOpacity={0.45} strokeWidth={cell * 0.42} strokeLinecap="round" />);
+    if (st.v[e] === 2) {
       const mx = (x1 + x2) / 2, my = (y1 + y2) / 2, s = Math.max(2.5, cell * 0.07);
-      els.push(<path key={e} className="mark-in" d={`M${mx - s} ${my - s}L${mx + s} ${my + s}M${mx + s} ${my - s}L${mx - s} ${my + s}`} stroke={wrong ? 'var(--error)' : 'var(--cr-cross)'} strokeWidth={1.6} strokeLinecap="round" />);
+      els.push(<path key={e} className="mark-in" d={`M${mx - s} ${my - s}L${mx + s} ${my + s}M${mx + s} ${my - s}L${mx - s} ${my + s}`} stroke={marks.wrong.has(e) ? 'var(--error)' : 'var(--cr-cross)'} strokeWidth={1.8} strokeLinecap="round" />);
     }
   }
-  els.push(<g key="road">{edges}{fill}</g>);
-  for (let v = 0; v < N; v++) if (!vis[v] && p.vertEdges[v].every((e) => st.v[e] === 2)) els.push(<circle key={`d${v}`} cx={vx(v)} cy={vy(v)} r={Math.max(2, cell * 0.06)} fill="var(--cr-cross)" />);
-  // Numbers on a small signpost in the region's first cell.
+  // The road, cell by cell: each piece runs from side to side through its cell, bending where it turns.
+  const pieces: string[] = [];
+  for (let v = 0; v < N; v++) {
+    const x = vx(v), y = vy(v);
+    const to = p.vertEdges[v].filter((e) => st.v[e] === 1).map((e) => { const [a, b] = p.edgeVerts[e], o = a === v ? b : a; return { mx: (x + vx(o)) / 2, my: (y + vy(o)) / 2, dx: Math.sign(vx(o) - x), dy: Math.sign(vy(o) - y) }; });
+    const k = cell * 0.16;
+    pieces[v] = to.length === 2 && to[0].dx * to[1].dx + to[0].dy * to[1].dy === 0
+      ? `M${to[0].mx} ${to[0].my}L${x + to[0].dx * k} ${y + to[0].dy * k}Q${x} ${y} ${x + to[1].dx * k} ${y + to[1].dy * k}L${to[1].mx} ${to[1].my}`
+      : to.map((t) => `M${t.mx} ${t.my}L${x} ${y}`).join('');
+  }
+  const road = (stroke: string, w: number) => pieces.map((d, v) => d && <path key={v} className="note-in" d={d} fill="none" stroke={stroke} strokeWidth={w} strokeLinecap="round" strokeLinejoin="round" style={{ transition: 'stroke 300ms ease' }} />);
+  els.push(<g key="road-edge">{road('var(--cr-lane-edge)', lw)}</g>, <g key="road">{road(done ? 'var(--cr-lane-done)' : 'var(--cr-lane)', lin)}</g>);
+  marks.wrong.forEach((e) => { if (st.v[e] === 1) { const [a, b] = p.edgeVerts[e]; els.push(<line key={`w${e}`} x1={vx(a)} y1={vy(a)} x2={vx(b)} y2={vy(b)} stroke="var(--error)" strokeWidth={lin} strokeLinecap="round" />); } });
+  // White ends show where the road is still open.
+  for (let v = 0; v < N; v++) if (deg[v] === 1) els.push(<circle key={`e${v}`} className="note-in" cx={vx(v)} cy={vy(v)} r={cell * 0.165} fill="var(--cr-end)" stroke="var(--cr-lane-edge)" strokeWidth={cell * 0.055} />);
+  for (let v = 0; v < N; v++) if (!vis[v] && p.vertEdges[v].every((e) => st.v[e] === 2)) els.push(<circle key={`d${v}`} cx={vx(v)} cy={vy(v)} r={cell * 0.09} fill="none" stroke="var(--cr-cross)" strokeWidth={1.8} />);
+  // Each number is a round map marker in its field's first cell.
   p.nums.forEach((n, k) => {
     if (n < 0) return;
-    const i = p.regions[k][0], x = pad + (i % C) * cell, y = pad + Math.floor(i / C) * cell;
-    const s = Math.max(15, cell * 0.4), got = regionCount[k];
-    const state = got > n ? 'over' : got === n ? 'done' : 'todo';
-    els.push(
-      <g key={`n${k}`} pointerEvents="none">
-        <rect x={x + 3} y={y + 3} width={s} height={s} rx={s * 0.24} fill={state === 'over' ? 'var(--error)' : 'var(--cr-sign)'} stroke={state === 'over' ? 'var(--error)' : 'var(--cr-hedge)'} strokeWidth={1.2} style={{ transition: 'fill 250ms ease' }} />
-        <text x={x + 3 + s / 2} y={y + 3 + s / 2 + 0.5} textAnchor="middle" dominantBaseline="central" fontSize={s * 0.72} fontWeight={700} className="num"
-          fill={state === 'over' ? '#fff' : state === 'done' ? 'var(--cr-sign-done)' : 'var(--cr-sign-ink)'}>{n}</text>
-      </g>,
-    );
+    const i = p.regions[k][0], r = Math.max(9.5, cell * 0.235);
+    const x = pad + (i % C) * cell + r + cell * 0.045, y = pad + Math.floor(i / C) * cell + r + cell * 0.045;
+    els.push(<Marker key={`n${k}`} x={x} y={y} r={r} n={n} state={regionCount[k] > n ? 'over' : fieldDone[k] ? 'done' : 'todo'} />);
   });
 
   return (
     <div className="pz-board" style={{ width: W, padding: 0 }}>
       <svg ref={svg} className="pz-svg" width={W} height={Hh} viewBox={`0 0 ${W} ${Hh}`} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={() => { gesture.current = null; preview(null); }}
-        role="group" aria-label={`${R} by ${C} country road puzzle`} style={{ touchAction: 'none' }}>
-        <rect width={W} height={Hh} rx={10} fill="var(--cr-frame)" />
+        role="group" aria-label={`${R} by ${C} country road puzzle`} style={{ touchAction: 'none', borderRadius: 12 }}>
+        <rect width={W} height={Hh} rx={12} fill="var(--cr-field)" />
         {els}
       </svg>
     </div>
@@ -161,15 +178,14 @@ function Rules() {
         { show: <Scene bare draw={draw} cell={36} gap={0} frames={[fields]} over={(k, s) => (
           <>
             {lane(ring, true)(k, s)}
-            <rect x={3} y={3} width={s * 0.42} height={s * 0.42} rx={s * 0.1} fill="var(--cr-sign)" stroke="var(--cr-hedge)" strokeWidth={1.2} />
-            <text x={3 + s * 0.21} y={3 + s * 0.22} textAnchor="middle" dominantBaseline="central" fontSize={s * 0.3} fontWeight={700} fill="var(--cr-sign-ink)">5</text>
+            <Marker x={s * 0.28} y={s * 0.28} r={s * 0.235} n={5} state="todo" />
           </>
         )} />, text: 'A number counts how many cells of its field the lane visits.' },
         { show: <Pair good={<Scene bare draw={draw} cell={26} gap={0} frames={[fields]} over={lane(ring, true)} />} bad={<Scene bare draw={draw} cell={26} gap={0} frames={[{ g: fields, m: '..../.rr./....' }]} over={lane(hollow, true)} />} />,
           text: 'Two cells side by side across a hedge can’t both be left empty. Skip a cell, and its neighbours across the hedge must be on the lane.' },
       ]}
       controls={[['line', 'Tap between two cells: a line, then a cross, then clear'], ['drag', 'Drag from cell to cell for several lines. Start on a line to rub out.']]}
-      notes={['A number turns red when its field has too many cells on the lane.']}
+      notes={['A field turns green once the road runs through it with nothing left open, for as many cells as its number.', 'A number turns red when its field has too many cells on the lane.']}
     />
   );
 }

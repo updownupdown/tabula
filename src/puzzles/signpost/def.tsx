@@ -4,15 +4,16 @@ import { lazyPack } from '../lazyPack';
 import { HowTo, Scene, std, starD, through } from '../../app/HowTo';
 import { deductions, DIRS, load, Signpost, SignpostData, TECHNIQUES } from './engine';
 import { useBig } from '../../app/layout';
+import { mix, ramp } from '../shapes';
 
 const pack = lazyPack<SignpostData>('signpost', () => import('../../packs/signpost.json'));
 
-/** Labels for every cell: a number where its piece of chain reaches a given number, else a letter with an offset. */
+/** Labels for every cell: a number where its piece of chain reaches a given number, else a letter and its place in the piece. */
 function labels(p: Signpost, v: ArrayLike<number>) {
   const n = p.size * p.size;
   const prev = new Array(n).fill(-1);
   for (let i = 0; i < n; i++) if (v[i]) prev[v[i] - 1] = i;
-  const out: { text: string; anchored: boolean }[] = new Array(n).fill(null).map(() => ({ text: '', anchored: false }));
+  const out: { text: string; num: number; loose: number }[] = new Array(n).fill(null).map(() => ({ text: '', num: 0, loose: -1 }));
   let letter = 0;
   for (let h = 0; h < n; h++) {
     if (prev[h] >= 0) continue;
@@ -21,24 +22,33 @@ function labels(p: Signpost, v: ArrayLike<number>) {
     const gi = cells.findIndex((k) => p.givens[k]);
     if (gi >= 0) {
       const head = p.givens[cells[gi]] - gi;
-      cells.forEach((k, j) => (out[k] = { text: head + j >= 1 ? String(head + j) : '?', anchored: true }));
+      cells.forEach((k, j) => (out[k] = { text: head + j >= 1 ? String(head + j) : '?', num: Math.max(1, head + j), loose: -1 }));
     } else if (cells.length > 1) {
-      const L = String.fromCharCode(97 + (letter++ % 26));
-      cells.forEach((k, j) => (out[k] = { text: j ? `${L}+${j}` : L, anchored: false }));
+      const L = String.fromCharCode(97 + (letter % 26));
+      cells.forEach((k, j) => (out[k] = { text: `${L}${j + 1}`, num: 0, loose: letter }));
+      letter++;
     }
   }
   return out;
 }
 
-/** A solid wedge at the edge of the cell, pointing out the way the sign points. */
-function Pointer({ cx, cy, s, dir, color }: { cx: number; cy: number; s: number; dir: number; color: string }) {
+/** Numbers run from gold at 1 to deep blue at the end; pieces not joined to a number yet stay in greys. */
+const CHAIN = ['#F5CF85', '#EE9F6B', '#CF6464', '#8A4C7F', '#3D4680'];
+const LOOSE = ['#728090', '#567F75', '#8A745D', '#7B6C8C'];
+
+/** A solid wedge at the edge of the cell, pointing out the way the sign points: a corner on diagonals. (x, y) is the cell's centre. */
+function Pointer({ x, y, s, dir, color }: { x: number; y: number; s: number; dir: number; color: string }) {
   const [dr, dc] = DIRS[dir];
-  const ang = (Math.atan2(dr, dc) * 180) / Math.PI;
-  return (
-    <g transform={`translate(${cx} ${cy}) rotate(${ang})`} pointerEvents="none">
-      <path d={`M${s} 0L${-s * 0.55} ${-s * 0.8}Q${-s * 0.3} 0 ${-s * 0.55} ${s * 0.8}Z`} fill={color} stroke={color} strokeWidth={Math.max(1.5, s * 0.25)} strokeLinejoin="round" />
-    </g>
-  );
+  const e = s * 0.33;
+  let d: string;
+  if (dr && dc) {
+    const px = x + dc * e, py = y + dr * e, k = s * 0.24;
+    d = `M${px} ${py}L${px - dc * k} ${py}L${px} ${py - dr * k}Z`;
+  } else {
+    const px = x + dc * (e + s * 0.03), py = y + dr * (e + s * 0.03), a = s * 0.14, b = s * 0.155;
+    d = `M${px} ${py}L${px - dc * a + dr * b} ${py - dr * a + dc * b}L${px - dc * a - dr * b} ${py - dr * a - dc * b}Z`;
+  }
+  return <path d={d} fill={color} stroke={color} strokeWidth={s * 0.045} strokeLinejoin="round" pointerEvents="none" />;
 }
 
 function Star({ cx, cy, r, color }: { cx: number; cy: number; r: number; color: string }) {
@@ -49,10 +59,10 @@ function Star({ cx, cy, r, color }: { cx: number; cy: number; r: number; color: 
   return <polygon points={pts} fill={color} />;
 }
 
-function Board({ p, st, commit, marks, width, readOnly }: BoardProps<Signpost>) {
+function Board({ p, st, commit, marks, width, readOnly, solved }: BoardProps<Signpost>) {
   const N = p.size;
-  const pad = 5;
-  const cell = Math.min(56 * useBig(), (width - pad * 2) / N);
+  const pad = 8;
+  const cell = Math.min(64 * useBig(), (width - pad * 2) / N);
   const W = N * cell + pad * 2;
   const [sel, setSel] = useState<number | null>(null);
   const svg = useRef<SVGSVGElement>(null);
@@ -101,39 +111,38 @@ function Board({ p, st, commit, marks, width, readOnly }: BoardProps<Signpost>) 
 
   const els: ReactElement[] = [];
   const reach = new Set(sel !== null && !readOnly ? p.ahead[sel] : []);
-  const gap = cell * 0.066;
-  // Links run underneath the cells, so they show in the gaps and never cross a number.
+  const gap = cell * 0.05, w = cell - 2 * gap;
+  // The tile's colour says where in the chain it sits. '' is a cell with no place yet.
+  const tone = (i: number) => (lab[i].num ? ramp(CHAIN, (lab[i].num - 1) / (N * N - 1)) : lab[i].loose >= 0 ? LOOSE[lab[i].loose % LOOSE.length] : '');
+  // Neighbours that follow each other are joined by a bar. Longer steps are read from the numbers.
   for (let i = 0; i < N * N; i++) {
-    if (!st.v[i]) continue;
-    const A = centre(i), B = centre(st.v[i] - 1);
-    els.push(<line key={`l${i}`} className="seg-in" pathLength={1} x1={A.x} y1={A.y} x2={B.x} y2={B.y} stroke={marks.wrong.has(i) ? 'var(--error)' : 'var(--sp-link)'} strokeWidth={Math.max(3, cell * 0.066)} strokeLinecap="round" />);
+    const j = st.v[i] - 1;
+    if (j < 0 || Math.max(Math.abs((i % N) - (j % N)), Math.abs(Math.floor(i / N) - Math.floor(j / N))) > 1) continue;
+    const A = centre(i), B = centre(j);
+    els.push(<line key={`l${i}`} className="seg-in" pathLength={1} x1={A.x} y1={A.y} x2={B.x} y2={B.y} stroke={marks.wrong.has(i) ? 'var(--error)' : mix(tone(i), tone(j), 0.5)} strokeWidth={cell * 0.19} />);
   }
   for (let i = 0; i < N * N; i++) {
-    const x = pad + (i % N) * cell, y = pad + Math.floor(i / N) * cell;
-    const wrong = marks.wrong.has(i);
-    // Cells in a piece of chain not yet joined to a number share a soft tint.
-    let fill = lab[i].text && !lab[i].anchored && !p.givens[i] ? 'var(--sp-chain)' : 'var(--sp-tile)';
-    if (reach.has(i)) fill = 'var(--sp-reach)';
-    if (sel === i) fill = 'var(--sp-sel)';
-    if (wrong) fill = 'color-mix(in srgb, var(--error) 14%, var(--sp-tile))';
-    els.push(<rect key={`b${i}`} x={x + gap} y={y + gap} width={cell - 2 * gap} height={cell - 2 * gap} rx={cell * 0.13} fill={fill} stroke={sel === i ? 'var(--sp-ring)' : 'none'} strokeWidth={2.5} />);
-  }
-  for (let i = 0; i < N * N; i++) {
-    const x = pad + (i % N) * cell, y = pad + Math.floor(i / N) * cell;
-    const given = p.givens[i] > 0, L = lab[i];
-    if (p.dir[i] >= 0) {
-      // Diagonal signs sit in the corner, straight ones at the middle of a side.
-      const [dr, dc] = DIRS[p.dir[i]], L = (cell / 2 - gap - cell * 0.11) * (dr && dc ? 0.86 : 1);
-      els.push(<Pointer key={`p${i}`} cx={x + cell / 2 + dc * L} cy={y + cell / 2 + dr * L} s={cell * 0.1} dir={p.dir[i]} color={st.v[i] ? 'var(--sp-pointer-done)' : 'var(--sp-pointer)'} />);
-    } else els.push(<Star key={`s${i}`} cx={x + cell * 0.76} cy={y + cell * 0.24} r={cell * 0.11} color="var(--sp-star)" />);
+    const { x, y } = centre(i), L = lab[i], given = p.givens[i] > 0;
+    const wrong = marks.wrong.has(i), col = tone(i);
+    // Dark ink on the golds at the start of the chain, white from there on.
+    const ink = wrong ? '#fff' : !col ? 'var(--sp-open-ink)' : L.num && (L.num - 1) / (N * N - 1) < 0.36 ? '#3A2413' : '#fff';
+    const x0 = x - w / 2, y0 = y - w / 2, rx = cell * 0.17;
+    const [dr, dc] = p.dir[i] >= 0 ? DIRS[p.dir[i]] : [0, 0];
     const text = given ? String(p.givens[i]) : L.text;
-    if (text) {
-      const small = text.length > 2;
-      els.push(<text key={`t${i}`} x={x + cell / 2} y={y + cell / 2 + 1} textAnchor="middle" dominantBaseline="central" fontSize={cell * (small ? 0.27 : L.anchored || given ? 0.37 : 0.3)} className="num"
-        fontWeight={given ? 700 : 600} fill={given ? 'var(--sp-ink)' : L.anchored ? 'var(--sp-pen)' : 'var(--sp-chain-ink)'} style={{ pointerEvents: 'none' }}>{text}</text>);
-    }
-    if (marks.hl.has(i)) els.push(<rect key={`h${i}`} className="hl" x={x + 2.5} y={y + 2.5} width={cell - 5} height={cell - 5} rx={cell * 0.16} fill="none" stroke="var(--accent)" strokeWidth={3} />);
-    else if (marks.focus.has(i)) els.push(<rect key={`f${i}`} x={x + 2.5} y={y + 2.5} width={cell - 5} height={cell - 5} rx={cell * 0.16} fill="none" stroke="var(--accent)" strokeOpacity={0.5} strokeWidth={2} strokeDasharray="4 4" />);
+    els.push(
+      <g key={`t${i}`} className={solved ? 'th-piece th-wave' : undefined} style={solved ? { animationDelay: `${L.num * 26}ms` } : undefined}>
+        <rect x={x0} y={y0} width={w} height={w} rx={rx} fill={wrong ? 'var(--error)' : col || 'var(--sp-tile)'} style={{ transition: 'fill 240ms ease' }} />
+        {given && <rect x={x0 + cell * 0.05} y={y0 + cell * 0.05} width={w - cell * 0.1} height={w - cell * 0.1} rx={cell * 0.125} fill="none" stroke={ink} strokeOpacity={0.75} strokeWidth={Math.max(1.5, cell * 0.03)} />}
+        {p.dir[i] >= 0 ? <Pointer x={x} y={y} s={cell} dir={p.dir[i]} color={wrong || col ? ink : 'var(--sp-pointer)'} /> : <Star cx={x} cy={y + cell * 0.27} r={cell * 0.1} color={ink} />}
+        {text && <text x={x - dc * cell * 0.1} y={y - (p.dir[i] >= 0 ? dr * cell * 0.09 : cell * 0.07) + 1} textAnchor="middle" dominantBaseline="central" className="num"
+          fontSize={cell * (L.num || given ? (text.length > 1 ? 0.34 : 0.37) : text.length > 2 ? 0.26 : 0.31)} fontWeight={given ? 750 : 600} fill={ink} style={{ pointerEvents: 'none' }}>{text}</text>}
+      </g>,
+    );
+    const ring = (key: string, cls: string | undefined, stroke: string, sw: number, more = {}) => els.push(<rect key={key} className={cls} x={x0 - 1} y={y0 - 1} width={w + 2} height={w + 2} rx={rx + 1} fill="none" stroke={stroke} strokeWidth={sw} pointerEvents="none" {...more} />);
+    if (sel === i) ring(`s${i}`, undefined, 'var(--sp-ring)', 4);
+    else if (reach.has(i)) ring(`r${i}`, undefined, 'var(--sp-reach)', 3);
+    if (marks.hl.has(i)) ring(`h${i}`, 'hl', 'var(--sp-ring)', 4);
+    else if (marks.focus.has(i)) ring(`f${i}`, undefined, 'var(--sp-ring)', 2, { strokeOpacity: 0.7, strokeDasharray: '4 4' });
   }
 
   return (
@@ -165,7 +174,7 @@ function Rules() {
         { show: <Scene draw={draw} cell={46} frames={['1--/-6-', '1-b/-6-', '1-b/-6c', '1-b/d6c', '1eb/d6c']} under={(k, s) => <path d={through(order.slice(0, k + 1), s)} fill="none" stroke="var(--accent)" strokeOpacity={0.45} strokeWidth={s * 0.1} strokeLinecap="round" strokeLinejoin="round" />} />, text: 'Link every cell into one chain, from 1 to the star. Each arrow points to the next cell, near or far.' },
       ]}
       controls={[['drag', 'Drag from a cell to the next one'], ['tap', 'Or tap a cell, then the next. Tap a linked cell twice to undo.']]}
-      notes={['Bold numbers are given.', 'Pieces of chain not joined to a number yet get letters, so you can see how long they are.']}
+      notes={['Colour runs from gold at 1 to blue at the end. Given numbers have an inner ring.', 'Pieces of chain not joined to a number yet are grey and count up with a letter: a1, a2, a3.']}
     />
   );
 }
@@ -195,7 +204,7 @@ function Art() {
         const x = ox + (i % N) * s, y = oy + Math.floor(i / N) * s, k = order.indexOf(i);
         return (
           <g key={`c${i}`}>
-            {k < 15 ? <Pointer cx={x + s * 0.78} cy={y + s * 0.22} s={s * 0.12} dir={dirOf(i, order[k + 1])} color="var(--sp-pointer)" /> : <Star cx={x + s * 0.78} cy={y + s * 0.22} r={s * 0.12} color="var(--signpost)" />}
+            {k < 15 ? <Pointer x={x + s / 2} y={y + s / 2} s={s} dir={dirOf(i, order[k + 1])} color="var(--sp-pointer)" /> : <Star cx={x + s * 0.78} cy={y + s * 0.22} r={s * 0.12} color="var(--signpost)" />}
             {(k < 10 || k === 15) && <text x={x + s / 2} y={y + s * 0.62} textAnchor="middle" fontSize="16" fontWeight={k === 0 || k === 15 ? 700 : 500} fill={k === 0 || k === 15 ? 'var(--ink)' : 'var(--signpost-ink)'} style={{ fontFamily: 'var(--font)' }}>{num[i]}</text>}
           </g>
         );

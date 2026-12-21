@@ -1,4 +1,7 @@
-import { useRef } from 'react';
+import { useMemo, useRef } from 'react';
+import { drawRef } from '../fx';
+import { blobCell } from '../theme';
+import { scatter } from '../shapes';
 import { BoardProps, cloneSt, PuzzleDef } from '../kit';
 import { lazyPack } from '../lazyPack';
 import { HowTo, Scene } from '../../app/HowTo';
@@ -28,50 +31,63 @@ function trace(p: Golf, v: ArrayLike<number>) {
   return out;
 }
 
+/** The green a hole sits on, with a bunker beside it. */
+function Green({ x, y, s }: { x: number; y: number; s: number }) {
+  return (
+    <g pointerEvents="none" transform={`translate(${x + s / 2} ${y + s / 2}) scale(${s / 50})`}>
+      <path d="M-21 6C-24 19 -8 24 3 20C-6 17 -13 12 -21 6Z" fill="var(--gf-sand)" stroke="var(--gf-sand-edge)" strokeWidth={1.2} strokeLinejoin="round" />
+      <path d="M-20 2C-21 -16 -4 -21 8 -18S23 0 18 11S-18 20 -20 2Z" fill="var(--gf-green)" stroke="var(--gf-green-edge)" strokeWidth={1.4} />
+    </g>
+  );
+}
 function Flag({ x, y, s, done }: { x: number; y: number; s: number; done: boolean }) {
+  const c = done ? 'var(--gf-flag-done)' : 'var(--gf-flag)';
   return (
-    <g pointerEvents="none">
-      <ellipse cx={x + s / 2} cy={y + s * 0.64} rx={s * 0.23} ry={s * 0.13} fill="var(--gf-cup)" />
-      <path d={`M${x + s / 2} ${y + s * 0.64}V${y + s * 0.14}`} stroke="var(--gf-pole)" strokeWidth={Math.max(1.4, s * 0.04)} />
-      <path d={`M${x + s / 2} ${y + s * 0.14}l${s * 0.25} ${s * 0.085}l${-s * 0.25} ${s * 0.085}z`} fill={done ? 'var(--gf-flag-done)' : 'var(--gf-flag)'} style={{ transition: 'fill 300ms ease' }} />
+    <g pointerEvents="none" transform={`translate(${x + s / 2} ${y + s / 2}) scale(${s / 50})`}>
+      <ellipse cy={10} rx={9} ry={4.6} fill="var(--gf-cup)" />
+      <path d="M0 10V-17" stroke="var(--gf-pole)" strokeWidth={2.2} strokeLinecap="round" />
+      <path d="M0 -18L16 -12L0 -6Z" fill={c} stroke={c} strokeWidth={1.5} strokeLinejoin="round" style={{ transition: 'fill 300ms ease, stroke 300ms ease' }} />
     </g>
   );
 }
-function Ball({ x, y, s, n }: { x: number; y: number; s: number; n: number }) {
+function Ball({ x, y, s, n, done }: { x: number; y: number; s: number; n: number; done?: boolean }) {
   return (
     <g pointerEvents="none">
-      <circle cx={x + s / 2} cy={y + s / 2} r={s * 0.34} fill="var(--gf-ball)" stroke="var(--gf-ball-edge)" strokeWidth={1.2} />
-      <text x={x + s / 2} y={y + s / 2 + 0.5} textAnchor="middle" dominantBaseline="central" fontSize={s * 0.42} fontWeight={700} fill="var(--gf-ball-ink)" className="num">{n}</text>
+      <circle cx={x + s / 2} cy={y + s / 2 + s * 0.045} r={s * 0.36} fill="var(--gf-shadow)" />
+      <circle cx={x + s / 2} cy={y + s / 2} r={s * 0.36} fill={done ? 'var(--gf-ball-done)' : 'var(--gf-ball)'} stroke={done ? 'var(--gf-ball-done-edge)' : 'var(--gf-ball-edge)'} strokeWidth={s * (done ? 0.036 : 0.052)} style={{ transition: 'fill 300ms ease, stroke 300ms ease' }} />
+      <text x={x + s / 2} y={y + s / 2 + 0.5} textAnchor="middle" dominantBaseline="central" fontSize={s * 0.46} fontWeight={700} fill={done ? 'var(--gf-ball-done-ink)' : 'var(--gf-ball-ink)'} className="num">{n}</text>
     </g>
   );
 }
-function Pond({ x, y, s }: { x: number; y: number; s: number }) {
+/** One cell of a pond; cells of water side by side run together. */
+function Pond({ x, y, s, wet = () => false }: { x: number; y: number; s: number; wet?: (dr: number, dc: number) => boolean }) {
+  const j = { l: wet(0, -1), r: wet(0, 1), t: wet(-1, 0), b: wet(1, 0) };
+  const diag = { tl: wet(-1, -1), tr: wet(-1, 1), br: wet(1, 1), bl: wet(1, -1) };
   return (
     <g pointerEvents="none">
-      <rect x={x + 2} y={y + 2} width={s - 4} height={s - 4} rx={s * 0.26} fill="var(--gf-water)" />
-      <path d={`M${x + s * 0.25} ${y + s * 0.55}q${s * 0.125} ${-s * 0.1} ${s * 0.25} 0t${s * 0.25} 0`} stroke="var(--gf-ripple)" strokeWidth={Math.max(1.2, s * 0.04)} fill="none" strokeLinecap="round" />
+      <path d={blobCell(x, y, s, j, diag, s * 0.05, s * 0.32)} fill="var(--gf-shore)" />
+      <path d={blobCell(x, y, s, j, diag, s * 0.11, s * 0.27)} fill="var(--gf-water)" />
+      <path d={`M${x + s * 0.27} ${y + s * 0.45}q${s * 0.115} ${-s * 0.09} ${s * 0.23} 0t${s * 0.23} 0M${x + s * 0.36} ${y + s * 0.62}q${s * 0.08} ${-s * 0.07} ${s * 0.16} 0t${s * 0.16} 0`} stroke="var(--gf-ripple)" strokeWidth={Math.max(1.2, s * 0.035)} fill="none" strokeLinecap="round" />
     </g>
   );
 }
-function Arrow({ x1, y1, x2, y2, s, col }: { x1: number; y1: number; x2: number; y2: number; s: number; col: string }) {
-  const L = Math.hypot(x2 - x1, y2 - y1), ux = (x2 - x1) / L, uy = (y2 - y1) / L, px = -uy, py = ux;
-  const head = s * 0.23, ex = x2 - ux * head * 1.2, ey = y2 - uy * head * 1.2, w = Math.max(2.6, s * 0.08);
-  const sx = x1 + ux * s * 0.36, sy = y1 + uy * s * 0.36;
-  const tip = `M${x2 - ux * head * 0.4} ${y2 - uy * head * 0.4}L${ex + px * head * 0.62} ${ey + py * head * 0.62}L${ex - px * head * 0.62} ${ey - py * head * 0.62}Z`;
-  // A dark edge under the white shot keeps it readable on pale grass.
-  return (
-    <g pointerEvents="none">
-      <line x1={sx} y1={sy} x2={ex} y2={ey} stroke="var(--gf-shot-edge)" strokeWidth={w + 2.4} strokeLinecap="round" />
-      <path d={tip} fill="var(--gf-shot-edge)" strokeLinejoin="round" stroke="var(--gf-shot-edge)" strokeWidth={3.4} />
-      <line x1={sx} y1={sy} x2={ex + ux * 1} y2={ey + uy * 1} stroke={col} strokeWidth={w} strokeLinecap="round" />
-      <path d={tip} fill={col} strokeLinejoin="round" stroke={col} strokeWidth={1} />
-    </g>
-  );
+/** One shot, as a stretch of a ball's white line. A shot into a hole stops at the cup's edge. */
+function Shot({ x1, y1, x2, y2, s, holed, wrong, layer }: { x1: number; y1: number; x2: number; y2: number; s: number; holed: boolean; wrong?: boolean; layer: 'shadow' | 'line' }) {
+  let ex = x2, ey = y2;
+  if (holed) { if (y1 === y2) ex += Math.sign(x1 - x2) * s * 0.24; else ey += y1 < y2 ? -s * 0.26 : s * 0.25; }
+  return layer === 'shadow'
+    ? <line ref={drawRef} pathLength={1} x1={x1} y1={y1 + s * 0.04} x2={ex} y2={ey + s * 0.04} stroke="var(--gf-shadow)" strokeWidth={s * 0.16} strokeLinecap="round" />
+    : <line ref={drawRef} pathLength={1} x1={x1} y1={y1} x2={ex} y2={ey} stroke={wrong ? 'var(--error)' : 'var(--gf-shot)'} strokeWidth={s * 0.1} strokeLinecap="round" />;
+}
+/** Where a ball touched down: a small dot on its line, a little bigger where it lies now. */
+function Dot({ x, y, s, now }: { x: number; y: number; s: number; now: boolean }) {
+  return <circle className="note-in" cx={x} cy={y} r={s * (now ? 0.135 : 0.1)} fill={now ? 'var(--gf-shot)' : 'var(--gf-dot)'} stroke={now ? 'var(--gf-dot)' : 'var(--gf-shot)'} strokeWidth={s * (now ? 0.055 : 0.035)} pointerEvents="none" />;
 }
 
 function Board({ p, st, commit, marks, width, readOnly }: BoardProps<Golf>) {
   const R = p.rows, C = p.cols;
-  const pad = 6;
+  // Room round the course for the trees.
+  const pad = 18;
   const cell = Math.min(54 * useBig(), (width - pad * 2) / C);
   const W = C * cell + pad * 2, H = R * cell + pad * 2;
   const svg = useRef<SVGSVGElement>(null);
@@ -119,40 +135,58 @@ function Board({ p, st, commit, marks, width, readOnly }: BoardProps<Golf>) {
     commit(next, 'soft');
   };
 
+  const trees = useMemo(() => {
+    const rnd = scatter(5), out: { x: number; y: number; r: number; k: number }[] = [];
+    const put = (x: number, y: number) => out.push({ x, y, r: 8 + rnd() * 4, k: 1 + Math.floor(rnd() * 3) });
+    for (let q = 4; q < W; q += 14.5) { put(q, 1 + rnd() * 4); put(q, H - 1 - rnd() * 4); }
+    for (let q = 16; q < H - 8; q += 14.5) { put(1 + rnd() * 4, q); put(W - 1 - rnd() * 4, q); }
+    return out;
+  }, [W, H]);
+
   const filled = new Set(tr.filter((b) => b.holed).map((b) => b.at));
   const els: React.ReactNode[] = [];
   for (let i = 0; i < R * C; i++) {
     const r = Math.floor(i / C), x = pad + (i % C) * cell, y = pad + r * cell;
-    els.push(<rect key={`c${i}`} x={x} y={y} width={cell} height={cell} fill="var(--gf-grass-a)" />);
-    if (p.cells[i] === WATER) els.push(<Pond key={`w${i}`} x={x} y={y} s={cell} />);
-    if (marks.focus.has(i) && !marks.hl.has(i)) els.push(<rect key={`f${i}`} x={x + 3} y={y + 3} width={cell - 6} height={cell - 6} rx={5} fill="none" stroke="var(--accent)" strokeOpacity={0.6} strokeWidth={2} strokeDasharray="4 4" />);
-    if (marks.hl.has(i)) els.push(<rect key={`h${i}`} className="hl" x={x + 2.5} y={y + 2.5} width={cell - 5} height={cell - 5} rx={5} fill="none" stroke="var(--accent)" strokeWidth={3} />);
+    if (p.cells[i] === WATER) els.push(<Pond key={`w${i}`} x={x} y={y} s={cell} wet={(dr, dc) => { const rr = r + dr, cc = (i % C) + dc; return rr >= 0 && cc >= 0 && rr < R && cc < C && p.cells[rr * C + cc] === WATER; }} />);
+    if (p.cells[i] === HOLE) els.push(<Green key={`g${i}`} x={x} y={y} s={cell} />);
+    if (p.cells[i] === 0) {
+      // Two tufts per open cell, always in the same spots.
+      const a = ((i * 7919) % 97) / 97, b = ((i * 6101) % 89) / 89, k = cell / 50;
+      els.push(<path key={`t${i}`} d={[[0.22 + a * 0.2, 0.36 + b * 0.08], [0.52 + b * 0.24, 0.74 + a * 0.08]].map(([u, v]) => `M${x + u * cell - 4 * k} ${y + v * cell}l${-1.5 * k} ${-5 * k}M${x + u * cell} ${y + v * cell}v${-7 * k}M${x + u * cell + 4 * k} ${y + v * cell}l${1.5 * k} ${-5 * k}`).join('')} fill="none" stroke="var(--gf-tuft)" strokeWidth={1.8 * k} strokeLinecap="round" />);
+    }
+    if (marks.focus.has(i) && !marks.hl.has(i)) els.push(<rect key={`f${i}`} x={x + 3} y={y + 3} width={cell - 6} height={cell - 6} rx={5} fill="none" stroke="var(--gf-shot)" strokeOpacity={0.85} strokeWidth={2} strokeDasharray="4 4" />);
+    if (marks.hl.has(i)) els.push(<rect key={`h${i}`} className="hl" x={x + 2.5} y={y + 2.5} width={cell - 5} height={cell - 5} rx={5} fill="none" stroke="var(--gf-shot)" strokeWidth={3.5} />);
   }
   for (let k = 1; k < C; k++) els.push(<line key={`gx${k}`} x1={pad + k * cell} y1={pad} x2={pad + k * cell} y2={pad + R * cell} stroke="var(--gf-grid)" strokeWidth={1} />);
   for (let k = 1; k < R; k++) els.push(<line key={`gy${k}`} x1={pad} y1={pad + k * cell} x2={pad + C * cell} y2={pad + k * cell} stroke="var(--gf-grid)" strokeWidth={1} />);
   const ctr = (i: number) => [pad + (i % C) * cell + cell / 2, pad + Math.floor(i / C) * cell + cell / 2];
-  for (const t of tr) for (const [a, b] of t.shots) {
+  for (const layer of ['shadow', 'line'] as const) for (const t of tr) for (const [a, b] of t.shots) {
     const [x1, y1] = ctr(a), [x2, y2] = ctr(b);
-    els.push(<g key={`s${a}`} className="note-in"><Arrow x1={x1} y1={y1} x2={x2} y2={y2} s={cell} col={marks.wrong.has(a) ? 'var(--error)' : 'var(--gf-shot)'} /></g>);
+    els.push(<Shot key={`${layer}${a}-${b}`} layer={layer} x1={x1} y1={y1} x2={x2} y2={y2} s={cell} holed={p.cells[b] === HOLE} wrong={marks.wrong.has(a)} />);
   }
-  // Where a ball came to rest between shots: a small mark; where it lies now: a bigger one.
   for (const t of tr) t.shots.forEach(([, b], k) => {
     if (p.cells[b] === HOLE) return;
-    const [x, y] = ctr(b), last = k === t.shots.length - 1;
-    els.push(<circle key={`l${b}`} cx={x} cy={y} r={cell * (last ? 0.14 : 0.08)} fill="var(--gf-ball)" stroke="var(--gf-ball-edge)" strokeWidth={1} />);
+    const [x, y] = ctr(b);
+    els.push(<Dot key={`l${b}`} x={x} y={y} s={cell} now={k === t.shots.length - 1} />);
   });
+  const home = new Set(tr.filter((b) => b.holed).map((b) => b.ball));
   for (let i = 0; i < R * C; i++) {
     const x = pad + (i % C) * cell, y = pad + Math.floor(i / C) * cell;
     if (p.cells[i] === HOLE) els.push(<Flag key={`h${i}`} x={x} y={y} s={cell} done={filled.has(i)} />);
-    else if (p.cells[i] > 0) els.push(<Ball key={`b${i}`} x={x} y={y} s={cell} n={p.cells[i]} />);
+    else if (p.cells[i] > 0) els.push(<Ball key={`b${i}`} x={x} y={y} s={cell} n={p.cells[i]} done={home.has(i)} />);
   }
 
   return (
     <div className="pz-board" style={{ width: W, padding: 0 }}>
       <svg ref={svg} className="pz-svg" width={W} height={H} viewBox={`0 0 ${W} ${H}`} onPointerDown={down} onPointerUp={up} onPointerCancel={() => { g.current = null; }}
-        role="group" aria-label={`${R} by ${C} golf puzzle`} style={{ touchAction: 'none' }}>
-        <rect width={W} height={H} rx={10} fill="var(--gf-frame)" />
+        role="group" aria-label={`${R} by ${C} golf puzzle`} style={{ touchAction: 'none', borderRadius: 12 }}>
+        <rect width={W} height={H} rx={12} fill="var(--gf-frame)" />
+        <rect x={pad - 7} y={pad - 7} width={W - 2 * pad + 14} height={H - 2 * pad + 14} rx={16} fill="var(--gf-rough)" />
+        <rect x={pad - 2} y={pad - 2} width={W - 2 * pad + 4} height={H - 2 * pad + 4} rx={11} fill="var(--gf-grass-a)" />
         {els}
+        <g pointerEvents="none">
+          {trees.map((t, k) => <g key={k}><circle cx={t.x + 1.5} cy={t.y + 2.5} r={t.r} fill="var(--gf-shadow)" /><circle cx={t.x} cy={t.y} r={t.r} fill={`var(--gf-tree-${t.k})`} /><circle cx={t.x - t.r * 0.25} cy={t.y - t.r * 0.28} r={t.r * 0.55} fill="var(--gf-tree-hi)" /></g>)}
+        </g>
       </svg>
     </div>
   );
@@ -162,26 +196,33 @@ function Board({ p, st, commit, marks, width, readOnly }: BoardProps<Golf>) {
 function Rules() {
   const draw = (ch: string, s: number) => (
     <>
-      <rect width={s} height={s} fill="var(--gf-grass-a)" stroke="var(--gf-grid)" strokeWidth={1} />
       {ch === '~' && <Pond x={0} y={0} s={s} />}
-      {ch === 'o' && <Flag x={0} y={0} s={s} done={false} />}
-      {ch === 'O' && <Flag x={0} y={0} s={s} done />}
+      {(ch === 'o' || ch === 'O') && <Green x={0} y={0} s={s} />}
       {ch >= '1' && ch <= '4' && <Ball x={0} y={0} s={s} n={+ch} />}
     </>
   );
-  const shots = (list: [number, number, number, number][][]) => (k: number, s: number) => (
-    <>{(list[k] ?? []).map(([r1, c1, r2, c2], j) => <Arrow key={j} x1={(c1 + 0.5) * s} y1={(r1 + 0.5) * s} x2={(c2 + 0.5) * s} y2={(r2 + 0.5) * s} s={s} col="var(--gf-shot-scene)" />)}</>
-  );
+  // The shots go over the balls' cells, so the balls and flags are drawn again on top.
+  const shots = (list: [number, number, number, number][][], pieces: [number, number, string][]) => (k: number, s: number) => {
+    const now = list[k] ?? [], end = (r: number, c: number) => pieces.some(([a, b, t]) => a === r && b === c && t === 'o');
+    const on = (r: number, c: number) => now.some(([r1, c1]) => r1 === r && c1 === c);
+    return (
+      <>
+        {(['shadow', 'line'] as const).map((layer) => now.map(([r1, c1, r2, c2], j) => <Shot key={`${layer}${j}`} layer={layer} x1={(c1 + 0.5) * s} y1={(r1 + 0.5) * s} x2={(c2 + 0.5) * s} y2={(r2 + 0.5) * s} s={s} holed={end(r2, c2)} />))}
+        {now.map(([, , r, c], j) => !end(r, c) && <Dot key={`d${j}`} x={(c + 0.5) * s} y={(r + 0.5) * s} s={s} now={!on(r, c)} />)}
+        {pieces.map(([r, c, t]) => (t === 'o' ? <Flag key={`${r}${c}`} x={c * s} y={r * s} s={s} done={now.some(([, , a, b]) => a === r && b === c)} /> : <Ball key={`${r}${c}`} x={c * s} y={r * s} s={s} n={+t} />))}
+      </>
+    );
+  };
   return (
     <HowTo
       goal="Play every ball into a hole of its own, with paths that never cross."
       rules={[
-        { show: <Scene bare draw={draw} cell={34} gap={0} frames={['3..../...../...o.', '3..../...../...o.', '3..../...../...O.']} over={shots([[], [[0, 0, 0, 3]], [[0, 0, 0, 3], [0, 3, 2, 3]]])} />, text: 'Play each ball into a hole. Its first shot goes as many cells as its number, straight across or down; each later shot is one cell shorter.' },
-        { show: <Scene bare draw={draw} cell={34} gap={0} frames={['3.~..o', '3.~..O']} over={shots([[], [[0, 0, 0, 3], [0, 3, 0, 5]]])} />, text: 'A shot may fly over water, but it can’t stop in it.' },
-        { show: <Scene bare draw={draw} cell={34} gap={0} frames={['1o../.2.o', '1O../.2.O']} over={shots([[], [[0, 0, 0, 1], [1, 1, 1, 3]]])} />, text: 'Every hole takes exactly one ball. Paths can’t cross or share a cell, and a shot can’t pass over a hole or another ball.' },
+        { show: <Scene bare bed="var(--gf-grass-a)" lines="var(--gf-grid)" draw={draw} cell={36} gap={0} frames={['3..../...../...o.', '3..../...../...o.', '3..../...../...O.']} over={shots([[], [[0, 0, 0, 3]], [[0, 0, 0, 3], [0, 3, 2, 3]]], [[0, 0, '3'], [2, 3, 'o']])} />, text: 'Play each ball into a hole. Its first shot goes as many cells as its number, straight across or down; each later shot is one cell shorter.' },
+        { show: <Scene bare bed="var(--gf-grass-a)" lines="var(--gf-grid)" draw={draw} cell={36} gap={0} frames={['3.~..o', '3.~..O']} over={shots([[], [[0, 0, 0, 3], [0, 3, 0, 5]]], [[0, 0, '3'], [0, 5, 'o']])} />, text: 'A shot may fly over water, but it can’t stop in it.' },
+        { show: <Scene bare bed="var(--gf-grass-a)" lines="var(--gf-grid)" draw={draw} cell={36} gap={0} frames={['1o../.2.o', '1O../.2.O']} over={shots([[], [[0, 0, 0, 1], [1, 1, 1, 3]]], [[0, 0, '1'], [0, 1, 'o'], [1, 1, '2'], [1, 3, 'o']])} />, text: 'Every hole takes exactly one ball. Paths can’t cross or share a cell, and a shot can’t pass over a hole or another ball.' },
       ]}
       controls={[['drag', 'Swipe from a ball (or where it landed) to play its next shot'], ['tap', 'Tap a ball or a shot’s start to take that shot back']]}
-      notes={['A hole’s flag turns gold once a ball drops in.']}
+      notes={['Dots on a line show where the ball touched down; the ringed one is where it lies now.', 'A hole’s flag turns gold once a ball drops in.']}
     />
   );
 }
