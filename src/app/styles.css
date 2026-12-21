@@ -773,29 +773,21 @@ section:last-of-type > .set-card { border-bottom: 0; }
 @media (prefers-reduced-motion: reduce) { .star-spin, .star-ring { animation: none; } .star-ring { display: none; } }
 .gh-float .next { min-width: 0; }
 .gh-float .next .line { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
-.kn-lift { animation: kn-lift 420ms ease-in forwards; transform-box: fill-box; transform-origin: center; }
-@keyframes kn-lift { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(-10px) scale(1.12); } }
 .kn-land { animation: kn-land 260ms cubic-bezier(.3,.7,.3,1.3); transform-box: fill-box; transform-origin: center; }
 @keyframes kn-land { from { transform: scale(1.14); } to { transform: none; } }
-@media (prefers-reduced-motion: reduce) { .kn-lift { display: none; } .kn-land { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .kn-land { animation: none; } }
 
 .fg-step { animation: fg-step 240ms cubic-bezier(.3,.7,.3,1.2); transform-box: fill-box; transform-origin: center; }
 @keyframes fg-step { from { transform: scale(1.12); } to { transform: none; } }
-.fg-gone { animation: fg-gone 520ms ease-in forwards; transform-box: fill-box; transform-origin: center; }
-@keyframes fg-gone { 0% { opacity: 1; transform: none; } 30% { transform: rotate(-8deg) scale(1.05); } 100% { opacity: 0; transform: translateY(-14px) rotate(10deg) scale(0.8); } }
-@media (prefers-reduced-motion: reduce) { .fg-step { animation: none; } .fg-gone { display: none; } }
+@media (prefers-reduced-motion: reduce) { .fg-step { animation: none; } }
 
 .bd-slide { animation: bd-slide 220ms cubic-bezier(.3,.7,.3,1.2); transform-box: fill-box; transform-origin: center; }
 @keyframes bd-slide { from { transform: scale(1.1); } to { transform: none; } }
-.bd-gone { animation: bd-gone 480ms ease-in forwards; transform-box: fill-box; transform-origin: center; }
-@keyframes bd-gone { from { opacity: 1; transform: none; } to { opacity: 0; transform: scale(0.6); } }
-@media (prefers-reduced-motion: reduce) { .bd-slide { animation: none; } .bd-gone { display: none; } }
+@media (prefers-reduced-motion: reduce) { .bd-slide { animation: none; } }
 
 .alq-land { animation: alq-land 240ms cubic-bezier(.3,.7,.3,1.2); transform-box: fill-box; transform-origin: center; }
 @keyframes alq-land { from { transform: scale(1.14); } to { transform: none; } }
-.alq-gone { animation: alq-gone 460ms ease-in forwards; transform-box: fill-box; transform-origin: center; }
-@keyframes alq-gone { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(-8px) scale(0.7); } }
-@media (prefers-reduced-motion: reduce) { .alq-land { animation: none; } .alq-gone { display: none; } }
+@media (prefers-reduced-motion: reduce) { .alq-land { animation: none; } }
 
 .th-merc { animation: th-rise 260ms ease-out; }
 @keyframes th-rise { from { opacity: 0.55; } to { opacity: 1; } }
@@ -917,13 +909,11 @@ section:last-of-type > .set-card { border-bottom: 0; }
 
 .dr-drop { animation: dr-drop 300ms cubic-bezier(.3,1.5,.6,1); transform-box: fill-box; transform-origin: center; }
 @keyframes dr-drop { from { transform: translateY(-8px) scale(1.12); opacity: .4; } to { transform: none; opacity: 1; } }
-.dr-gone { animation: dr-gone 450ms ease-in forwards; transform-box: fill-box; transform-origin: center; }
-@keyframes dr-gone { to { transform: scale(.6); opacity: 0; } }
 .dr-line { animation: dr-line 500ms ease-out both; }
 @keyframes dr-line { from { opacity: 0; } }
 .dr-dot { animation: dr-dot 1200ms ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
 @keyframes dr-dot { 50% { transform: scale(1.25); opacity: .65; } }
-@media (prefers-reduced-motion: reduce) { .dr-drop, .dr-gone, .dr-line, .dr-dot { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .dr-drop, .dr-line, .dr-dot { animation: none; } }
 
 /* UI pass (James, 2026-12-01). */
 /* Hero buttons: dark glass with light icons, readable over any art, and fixed on top while scrolling. */
@@ -1478,3 +1468,9 @@ input, textarea, [contenteditable='true'] { user-select: text; -webkit-user-sele
 .gm-ghost { animation: gm-ghost 420ms ease-out both; }
 @keyframes gm-ghost { from { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .gm-ghost { animation: none; } }
+
+/* A suggested move in a game: a small card under the board while the board shows it. */
+.gp-hint { width: 100%; background: var(--card); border-radius: 22px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; box-shadow: var(--lift); animation: rise 260ms cubic-bezier(.2, .8, .2, 1) both; }
+.gp-hint p { margin: 0; font-size: 15px; color: var(--ink-2); }
+.gp-hint b { color: var(--ink); font-weight: 600; }
+@media (prefers-reduced-motion: reduce) { .gp-hint { animation: none; } }

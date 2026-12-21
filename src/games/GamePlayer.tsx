@@ -1,6 +1,6 @@
 import { PlayHeader } from '../app/PlayHeader';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Arrow, Back, Help, Undo } from '../app/icons';
+import { Arrow, Back, Bulb, Help, Undo } from '../app/icons';
 import { buzz, haptic, sound } from '../app/sound';
 import { useKeepAwake } from '../app/wake';
 import { gameRecord, getData, notePlayed, setGame } from '../app/store';
@@ -112,6 +112,8 @@ function Match({ def, level }: { def: GameDef<any, any>; level: number }) {
   // Bumped to drop a picked-up piece (right-click or Esc): the board starts afresh.
   const [drop, setDrop] = useState(0);
   const [modal, setModal] = useState<null | 'rules'>(null);
+  // A suggested move for you, shown on the board until you play it or go back.
+  const [hint, setHint] = useState<{ for: S; m: M | null } | null>(null);
   const lay = playLayout(useViewport(), 24);
   const s = hist[hist.length - 1];
   const over = def.outcome(s);
@@ -193,6 +195,18 @@ function Match({ def, level }: { def: GameDef<any, any>; level: number }) {
     setHist((h) => [...h, def.play(s, m)]);
     setMoves((ms) => [...ms, m]);
   };
+  // Any change of position ends a hint.
+  useEffect(() => { setHint(null); }, [s]);
+  const canHint = yourTurn && !thinking && !dice && legal.length > 0;
+  const askHint = () => {
+    if (!canHint) return;
+    if (hint) { setHint(null); return; }
+    const at = s;
+    setHint({ for: at, m: null });
+    // Thinks as the Master does: a strong move, worked out in a second or two.
+    think(def, at, 2).then((m) => setHint((h) => (h && h.for === at ? { for: at, m } : h)));
+  };
+  const hintShown = hint && hint.for === s && hint.m !== null ? hint.m : null;
   const onMove = (m: M) => {
     if (!yourTurn) return;
     haptic();
@@ -214,6 +228,7 @@ function Match({ def, level }: { def: GameDef<any, any>; level: number }) {
     undo: () => { if (canUndo && !modal) undo(); },
     escape: () => { if (modal) setModal(null); else setDrop((x) => x + 1); },
     help: () => setModal('rules'),
+    hint: () => { if (!modal) askHint(); },
     roll: () => { if (!modal) roll(); },
   });
   const canUndo = !thinking && hist.slice(0, -1).some((h) => def.turn(h) === you && !def.chance?.(h)) && !over;
@@ -250,14 +265,15 @@ function Match({ def, level }: { def: GameDef<any, any>; level: number }) {
     window.addEventListener('keydown', on);
     return () => window.removeEventListener('keydown', on);
   });
-  const shown = review ? hist[review.k] : s;
+  // With a hint showing, the board shows the position after the suggested move, marked as a last move.
+  const shown = review ? hist[review.k] : hintShown !== null ? def.play(s, hintShown) : s;
   const k = review ? review.k : hist.length - 1;
-  const last = k ? moves[k - 1] : null;
   // The position the last real move came from: throws of the dice are stepped over.
   let pj = k - 1;
   while (pj >= 0 && def.chance?.(hist[pj])) pj--;
-  const prev = pj >= 0 ? hist[pj] : null;
-  const prevMove = pj >= 0 ? moves[pj] : null;
+  const last = hintShown !== null ? hintShown : k ? moves[k - 1] : null;
+  const prev = hintShown !== null ? s : pj >= 0 ? hist[pj] : null;
+  const prevMove = hintShown !== null ? hintShown : pj >= 0 ? moves[pj] : null;
   const st = def.status?.(shown, you);
   const Board = def.Board;
   const Sw = def.Swatch;
@@ -280,6 +296,7 @@ function Match({ def, level }: { def: GameDef<any, any>; level: number }) {
   const tools = (
     <div className="toolbar">
       <button className="tool" onClick={undo} disabled={!!over || !canUndo}><Undo />Undo</button>
+      <button className="tool" onClick={askHint} disabled={!canHint} aria-pressed={!!hint}><Bulb />{hint && !hintShown ? 'Thinking…' : 'Hint'}</button>
       <button className="tool" onClick={newGame}><NewIcon />New game</button>
       <button className="tool" onClick={() => setModal('rules')}><Help />Rules</button>
     </div>
@@ -305,11 +322,20 @@ function Match({ def, level }: { def: GameDef<any, any>; level: number }) {
         onClickCapture={(ev) => { if (ev.button === 2) ev.stopPropagation(); }}
         onContextMenu={(ev) => ev.preventDefault()}>
         <BigCtx.Provider value={lay.big}>
-          <Board key={drop} s={shown} moves={review ? [] : legal} onMove={review ? () => {} : onMove} last={last} prev={prev} prevMove={prevMove} you={you} width={avail} roll={!review && yourTurn && dice ? roll : undefined} />
+          <Board key={drop} s={shown} moves={review || hintShown !== null ? [] : legal} onMove={review ? () => {} : onMove} last={last} prev={prev} prevMove={prevMove} you={you} width={avail} roll={!review && yourTurn && dice ? roll : undefined} />
         </BigCtx.Provider>
       </div>
       <div className="play-side">
 
+      {hintShown !== null && !over && (
+        <section className="gp-hint" role="status">
+          <p><b>A good move here</b>, shown on the board.</p>
+          <div style={{ display: 'flex', gap: 10 }}>
+            <button className="big-btn" style={{ background: 'var(--sunk)', fontWeight: 500 }} onClick={() => setHint(null)}>Back</button>
+            <button className="big-btn" style={{ background: def.theme.accent, color: '#fff', flex: 1.3 }} onClick={() => { const m = hintShown; setHint(null); onMove(m); }}>Play it</button>
+          </div>
+        </section>
+      )}
       {over && review ? (
         <ReviewPanel def={def} hist={hist} vals={vals} k={review.k} go={go} you={you} winner={over.winner} onDone={() => setReview(null)} />
       ) : over ? (

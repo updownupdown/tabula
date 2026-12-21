@@ -15,8 +15,14 @@ export function GameHowTo({ def, onClose }: { def: GameDef<any, any>; onClose: (
       <p>The first move goes to {first}. You swap sides each new game, so you open every other game.</p>
     </div>
   );
+  const tools = (
+    <div className="ht-card ht-first">
+      <div className="ht-label">Stuck?</div>
+      <p>Hint shows a strong move on the board; play it or go back. Undo takes back your last move. After a game, Review steps through it and shows where it turned.</p>
+    </div>
+  );
   return (
-    <HowToModal name={def.name} theme={def.theme} kind="game" onClose={onClose} example={<GameDemo def={def} />} rulesExtra={extra}>
+    <HowToModal controlsExtra={tools} name={def.name} theme={def.theme} kind="game" onClose={onClose} example={<GameDemo def={def} />} rulesExtra={extra}>
       <def.Rules />
     </HowToModal>
   );
