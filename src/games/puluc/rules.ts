@@ -105,7 +105,15 @@ export const captures = (s: PulucState, m: PulucMove) => {
   return to > 0 && owner(s.st[to]) === 1 - s.side;
 };
 
-/** Side 0's view: warriors alive and free count most, prisoners held next, then progress. */
+/** Chance of throwing exactly 1..5. */
+const P_ROLL = [0, 4 / 16, 6 / 16, 4 / 16, 1 / 16, 1 / 16];
+
+/**
+ * Side 0's view: warriors alive and free count most, prisoners held next, then
+ * progress. A stack loses part of its value by the chance that an enemy lands
+ * on it next turn: enemy stacks coming towards it, and enemy warriors entering
+ * from their home end.
+ */
 export function evaluate(s: PulucState): number {
   let v = 0;
   for (const side of [0, 1] as Side[]) {
@@ -120,12 +128,18 @@ export function evaluate(s: PulucState): number {
     const sign = o === 0 ? 1 : -1;
     const prog = o === 0 ? i : SPACES + 1 - i;
     const mine = stack.filter((x) => x === o).length, prisoners = stack.length - mine;
-    v += sign * (mine * (30 + prog * 2) + prisoners * (25 + prog * 3));
-    // Enemy stacks within reach behind us (1-5 spaces) threaten the whole stack.
+    const worth = mine * (30 + prog * 2) + prisoners * (25 + prog * 3);
+    v += sign * worth;
+    // Enemies march the other way, so the danger is ahead of this stack.
+    const foe = (1 - o) as Side;
+    let p = 0;
     for (let k = 1; k <= 5; k++) {
-      const j = i - dir(o as Side) * k;
-      if (j >= 1 && j <= SPACES && owner(s.st[j]) === 1 - o) { v -= sign * stack.length * 6; break; }
+      const j = i + dir(o as Side) * k;
+      if (j >= 1 && j <= SPACES && owner(s.st[j]) === foe) p += P_ROLL[k];
     }
+    if (s.home[foe] > 0) { const k = foe === 0 ? i : SPACES + 1 - i; if (k <= 5) p += P_ROLL[k]; }
+    // Whose turn it is matters: the side to move strikes first.
+    v -= sign * worth * Math.min(0.9, p) * (s.side === foe ? 0.8 : 0.35);
   }
   return v;
 }

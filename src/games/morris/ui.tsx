@@ -77,7 +77,7 @@ export function makeBoard(M: Morris, diagonals: boolean) {
         </svg>
       </div>
       <div className="muted" style={{ fontSize: 14, minHeight: 20, textAlign: 'center' }}>
-        {pending ? 'A mill! Tap a stone to take.' : legal.length ? (placing ? `Place a stone (${s.hand[you]} left in hand).` : sel === null ? (count(s, you) === 3 ? 'Three left: you may fly anywhere.' : 'Tap a stone to move.') : 'Now tap where it goes.') : ''}
+        {pending ? 'A mill! Tap a stone to take.' : legal.length ? (placing ? `Place a stone (${s.hand[you]} left in hand).` : sel === null ? (M.fly && count(s, you) === 3 ? 'Three left: you may fly anywhere.' : 'Tap a stone to move.') : 'Now tap where it goes.') : ''}
       </div>
     </div>
   );

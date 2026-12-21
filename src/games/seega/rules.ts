@@ -30,7 +30,7 @@ export interface SState {
 /** f = -1 places from hand; f = -2 ends a capturing run. */
 export interface SMove { f: number; t: number }
 
-export const NAMES = ['Light', 'Dark'];
+export const NAMES = ['Limestone', 'Basalt'];
 export const initial = (): SState => ({ b: new Array(N).fill(0), hand: [HAND, HAND], turn: 0, placed: 0, chain: -1, quiet: 0, ply: 0 });
 export const turn = (s: SState) => s.turn;
 export const NB: number[][] = Array.from({ length: N }, (_, i) => {

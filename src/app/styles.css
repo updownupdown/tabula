@@ -1473,3 +1473,8 @@ input, textarea, [contenteditable='true'] { user-select: text; -webkit-user-sele
   .seg-in { stroke-dasharray: none; }
   .unit-sweep { display: none; }
 }
+
+/* Game boards: what the last move took fades in as a ghost and stays until the next move. */
+.gm-ghost { animation: gm-ghost 420ms ease-out both; }
+@keyframes gm-ghost { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .gm-ghost { animation: none; } }

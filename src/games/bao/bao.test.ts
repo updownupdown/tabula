@@ -50,4 +50,16 @@ describe('bao', () => {
       }
     }
   });
+  it('never loses a seed, even when a turn hits the lap limit', () => {
+    let seed = 11;
+    const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+    for (let g = 0; g < 400; g++) {
+      let s = initial();
+      while (!outcome(s)) {
+        const ms = moves(s);
+        s = play(s, ms[Math.floor(rnd() * ms.length)]);
+        expect(total(s.b[0]) + total(s.b[1])).toBe(64);
+      }
+    }
+  }, 60000);
 });

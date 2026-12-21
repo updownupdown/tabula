@@ -86,7 +86,7 @@ export function GameDemo({ def }: { def: GameDef<any, any> }) {
       <Stepper n={frames.length} label="Move" caption={(k) => (k === 0 ? 'The board at the start. Step through the opening moves of a game.' : <><b>{def.sides[frames[k].by]}</b> moves.{k === frames.length - 1 ? ' And so the game goes on.' : ''}</>)}>
         {(k) => (
           <div style={{ pointerEvents: 'none' }}>
-            <Board s={frames[k].s} moves={[]} onMove={() => {}} last={frames[k].last} you={0} width={280} />
+            <Board s={frames[k].s} moves={[]} onMove={() => {}} last={frames[k].last} prev={k ? frames[k - 1].s : null} prevMove={frames[k].last} you={0} width={280} />
           </div>
         )}
       </Stepper>

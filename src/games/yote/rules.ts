@@ -77,14 +77,14 @@ export function play(s: YState, m: YMove): YState {
   return { b, hand, turn: them, quiet: m.cap !== undefined || m.f < 0 ? 0 : s.quiet + 1, ply: s.ply + 1 };
 }
 
-export const NAMES = ['Light', 'Dark'];
+export const NAMES = ['Pebbles', 'Sticks'];
 export function outcome(s: YState): Outcome | null {
-  for (const side of [0, 1] as Side[]) if (!total(s, side)) return { winner: (1 - side) as Side, reason: `${NAMES[side]} has no pieces left.` };
+  for (const side of [0, 1] as Side[]) if (!total(s, side)) return { winner: (1 - side) as Side, reason: `${NAMES[side]} have no pieces left.` };
   if (!baseMoves(s).length) return { winner: (1 - s.turn) as Side, reason: `${NAMES[s.turn]} cannot move.` };
   if (s.quiet >= QUIET_LIMIT || s.ply >= PLY_LIMIT) {
     const a = total(s, 0), d = total(s, 1);
     if (a === d) return { winner: -1, reason: 'A long stand-off with equal pieces.' };
-    return { winner: a > d ? 0 : 1, reason: `A long stand-off; ${NAMES[a > d ? 0 : 1]} has more pieces.` };
+    return { winner: a > d ? 0 : 1, reason: `A long stand-off; ${NAMES[a > d ? 0 : 1]} have more pieces.` };
   }
   return null;
 }

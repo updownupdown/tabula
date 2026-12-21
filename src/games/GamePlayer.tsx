@@ -1,5 +1,4 @@
 import { PlayHeader } from '../app/PlayHeader';
-import { GameDemo } from '../app/Demo';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Arrow, Back, Help, Undo } from '../app/icons';
 import { buzz, haptic, sound } from '../app/sound';
@@ -10,7 +9,7 @@ import { assess, chooseMove, GameDef, LEVELS, rollDice, Side, swings } from './k
 import { ENGINES } from './engines';
 import { BigCtx, playLayout, useViewport } from '../app/layout';
 import { useShortcuts } from '../app/keys';
-import { HowToModal } from '../app/HowToModal';
+import { GameHowTo } from './GameHowTo';
 
 let worker: Worker | null | undefined;
 let seq = 0;
@@ -166,6 +165,11 @@ function Match({ def, level }: { def: GameDef<any, any>; level: number }) {
     let live = true;
     let t: ReturnType<typeof setTimeout> | undefined;
     const started = Date.now();
+    // When the computer moves again straight after its own move (an extra turn, a bonus
+    // throw) or just after its throw, wait longer, so you can see what happened first.
+    const before = hist.length > 1 ? hist[hist.length - 2] : null;
+    const again = before !== null && def.turn(before) !== you;
+    const beat = again ? (def.chance?.(before) ? 800 : 1000) : 450;
     think(def, s, level).then((m) => {
       if (!live) return;
       // Never answer instantly: a short beat reads as thinking.
@@ -176,7 +180,7 @@ function Match({ def, level }: { def: GameDef<any, any>; level: number }) {
         setThinking(false);
         sound.place();
         buzz.theirs();
-      }, Math.max(0, 450 - (Date.now() - started)));
+      }, Math.max(0, beat - (Date.now() - started)));
     });
     // If the position changes under it (a new game), stop showing the computer as thinking.
     return () => { live = false; clearTimeout(t); setThinking(false); };
@@ -247,7 +251,13 @@ function Match({ def, level }: { def: GameDef<any, any>; level: number }) {
     return () => window.removeEventListener('keydown', on);
   });
   const shown = review ? hist[review.k] : s;
-  const last = review ? (review.k ? moves[review.k - 1] : null) : moves.length ? moves[moves.length - 1] : null;
+  const k = review ? review.k : hist.length - 1;
+  const last = k ? moves[k - 1] : null;
+  // The position the last real move came from: throws of the dice are stepped over.
+  let pj = k - 1;
+  while (pj >= 0 && def.chance?.(hist[pj])) pj--;
+  const prev = pj >= 0 ? hist[pj] : null;
+  const prevMove = pj >= 0 ? moves[pj] : null;
   const st = def.status?.(shown, you);
   const Board = def.Board;
   const Sw = def.Swatch;
@@ -295,7 +305,7 @@ function Match({ def, level }: { def: GameDef<any, any>; level: number }) {
         onClickCapture={(ev) => { if (ev.button === 2) ev.stopPropagation(); }}
         onContextMenu={(ev) => ev.preventDefault()}>
         <BigCtx.Provider value={lay.big}>
-          <Board key={drop} s={shown} moves={review ? [] : legal} onMove={review ? () => {} : onMove} last={last} you={you} width={avail} roll={!review && yourTurn && dice ? roll : undefined} />
+          <Board key={drop} s={shown} moves={review ? [] : legal} onMove={review ? () => {} : onMove} last={last} prev={prev} prevMove={prevMove} you={you} width={avail} roll={!review && yourTurn && dice ? roll : undefined} />
         </BigCtx.Provider>
       </div>
       <div className="play-side">
@@ -323,7 +333,7 @@ function Match({ def, level }: { def: GameDef<any, any>; level: number }) {
         </section>
       ) : lay.wide ? tools : null}
       </div>
-      {modal === 'rules' && <HowToModal name={def.name} theme={def.theme} kind="game" onClose={() => setModal(null)} example={<GameDemo def={def} />}><def.Rules /></HowToModal>}
+      {modal === 'rules' && <GameHowTo def={def} onClose={() => setModal(null)} />}
     </main>
   );
 }

@@ -19,8 +19,16 @@ export interface GameBoardProps<S, M> {
   /** Moves the person may make now (empty while the computer thinks). */
   moves: M[];
   onMove: (m: M) => void;
-  /** The last move played, to show where it happened. */
+  /** The last move played, to show where it happened (in dice games this can be a throw). */
   last: M | null;
+  /**
+   * The position the last real move was played from, and that move: boards
+   * compare it with `s` to show where pieces came from, what was taken and
+   * what the dice said. Throws are skipped, so in dice games `prev` still
+   * holds the throw that move used. Null at the start of the game.
+   */
+  prev: S | null;
+  prevMove: M | null;
   you: Side;
   width: number;
   /** Set when it's your turn to roll the dice: call it to roll. */
