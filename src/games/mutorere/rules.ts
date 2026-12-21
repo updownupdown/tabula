@@ -39,8 +39,8 @@ export function play(s: MTState, m: MTMove): MTState {
 }
 
 export function outcome(s: MTState): Outcome | null {
-  if (s.n >= PLY_LIMIT) return { winner: -1, reason: 'Sixty moves each and nobody is blocked' };
-  if (!moves(s).length) return { winner: (1 - s.side) as Side, reason: 'Blocked: no move left' };
+  if (s.n >= PLY_LIMIT) return { winner: -1, reason: 'Sixty moves each and nobody is blocked.' };
+  if (!moves(s).length) return { winner: (1 - s.side) as Side, reason: 'Blocked: no move left.' };
   return null;
 }
 

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import type { GameBoardProps } from '../kit';
 import type { Morris, MorrisMove, MorrisState } from './core';
 import { useBig } from '../../app/layout';
+import { Ghost, Prompt, who } from '../marks';
 
 export const Stone = ({ x, y, r, side, dim }: { x: number; y: number; r: number; side: number; dim?: boolean }) => (
   <g opacity={dim ? 0.45 : 1}>
@@ -13,7 +14,7 @@ export const Stone = ({ x, y, r, side, dim }: { x: number; y: number; r: number;
 
 export function makeBoard(M: Morris, diagonals: boolean) {
   const { POINTS, count } = M;
-  return function Board({ s, moves: legal, onMove, last, you, width }: GameBoardProps<MorrisState, MorrisMove>) {
+  return function Board({ s, moves: legal, onMove, prev, prevMove: last, you, width }: GameBoardProps<MorrisState, MorrisMove>) {
   const W = Math.min(width, 420 * useBig());
   const pad = W * 0.07, unit = (W - pad * 2) / 6;
   const X = (p: number) => pad + POINTS[p][0] * unit, Y = (p: number) => pad + POINTS[p][1] * unit;
@@ -34,7 +35,9 @@ export function makeBoard(M: Morris, diagonals: boolean) {
     if (!legal.length) return;
     if (pending) {
       const m = takes.find((x) => x.take === p);
-      if (m) onMove(m);
+      if (m) { onMove(m); return; }
+      // A tap on the stone just moved, or on an empty point, goes back to choosing the move.
+      if (p === pending.to || shown[p] < 0) { setSel(pending.from >= 0 ? pending.from : null); setPending(null); }
       return;
     }
     if (!placing && s.b[p] === s.turn) { setSel(sel === p ? null : p); return; }
@@ -49,8 +52,10 @@ export function makeBoard(M: Morris, diagonals: boolean) {
   const shown = s.b.slice();
   if (pending) { if (pending.from >= 0) shown[pending.from] = -1; shown[pending.to] = s.turn; }
   const takeSet = new Set(takes.map((m) => m.take));
-  const lastMill = last && last.take >= 0;
+  // What the last mill took, kept faintly until the next move.
+  const taken = prev && last && last.take >= 0 ? prev.b[last.take] : -1;
   const r = unit * 0.36;
+  const tookNote = last && taken >= 0 && prev && prev.turn !== you ? 'They made a mill and took a stone. ' : '';
 
   return (
     <div style={{ width: W, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8 }}>
@@ -73,12 +78,14 @@ export function makeBoard(M: Morris, diagonals: boolean) {
               {takeSet.has(p) && <circle className="pz-svg-pulse" cx={X(p)} cy={Y(p)} r={r + 4} fill="none" stroke="var(--error)" strokeWidth={3} />}
             </g>
           ))}
-          {lastMill && last.take >= 0 && shown[last.take] < 0 && <Stone x={X(last.take)} y={Y(last.take)} r={r * 0.7} side={s.turn} dim />}
+          {last && taken >= 0 && shown[last.take] < 0 && !pending && <Ghost key={`${last.take}-${s.b.join()}`} x={X(last.take)} y={Y(last.take)} r={r}><Stone x={X(last.take)} y={Y(last.take)} r={r} side={taken} /></Ghost>}
         </svg>
       </div>
-      <div className="muted" style={{ fontSize: 14, minHeight: 20, textAlign: 'center' }}>
-        {pending ? 'A mill! Tap a stone to take.' : legal.length ? (placing ? `Place a stone (${s.hand[you]} left in hand).` : sel === null ? (count(s, you) === 3 ? 'Three left: you may fly anywhere.' : 'Tap a stone to move.') : 'Now tap where it goes.') : ''}
-      </div>
+      <Prompt>
+        {pending ? 'A mill. Tap a ringed stone to take, or your own stone to change the move.'
+          : legal.length ? (placing ? `${tookNote}Place a stone (${s.hand[you]} left in hand).` : sel === null ? (M.fly && count(s, you) === 3 ? `${tookNote}Three left: you may fly anywhere.` : `${tookNote}Tap a stone to move.`) : 'Now tap where it goes.')
+          : last && taken >= 0 && prev ? `${who(prev.turn, you)} made a mill and took a stone.` : ''}
+      </Prompt>
     </div>
   );
   };

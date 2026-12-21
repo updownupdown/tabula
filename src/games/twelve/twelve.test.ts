@@ -9,6 +9,12 @@ describe("twelve men's morris", () => {
     expect(initial().hand).toEqual([12, 12]);
     expect(moves(initial())).toHaveLength(24);
   });
+  it('a full board is a draw, not a loss for the side to move', () => {
+    // Fill all 24 points alternately; outcome must call it a draw whoever is to move.
+    const b = Array.from({ length: 24 }, (_, i) => i % 2);
+    const s = { b, hand: [0, 0] as [number, number], turn: 1 as const, quiet: 0 };
+    expect(outcome(s)?.winner).toBe(-1);
+  });
   it('self-play finishes', () => {
     for (const level of [0, 1]) {
       let s = initial();

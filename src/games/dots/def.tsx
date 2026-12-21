@@ -1,5 +1,5 @@
 import type { GameBoardProps, GameDef, Side } from '../kit';
-import { C, candidates, DotsState, E, evaluate, HE, initial, moves, outcome, play, R } from './rules';
+import { C, candidates, DotsState, E, EDGE_BOXES, evaluate, HE, initial, moves, outcome, play, R } from './rules';
 import { useBig } from '../../app/layout';
 import { HowTo, Scene } from '../../app/HowTo';
 
@@ -19,23 +19,31 @@ function geometry(width: number, big = 1) {
   return { W, H, g, o, ends };
 }
 
-function Board({ s, moves: legal, onMove, last, width }: GameBoardProps<DotsState, number>) {
+function Board({ s, moves: legal, onMove, last, you, width }: GameBoardProps<DotsState, number>) {
   const { W, H, g, o, ends } = geometry(width, useBig());
   const tap = (e: React.PointerEvent<SVGSVGElement>) => {
     if (!legal.length) return;
     const rect = e.currentTarget.getBoundingClientRect();
     const x = ((e.clientX - rect.left) * W) / rect.width, y = ((e.clientY - rect.top) * H) / rect.height;
-    // The nearest undrawn line, measured to its midpoint, within reach.
-    let best = -1, bd = Infinity;
+    // The nearest undrawn line, measured to the line itself. A tap that sits about as close
+    // to two lines (the middle of a box, or right on a dot) is ignored rather than guessed.
+    let best = -1, bd = Infinity, second = Infinity;
     for (let i = 0; i < E; i++) {
       if (s.e[i]) continue;
       const [x1, y1, x2, y2] = ends(i);
-      const d = Math.hypot((x1 + x2) / 2 - x, (y1 + y2) / 2 - y);
-      if (d < bd) { bd = d; best = i; }
+      const t = Math.max(0, Math.min(1, ((x - x1) * (x2 - x1) + (y - y1) * (y2 - y1)) / ((x2 - x1) ** 2 + (y2 - y1) ** 2)));
+      const d = Math.hypot(x1 + t * (x2 - x1) - x, y1 + t * (y2 - y1) - y);
+      if (d < bd) { second = bd; bd = d; best = i; } else if (d < second) second = d;
     }
-    if (best >= 0 && bd < g * 0.55 && legal.includes(best)) onMove(best);
+    if (best >= 0 && bd < g * 0.4 && second - bd > g * 0.1 && legal.includes(best)) onMove(best);
   };
+  // The latest turn's lines: all of them stand out, so a run of boxes taken is easy to follow.
+  const run = new Set(s.run ?? (last !== null ? [last] : []));
+  const runBy = s.run?.length ? s.e[s.run[0]] - 1 : -1;
+  const took = runBy >= 0 ? new Set([...run].flatMap((i) => EDGE_BOXES[i]).filter((k) => s.box[k] === runBy + 1)).size : 0;
+  const note = !legal.length ? '' : runBy === you && took ? 'A box! Draw another line.' : runBy === 1 - you && took ? `They took ${took} ${took === 1 ? 'box' : 'boxes'}. Your turn.` : 'Tap between two dots to draw a line.';
   return (
+    <div style={{ width: W, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8 }}>
     <div style={{ width: W, borderRadius: 24, background: 'var(--dots-paper)', boxShadow: 'var(--lift), inset 0 0 0 1px rgba(0,0,0,.05)' }}>
       <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} onPointerUp={tap} role="group" aria-label="Dots and boxes board" style={{ touchAction: 'manipulation' }}>
         {s.box.map((b, k) => {
@@ -52,10 +60,17 @@ function Board({ s, moves: legal, onMove, last, width }: GameBoardProps<DotsStat
           const [x1, y1, x2, y2] = ends(i);
           const who = s.e[i];
           if (!who) return legal.length ? <path key={i} d={`M${x1} ${y1}L${x2} ${y2}`} stroke="var(--dots-hint)" strokeWidth={2} strokeDasharray="2 6" strokeLinecap="round" /> : null;
-          return <path key={i} d={`M${x1} ${y1}L${x2} ${y2}`} stroke={INK[who - 1]} strokeWidth={i === last ? 5.5 : 4.5} strokeLinecap="round" pathLength={100} className={i === last ? "dots-line" : undefined} />;
+          return (
+            <g key={i}>
+              {run.has(i) && <path d={`M${x1} ${y1}L${x2} ${y2}`} stroke={INK[who - 1]} strokeOpacity={0.2} strokeWidth={12} strokeLinecap="round" />}
+              <path d={`M${x1} ${y1}L${x2} ${y2}`} stroke={INK[who - 1]} strokeWidth={run.has(i) ? 5.5 : 4.5} strokeLinecap="round" pathLength={100} className={i === last ? 'dots-line' : undefined} />
+            </g>
+          );
         })}
         {Array.from({ length: (R + 1) * (C + 1) }, (_, k) => <circle key={`d${k}`} cx={o + (k % (C + 1)) * g} cy={o + Math.floor(k / (C + 1)) * g} r={4.2} fill="var(--dots-dot)" />)}
       </svg>
+    </div>
+      <div className="muted" style={{ fontSize: 14, minHeight: 20, textAlign: 'center' }}>{note}</div>
     </div>
   );
 }

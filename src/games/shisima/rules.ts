@@ -25,9 +25,9 @@ export const turn = (s: ShState): Side => s.side;
 const line = (b: number[], v: number) => LINES.find((l) => l.every((i) => b[i] === v));
 
 export function outcome(s: ShState): Outcome | null {
-  for (const side of [0, 1] as Side[]) if (line(s.b, side + 1)) return { winner: side, reason: 'Three in a row' };
-  if (s.n >= PLY_LIMIT) return { winner: -1, reason: 'Forty moves each without a row' };
-  if (!moves(s).length) return { winner: (1 - s.side) as Side, reason: 'No move left' };
+  for (const side of [0, 1] as Side[]) if (line(s.b, side + 1)) return { winner: side, reason: 'Three in a row.' };
+  if (s.n >= PLY_LIMIT) return { winner: -1, reason: 'Forty moves each without a row.' };
+  if (!moves(s).length) return { winner: (1 - s.side) as Side, reason: 'No move left.' };
   return null;
 }
 

@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react';
 import type { GameBoardProps, GameDef, Side } from '../kit';
 import { IntMove as DraughtsMove, IntState as DraughtsState, evaluate, initial, isKing, moves, N, order, outcome, play, sideOf } from './rules';
 import { useBig } from '../../app/layout';
+import { useRoute } from '../route';
+import { Ghost } from '../marks';
 import { HowTo } from '../../app/HowTo';
 
 const Piece = ({ x, y, r, side, king }: { x: number; y: number; r: number; side: number; king: boolean }) => {
@@ -17,7 +18,7 @@ const Piece = ({ x, y, r, side, king }: { x: number; y: number; r: number; side:
   );
 };
 
-function Board({ s, moves: legal, onMove, last, you, width }: GameBoardProps<DraughtsState, DraughtsMove>) {
+function Board({ s, moves: legal, onMove, last, prev, prevMove, you, width }: GameBoardProps<DraughtsState, DraughtsMove>) {
   const W = Math.min(width, 460 * useBig());
   const pad = 8, sq = (W - pad * 2) / N;
   const flip = you === 1;
@@ -26,25 +27,10 @@ function Board({ s, moves: legal, onMove, last, you, width }: GameBoardProps<Dra
     if (flip) { r = N - 1 - r; c = N - 1 - c; }
     return { x: pad + c * sq, y: pad + r * sq };
   };
-  const [sel, setSel] = useState<number | null>(null);
-  useEffect(() => setSel(null), [s]);
-  const movable = new Set(legal.map((m) => m.path[0]));
-  // Auto-select when only one piece can move.
-  const active = sel ?? (movable.size === 1 ? [...movable][0] : null);
-  const fromSel = active !== null ? legal.filter((m) => m.path[0] === active) : [];
-  const dests = new Map<number, DraughtsMove>();
-  for (const m of fromSel) {
-    const to = m.path[m.path.length - 1];
-    const prev = dests.get(to);
-    if (!prev || m.caps.length > prev.caps.length) dests.set(to, m);
-  }
+  const { active, movable, targets, tap, pick, sofar } = useRoute(legal, (m) => m.path, s, onMove);
   const lastSet = new Set(last ? last.path : []);
-  const tap = (i: number) => {
-    if (!legal.length) return;
-    if (movable.has(i)) { setSel(i === sel ? null : i); return; }
-    const m = dests.get(i);
-    if (m) onMove(m);
-  };
+  // What the last move took, from the position before it: faded where it stood.
+  const taken = prev && prevMove ? prevMove.caps.filter((i) => prev.b[i] > 0) : [];
   const mustTake = legal.some((m) => m.caps.length);
 
   return (
@@ -55,7 +41,7 @@ function Board({ s, moves: legal, onMove, last, you, width }: GameBoardProps<Dra
             const { x, y } = pos(i);
             const dk = (Math.floor(i / N) + (i % N)) % 2 === 1;
             const x0 = s.b[i];
-            const isDest = dests.has(i);
+            const isDest = targets.has(i);
             return (
               <g key={i} onClick={dk ? () => tap(i) : undefined} style={{ cursor: dk ? 'pointer' : 'default' }}>
                 <rect x={x} y={y} width={sq} height={sq} fill={dk ? 'var(--intdr-dark)' : 'var(--intdr-light)'} />
@@ -67,10 +53,12 @@ function Board({ s, moves: legal, onMove, last, you, width }: GameBoardProps<Dra
               </g>
             );
           })}
+          {taken.map((i) => { const { x, y } = pos(i); return <Ghost key={`g${i}`} x={x + sq / 2} y={y + sq / 2 - 1} r={sq * 0.4}><Piece x={x + sq / 2} y={y + sq / 2 - 1} r={sq * 0.4} side={sideOf(prev!.b[i])} king={isKing(prev!.b[i])} /></Ghost>; })}
+          {sofar && <polyline points={sofar.map((i) => { const { x, y } = pos(i); return `${x + sq / 2},${y + sq / 2}`; }).join(' ')} fill="none" stroke="var(--accent)" strokeWidth={3} strokeOpacity={0.6} strokeLinecap="round" strokeLinejoin="round" pointerEvents="none" />}
         </svg>
       </div>
       <div className="muted" style={{ fontSize: 14, minHeight: 20, textAlign: 'center' }}>
-        {legal.length ? (mustTake ? 'You must take: a capture is available.' : active === null ? 'Tap a piece to move.' : 'Now tap where it goes.') : ''}
+        {pick ? 'More than one way ends there: tap the squares it lands on, in order.' : legal.length ? (mustTake ? `You must take, and take the most you can: ${legal[0].caps.length} ${legal[0].caps.length === 1 ? 'piece' : 'pieces'}.` : active === null ? 'Tap a piece to move.' : 'Now tap where it goes.') : ''}
       </div>
     </div>
   );
@@ -86,12 +74,12 @@ function Rules() {
       puzzle={false}
       goal="Take all your opponent’s pieces, or leave them with no move."
       rules={[
-        { text: "Twenty pieces each on a 10×10 board. Pieces step one square diagonally forward. White moves first." },
+        { text: "Twenty pieces each on a 10×10 board. Pieces step one square diagonally forward." },
         { show: <div className="ht-icon"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><Piece x={8} y={22} r={6} side={0} king={false} /><Piece x={16} y={14} r={6} side={1} king={false} /><path d="M10 20L22 8" stroke="var(--intdr-ink)" strokeWidth="1.6" strokeDasharray="2 2" /></svg></div>, text: "Jump an enemy piece to take it, forwards or backwards. Taking is compulsory, and you must choose the capture that takes the most pieces." },
-        { show: <div className="ht-icon"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><Piece x={14} y={14} r={11} side={0} king /></svg></div>, text: "A piece that ends its move on the far row becomes a king. Kings fly: they move any distance along a diagonal, and take from a distance too." },
+        { show: <div className="ht-icon"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><Piece x={14} y={14} r={11} side={0} king /></svg></div>, text: "A piece that ends its move on the far row becomes a king; passing over it in the middle of a capture doesn't count. Kings fly: they move any distance along a diagonal, and take from a distance too." },
       ]}
       controls={[["move", "Tap a piece, then a highlighted square"], ["tap", "For a multiple capture, tap where it ends"]]}
-      notes={["Pieces you jump are lifted only when your move ends, so you can't jump the same piece twice. Twenty-five moves each with only kings moving and nothing taken is a draw."]}
+      notes={["A capture is always played to the end. Pieces you jump are lifted only when your move ends, so you can't jump the same piece twice. Twenty-five moves each with only kings moving and nothing taken is a draw."]}
     />
   );
 }

@@ -11,12 +11,12 @@ export const TENTS_THEME: Theme = { accent: 'var(--tents)', tint: 'var(--tents-t
  * The How to play panel used everywhere: tabs for the rules, a worked example
  * and the controls, drawn as cards on the page colour.
  */
-export function HowToModal({ name, theme, kind, example, techniques, onClose, children }: { name: string; theme?: Theme; kind: 'puzzle' | 'game'; example: ReactNode; techniques?: ReactNode; onClose: () => void; children: ReactNode }) {
+export function HowToModal({ name, theme, kind, example, techniques, rulesExtra, controlsExtra, onClose, children }: { name: string; theme?: Theme; kind: 'puzzle' | 'game'; example: ReactNode; techniques?: ReactNode; rulesExtra?: ReactNode; controlsExtra?: ReactNode; onClose: () => void; children: ReactNode }) {
   const vars = theme && { ['--accent' as string]: theme.accent, ['--accent-tint' as string]: theme.tint, ['--accent-ink' as string]: theme.ink, ['--pen' as string]: theme.pen ?? theme.accent };
   return (
     <Modal className="howto-modal" onClose={onClose} title={`How to play ${name}`} heading={<span className="ht-head"><Instructions />{name}</span>}>
       <div style={vars || undefined}>
-        <HowToSheet example={example} exampleExtra={techniques && <div className="ht-card ht-techs">{techniques}</div>} controlsExtra={<ComputerTips kind={kind} />}>
+        <HowToSheet example={example} exampleExtra={techniques && <div className="ht-card ht-techs">{techniques}</div>} controlsExtra={<>{controlsExtra}<ComputerTips kind={kind} /></>} rulesExtra={rulesExtra}>
           {children}
         </HowToSheet>
       </div>

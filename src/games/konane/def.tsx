@@ -3,6 +3,7 @@ import type { GameBoardProps, GameDef, Side } from '../kit';
 import { evaluate, initial, KonaneMove, KonaneState, moves, N, order, outcome, play, taken } from './rules';
 import { useBig } from '../../app/layout';
 import { HowTo, Scene, Pair } from '../../app/HowTo';
+import { FromMark, Ghost, Prompt, who } from '../marks';
 
 /** A basalt or coral stone, lit from the top left. */
 const Stone = ({ x, y, r, side, className }: { x: number; y: number; r: number; side: number; className?: string }) => (
@@ -13,7 +14,7 @@ const Stone = ({ x, y, r, side, className }: { x: number; y: number; r: number; 
   </g>
 );
 
-function Board({ s, moves: legal, onMove, last, width }: GameBoardProps<KonaneState, KonaneMove>) {
+function Board({ s, moves: legal, onMove, last, prev, prevMove, you, width }: GameBoardProps<KonaneState, KonaneMove>) {
   const W = Math.min(width, 440 * useBig());
   const pad = 12, sq = (W - pad * 2) / N;
   const [sel, setSel] = useState<number | null>(null);
@@ -23,8 +24,12 @@ function Board({ s, moves: legal, onMove, last, width }: GameBoardProps<KonaneSt
   const active = lifting ? null : sel ?? (from.size === 1 ? [...from][0] : null);
   const dests = new Map<number, KonaneMove>();
   if (active !== null) for (const m of legal) if (m.f === active) dests.set(m.t, m);
-  const gone = last ? (last.f === last.t ? [last.f] : taken(last)) : [];
+  // What the last move took (or lifted), drawn faded until the next move.
+  const gone = prev && prevMove ? (prevMove.f === prevMove.t ? [prevMove.f] : taken(prevMove)).filter((i) => prev.b[i] && !s.b[i]) : [];
   const goneSide = (i: number) => (((i >> 3) + (i & 7)) % 2 === 0 ? 0 : 1);
+  // Stones the selected stone would jump, on its way to any of its landings.
+  const threatened = new Set<number>();
+  for (const m of dests.values()) for (const i of taken(m)) threatened.add(i);
   const tap = (i: number) => {
     if (!legal.length) return;
     if (lifting) { const m = legal.find((x) => x.f === i); if (m) onMove(m); return; }
@@ -40,6 +45,7 @@ function Board({ s, moves: legal, onMove, last, width }: GameBoardProps<KonaneSt
         <defs>
           <radialGradient id="kn-pit" cx="50%" cy="38%" r="60%"><stop offset="0" stopColor="var(--konane-pit-deep)" /><stop offset="1" stopColor="var(--konane-pit)" /></radialGradient>
         </defs>
+        {prevMove && prevMove.f !== prevMove.t && <line x1={cx(prevMove.f)} y1={cy(prevMove.f)} x2={cx(prevMove.t)} y2={cy(prevMove.t)} stroke="var(--konane)" strokeWidth={4} strokeOpacity={0.35} strokeLinecap="round" pointerEvents="none" />}
         {Array.from({ length: N * N }, (_, i) => {
           const x = cx(i), y = cy(i), v = s.b[i];
           const isDest = dests.has(i);
@@ -48,20 +54,20 @@ function Board({ s, moves: legal, onMove, last, width }: GameBoardProps<KonaneSt
             <g key={i} onClick={() => tap(i)} style={{ cursor: legal.length ? 'pointer' : 'default' }}>
               <rect x={x - sq / 2} y={y - sq / 2} width={sq} height={sq} fill="transparent" />
               <circle cx={x} cy={y} r={sq * 0.3} fill="url(#kn-pit)" />
-              {last && last.f !== last.t && (i === last.f) && <circle cx={x} cy={y} r={sq * 0.12} fill="var(--konane)" opacity={0.7} />}
+              {prevMove && prevMove.f !== prevMove.t && i === prevMove.f && !v && !isDest && <FromMark x={x} y={y} r={sq * 0.3} />}
               {v > 0 && <Stone key={`${i}-${s.n}-${last && last.t === i ? 'in' : ''}`} x={x} y={y - 1} r={sq * 0.36} side={v - 1} className={last && last.t === i && last.f !== last.t ? 'kn-land' : undefined} />}
               {active === i && <circle cx={x} cy={y - 1} r={sq * 0.44} fill="none" stroke="var(--konane)" strokeWidth={3} />}
               {can && <circle cx={x} cy={y - 1} r={sq * 0.44} fill="none" stroke="var(--konane)" strokeOpacity={0.55} strokeWidth={1.6} />}
               {isDest && <circle cx={x} cy={y} r={sq * 0.14} fill="var(--konane)" />}
+              {threatened.has(i) && <circle cx={x} cy={y - 1} r={sq * 0.42} fill="none" stroke="var(--error)" strokeOpacity={0.6} strokeWidth={1.6} strokeDasharray="3 3" pointerEvents="none" />}
             </g>
           );
         })}
-        {/* Stones just taken lift away. */}
-        {gone.map((i) => <g key={`g${i}-${s.n}`} className="kn-lift" pointerEvents="none"><Stone x={cx(i)} y={cy(i) - 1} r={sq * 0.36} side={goneSide(i)} /></g>)}
+        {gone.map((i) => <Ghost key={`g${i}`} x={cx(i)} y={cy(i) - 1} r={sq * 0.36}><Stone x={cx(i)} y={cy(i) - 1} r={sq * 0.36} side={goneSide(i)} /></Ghost>)}
       </svg>
-      <div className="muted" style={{ fontSize: 14, minHeight: 20, textAlign: 'center' }}>
-        {legal.length ? (lifting ? (s.n === 0 ? 'Lift one of your stones from the centre or a corner.' : 'Lift one of your stones next to the gap.') : active === null ? 'Tap a stone that can jump.' : 'Now tap where it lands.') : ''}
-      </div>
+      <Prompt>
+        {legal.length ? (lifting ? (s.n === 0 ? 'Lift one of your stones from the centre or a corner.' : 'Lift one of your stones next to the gap.') : active === null ? (prev && prevMove && gone.length > 1 && prevMove.f !== prevMove.t ? `${who(prev.turn, you)} took ${gone.length} in one jump. Tap a ringed stone.` : 'Tap a ringed stone that can jump.') : 'Now tap where it lands.') : ''}
+      </Prompt>
     </div>
   );
 }

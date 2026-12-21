@@ -19,6 +19,10 @@ function Board({ s, moves: legal, onMove, last, width }: GameBoardProps<FourStat
   const win = new Set(winLine(s) ?? []);
   const lastRow = last !== null ? (() => { for (let rr = 0; rr < ROWS; rr++) if (s.b[rr * COLS + last] >= 0) return rr; return -1; })() : -1;
   const can = new Set(legal);
+  // Columns where the other side would make four if they dropped there next.
+  // (Not shown when you can win at once yourself: then blocking isn't the point.)
+  const canWin = legal.some((c) => winLine(play(s, c)));
+  const threats = legal.length && !canWin ? legal.filter((c) => winLine(play({ ...s, turn: (1 - s.turn) as Side }, c))) : [];
 
   return (
     <div style={{ width: W, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8 }}>
@@ -41,6 +45,7 @@ function Board({ s, moves: legal, onMove, last, width }: GameBoardProps<FourStat
                           <Disc x={x} y={y} r={r} side={v} />
                         </g>
                       )}
+                      {isLast && !win.size && <circle cx={x} cy={y} r={r * 0.3} fill="none" stroke="#fff" strokeWidth={2} opacity={0.8} pointerEvents="none" />}
                       {win.has(i) && <circle cx={x} cy={y} r={r * 0.28} fill="#fff" opacity={0.85} />}
                     </g>
                   );
@@ -51,7 +56,7 @@ function Board({ s, moves: legal, onMove, last, width }: GameBoardProps<FourStat
           })}
         </svg>
       </div>
-      <div className="muted" style={{ fontSize: 14, minHeight: 20, textAlign: 'center' }}>{legal.length ? 'Tap a column to drop a disc.' : ''}</div>
+      <div className="muted" style={{ fontSize: 14, minHeight: 20, textAlign: 'center' }}>{!legal.length ? '' : threats.length > 1 ? 'They threaten four in two places.' : threats.length ? 'They threaten four in a row: block it.' : 'Tap a column to drop a disc.'}</div>
     </div>
   );
 }

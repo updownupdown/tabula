@@ -32,7 +32,7 @@ export const initial = (): UrState => ({ p: [new Array(PIECES).fill(0), new Arra
 export const turn = (s: UrState): Side => s.side;
 
 export function outcome(s: UrState): Outcome | null {
-  for (const side of [0, 1] as Side[]) if (s.p[side].every((x) => x === OFF)) return { winner: side, reason: 'All seven pieces home' };
+  for (const side of [0, 1] as Side[]) if (s.p[side].every((x) => x === OFF)) return { winner: side, reason: 'All seven pieces home.' };
   return null;
 }
 

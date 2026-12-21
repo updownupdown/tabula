@@ -17,6 +17,8 @@ export interface DotsState {
   box: number[];
   turn: Side;
   score: [number, number];
+  /** The lines of the latest turn, in order: a side that closes a box draws again, so a turn can be several lines. */
+  run?: number[];
 }
 
 export const BOX_EDGES: number[][] = Array.from({ length: R * C }, (_, k) => {
@@ -46,7 +48,9 @@ export function play(s: DotsState, i: number): DotsState {
   let got = 0;
   for (const k of EDGE_BOXES[i]) if (!box[k] && sides({ e }, k) === 4) { box[k] = s.turn + 1; got++; }
   score[s.turn] += got;
-  return { e, box, score, turn: got ? s.turn : ((1 - s.turn) as Side) };
+  // Still the same turn if this side also drew the previous line (it closed a box).
+  const run = s.run?.length && s.e[s.run[0]] === s.turn + 1 ? [...s.run, i] : [i];
+  return { e, box, score, turn: got ? s.turn : ((1 - s.turn) as Side), run };
 }
 
 export function outcome(s: DotsState): Outcome | null {

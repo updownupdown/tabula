@@ -3,6 +3,7 @@ import type { GameBoardProps, GameDef, Side } from '../kit';
 import { ADJ, CENTRE, evaluate, initial, LINES, moves, outcome, play, same, ShMove, ShState, turn } from './rules';
 import { useBig } from '../../app/layout';
 import { HowTo } from '../../app/HowTo';
+import { FromMark, Prompt } from '../marks';
 
 /** Point k of the octagon, or the centre, on a board of radius R around (c, c). */
 const pt = (i: number, c: number, R: number): [number, number] => {
@@ -27,8 +28,11 @@ const Octagon = ({ c, R, w }: { c: number; R: number; w: number }) => (
   </g>
 );
 
-function Board({ s, moves: legal, onMove, last, width }: GameBoardProps<ShState, ShMove>) {
+function Board({ s, moves: legal, onMove, prevMove, you, width }: GameBoardProps<ShState, ShMove>) {
   const W = Math.min(width, 340 * useBig()), c = W / 2, R = W * 0.37;
+  // Turn the board round so your own side is at the bottom.
+  const at = (i: number) => pt(i === CENTRE || you === 0 ? i : (i + 4) % 8, c, R);
+  const last = prevMove;
   const [sel, setSel] = useState<number | null>(null);
   useEffect(() => setSel(null), [s]);
   const from = new Set(legal.map((m) => m.f));
@@ -47,10 +51,10 @@ function Board({ s, moves: legal, onMove, last, width }: GameBoardProps<ShState,
       <svg width={W} height={W} viewBox={`0 0 ${W} ${W}`} role="group" aria-label="Shisima board" style={{ borderRadius: 28, boxShadow: 'var(--lift)', background: 'var(--sh-board)' }}>
         {[0.18, 0.3].map((f, k) => <circle key={k} cx={c} cy={c} r={W * f} fill="none" stroke="var(--sh-ripple)" strokeWidth={1.2} />)}
         <Octagon c={c} R={R} w={3} />
-        {last && (() => { const [x1, y1] = pt(last.f, c, R), [x2, y2] = pt(last.t, c, R); return <line x1={x1} y1={y1} x2={x2} y2={y2} stroke="var(--accent)" strokeWidth={5} strokeLinecap="round" opacity={0.35} />; })()}
-        {win && (() => { const [x1, y1] = pt(win[0], c, R), [x2, y2] = pt(win[2], c, R); return <line x1={x1} y1={y1} x2={x2} y2={y2} stroke="var(--accent)" strokeWidth={r * 0.9} strokeLinecap="round" opacity={0.32} className="sh-win" />; })()}
+        {last && (() => { const [x1, y1] = at(last.f), [x2, y2] = at(last.t); return <g pointerEvents="none"><line x1={x1} y1={y1} x2={x2} y2={y2} stroke="var(--accent)" strokeWidth={5} strokeLinecap="round" opacity={0.35} />{!s.b[last.f] && <FromMark x={x1} y={y1} r={r + 4} />}</g>; })()}
+        {win && (() => { const [x1, y1] = at(win[0]), [x2, y2] = at(win[2]); return <line x1={x1} y1={y1} x2={x2} y2={y2} stroke="var(--accent)" strokeWidth={r * 0.9} strokeLinecap="round" opacity={0.32} className="sh-win" />; })()}
         {Array.from({ length: 9 }, (_, i) => {
-          const [x, y] = pt(i, c, R), v = s.b[i], fresh = last?.t === i;
+          const [x, y] = at(i), v = s.b[i], fresh = last?.t === i;
           return (
             <g key={i} onClick={() => tap(i)} style={{ cursor: legal.length ? 'pointer' : 'default' }}>
               <circle cx={x} cy={y} r={r * 1.7} fill="transparent" />
@@ -63,9 +67,7 @@ function Board({ s, moves: legal, onMove, last, width }: GameBoardProps<ShState,
           );
         })}
       </svg>
-      <div className="muted" style={{ fontSize: 14, minHeight: 20, textAlign: 'center' }}>
-        {legal.length ? (sel === null ? 'Tap a ringed piece to move it.' : 'Now tap a dot to move it there.') : ''}
-      </div>
+      <Prompt>{legal.length ? (sel === null ? 'Tap a ringed piece to move it.' : 'Now tap a dot to move it there.') : ''}</Prompt>
     </div>
   );
 }

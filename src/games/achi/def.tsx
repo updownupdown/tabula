@@ -59,6 +59,7 @@ function Board({ s, moves: legal, onMove, last, width }: GameBoardProps<AchiStat
               <circle cx={px(i)} cy={py(i)} r={sp * 0.42} fill="transparent" />
               <circle cx={px(i)} cy={py(i)} r={r * 0.42} fill="var(--ac-line)" />
               {v > 0 && <g key={fresh ? `m${s.n}` : 'p'} className={fresh ? 'ac-drop' : undefined}><Piece x={px(i)} y={py(i) - 1} r={r} side={(v - 1) as Side} /></g>}
+              {fresh && v > 0 && <circle cx={px(i)} cy={py(i) - 1} r={r * 0.2} fill="var(--accent)" stroke="var(--card)" strokeWidth={1.2} pointerEvents="none" />}
               {sel === i && <circle cx={px(i)} cy={py(i) - 1} r={r + 6} fill="none" stroke="var(--accent)" strokeWidth={3} />}
               {!placing && sel === null && from.has(i) && <circle cx={px(i)} cy={py(i) - 1} r={r + 6} fill="none" stroke="var(--accent)" strokeOpacity={0.5} strokeWidth={1.6} />}
               {dests.has(i) && <circle cx={px(i)} cy={py(i)} r={r * 0.34} fill="var(--accent)" opacity={placing ? 0.5 : 0.9} />}

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { GameBoardProps, GameDef, Side } from '../kit';
-import { BaoMove, BaoState, capturing, evaluate, initial, INNER, moves, order, outcome, play, RING, same, total } from './rules';
+import { BaoMove, BaoState, capturing, evaluate, initial, INNER, moves, order, outcome, play, RING, same, sowTurn, total } from './rules';
+import { Ghost, Prompt, who } from '../marks';
 import { useBig } from '../../app/layout';
 import { HowTo } from '../../app/HowTo';
 
@@ -27,7 +28,7 @@ function place(side: Side, k: number, you: Side): [number, number] {
   return k < INNER ? [1, INNER - 1 - k] : [0, k - INNER];
 }
 
-function Board({ s, moves: legal, onMove, last, you, width }: GameBoardProps<BaoState, BaoMove>) {
+function Board({ s, moves: legal, onMove, prev, prevMove, you, width }: GameBoardProps<BaoState, BaoMove>) {
   const W = Math.min(width, 440 * useBig());
   const pad = 10, mid = 12;
   const d = (W - pad * 2) / 8;
@@ -36,6 +37,7 @@ function Board({ s, moves: legal, onMove, last, you, width }: GameBoardProps<Bao
   useEffect(() => setSel(null), [s]);
   const cx = (c: number) => pad + c * d + d / 2;
   const cy = (r: number) => pad + r * d + d / 2 + (r >= 2 ? mid : 0);
+  const at = (side: Side, k: number): [number, number] => { const [r, c] = place(side, k, you); return [cx(c), cy(r)]; };
   const movesFor = (k: number) => legal.filter((m) => m.pit === k);
   const tap = (k: number) => {
     const ms = movesFor(k);
@@ -43,44 +45,68 @@ function Board({ s, moves: legal, onMove, last, you, width }: GameBoardProps<Bao
     if (ms.length === 1) { onMove(ms[0]); return; }
     setSel(sel === k ? null : k);
   };
+  // The last turn, from the position it was played in: which of the mover's
+  // pits changed, where the last sowing ended, and what was captured.
+  const mover = prev ? prev.turn : 0;
+  const turnR = prev && prevMove ? sowTurn(prev, prevMove) : null;
+  const end = turnR ? turnR.path[turnR.path.length - 1] : -1;
   const pits: React.ReactElement[] = [];
   const marks: React.ReactElement[] = [];
   for (const side of [0, 1] as Side[]) for (let k = 0; k < RING; k++) {
-    const [r, c] = place(side, k, you);
-    const x = cx(c), y = cy(r), n = s.b[side][k];
+    const [x, y] = at(side, k), n = s.b[side][k];
     const mine = side === s.turn && movesFor(k).length > 0;
     const caps = mine && movesFor(k).some((m) => capturing(s, m));
-    const wasLast = last && side !== s.turn && last.pit === k;
+    const moved = prev && prevMove && side === mover;
+    const wasFrom = moved && prevMove!.pit === k;
+    const changed = moved && !wasFrom && prev!.b[side][k] !== n;
+    const taken = prev && side !== mover && n === 0 ? prev.b[side][k] : 0;
     pits.push(
       <g key={`${side}-${k}`} onClick={mine ? () => tap(k) : undefined} style={{ cursor: mine ? 'pointer' : 'default' }}
         role={mine ? 'button' : undefined} aria-label={`${side === you ? 'Your' : 'Their'} ${k < INNER ? 'inner' : 'outer'} pit, ${n} seeds${mine ? ', tap to sow' : ''}`}>
         <rect x={x - d / 2} y={y - d / 2} width={d} height={d} fill="transparent" />
         <circle cx={x} cy={y} r={d * 0.42} fill="var(--bao-pit)" />
         <circle cx={x} cy={y + 1.5} r={d * 0.42 - 2.5} fill="var(--bao-pit-deep)" />
+        {changed && <circle cx={x} cy={y + 1} r={d * 0.42 - 4} fill="var(--bao-last)" fillOpacity={moved && end === k ? 0.26 : 0.13} stroke={end === k ? 'var(--bao-last)' : 'none'} strokeWidth={1.4} strokeOpacity={0.85} />}
         {seedSpots(n, k + side * 16).map(([sx, sy], j) => <Seed key={j} x={x + sx * d * 0.5} y={y + sy * d * 0.5} r={d * 0.075} j={j} />)}
+        {taken > 0 && <Ghost x={x} y={y} r={d * 0.42}>{seedSpots(taken, k + side * 16).map(([sx, sy], j) => <Seed key={j} x={x + sx * d * 0.5} y={y + sy * d * 0.5} r={d * 0.075} j={j} />)}</Ghost>}
         {n > 0 && <text x={x + d * 0.36} y={y + d * 0.36} textAnchor="middle" dominantBaseline="central" fontSize={Math.max(10, d * 0.24)} fontWeight={700} fill="var(--bao-count)" className="num">{n}</text>}
         {mine && <circle cx={x} cy={y} r={d * 0.42 - 1} fill="none" stroke={caps ? 'var(--error)' : 'var(--accent)'} strokeWidth={2.4} />}
-        {wasLast && <circle cx={x} cy={y} r={d * 0.42 - 1} fill="none" stroke="var(--bao-last)" strokeWidth={2} strokeDasharray="4 4" />}
+        {wasFrom && <circle cx={x} cy={y} r={d * 0.42 - 1} fill="none" stroke="var(--bao-last)" strokeWidth={2} strokeDasharray="4 4" />}
       </g>,
     );
   }
+  // A small chevron from the pit the last turn started at towards the first pit it sowed into.
+  if (prev && prevMove && !(sel !== null)) {
+    const [x0, y0] = at(mover, prevMove.pit), [x1, y1] = at(mover, (prevMove.pit + prevMove.dir + RING) % RING);
+    const mx = (x0 + x1) / 2, my = (y0 + y1) / 2, ang = (Math.atan2(y1 - y0, x1 - x0) * 180) / Math.PI, a = d * 0.09;
+    marks.push(<path key="dir" d={`M${-a} ${-a * 1.3}L${a} 0L${-a} ${a * 1.3}`} transform={`translate(${mx} ${my}) rotate(${ang})`} fill="none" stroke="var(--bao-last)" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" pointerEvents="none" />);
+  }
   if (sel !== null) {
-    const [r, c] = place(s.turn, sel, you);
-    const x = cx(c), y = cy(r);
+    const [x0, y0] = at(s.turn, sel);
     for (const m of movesFor(sel)) {
-      // Rightward on screen is +1 along the inner row and -1 along the outer row.
-      const right = (sel < INNER) === (m.dir === 1);
-      const ax = x + (right ? 1 : -1) * d * 0.62;
+      // The arrow sits on the first pit the seeds would go into, pointing the way they go.
+      const [ax, ay] = at(s.turn, (sel + m.dir + RING) % RING);
+      const ang = (Math.atan2(ay - y0, ax - x0) * 180) / Math.PI;
+      const way = m.dir === 1 ? 'clockwise' : 'anticlockwise';
       marks.push(
-        <g key={`a${m.dir}`} onClick={() => { setSel(null); onMove(m); }} style={{ cursor: 'pointer' }} role="button" aria-label={`Sow ${right ? 'right' : 'left'}`}>
-          <circle cx={ax} cy={y} r={d * 0.3} fill="var(--accent)" stroke="var(--card)" strokeWidth={2} />
-          <path d={right ? `M${ax - d * 0.07} ${y - d * 0.12}L${ax + d * 0.08} ${y}L${ax - d * 0.07} ${y + d * 0.12}` : `M${ax + d * 0.07} ${y - d * 0.12}L${ax - d * 0.08} ${y}L${ax + d * 0.07} ${y + d * 0.12}`}
-            stroke="#fff" strokeWidth={2.6} fill="none" strokeLinecap="round" strokeLinejoin="round" />
+        <g key={`a${m.dir}`} onClick={() => { setSel(null); onMove(m); }} style={{ cursor: 'pointer' }} role="button" aria-label={`Sow ${way}`}>
+          <rect x={ax - d / 2} y={ay - d / 2} width={d} height={d} fill="transparent" />
+          <circle cx={ax} cy={ay} r={d * 0.42} fill="var(--accent)" stroke="var(--card)" strokeWidth={2} />
+          <path d={`M${-d * 0.1} ${-d * 0.15}L${d * 0.1} 0L${-d * 0.1} ${d * 0.15}`} transform={`translate(${ax} ${ay}) rotate(${ang})`}
+            stroke="#fff" strokeWidth={2.8} fill="none" strokeLinecap="round" strokeLinejoin="round" />
         </g>,
       );
     }
   }
   const anyLegal = legal.length > 0;
+  let did = '';
+  if (prev && prevMove && turnR) {
+    const w = who(mover, you);
+    did = turnR.captured ? `${w} captured ${turnR.captured}.` : `${w} sowed ${prevMove.dir === 1 ? 'clockwise' : 'anticlockwise'}.`;
+  }
+  const must = legal.some((m) => capturing(s, m));
+  // Kept short so the line rarely wraps: the red rings say which pits can capture.
+  const todo = !anyLegal ? '' : sel !== null ? 'Tap an arrow to choose the way to sow.' : must ? (did ? 'You must capture.' : 'You must capture: tap a pit ringed in red.') : did ? 'Your turn.' : 'Tap one of your ringed pits.';
   return (
     <div style={{ width: W, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12 }}>
       <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="group" aria-label="Bao board" style={{ borderRadius: 22, background: 'var(--bao-wood)', boxShadow: 'var(--lift)', overflow: 'visible' }}>
@@ -88,9 +114,7 @@ function Board({ s, moves: legal, onMove, last, you, width }: GameBoardProps<Bao
         {pits}
         {marks}
       </svg>
-      <div className="muted" style={{ fontSize: 14, minHeight: 20, textAlign: 'center' }}>
-        {!anyLegal ? '' : sel !== null ? 'Choose a direction to sow.' : legal.some((m) => capturing(s, m)) ? 'You must capture: tap a pit ringed in red.' : 'Tap one of your pits to sow it.'}
-      </div>
+      <Prompt>{sel !== null ? todo : [did, todo].filter(Boolean).join(' ')}</Prompt>
     </div>
   );
 }
@@ -114,13 +138,14 @@ function Rules() {
       goal="Empty your rival’s inner row, or leave them no pit with two or more seeds."
       rules={[
         { text: "Your sixteen pits are the two rows nearest you: the inner row facing your rival and the outer row behind it. Together they make a loop, and you only ever sow round your own loop." },
-        { text: <><Ic>⇄</Ic>Pick up a pit of two or more seeds and sow them one per pit, either way round.</> },
+        { text: <><Ic>⇄</Ic>Pick up a pit of two or more seeds and sow them one per pit, either way round. If only one way is allowed, the pit sows that way at once.</> },
         { text: <><Ic>✕</Ic>Last seed in an occupied pit of your inner row, facing seeds on their side? Capture them, and sow them into your inner row from the nearer end. Then carry on from where they end.</> },
         { text: <><Ic>↻</Ic>Last seed in any other occupied pit? Pick up everything there and keep sowing. Your turn ends when a last seed falls into an empty pit.</> },
-        { text: <><Ic>!</Ic>If you can capture, you must.</> },
+        { text: <><Ic>!</Ic>If any move captures with its first sowing, you must play one of those. Pits that can are ringed in red.</> },
         { text: "Win when your rival’s inner row is empty, or when they have no pit with two or more seeds." },
       ]}
-      controls={[["tap", "Tap a ringed pit"], ["move", "Then tap the arrow for the way to sow"]]}
+      notes={["A turn that goes on for 120 sowings stops there, and any seeds in hand are put back.", "After 200 moves each the game ends, and the side with more seeds on its pits wins. Equal seeds is a draw."]}
+      controls={[["tap", "Tap a ringed pit"], ["move", "Then tap the arrow on the pit the seeds should go into first"]]}
     />
   );
 }

@@ -114,7 +114,7 @@ export function makeTafl(spec: TaflSpec) {
     const k = s.b.indexOf(K);
     if (isGoal(k)) return { winner: 1, reason: escape === 'corner' ? 'The king escaped to a corner.' : 'The king reached the edge.' };
     if (!movesFor(s.b, s.turn, null)) return { winner: (1 - s.turn) as Side, reason: `The ${s.turn === 0 ? 'attackers' : 'defenders'} cannot move.` };
-    if (s.n >= spec.plyLimit) return { winner: -1, reason: `${spec.plyLimit} moves without a result.` };
+    if (s.n >= spec.plyLimit) return { winner: -1, reason: `${spec.plyLimit / 2} moves each without a result.` };
     return null;
   }
 
@@ -131,6 +131,25 @@ export function makeTafl(spec: TaflSpec) {
       if (isGoal(j)) { n++; break; }
     }
     return n;
+  }
+
+  /** The king's clear runs to a goal square this move: each the squares he would cross, ending on the goal. */
+  function kingRuns(b: number[]): number[][] {
+    const k = b.indexOf(K);
+    if (k < 0) return [];
+    const [r, c] = rc(k);
+    const out: number[][] = [];
+    for (const [dr, dc] of DIRS) {
+      const line: number[] = [];
+      for (let s = 1; ; s++) {
+        const j = at(r + dr * s, c + dc * s);
+        if (j < 0 || b[j]) break;
+        line.push(j);
+        if (j === THRONE) continue;
+        if (isGoal(j)) { out.push(line); break; }
+      }
+    }
+    return out;
   }
 
   const guardSquares = escape === 'corner'
@@ -170,6 +189,6 @@ export function makeTafl(spec: TaflSpec) {
     return ms.map((m) => ({ m, v: score(m) })).sort((x, y) => y.v - x.v).map((x) => x.m);
   }
 
-  return { N, THRONE, CORNERS, isGoal, initial, moves, play, outcome, evaluate, order, captures, kingRoutes };
+  return { N, THRONE, CORNERS, isGoal, initial, moves, play, outcome, evaluate, order, captures, kingRoutes, kingRuns };
 }
 export type Tafl = ReturnType<typeof makeTafl>;

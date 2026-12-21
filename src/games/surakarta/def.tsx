@@ -3,6 +3,7 @@ import type { GameBoardProps, GameDef, Side } from '../kit';
 import { count, evaluate, initial, moves, N, order, outcome, play, same, SKMove, SKState, turn } from './rules';
 import { useBig } from '../../app/layout';
 import { HowTo } from '../../app/HowTo';
+import { FromMark, Ghost, Prompt, who } from '../marks';
 
 const Piece = ({ x, y, r, side }: { x: number; y: number; r: number; side: Side }) => side === 0 ? (
   <g>
@@ -43,7 +44,32 @@ function Lines({ ox, oy, sp, hi }: { ox: number; oy: number; sp: number; hi?: nu
   return <g>{els}</g>;
 }
 
-function Board({ s, moves: legal, onMove, last, width }: GameBoardProps<SKState, SKMove>) {
+/**
+ * A capturing run as an SVG path: straight along the lines, and round each
+ * corner loop as the three-quarter arc it really follows (a jump between two
+ * points that aren't next to each other on a line is a loop).
+ */
+function runPath(path: number[], px: (i: number) => number, py: (i: number) => number, sp: number): string {
+  const rc = (i: number) => [Math.floor(i / N), i % N];
+  let d = `M${px(path[0])} ${py(path[0])}`;
+  for (let k = 1; k < path.length; k++) {
+    const [r0, c0] = rc(path[k - 1]), [r1, c1] = rc(path[k]);
+    if (Math.abs(r1 - r0) + Math.abs(c1 - c0) === 1) { d += `L${px(path[k])} ${py(path[k])}`; continue; }
+    // Round a loop: its centre is the board corner both points sit the same distance from.
+    const corner = [[0, 0], [0, N - 1], [N - 1, 0], [N - 1, N - 1]].find(([cr, cc]) => {
+      const a = Math.hypot(r0 - cr, c0 - cc), b = Math.hypot(r1 - cr, c1 - cc);
+      return a > 0 && Math.abs(a - b) < 1e-9 && (r0 === cr || c0 === cc) && (r1 === cr || c1 === cc);
+    });
+    if (!corner) { d += `L${px(path[k])} ${py(path[k])}`; continue; }
+    const R = Math.hypot(r0 - corner[0], c0 - corner[1]) * sp;
+    // The short way round would turn one way; the loop goes the long way, outside the board.
+    const cross = (c0 - corner[1]) * (r1 - corner[0]) - (r0 - corner[0]) * (c1 - corner[1]);
+    d += `A${R} ${R} 0 1 ${cross > 0 ? 0 : 1} ${px(path[k])} ${py(path[k])}`;
+  }
+  return d;
+}
+
+function Board({ s, moves: legal, onMove, prev, prevMove, you, width }: GameBoardProps<SKState, SKMove>) {
   const W = Math.min(width, 390 * useBig()), sp = W / (N - 1 + 4 + 0.6), ox = sp * 2.3, oy = ox;
   const px = (i: number) => ox + (i % N) * sp, py = (i: number) => oy + Math.floor(i / N) * sp;
   const [sel, setSel] = useState<number | null>(null);
@@ -59,20 +85,35 @@ function Board({ s, moves: legal, onMove, last, width }: GameBoardProps<SKState,
     if (from.has(i)) setSel(i === sel ? null : i);
   };
   const runs = [...dests.values()].filter((m) => m.cap);
+  // The last move, kept until the next one: its start, and for a capture the route it rode and what it took.
+  const pm = prevMove;
+  const lastRun = prev && pm?.cap ? (pm.path ?? moves(prev).find((m) => same(m, pm))?.path) : undefined;
+  const taken = prev && pm?.cap ? prev.b[pm.t] : 0;
+  // On your turn, your pieces the other side could take next move.
+  const exposed = new Set<number>();
+  if (legal.length) for (const m of moves({ ...s, turn: (1 - s.turn) as Side })) if (m.cap) exposed.add(m.t);
+  let hint = '';
+  if (legal.length) {
+    if (active !== null) hint = runs.length ? 'Step to a dot, or ride a loop to take a ringed piece.' : 'Tap where it goes.';
+    else hint = (prev && pm?.cap && prev.turn !== you ? 'They rode a loop and took a piece. ' : '') + 'Tap a piece to move it.';
+  } else if (prev && pm?.cap) hint = `${who(prev.turn, you)} rode a loop and took a piece.`;
   return (
     <div style={{ width: W, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10 }}>
       <svg width={W} height={W} viewBox={`0 0 ${W} ${W}`} role="group" aria-label="Surakarta board" style={{ borderRadius: 26, boxShadow: 'var(--lift)', background: 'var(--sk-board)' }}>
-        <Lines ox={ox} oy={oy} sp={sp} hi={last?.cap ? last.circ : undefined} />
-        {runs.map((m, k) => <polyline key={k} points={m.path!.map((i) => `${px(i)},${py(i)}`).join(' ')} fill="none" stroke="var(--accent)" strokeWidth={3} strokeOpacity={0.35} strokeDasharray="2 6" strokeLinecap="round" />)}
+        <Lines ox={ox} oy={oy} sp={sp} hi={pm?.cap ? pm.circ : undefined} />
+        {lastRun && !runs.length && <path d={runPath(lastRun, px, py, sp)} fill="none" stroke="var(--accent)" strokeWidth={2.6} strokeOpacity={0.45} strokeLinecap="round" strokeLinejoin="round" pointerEvents="none" />}
+        {runs.map((m, k) => <path key={k} d={runPath(m.path!, px, py, sp)} fill="none" stroke="var(--accent)" strokeWidth={3} strokeOpacity={0.4} strokeDasharray="2 6" strokeLinecap="round" pointerEvents="none" />)}
         {Array.from({ length: N * N }, (_, i) => {
           const x = px(i), y = py(i), v = s.b[i];
-          const landed = last && last.t === i;
+          const landed = pm && pm.t === i;
           return (
             <g key={i} onClick={() => tap(i)} style={{ cursor: legal.length ? 'pointer' : 'default' }}>
               <circle cx={x} cy={y} r={sp * 0.48} fill="transparent" />
               <circle cx={x} cy={y} r={sp * 0.07} fill="var(--sk-line)" />
-              {v > 0 && <g key={landed ? `m${s.ply}` : 'p'} className={landed ? (last!.cap ? 'sk-strike' : 'sk-land') : undefined}><Piece x={x} y={y - 1} r={sp * 0.32} side={(v - 1) as Side} /></g>}
-              {last && last.f === i && !v && <circle cx={x} cy={y} r={sp * 0.18} fill="none" stroke="var(--accent)" strokeOpacity={0.5} strokeWidth={1.6} />}
+              {exposed.has(i) && active !== i && <circle cx={x} cy={y - 1} r={sp * 0.42} fill="none" stroke="var(--error)" strokeWidth={1.4} strokeDasharray="3 3" opacity={0.55} pointerEvents="none" />}
+              {v > 0 && <g key={landed ? `m${s.ply}` : 'p'} className={landed ? (pm!.cap ? 'sk-strike' : 'sk-land') : undefined}><Piece x={x} y={y - 1} r={sp * 0.32} side={(v - 1) as Side} /></g>}
+              {landed && v > 0 && taken > 0 && <Ghost x={x + sp * 0.3} y={y - sp * 0.34} r={sp * 0.2}><Piece x={x + sp * 0.3} y={y - sp * 0.34} r={sp * 0.18} side={(taken - 1) as Side} /></Ghost>}
+              {pm && pm.f === i && !v && <FromMark x={x} y={y} r={sp * 0.22} />}
               {active === i && <circle cx={x} cy={y - 1} r={sp * 0.42} fill="none" stroke="var(--accent)" strokeWidth={2.8} />}
               {dests.has(i) && (dests.get(i)!.cap
                 ? <circle className="sk-dot" cx={x} cy={y - 1} r={sp * 0.42} fill="none" stroke="var(--error)" strokeWidth={2.6} />
@@ -81,9 +122,7 @@ function Board({ s, moves: legal, onMove, last, width }: GameBoardProps<SKState,
           );
         })}
       </svg>
-      <div className="muted" style={{ fontSize: 14, minHeight: 20, textAlign: 'center' }}>
-        {legal.length ? (active === null ? 'Tap a piece to move it.' : runs.length ? 'Step to a dot, or ride a loop to take a ringed piece.' : 'Tap where it goes.') : ''}
-      </div>
+      <Prompt>{hint}</Prompt>
     </div>
   );
 }
@@ -105,13 +144,14 @@ function Rules() {
       puzzle={false}
       goal="Take every enemy piece by riding the circuits."
       rules={[
-        { text: "Twelve pieces each start on the two back rows. Cowries move first." },
+        { text: "Twelve pieces each start on the two back rows." },
         { text: "A piece steps one point in any direction, straight or diagonal, to an empty point. A step never takes anything." },
         { show: <div className="ht-icon"><LoopIcon /></div>, text: "To take, a piece rides along one of the two coloured circuits, round at least one corner loop, over empty points only, and lands on the first enemy piece it meets." },
-        { text: "Take every enemy piece to win. After thirty moves each without a capture, or a very long game, whoever has more pieces wins." },
+        { text: "Take every enemy piece to win. If you can’t move on your turn, you lose." },
+        { text: "After 30 moves each without a capture, or 120 moves each in all, whoever has more pieces wins; equal pieces is a draw." },
       ]}
       controls={[["move", "Tap a piece, then a dot to step, or a ringed piece to take it"]]}
-      notes={["Taking is never forced. A piece may pass over the point it started from. Attacks can come from across the board, so watch the circuits your pieces sit on."]}
+      notes={["Taking is never forced. A piece may pass over the point it started from. Attacks can come from across the board, so watch the circuits your pieces sit on. On your turn, a dashed red ring marks any piece of yours that could be taken next move."]}
     />
   );
 }

@@ -3,6 +3,7 @@ import type { GameBoardProps, GameDef, Side } from '../kit';
 import { candidates, evaluate, HexState, initial, moves, N, outcome, play } from './rules';
 import { useBig } from '../../app/layout';
 import { HowTo } from '../../app/HowTo';
+import { Prompt } from '../marks';
 
 const hexPath = (cx: number, cy: number, R: number) => {
   let d = '';
@@ -48,7 +49,10 @@ function Board({ s, moves: legal, onMove, last, width }: GameBoardProps<HexState
   const edge = (cells: number[], dx: number, dy: number) => cells.map((i) => corner(i, dx, dy)).map(([x, y], k) => `${k ? 'L' : 'M'}${x.toFixed(1)} ${y.toFixed(1)}`).join('');
   const top = Array.from({ length: N }, (_, k) => k), bottom = top.map((k) => (N - 1) * N + k);
   const left = top.map((k) => k * N), right = top.map((k) => k * N + N - 1);
+  const goal = s.turn === 0 ? 'top and bottom' : 'left and right';
+  const say = !legal.length ? '' : ghost != null ? 'Tap again to play there, or tap another cell.' : `Tap a cell: you are joining ${goal}.`;
   return (
+    <>
     <div style={{ width: W, borderRadius: 22, background: 'var(--hex-bed)', boxShadow: 'var(--lift), inset 0 0 0 1px rgba(0,0,0,.06)' }}>
       <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} onPointerUp={tap} role="group" aria-label="Hex board" style={{ touchAction: 'manipulation' }}>
         {/* The walnut board: a rhombus under the cells, rounded by a thick stroke of the same colour. */}
@@ -71,6 +75,8 @@ function Board({ s, moves: legal, onMove, last, width }: GameBoardProps<HexState
         {ghost != null && (() => { const [cx, cy] = at(ghost); return <path d={hexPath(cx, cy, R - 1.5)} fill={COL[s.turn]} opacity={0.45} stroke="var(--ink)" strokeWidth={1.5} strokeDasharray="3 3" pointerEvents="none" />; })()}
       </svg>
     </div>
+    <Prompt>{say}</Prompt>
+    </>
   );
 }
 
@@ -97,6 +103,7 @@ function Rules() {
         { show: <div className="ht-icon"><Mini cells={{ 1: 1, 5: 1, 8: 1, 13: 1, 6: 2, 10: 2 }} /></div>, text: "Take turns colouring one empty cell. Red tries to join the top and bottom edges with an unbroken chain; blue joins left and right." },
         { show: <div className="ht-icon"><Mini cells={{ 4: 2, 5: 2, 6: 2, 7: 2, 1: 1, 9: 1 }} /></div>, text: "The first chain to connect wins. Someone always does, so a game of Hex can never be drawn." },
       ]}
+      notes={["The four corner cells touch two edges at once, so a corner counts for both sides’ chains.", "Moving first is a real advantage in Hex: with perfect play the first player always wins."]}
       controls={[["tap", "Tap a cell to try your colour there"], ["tap", "Tap it again to play"]]}
     />
   );

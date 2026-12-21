@@ -1,5 +1,6 @@
 import type { GameBoardProps, GameDef, Side } from '../kit';
-import { evaluate, initial, moves, outcome, OwareState, play } from './rules';
+import { evaluate, initial, moves, outcome, own, OwareState, play, sow } from './rules';
+import { Ghost, Prompt } from '../marks';
 import { useBig } from '../../app/layout';
 import { HowTo } from '../../app/HowTo';
 
@@ -15,39 +16,61 @@ function seedSpots(n: number, k: number): [number, number][] {
   return out;
 }
 
-function Board({ s, moves: legal, onMove, last, you, width }: GameBoardProps<OwareState, number>) {
+const Seeds = ({ n, i, cx, cy, d }: { n: number; i: number; cx: number; cy: number; d: number }) => (
+  <>
+    {seedSpots(n, i).map(([x, y], j) => (
+      <ellipse key={j} cx={cx + x * d / 2 * 1.25} cy={cy + y * d / 2 * 1.25} rx={d * 0.075} ry={d * 0.062} fill={j % 3 === 0 ? 'var(--oware-seed-2)' : 'var(--oware-seed)'} stroke="rgba(0,0,0,.18)" strokeWidth={0.6} />
+    ))}
+  </>
+);
+
+function Board({ s, moves: legal, onMove, prev, prevMove, you, width }: GameBoardProps<OwareState, number>) {
   const W = Math.min(width, 440 * useBig());
   const pad = 14, gap = 6;
   const d = (W - pad * 2 - gap * 5) / 6;
   const H = pad * 2 + d * 2 + 34;
   const bottom = you === 0 ? [0, 1, 2, 3, 4, 5] : [6, 7, 8, 9, 10, 11];
   const top = you === 0 ? [11, 10, 9, 8, 7, 6] : [5, 4, 3, 2, 1, 0];
+  // The last sowing, replayed: where it ended and which pits it emptied.
+  const r = prev && prevMove !== null ? sow(prev, prevMove) : null;
+  const mover = prev ? prev.turn : 0;
+  const taken = new Map<number, number>(r ? r.taken.map((k) => [k, r.pits[k]]) : []);
   const pit = (i: number, col: number, row: number) => {
     const cx = pad + col * (d + gap) + d / 2;
     const cy = pad + (row === 0 ? d / 2 : d * 1.5 + 34);
     const n = s.pits[i];
     const can = legal.includes(i);
-    const isLast = last === i;
+    const isLast = prevMove === i;
     return (
       <g key={i} onClick={can ? () => onMove(i) : undefined} style={{ cursor: can ? 'pointer' : 'default' }} role={can ? 'button' : undefined} aria-label={`Pit with ${n} seeds${can ? ', tap to sow' : ''}`}>
         <circle cx={cx} cy={cy} r={d / 2} fill="var(--oware-pit)" />
         <circle cx={cx} cy={cy + 2} r={d / 2 - 3} fill="var(--oware-pit-deep)" />
         {can && <circle cx={cx} cy={cy} r={d / 2 - 1.5} fill="none" stroke="var(--accent)" strokeWidth={2.5} />}
+        {r?.last === i && <circle cx={cx} cy={cy + 1} r={d / 2 - 6} fill="var(--oware-last)" fillOpacity={0.22} stroke="var(--oware-last)" strokeWidth={1.5} strokeOpacity={0.8} />}
         {isLast && <circle cx={cx} cy={cy} r={d / 2 - 1.5} fill="none" stroke="var(--oware-last)" strokeWidth={2} strokeDasharray="4 4" />}
-        {seedSpots(n, i).map(([x, y], j) => (
-          <ellipse key={j} cx={cx + x * d / 2 * 1.25} cy={cy + y * d / 2 * 1.25} rx={d * 0.075} ry={d * 0.062} fill={j % 3 === 0 ? 'var(--oware-seed-2)' : 'var(--oware-seed)'} stroke="rgba(0,0,0,.18)" strokeWidth={0.6} />
-        ))}
+        <Seeds n={n} i={i} cx={cx} cy={cy} d={d} />
+        {!n && taken.get(i) ? <Ghost x={cx} y={cy} r={d / 2}><Seeds n={taken.get(i)!} i={i} cx={cx} cy={cy} d={d} /></Ghost> : null}
         <text x={cx} y={row === 0 ? cy + d / 2 + 13 : cy - d / 2 - 9} textAnchor="middle" dominantBaseline="central" fontSize={13} fontWeight={600} fill="var(--oware-count)" className="num">{n}</text>
       </g>
     );
   };
+  const counts = r ? r.taken.map((k) => r.pits[k]) : [];
+  const total = counts.reduce((a, x) => a + x, 0);
+  const starved = legal.length > 0 && s.pits.every((x, k) => own(s.turn, k) || x === 0);
+  let say = '';
+  if (starved) say = 'They have no seeds: you must sow some onto their side.';
+  else if (total) say = `${mover === you ? 'You' : 'They'} took ${counts.length > 1 ? `${counts.join(' + ')} = ${total}` : total}.`;
+  else if (legal.length) say = 'Tap one of your ringed pits to sow it.';
   return (
+    <>
     <div style={{ width: W, borderRadius: 26, background: 'var(--oware-wood)', boxShadow: 'var(--lift), inset 0 0 0 1px rgba(0,0,0,.08)' }}>
       <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="group" aria-label="Oware board">
         {top.map((i, c) => pit(i, c, 0))}
         {bottom.map((i, c) => pit(i, c, 1))}
       </svg>
     </div>
+    <Prompt>{say}</Prompt>
+    </>
   );
 }
 
@@ -66,11 +89,11 @@ function Rules() {
       goal="Capture 25 of the 48 seeds."
       rules={[
         { text: "Each side owns the six pits nearest them. Pick one of yours and sow its seeds one by one into the following pits, anticlockwise." },
-        { text: "If your last seed lands on the other side and makes 2 or 3, you capture them, plus any 2s and 3s just before it on that side." },
+        { text: "If your last seed lands on the other side and makes 2 or 3, you capture them, plus the pits just before it on that side that hold 2 or 3, in an unbroken run." },
         { text: "Capture 25 of the 48 seeds to win. 24 each is a draw." },
       ]}
       controls={[["tap", "Tap one of your ringed pits to sow it"]]}
-      notes={["A pit with 12 or more seeds skips itself as it goes round. If your opponent has no seeds, you must give them some if you can; if you can’t, the game ends and you keep what is on your side. A capture that would take every one of their seeds takes nothing.", "If the seeds circle for a long time with no capture, the game ends and each side keeps the seeds on its own side."]}
+      notes={["A pit with 12 or more seeds skips itself as it goes round. If your opponent has no seeds, you must give them some if you can; if you can’t, the game ends and you keep what is on your side. A capture that would take every one of their seeds takes nothing.", "If 50 moves each go by with no capture, the game ends and each side keeps the seeds on its own side."]}
     />
   );
 }

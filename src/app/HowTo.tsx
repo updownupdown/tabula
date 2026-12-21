@@ -36,7 +36,7 @@ const TabCtx = createContext<HowToTab | null>(null);
  * component (each puzzle's own <HowTo>) reads the open tab and draws only
  * its part; the example and anything extra are passed in here.
  */
-export function HowToSheet({ example, controlsExtra, exampleExtra, children }: { example?: ReactNode; controlsExtra?: ReactNode; exampleExtra?: ReactNode; children: ReactNode }) {
+export function HowToSheet({ example, controlsExtra, exampleExtra, rulesExtra, children }: { example?: ReactNode; controlsExtra?: ReactNode; exampleExtra?: ReactNode; rulesExtra?: ReactNode; children: ReactNode }) {
   const [tab, setTab] = useState<HowToTab>('rules');
   const tabs: [HowToTab, string][] = [['rules', 'Rules'], ['example', 'Example'], ['controls', 'Controls']];
   return (
@@ -50,6 +50,7 @@ export function HowToSheet({ example, controlsExtra, exampleExtra, children }: {
         <div className="howto-tab" key={tab}>
           {tab === 'example' && <>{example}{exampleExtra}</>}
           {children}
+          {tab === 'rules' && rulesExtra}
           {tab === 'controls' && controlsExtra}
         </div>
       </TabCtx.Provider>

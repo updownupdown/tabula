@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import type { GameBoardProps, GameDef, Side } from '../kit';
 import { C, candidates, evaluate, initial, moves, N, order, outcome, play, R, same, total, turn, YMove, YState } from './rules';
 import { useBig } from '../../app/layout';
+import { FromMark, Ghost, Prompt, who } from '../marks';
 import { HowTo } from '../../app/HowTo';
 
 /** Pebbles (light) and short sticks (dark), as the game is played in the sand. */
@@ -19,7 +20,7 @@ const Piece = ({ x, y, r, side }: { x: number; y: number; r: number; side: Side 
   </g>
 );
 
-function Board({ s, moves: legal, onMove, last, width }: GameBoardProps<YState, YMove>) {
+function Board({ s, moves: legal, onMove, last, prev, prevMove, you, width }: GameBoardProps<YState, YMove>) {
   const W = Math.min(width, 390 * useBig()), pad = W * 0.05, cell = (W - pad * 2) / C, H = pad * 2 + cell * R;
   const px = (i: number) => pad + (i % C) * cell + cell / 2, py = (i: number) => pad + Math.floor(i / C) * cell + cell / 2;
   const [sel, setSel] = useState<number | null>(null);
@@ -57,17 +58,24 @@ function Board({ s, moves: legal, onMove, last, width }: GameBoardProps<YState, 
     if (places.has(i)) { const m = legal.find((x) => x.f < 0 && x.t === i)!; onMove(m); }
   };
   const fromHand = bonusOpts.find((m) => m.bonus === -1);
-  const lastGone = last && last.cap !== undefined ? [last.cap, ...(last.bonus !== null && last.bonus !== undefined && last.bonus >= 0 ? [last.bonus] : [])] : [];
-  const [gone, setGone] = useState<{ i: number; side: Side; k: string }[]>([]);
-  const [prev, setPrev] = useState(s);
-  if (prev !== s) { setPrev(s); setGone(lastGone.map((i) => ({ i, side: (prev.b[i] - 1) as Side, k: `${i}-${s.ply}` })).filter((g) => g.side >= 0)); }
+  // The last move, kept until the next one: where it came from, where it went, what it took.
+  const pm = prevMove;
+  const gone = prev && pm && pm.cap !== undefined
+    ? [pm.cap, ...(pm.bonus !== null && pm.bonus !== undefined && pm.bonus >= 0 ? [pm.bonus] : [])].map((i) => ({ i, side: (prev.b[i] - 1) as Side })).filter((g) => g.side >= 0)
+    : [];
+  let what = '';
+  if (prev && pm && pm.cap !== undefined) {
+    const mover = who(prev.turn, you);
+    if (pm.bonus === -1) what = prev.turn === you ? 'You jumped and took one from their hand too.' : 'They jumped and took one from your hand too.';
+    else what = `${mover} took ${gone.length === 2 ? 'two pieces' : 'a piece'}.`;
+  }
 
   let hint = '';
   if (legal.length) {
     if (pend) hint = 'You took a piece. Now remove one more: tap any ringed piece' + (fromHand ? ', or take one from their hand.' : '.');
     else if (sel !== null) hint = 'Step to a dot, or jump a neighbour to take it.';
-    else hint = s.hand[s.turn] > 0 ? 'Tap an empty square to place a piece, or tap a piece to move it.' : 'Tap a piece to move it.';
-  }
+    else hint = (prev && prev.turn !== you && what ? `${what} ` : '') + (s.hand[s.turn] > 0 ? 'Place a piece on an empty square, or tap a piece to move it.' : 'Tap a piece to move it.');
+  } else hint = what;
   return (
     <div style={{ width: W, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10 }}>
       <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="group" aria-label="Yoté board" style={{ borderRadius: 24, boxShadow: 'var(--lift)', background: 'var(--yt-board)' }}>
@@ -81,6 +89,8 @@ function Board({ s, moves: legal, onMove, last, width }: GameBoardProps<YState, 
               <ellipse cx={x} cy={y + 1} rx={cell * 0.36} ry={cell * 0.33} fill="var(--yt-hole)" />
               <ellipse cx={x} cy={y - cell * 0.04} rx={cell * 0.34} ry={cell * 0.28} fill="var(--yt-hole-deep)" opacity={0.5} />
               {v > 0 && <g key={landed ? `m${s.ply}` : 'p'} className={landed ? 'yt-drop' : undefined}><Piece x={x} y={y - 1} r={cell * 0.27} side={(v - 1) as Side} /></g>}
+              {!pend && pm && pm.t === i && v > 0 && <circle cx={x} cy={y - 1} r={cell * 0.06} fill="var(--accent)" opacity={0.9} pointerEvents="none" />}
+              {!pend && pm && pm.f === i && !v && <FromMark x={x} y={y} r={cell * 0.3} />}
               {sel === i && <circle cx={x} cy={y} r={cell * 0.42} fill="none" stroke="var(--accent)" strokeWidth={2.8} />}
               {!pend && dests.has(i) && (dests.get(i)!.cap !== undefined
                 ? <circle className="yt-dot" cx={x} cy={y} r={cell * 0.15} fill="var(--error)" />
@@ -90,9 +100,9 @@ function Board({ s, moves: legal, onMove, last, width }: GameBoardProps<YState, 
             </g>
           );
         })}
-        {gone.map((g) => <g key={g.k} className="yt-gone" pointerEvents="none"><Piece x={px(g.i)} y={py(g.i) - 1} r={cell * 0.27} side={g.side} /></g>)}
+        {!pend && gone.map((g) => !b[g.i] && <Ghost key={`${g.i}-${s.ply}`} x={px(g.i)} y={py(g.i) - 1} r={cell * 0.27}><Piece x={px(g.i)} y={py(g.i) - 1} r={cell * 0.27} side={g.side} /></Ghost>)}
       </svg>
-      <div className="muted" style={{ fontSize: 14, minHeight: 20, textAlign: 'center', padding: '0 12px' }}>{hint}</div>
+      <Prompt>{hint}</Prompt>
       {pend && (
         <div style={{ display: 'flex', gap: 8 }}>
           {fromHand && <button className="pill-btn" onClick={() => onMove(fromHand)}>Take one from their hand</button>}
@@ -113,11 +123,12 @@ function Rules() {
       puzzle={false}
       goal="Take every one of your opponent’s pieces, on the board and in hand."
       rules={[
-        { text: "The board starts empty. Each side holds twelve pieces in hand; pebbles go first." },
+        { text: "The board starts empty. Each side holds twelve pieces in hand." },
         { text: "On your turn, do one thing: place a piece from your hand on any empty square, or step a piece one square up, down, left or right." },
         { text: "Or jump: leap over a next-door enemy piece, in a straight line, to the empty square beyond. The jumped piece is taken." },
         { text: "Every capture also lets you remove one more enemy piece of your choice: any one on the board, or one from their hand." },
-        { text: "Lose every piece, on the board and in hand, and you lose. After twenty-five moves each with no capture and no placing, whoever has more pieces wins." },
+        { text: "Lose every piece, on the board and in hand, and you lose. If you can’t place, step or jump on your turn, you lose too." },
+        { text: "After 25 moves each with no capture and no placing, or 130 moves each in all, whoever has more pieces wins; equal pieces is a draw." },
       ]}
       controls={[["tap", "Tap an empty square to place"], ["move", "Tap a piece, then a dot to step, or a red dot to jump"], ["tap", "After a jump, tap one more piece to take, or take from their hand"]]}
       notes={["Taking is never forced. Because each capture costs two pieces, games swing fast; keeping pieces in hand is a strong reserve, since they can appear anywhere."]}

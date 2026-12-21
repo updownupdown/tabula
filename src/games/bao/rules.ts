@@ -82,6 +82,8 @@ export function sowTurn(s: BaoState, m: BaoMove) {
     hand = mine[pos];
     mine[pos] = 0;
   }
+  // A turn cut short by the lap limit puts the seeds in hand back where they were picked up.
+  if (hand > 0) mine[pos] += hand;
   const b: [number[], number[]] = me === 0 ? [mine, theirs] : [theirs, mine];
   return { b, firstCapture, captured, path, laps };
 }

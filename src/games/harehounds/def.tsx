@@ -3,6 +3,7 @@ import type { GameBoardProps, GameDef, Side } from '../kit';
 import { ADJ, evaluate, HHMove, HHState, initial, LINES, moves, outcome, play, POS, same, turn } from './rules';
 import { useBig } from '../../app/layout';
 import { HowTo } from '../../app/HowTo';
+import { FromMark, Prompt } from '../marks';
 
 /** Hound: a russet disc with a pair of floppy ears. Hare: a pale disc with tall ears. */
 const Piece = ({ x, y, r, side }: { x: number; y: number; r: number; side: Side }) => (
@@ -26,7 +27,7 @@ const Piece = ({ x, y, r, side }: { x: number; y: number; r: number; side: Side 
   </g>
 );
 
-function Board({ s, moves: legal, onMove, last, width }: GameBoardProps<HHState, HHMove>) {
+function Board({ s, moves: legal, onMove, prevMove: last, width }: GameBoardProps<HHState, HHMove>) {
   const W = Math.min(width, 400 * useBig()), sp = (W * 0.84) / 4, ox = W * 0.08, H = sp * 2 + ox * 2 + 8, oy = ox + 4;
   const px = (i: number) => ox + POS[i].x * sp, py = (i: number) => oy + POS[i].y * sp;
   const [sel, setSel] = useState<number | null>(null);
@@ -41,15 +42,18 @@ function Board({ s, moves: legal, onMove, last, width }: GameBoardProps<HHState,
     if (m) onMove(m);
   };
   const who = (i: number): Side | -1 => (s.hare === i ? 1 : s.hounds.includes(i) ? 0 : -1);
+  // Hounds near the stalling limit: one more sideways step too many and the hare wins.
+  const stallNote = s.stall >= 6 ? ` ${s.stall} up-and-down moves in a row; at ten the hare wins.` : '';
   const hint = !legal.length ? '' : s.turn === 0
-    ? (active === null ? 'Tap a hound. Hounds never step back to the left.' : 'Tap where it goes.')
+    ? (active === null ? `Tap a hound. Hounds never step back to the left.${stallNote}` : `Tap where it goes.${stallNote}`)
     : 'Tap where the hare goes.';
   return (
     <div style={{ width: W, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10 }}>
       <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="group" aria-label="Hare and Hounds board" style={{ borderRadius: 24, boxShadow: 'var(--lift)', background: 'var(--hh-board)' }}>
         <path d={`M${px(0)} ${py(0)}L${px(1)} ${py(1)}L${px(7)} ${py(7)}L${px(10)} ${py(10)}L${px(9)} ${py(9)}L${px(3)} ${py(3)}Z`} fill="var(--hh-field)" stroke="none" />
         {LINES.map(([a, b]) => <line key={`${a}-${b}`} x1={px(a)} y1={py(a)} x2={px(b)} y2={py(b)} stroke="var(--hh-line)" strokeWidth={2} strokeLinecap="round" />)}
-        {last && <line x1={px(last.f)} y1={py(last.f)} x2={px(last.t)} y2={py(last.t)} stroke="var(--accent)" strokeWidth={4} strokeOpacity={0.4} strokeLinecap="round" />}
+        {last && <line x1={px(last.f)} y1={py(last.f)} x2={px(last.t)} y2={py(last.t)} stroke="var(--accent)" strokeWidth={4} strokeOpacity={0.4} strokeLinecap="round" pointerEvents="none" />}
+        {last && who(last.f) < 0 && !dests.has(last.f) && <FromMark x={px(last.f)} y={py(last.f)} r={sp * 0.2} />}
         {POS.map((_, i) => {
           const w = who(i);
           return (
@@ -64,7 +68,7 @@ function Board({ s, moves: legal, onMove, last, width }: GameBoardProps<HHState,
           );
         })}
       </svg>
-      <div className="muted" style={{ fontSize: 14, minHeight: 20, textAlign: 'center' }}>{hint}</div>
+      <Prompt>{hint}</Prompt>
     </div>
   );
 }
@@ -79,10 +83,11 @@ function Rules() {
       puzzle={false}
       goal="Hounds: trap the hare. Hare: slip past every hound to the left."
       rules={[
-        { text: "Three hounds start at the left and move first. A hound steps along a line to an empty point, forwards or up and down, but never back to the left." },
+        { text: "Three hounds start at the left. A hound steps along a line to an empty point, forwards or up and down, but never back to the left." },
         { text: "The hare starts at the far right and steps along a line in any direction. Nobody jumps and nobody is taken." },
         { text: "The hounds win by trapping the hare so it cannot move." },
-        { text: "The hare wins by getting to the left of every hound, or if the hounds stall with ten up-and-down moves in a row." },
+        { text: "The hare wins by getting to the left of every hound, or if the hounds stall with ten up-and-down moves in a row. A forward step starts that count again. If the hounds have no move at all, the hare wins too." },
+        { text: "After 60 moves each with neither side winning, the game is a draw." },
       ]}
       controls={[["move", "Tap a piece, then where it goes"]]}
       notes={["With perfect play the hounds always win, but it takes care: one loose step and the hare is through. Try both sides."]}

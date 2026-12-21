@@ -19,8 +19,8 @@ function Rules() {
         { show: <div className="ht-icon"><svg width="34" height="14" viewBox="0 0 34 14" aria-hidden="true"><path d="M5 7H29" stroke="var(--morris-line)" strokeWidth="2" /><circle cx="5" cy="7" r="5" fill="var(--morris-black)" /><circle cx="17" cy="7" r="5" fill="var(--morris-black)" /><circle cx="29" cy="7" r="5" fill="var(--morris-black)" /></svg></div>, text: "Three in a row along a line is a mill. Each new mill takes one of the other side’s stones, though not one in a mill unless they all are." },
         { text: "Bring them down to two stones, or leave them no move, to win. With three left, a side may fly to any empty point." },
       ]}
-      controls={[["tap", "Placing: tap an empty point"], ["move", "Moving: tap your stone, then a highlighted point"], ["tap", "Made a mill? Tap the stone to take."]]}
-      notes={["Opening and closing the same mill, moving a stone out and back, takes a stone every second turn. Build one early. Fifty moves each without a mill is a draw."]}
+      controls={[["tap", "Placing: tap an empty point"], ["move", "Moving: tap your stone, then a highlighted point"], ["tap", "Made a mill? Tap the stone to take, or tap your own stone again to change the move."]]}
+      notes={["Making two mills with one move still takes only one stone. Opening and closing the same mill, moving a stone out and back, takes a stone every second turn. Build one early. Fifty moves each without a mill is a draw."]}
     />
   );
 }

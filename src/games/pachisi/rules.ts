@@ -6,7 +6,9 @@
  * the south arm, side 1 the north. A piece enters at the top of its arm's
  * middle column, runs down it, goes once round the outside of the whole
  * cross anticlockwise, and comes back up the middle column into home,
- * which takes an exact throw: 82 squares in all.
+ * which takes an exact throw: 82 squares in all. No throw counts 1, so a
+ * piece on the square just before home goes home with any throw (without
+ * this it could never finish, and the game could never be won).
  *
  * Six cowrie shells are thrown. The number landing mouth up gives the move:
  * 2-5 move that many, 6 moves 6, 1 moves 10 and none moves 25. A 6, 10 or 25
@@ -84,7 +86,7 @@ export const turn = (s: PachisiState): Side => s.side;
 
 export function outcome(s: PachisiState): Outcome | null {
   for (const side of [0, 1] as Side[]) if (s.p[side].every((x) => x === HOME)) return { winner: side, reason: 'All four pieces home.' };
-  if (s.n > 2000) return { winner: -1, reason: 'Too long: a draw.' };
+  if (s.n > 2000) return { winner: -1, reason: 'A very long game: a draw.' };
   return null;
 }
 
@@ -107,12 +109,16 @@ export function moves(s: PachisiState): PachisiMove[] {
     seen.add(x);
     if (x === -1) { if (grace(s.roll)) out.push({ piece: k, enter: true }); continue; }
     if (x === HOME) continue;
-    if (x + s.roll <= HOME) out.push({ piece: k });
+    if (x === HOME - 1 || x + s.roll <= HOME) out.push({ piece: k });
   }
   return out.length ? out : [{ pass: true }];
 }
 
-export const destination = (s: PachisiState, m: { piece: number; enter?: true }) => (m.enter ? 0 : s.p[s.side][m.piece] + (s.roll ?? 0));
+export const destination = (s: PachisiState, m: { piece: number; enter?: true }) => {
+  if (m.enter) return 0;
+  const x = s.p[s.side][m.piece];
+  return x === HOME - 1 ? HOME : x + (s.roll ?? 0);
+};
 
 /** Enemy pieces a move would capture (route indices into their list). */
 export function victims(s: PachisiState, m: { piece: number; enter?: true }): number[] {

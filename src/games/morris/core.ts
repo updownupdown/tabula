@@ -87,8 +87,9 @@ export function makeMorris(spec: MorrisSpec) {
     for (const side of [0, 1] as Side[]) {
       if (count(s, side) + s.hand[side] < 3) return { winner: (1 - side) as Side, reason: `${side === 0 ? 'White' : 'Black'} is down to two stones.` };
     }
-    if (!rawMoves(s).length) return { winner: (1 - s.turn) as Side, reason: `${s.turn === 0 ? 'White' : 'Black'} is blocked in and can’t move.` };
+    // A full board is a draw, checked first: on a full board nobody can move.
     if (s.b.every((x) => x >= 0)) return { winner: -1, reason: 'The board filled up.' };
+    if (!rawMoves(s).length) return { winner: (1 - s.turn) as Side, reason: `${s.turn === 0 ? 'White' : 'Black'} is blocked in and can’t move.` };
     if (s.quiet >= QUIET_LIMIT) return { winner: -1, reason: 'Fifty moves each without a mill.' };
     return null;
   }

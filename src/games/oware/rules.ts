@@ -76,15 +76,15 @@ function settle(s: OwareState): [number, number] {
 
 export function outcome(s: OwareState): Outcome | null {
   const [a, b] = s.store;
-  if (a > 24) return { winner: 0, reason: `${a} seeds captured` };
-  if (b > 24) return { winner: 1, reason: `${b} seeds captured` };
-  if (a === 24 && b === 24) return { winner: -1, reason: '24 seeds each' };
+  if (a > 24) return { winner: 0, reason: `${a} seeds captured.` };
+  if (b > 24) return { winner: 1, reason: `${b} seeds captured.` };
+  if (a === 24 && b === 24) return { winner: -1, reason: '24 seeds each.' };
   const mine = [0, 1, 2, 3, 4, 5].map((k) => (s.turn === 0 ? k : k + 6)).filter((i) => s.pits[i] > 0);
   const theirsEmpty = s.pits.every((x, k) => own(s.turn, k) || x === 0);
   const canFeed = !theirsEmpty || mine.some((i) => sow(s, i).path.some((k) => !own(s.turn, k)));
   if (!mine.length || !canFeed || s.quiet >= QUIET_LIMIT) {
     const [x, y] = settle(s);
-    const why = s.quiet >= QUIET_LIMIT ? 'The seeds went round without a capture, so each side keeps its own.' : !mine.length ? 'No seeds left to sow; each side keeps its own.' : 'No way to feed the other side; each side keeps its own.';
+    const why = s.quiet >= QUIET_LIMIT ? 'Fifty moves each without a capture, so each side keeps its own.' : !mine.length ? 'No seeds left to sow; each side keeps its own.' : 'No way to feed the other side; each side keeps its own.';
     return { winner: x > y ? 0 : y > x ? 1 : -1, reason: `${why} ${x}–${y}.` };
   }
   return null;

@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react';
 import type { GameBoardProps, GameDef, Side } from '../kit';
 import { AlqMove, AlqState, count, evaluate, initial, LINKS, moves, N, order, outcome, play } from './rules';
 import { useBig } from '../../app/layout';
+import { useRoute } from '../route';
+import { Ghost } from '../marks';
 import { HowTo } from '../../app/HowTo';
 
 const Piece = ({ x, y, r, side }: { x: number; y: number; r: number; side: number }) => (
@@ -12,37 +13,16 @@ const Piece = ({ x, y, r, side }: { x: number; y: number; r: number; side: numbe
   </g>
 );
 
-function Board({ s, moves: legal, onMove, last, width }: GameBoardProps<AlqState, AlqMove>) {
+function Board({ s, moves: legal, onMove, last, prev, prevMove, width }: GameBoardProps<AlqState, AlqMove>) {
   const W = Math.min(width, 400 * useBig());
   const pad = W * 0.1, sp = (W - pad * 2) / (N - 1);
   const px = (i: number) => pad + (i % N) * sp, py = (i: number) => pad + Math.floor(i / N) * sp;
-  const [sel, setSel] = useState<number | null>(null);
-  useEffect(() => setSel(null), [s]);
-  const from = new Set(legal.map((m) => m.path[0]));
-  const active = sel ?? (from.size === 1 ? [...from][0] : null);
-  const dests = new Map<number, AlqMove>();
-  if (active !== null) for (const m of legal) {
-    if (m.path[0] !== active) continue;
-    const to = m.path[m.path.length - 1];
-    const prev = dests.get(to);
-    if (!prev || m.caps.length > prev.caps.length) dests.set(to, m);
-  }
-  const tap = (i: number) => {
-    if (!legal.length) return;
-    if (from.has(i)) { setSel(i === sel ? null : i); return; }
-    const m = dests.get(i);
-    if (m) onMove(m);
-  };
+  const { active, movable: from, targets: dests, tap, pick, sofar } = useRoute(legal, (m) => m.path, s, onMove);
   const lines: React.ReactElement[] = [];
   for (let i = 0; i < N * N; i++) for (const { j } of LINKS[i]) if (j > i) lines.push(<line key={`${i}-${j}`} x1={px(i)} y1={py(i)} x2={px(j)} y2={py(j)} stroke="var(--alq-line)" strokeWidth={2.2} strokeLinecap="round" />);
   const lastTo = last ? last.path[last.path.length - 1] : -1;
-  // Pieces just taken, from the previous position, fade out where they stood.
-  const [gone, setGone] = useState<{ i: number; side: number; k: string }[]>([]);
-  const [prev, setPrev] = useState(s);
-  if (prev !== s) {
-    setPrev(s);
-    setGone(last && last.caps.length ? last.caps.map((i) => ({ i, side: prev.b[i] - 1, k: `${i}-${Math.random()}` })).filter((g) => g.side >= 0) : []);
-  }
+  // What the last move took, from the position before it: faded where it stood until the next move.
+  const taken = prev && prevMove ? prevMove.caps.filter((i) => prev.b[i] > 0) : [];
   const mustTake = legal.some((m) => m.caps.length);
   return (
     <div style={{ width: W, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8 }}>
@@ -63,10 +43,11 @@ function Board({ s, moves: legal, onMove, last, width }: GameBoardProps<AlqState
             </g>
           );
         })}
-        {gone.map((g) => <g key={g.k} className="alq-gone" pointerEvents="none"><Piece x={px(g.i)} y={py(g.i) - 1} r={sp * 0.3} side={g.side} /></g>)}
+        {taken.map((i) => <Ghost key={`g${i}`} x={px(i)} y={py(i) - 1} r={sp * 0.3}><Piece x={px(i)} y={py(i) - 1} r={sp * 0.3} side={prev!.b[i] - 1} /></Ghost>)}
+        {sofar && <polyline points={sofar.map((i) => `${px(i)},${py(i)}`).join(' ')} fill="none" stroke="var(--accent)" strokeWidth={3} strokeOpacity={0.6} strokeLinecap="round" strokeLinejoin="round" pointerEvents="none" />}
       </svg>
       <div className="muted" style={{ fontSize: 14, minHeight: 20, textAlign: 'center' }}>
-        {legal.length ? (mustTake ? 'You must take: a jump is available.' : active === null ? 'Tap a piece to move.' : 'Now tap where it goes. Never backwards.') : ''}
+        {pick ? 'More than one way ends there: tap the points it lands on, in order.' : legal.length ? (mustTake ? 'You must take: a jump is available.' : active === null ? 'Tap a piece to move.' : 'Now tap where it goes. Never backwards.') : ''}
       </div>
     </div>
   );
