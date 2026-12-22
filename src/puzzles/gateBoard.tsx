@@ -178,10 +178,12 @@ export function Doorways({ net, N, cell, ox, oy, v, tile, door, wall, wallWidth 
         : <line key={`w${k}`} x1={mx - wide / 2} y1={my} x2={mx + wide / 2} y2={my} stroke={wall} strokeWidth={wallWidth ?? Math.max(3, cell * 0.07)} strokeLinecap="round" />);
       return;
     }
-    const h = gap + 1;
+    const h = gap + 1, near = tile(a), far = tile(other(net, k, a));
+    // One piece where both sides match, so no seam shows down the middle.
+    if (near === far) { out.push(<rect key={`d${k}`} x={mx - (across ? h : wide / 2)} y={my - (across ? wide / 2 : h)} width={across ? 2 * h : wide} height={across ? wide : 2 * h} fill={near} />); return; }
     out.push(across
-      ? <g key={`d${k}`}><rect x={mx - h} y={my - wide / 2} width={h} height={wide} fill={tile(a)} /><rect x={mx} y={my - wide / 2} width={h} height={wide} fill={tile(other(net, k, a))} /></g>
-      : <g key={`d${k}`}><rect x={mx - wide / 2} y={my - h} width={wide} height={h} fill={tile(a)} /><rect x={mx - wide / 2} y={my} width={wide} height={h} fill={tile(other(net, k, a))} /></g>);
+      ? <g key={`d${k}`}><rect x={mx - h} y={my - wide / 2} width={h} height={wide} fill={near} /><rect x={mx} y={my - wide / 2} width={h} height={wide} fill={far} /></g>
+      : <g key={`d${k}`}><rect x={mx - wide / 2} y={my - h} width={wide} height={h} fill={near} /><rect x={mx - wide / 2} y={my} width={wide} height={h} fill={far} /></g>);
   });
   return <g pointerEvents="none">{out}{walls}</g>;
 }

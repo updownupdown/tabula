@@ -55,3 +55,14 @@ export function blobCell(x: number, y: number, s: number, j: { l: boolean; r: bo
   d += nTL ? 'Z' : `V${y0 + tl}${tl ? `Q${x0} ${y0} ${x0 + tl} ${y0}` : ''}Z`;
   return d;
 }
+
+/** The pulsing ring round a cell a hint points at, on a steady white rim so it shows up on bricks and crops as well as on bare ground. */
+export function HintRing({ x, y, s, inset = 2.5 }: { x: number; y: number; s: number; inset?: number }) {
+  const at = { x: x + inset, y: y + inset, width: s - 2 * inset, height: s - 2 * inset, rx: s * 0.14, fill: 'none' };
+  return (
+    <g>
+      <rect {...at} stroke="#fff" strokeOpacity={0.8} strokeWidth={5.5} />
+      <rect {...at} className="hl" stroke="var(--accent)" strokeWidth={3} />
+    </g>
+  );
+}
