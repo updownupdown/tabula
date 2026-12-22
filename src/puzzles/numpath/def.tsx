@@ -5,8 +5,13 @@ import { lazyPack } from '../lazyPack';
 import { HowTo, Scene, Pair, std, through } from '../../app/HowTo';
 import { deductions, dist, load, NumPath, NumPathData, TECHNIQUES } from './engine';
 import { useBig } from '../../app/layout';
+import { ramp } from '../shapes';
+import { HintRing } from '../theme';
 
 const pack = lazyPack<NumPathData>('numpath', () => import('../../packs/numpath.json'));
+
+/** Number k's colour on the way from gold at 1 to blue at n. */
+const tone = (k: number, n: number) => ramp(['#f1c25b', '#e89a6b', '#c77e9e', '#8c7fc4', '#5e86c9'], (k - 1) / Math.max(1, n - 1));
 
 function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<NumPath>) {
   const R = p.rows, C = p.cols;
@@ -123,32 +128,32 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<Nu
     if (near) els.push(<rect key={`c${i}`} x={x0(i) + 3} y={y0(i) + 3} width={cell - 6} height={cell - 6} rx={cell * 0.2} fill="var(--npb-near)" />);
     if (!st.v[i]) els.push(<circle key={`e${i}`} cx={cx(i)} cy={cy(i)} r={cell * 0.05} fill={marks.wrong.has(i) ? 'var(--error)' : 'var(--npb-empty)'} />);
   }
-  // The line so far: a thin thread joins each number to the next where they touch.
+  // The line so far: a thread in the numbers' own colours joins each to the next where they touch.
   for (const [k, i] of where) {
     const j = where.get(k + 1);
     if (j === undefined || dist(p, i, j) !== 1) continue;
-    els.push(<line key={`l${k}`} className="np-link" x1={cx(i)} y1={cy(i)} x2={cx(j)} y2={cy(j)} stroke="var(--npb-thread)" strokeWidth={Math.max(3, cell * 0.1)} strokeLinecap="round" />);
+    els.push(<line key={`l${k}`} className="np-link" x1={cx(i)} y1={cy(i)} x2={cx(j)} y2={cy(j)} stroke={tone(k + 0.5, p.n)} strokeWidth={Math.max(5, cell * 0.2)} strokeLinecap="round" />);
   }
   for (let i = 0; i < R * C; i++) {
     const v = st.v[i];
     if (!v) continue;
     const isCur = !readOnly && i === curAt;
     const wrong = marks.wrong.has(i);
-    // Beads: given ones soft blue, yours soft teal. The one you are counting from wears a fine halo.
-    const kind = wrong ? 'wrong' : given(i) ? 'given' : 'placed';
+    // Beads: given ones filled with their colour, yours ringed in it. The one you are counting from wears a fine halo.
+    const col = tone(v, p.n), own = !given(i) && !wrong, w = Math.max(2.4, cell * 0.06);
     els.push(
       <g key={`n${i}`} pointerEvents="none">
-        {isCur && <circle cx={cx(i)} cy={cy(i)} r={cell * 0.45} fill="none" stroke="var(--npb-halo)" strokeOpacity={0.85} strokeWidth={2} />}
+        {isCur && <circle cx={cx(i)} cy={cy(i)} r={cell * 0.45} fill="none" stroke="var(--npb-halo)" strokeWidth={2.4} />}
         <g className={given(i) ? undefined : 'np-pop'}>
-          <circle cx={cx(i)} cy={cy(i)} r={cell * 0.36} fill={`var(--npb-${kind})`} />
-          <text x={cx(i)} y={cy(i) + cell * 0.015} textAnchor="middle" dominantBaseline="central" fontSize={cell * (v > 99 ? 0.28 : 0.35)} fontWeight={600}
-            fill={`var(--npb-${kind}-ink)`} className="num">{v}</text>
+          <circle cx={cx(i)} cy={cy(i)} r={own ? cell * 0.37 - w / 2 : cell * 0.37} fill={wrong ? 'var(--npb-wrong)' : own ? 'var(--npb-placed)' : col} stroke={own ? col : 'none'} strokeWidth={w} />
+          <text x={cx(i)} y={cy(i) + cell * 0.015} textAnchor="middle" dominantBaseline="central" fontSize={cell * (v > 99 ? 0.29 : 0.37)} fontWeight={700}
+            fill={wrong ? 'var(--npb-wrong-ink)' : own ? `color-mix(in srgb, ${col} 45%, var(--npb-mix))` : 'var(--npb-given-ink)'} className="num">{v}</text>
         </g>
       </g>,
     );
   }
   for (let i = 0; i < R * C; i++) {
-    if (marks.hl.has(i)) els.push(<rect key={`h${i}`} className="hl" x={x0(i) + 2.5} y={y0(i) + 2.5} width={cell - 5} height={cell - 5} rx={cell * 0.16} fill="none" stroke="var(--accent)" strokeWidth={3} pointerEvents="none" />);
+    if (marks.hl.has(i)) els.push(<g key={`h${i}`} pointerEvents="none"><HintRing x={x0(i)} y={y0(i)} s={cell} /></g>);
     else if (marks.focus.has(i)) els.push(<rect key={`f${i}`} x={x0(i) + 2.5} y={y0(i) + 2.5} width={cell - 5} height={cell - 5} rx={cell * 0.16} fill="none" stroke="var(--accent)" strokeOpacity={0.5} strokeWidth={2} strokeDasharray="4 4" pointerEvents="none" />);
   }
 
@@ -191,7 +196,7 @@ function Rules() {
         { show: <Pair good={<Scene draw={draw} cell={34} frames={['1b.']} />} bad={<Scene draw={draw} cell={34} frames={[{ g: '1.b', m: 'r.r' }]} />} />, text: 'So the numbers make one path through the whole grid.' },
       ]}
       controls={[['tap', 'Tap a number to carry on from it, then a cell for the next'], ['drag', 'Drag from a number through cells to fill in the numbers that follow. Your own numbers in the way are written over. Drag onto the next number to carry on, or back to rub out'], ['hold', 'Hold one of your numbers to remove it'], ['switch', 'Switch to counting down to work backwards'], ['erase', 'Erase removes the number you’re on']]}
-      notes={['Some numbers are given, always including the first and the last.', 'Two numbers n apart are at most n cells apart.']}
+      notes={['Filled beads are given, always including the first and the last. Colours run from gold at 1 to blue at the end.', 'Two numbers n apart are at most n cells apart.']}
     />
   );
 }

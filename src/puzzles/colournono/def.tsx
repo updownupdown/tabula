@@ -5,6 +5,8 @@ import { HowTo, Scene, Pair, std } from '../../app/HowTo';
 import { haptic } from '../../app/sound';
 import { clueOf, cluesOf, ColourNono, ColourNonoData, deductions, lineIdx, Run, TECHNIQUES, X } from './engine';
 import { useBig } from '../../app/layout';
+import { outline } from '../shapes';
+import { Cover, HintRing } from '../theme';
 
 const pack = lazyPack<ColourNonoData>('colournono', () => import('../../packs/colournono.json'));
 
@@ -41,7 +43,7 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<Co
   const top = pad + ck * cell * NUM;
   const W = left + cols * cell + pad;
   const H = top + rows * cell + pad;
-  const fs = Math.max(9.5, Math.min(15, cell * 0.46));
+  const fs = Math.max(10, Math.min(17, cell * 0.52));
 
   const cellAt = (e: React.PointerEvent) => {
     const r = svg.current!.getBoundingClientRect();
@@ -140,24 +142,33 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<Co
     });
   }
   const tiles: React.ReactNode[] = [];
-  // Watercolour: soft washes that fill the cell, on near-white paper.
-  const inset = 0.5, tileR = 1.5, R = 4;
+  // Cells of one colour run together into solid paint.
+  const R = Math.min(8, cell * 0.28);
+  for (let k = 1; k <= C; k++) {
+    const cs = Array.from(st.v.keys()).filter((i) => st.v[i] === k);
+    if (cs.length) tiles.push(<path key={`c${k}`} d={outline(cs, cols, cell, left, top, 0.3, cell * 0.24)} fill={ink(pal, k)} />);
+  }
   for (let i = 0; i < rows * cols; i++) {
     const r = Math.floor(i / cols), c = i % cols;
     const x = left + c * cell, y = top + r * cell;
     const v = st.v[i];
     const wrong = marks.wrong.has(i);
     if (v && v !== X) {
-      tiles.push(<rect key={`v${i}`} className="ink-fade" x={x + inset} y={y + inset} width={cell - inset * 2} height={cell - inset * 2} rx={tileR} fill={`color-mix(in srgb, ${ink(pal, v)} var(--cnn-wash), var(--cnn-paper))`} />);
-      if (wrong) tiles.push(<rect key={`w${i}`} x={x + inset + 1} y={y + inset + 1} width={cell - inset * 2 - 2} height={cell - inset * 2 - 2} rx={tileR} fill="none" stroke="var(--error)" strokeWidth={2.5} />);
+      tiles.push(<Cover key={`v${i}-${v}`} x={x} y={y} s={cell} inset={0.5} fill="var(--cnn-paper)" />);
+      if (wrong) tiles.push(<rect key={`w${i}`} x={x + 2.5} y={y + 2.5} width={cell - 5} height={cell - 5} rx={cell * 0.16} fill="none" stroke="#fff" strokeWidth={5} />, <rect key={`w2${i}`} x={x + 2.5} y={y + 2.5} width={cell - 5} height={cell - 5} rx={cell * 0.16} fill="none" stroke="var(--error)" strokeWidth={2.5} />);
     } else if (v === X) {
-      els.push(<circle key={`v${i}`} cx={x + cell / 2} cy={y + cell / 2} r={Math.max(1.8, cell * 0.07)} fill={wrong ? 'var(--error)' : 'var(--cnn-dot)'} />);
+      const k = Math.max(2.2, cell * 0.11);
+      els.push(<path key={`v${i}`} className="ink-fade" d={`M${x + cell / 2 - k} ${y + cell / 2 - k}l${2 * k} ${2 * k}m0 ${-2 * k}l${-2 * k} ${2 * k}`} stroke={wrong ? 'var(--error)' : 'var(--cnn-cross)'} strokeWidth={Math.max(1.4, cell * 0.055)} strokeLinecap="round" fill="none" />);
     }
-    if (marks.hl.has(i)) els.push(<rect key={`h${i}`} className="hl" x={x + 1.5} y={y + 1.5} width={cell - 3} height={cell - 3} rx={3} fill="none" stroke="var(--accent)" strokeWidth={2.5} />);
+    if (marks.hl.has(i)) els.push(<HintRing key={`h${i}`} x={x} y={y} s={cell} inset={1.5} />);
   }
   const grid = [];
   for (let r = 1; r < rows; r++) grid.push(<line key={`gr${r}`} x1={left} x2={left + cols * cell} y1={top + r * cell} y2={top + r * cell} stroke={r % 5 === 0 ? 'var(--cnn-five)' : 'var(--cnn-fine)'} strokeWidth={r % 5 === 0 ? 1.4 : 1} />);
   for (let c = 1; c < cols; c++) grid.push(<line key={`gc${c}`} y1={top} y2={top + rows * cell} x1={left + c * cell} x2={left + c * cell} stroke={c % 5 === 0 ? 'var(--cnn-five)' : 'var(--cnn-fine)'} strokeWidth={c % 5 === 0 ? 1.4 : 1} />);
+  // The same heavier lines, faint over the paint, so long runs can still be counted.
+  let fives = '';
+  for (let r = 5; r < rows; r += 5) fives += `M${left} ${top + r * cell}h${cols * cell}`;
+  for (let c = 5; c < cols; c += 5) fives += `M${left + c * cell} ${top}v${rows * cell}`;
   const focusRects = [...marks.focus].map((i) => {
     const r = Math.floor(i / cols), c = i % cols;
     return <rect key={`f${i}`} x={left + c * cell} y={top + r * cell} width={cell} height={cell} fill="var(--accent)" opacity={0.12} />;
@@ -166,13 +177,14 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<Co
 
   return (
     <>
-      <div className="pz-board" style={{ width: W }}>
+      <div className="pz-board" style={{ width: W, padding: 0 }}>
         <svg ref={svg} className="pz-svg" data-grid={`${left},${top},${cell},${cols},${rows}`} width={W} height={H} viewBox={`0 0 ${W} ${H}`} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}
           role="group" aria-label={`${rows} by ${cols} colour nonogram`}>
           <clipPath id={`cn-${fid}`}><rect x={left} y={top} width={cols * cell} height={rows * cell} rx={R} /></clipPath>
+          <rect width={W} height={H} rx={12} fill="var(--cnn-linen)" />
           <rect x={left} y={top} width={cols * cell} height={rows * cell} rx={R} fill="var(--cnn-paper)" />
           <g clipPath={`url(#cn-${fid})`}>{focusRects}{grid}</g>
-          <g>{tiles}</g>
+          <g>{tiles}<path d={fives} stroke="var(--cnn-on-five)" strokeWidth={1.4} pointerEvents="none" /></g>
           <rect x={left} y={top} width={cols * cell} height={rows * cell} rx={R} fill="none" stroke="var(--cnn-five)" strokeWidth={1.4} />
           {els}
         </svg>

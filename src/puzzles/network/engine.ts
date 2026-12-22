@@ -36,11 +36,11 @@ export function load(d: NetworkData): Network {
 }
 
 export const TECHNIQUES: Technique[] = [
-  { id: 'edges', name: 'Edges and neighbours', tier: 1, summary: 'No pipe can point off the board, and a pipe end must meet a pipe end next door. Turns that break this are out.' },
-  { id: 'no-loop', name: 'No loops', tier: 2, summary: 'Two tiles already joined some other way can\'t be joined again, or the pipes would form a loop.' },
-  { id: 'closed-off', name: 'Nothing closed off', tier: 2, summary: 'A turn that would join pipes into a group with no open ends left, short of the whole network, is out. Two dead ends can never face each other.' },
+  { id: 'edges', name: 'Edges and neighbours', tier: 1, summary: 'No channel can point off the board, and a channel must meet a channel next door. Turns that break this are out.' },
+  { id: 'no-loop', name: 'No loops', tier: 2, summary: 'Two tiles already joined some other way can\'t be joined again, or the channels would form a loop.' },
+  { id: 'closed-off', name: 'Nothing closed off', tier: 2, summary: 'A turn that would join channels into a group with no open ends left, short of the whole network, is out. Two dead ends can never face each other.' },
   { id: 'way-out', name: 'Only way out', tier: 3, summary: 'A group of joined tiles must reach the rest. When it has only one possible way out, that way must be used.' },
-  { id: 'short-chain', name: 'Short chain', tier: 4, summary: 'Turn a tile one way and take two easy steps. If a pipe is already left open, a loop closes or a group is sealed off, that way is out.' },
+  { id: 'short-chain', name: 'Short chain', tier: 4, summary: 'Turn a tile one way and take two easy steps. If a channel is already left open, a loop closes or a group is sealed off, that way is out.' },
   { id: 'what-if', name: 'What if', tier: 5, summary: 'Imagine a tile turned one way and follow the easier steps. If something breaks, it turns another way.' },
 ];
 

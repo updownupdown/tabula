@@ -5,22 +5,25 @@ import { lazyPack } from '../lazyPack';
 import { HowTo, Scene, Pair } from '../../app/HowTo';
 import { deductions, DOT, LAMP, Lights, LightsData, litMap, load, TECHNIQUES, WHITE } from './engine';
 import { useBig } from '../../app/layout';
+import { HintRing } from '../theme';
+import { outline, scatter } from '../shapes';
 
 const pack = lazyPack<LightsData>('lights', () => import('../../packs/lights.json'));
 
-/** A lamp drawn like the symbol on a lighting plan: a ringed cross in a soft pool of warm light. */
-const Lamp = ({ x, y, s, wrong }: { x: number; y: number; s: number; wrong?: boolean }) => {
-  const id = useId();
-  const q = s * 0.2, k = q * 0.7, ink = wrong ? 'var(--error)' : 'var(--lights-lamp)';
-  return (
-    <g pointerEvents="none">
-      <radialGradient id={id}><stop offset="0" stopColor="var(--lights-halo)" stopOpacity={0.55} /><stop offset="1" stopColor="var(--lights-halo)" stopOpacity={0} /></radialGradient>
-      <circle className="lt-pool" cx={x} cy={y} r={s * 0.42} fill={`url(#${id})`} />
-      <circle cx={x} cy={y} r={q} fill="var(--lights-bulb)" stroke={ink} strokeWidth={1.5} />
-      <path d={`M${x - k} ${y - k}L${x + k} ${y + k}M${x + k} ${y - k}L${x - k} ${y + k}`} stroke={ink} strokeWidth={1.5} strokeLinecap="round" />
-    </g>
-  );
-};
+/** A lantern: a warm glass globe in a dark wooden frame. */
+const Lantern = ({ x, y, s, wrong }: { x: number; y: number; s: number; wrong?: boolean }) => (
+  <g pointerEvents="none">
+    <circle cx={x} cy={y} r={s * 0.28} fill={wrong ? 'var(--error)' : 'var(--lights-lamp)'} />
+    <circle cx={x} cy={y} r={s * 0.225} fill="var(--lights-glass)" />
+    <circle cx={x} cy={y} r={s * 0.12} fill="var(--lights-bulb)" />
+  </g>
+);
+
+/** A clump of leaves scattered over one hedge cell. */
+function Leaves({ x, y, s, seed }: { x: number; y: number; s: number; seed: number }) {
+  const r = scatter(seed * 97 + 41);
+  return <>{Array.from({ length: 6 }, (_, k) => <circle key={k} cx={x + s * (0.15 + 0.7 * r())} cy={y + s * (0.15 + 0.7 * r())} r={s * 0.072} fill={k % 2 ? 'var(--lights-leaf)' : 'var(--lights-leaf-lo)'} />)}</>;
+}
 
 function Board({ p, st, commit, preview, marks, width, readOnly, solved }: BoardProps<Lights>) {
   const { rows: R, cols: C } = p;
@@ -28,7 +31,7 @@ function Board({ p, st, commit, preview, marks, width, readOnly, solved }: Board
   const cell = Math.min(52 * useBig(), (width - pad * 2) / C);
   const W = C * cell + pad * 2, H = R * cell + pad * 2;
   const svg = useRef<SVGSVGElement>(null);
-  const hatch = useId();
+  const id = useId().replace(/:/g, '');
 
   const cellAt = (e: React.PointerEvent) => {
     const r = svg.current!.getBoundingClientRect();
@@ -60,70 +63,57 @@ function Board({ p, st, commit, preview, marks, width, readOnly, solved }: Board
     }
     prev.current = { v: st.v, lit };
   }
-  const els = [], lamps = [], floor = [];
+  const els = [], lamps = [], floor = [], pools = [], open: number[] = [];
   for (let i = 0; i < R * C; i++) {
     const x = pad + (i % C) * cell, y = pad + Math.floor(i / C) * cell;
     const w = p.w[i];
     if (w !== WHITE) {
-      els.push(<rect key={i} x={x} y={y} width={cell} height={cell} fill={`url(#${hatch})`} stroke="var(--lights-wall-edge)" strokeWidth={1.4} />);
+      els.push(<Leaves key={i} x={x} y={y} s={cell} seed={i + 1} />);
       if (w <= 4) {
         const lamps = p.adj[i].filter((j) => st.v[j] === LAMP).length;
-        const col = lamps > w ? 'var(--error)' : lamps === w ? 'var(--lights-num-done)' : 'var(--lights-num)';
-        els.push(<circle key={`c${i}`} cx={x + cell / 2} cy={y + cell / 2} r={cell * 0.26} fill="var(--lights-num-bg)" stroke={lamps > w ? 'var(--error)' : 'var(--lights-wall-edge)'} strokeWidth={1} />);
-        els.push(<text key={`n${i}`} x={x + cell / 2} y={y + cell / 2 + 0.5} textAnchor="middle" dominantBaseline="central" fontSize={cell * 0.34} fontWeight={600} fill={col} className="num" style={{ transition: 'fill 260ms' }}>{w}</text>);
+        const col = lamps > w ? 'var(--lights-num-over)' : lamps === w ? 'var(--lights-num-done)' : 'var(--lights-num)';
+        els.push(<text key={`n${i}`} x={x + cell / 2} y={y + cell / 2 + 0.5} textAnchor="middle" dominantBaseline="central" fontSize={cell * 0.54} fontWeight={700} fill={col} className="num" style={{ transition: 'fill 260ms' }}>{w}</text>);
       }
-      if (marks.focus.has(i) || marks.hl.has(i)) els.push(<rect key={`f${i}`} x={x + 2} y={y + 2} width={cell - 4} height={cell - 4} rx={cell * 0.1} fill="none" stroke="var(--accent)" strokeWidth={2.5} />);
+      if (marks.focus.has(i) || marks.hl.has(i)) els.push(<rect key={`f${i}`} x={x + 2} y={y + 2} width={cell - 4} height={cell - 4} rx={cell * 0.1} fill="none" stroke="var(--lights-num)" strokeOpacity={0.85} strokeWidth={2} strokeDasharray="4 4" />);
       continue;
     }
     const v = st.v[i];
     const wrong = marks.wrong.has(i);
-    floor.push(<rect key={i} x={x} y={y} width={cell} height={cell} fill="var(--lights-dusk)" />);
+    open.push(i);
     if (lit[i]) {
       const d = spread.current.get(i);
-      floor.push(<rect key={`lit${i}-${d ?? ''}`} x={x} y={y} width={cell} height={cell} fill="var(--lights-lit)" className={d !== undefined ? 'lt-on' : undefined} style={d !== undefined ? { animationDelay: `${d}ms` } : undefined} />);
+      floor.push(<rect key={`lit${i}-${d ?? ''}`} x={x - 0.3} y={y - 0.3} width={cell + 0.6} height={cell + 0.6} fill="var(--lights-lit)" className={d !== undefined ? 'lt-on' : undefined} style={d !== undefined ? { animationDelay: `${d}ms` } : undefined} />);
     }
-    if (marks.focus.has(i) && !marks.hl.has(i)) els.push(<rect key={`f${i}`} x={x + 2} y={y + 2} width={cell - 4} height={cell - 4} rx={cell * 0.1} fill="var(--accent)" fillOpacity={0.08} stroke="var(--accent)" strokeOpacity={0.5} strokeWidth={1.6} strokeDasharray="4 4" />);
-    if (marks.hl.has(i)) els.push(<rect key={`h${i}`} className="hl" x={x + 2} y={y + 2} width={cell - 4} height={cell - 4} rx={cell * 0.1} fill="none" stroke="var(--accent)" strokeWidth={3} />);
+    if (marks.focus.has(i) && !marks.hl.has(i)) els.push(<rect key={`f${i}`} x={x + 2} y={y + 2} width={cell - 4} height={cell - 4} rx={cell * 0.1} fill="var(--lights-num)" fillOpacity={0.1} stroke="var(--lights-num)" strokeOpacity={0.85} strokeWidth={2} strokeDasharray="4 4" />);
+    if (marks.hl.has(i)) els.push(<HintRing key={`h${i}`} x={x} y={y} s={cell} />);
     if (v === LAMP) {
       const fresh = on.current.has(i);
-      lamps.push(<g key={`l${i}${fresh ? 'n' : ''}${solved ? 's' : ''}`} className={`th-piece${solved ? ' lt-glow' : fresh ? ' th-pop' : ''}`} style={solved ? { animationDelay: `${(Math.floor(i / C) + (i % C)) * 70}ms` } : undefined}><Lamp x={x + cell / 2} y={y + cell / 2} s={cell} wrong={wrong} /></g>);
+      lamps.push(<g key={`l${i}${fresh ? 'n' : ''}${solved ? 's' : ''}`} className={`th-piece${solved ? ' lt-glow' : fresh ? ' th-pop' : ''}`} style={solved ? { animationDelay: `${(Math.floor(i / C) + (i % C)) * 70}ms` } : undefined}><Lantern x={x + cell / 2} y={y + cell / 2} s={cell} wrong={wrong} /></g>);
+      pools.push(<circle key={`p${i}`} className={fresh ? 'lt-on' : undefined} cx={x + cell / 2} cy={y + cell / 2} r={cell * 0.92} fill={`url(#${id}g)`} />);
     }
-    else if (v === DOT) els.push(<circle key={`d${i}`} cx={x + cell / 2} cy={y + cell / 2} r={Math.max(2, cell * 0.07)} fill={wrong ? 'var(--error)' : 'var(--lights-dot)'} pointerEvents="none" />);
+    else if (v === DOT) els.push(<circle key={`d${i}`} cx={x + cell / 2} cy={y + cell / 2} r={Math.max(2.4, cell * 0.085)} fill={wrong ? 'var(--error)' : lit[i] ? 'var(--lights-dot-lit)' : 'var(--lights-dot)'} pointerEvents="none" />);
   }
-  // Fine dashed beams trace how far each lamp reaches, as on a lighting plan.
-  const beams: string[] = [];
-  for (let i = 0; i < R * C; i++) {
-    if (st.v[i] !== LAMP || p.w[i] !== WHITE) continue;
-    const r0 = Math.floor(i / C), c0 = i % C;
-    for (const [dr, dc] of [[0, 1], [0, -1], [1, 0], [-1, 0]]) {
-      let r = r0 + dr, c = c0 + dc, lr = r0, lc = c0;
-      while (r >= 0 && c >= 0 && r < R && c < C && p.w[r * C + c] === WHITE) { lr = r; lc = c; r += dr; c += dc; }
-      if (lr === r0 && lc === c0) continue;
-      const x1 = pad + (c0 + 0.5) * cell + dc * cell * 0.26, y1 = pad + (r0 + 0.5) * cell + dr * cell * 0.26;
-      const x2 = pad + (lc + 0.5 + dc * 0.35) * cell, y2 = pad + (lr + 0.5 + dr * 0.35) * cell;
-      beams.push(`M${x1} ${y1}L${x2} ${y2}`);
-    }
-  }
-  // Hairline joins between every pair of cells.
-  // Between two lit cells the join is a warm line, elsewhere a dusk line.
-  const grid: string[] = [], warm: string[] = [];
-  const isLit = (i: number) => p.w[i] === WHITE && lit[i];
-  for (let i = 0; i < R * C; i++) {
-    const x = pad + (i % C) * cell, y = pad + Math.floor(i / C) * cell;
-    if (i % C < C - 1) (isLit(i) && isLit(i + 1) ? warm : grid).push(`M${x + cell} ${y}v${cell}`);
-    if (Math.floor(i / C) < R - 1) (isLit(i) && isLit(i + C) ? warm : grid).push(`M${x} ${y + cell}h${cell}`);
-  }
+  const lawn = outline(open, C, cell, pad, pad, 0, 0);
+  const hedges = outline(Array.from({ length: R * C }, (_, i) => i).filter((i) => p.w[i] !== WHITE), C, cell, pad, pad, cell * 0.014, cell * 0.17);
+  const joints = Array.from({ length: C - 1 }, (_, k) => `M${pad + (k + 1) * cell} ${pad}v${R * cell}`).join('') + Array.from({ length: R - 1 }, (_, k) => `M${pad} ${pad + (k + 1) * cell}h${C * cell}`).join('');
 
   return (
     <div className="pz-board" style={{ width: W, padding: 0, boxShadow: '0 0 0 1px var(--lights-ring)' }}>
       <svg ref={svg} className="pz-svg" width={W} height={H} viewBox={`0 0 ${W} ${H}`} {...gesture} role="group" aria-label={`${C} by ${R} lights puzzle`} style={{ touchAction: 'none' }}>
-        <defs><pattern id={hatch} width={6} height={6} patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width={6} height={6} fill="var(--lights-wall)" /><line x1={0} y1={0} x2={0} y2={6} stroke="var(--lights-hatch)" strokeWidth={1.2} /></pattern></defs>
+        <defs>
+          <radialGradient id={`${id}g`}><stop offset="0" stopColor="var(--lights-halo)" stopOpacity={0.95} /><stop offset="1" stopColor="var(--lights-halo)" stopOpacity={0} /></radialGradient>
+          <clipPath id={`${id}c`}><path d={lawn} /></clipPath>
+        </defs>
         <rect width={W} height={H} rx={12} fill="var(--lights-room)" />
-        {floor}
-        <path d={grid.join('')} stroke="var(--lights-joint)" strokeWidth={1} fill="none" pointerEvents="none" />
-        <path d={warm.join('')} stroke="var(--lights-litline)" strokeWidth={1} fill="none" pointerEvents="none" />
+        <g clipPath={`url(#${id}c)`}>
+          <rect x={pad} y={pad} width={C * cell} height={R * cell} fill="var(--lights-dusk)" />
+          {floor}
+          {pools}
+          <path d={joints} stroke="var(--lights-joint)" strokeWidth={1} fill="none" />
+        </g>
+        <path d={hedges} transform={`translate(0 ${Math.max(1.6, cell * 0.06)})`} fill="var(--lights-wall-shade)" />
+        <path d={hedges} fill="var(--lights-wall)" />
         {els}
-        <path d={beams.join('')} stroke="var(--lights-beam)" strokeWidth={1} strokeDasharray="3 3" fill="none" pointerEvents="none" />
         {lamps}
       </svg>
     </div>
@@ -131,32 +121,40 @@ function Board({ p, st, commit, preview, marks, width, readOnly, solved }: Board
 }
 
 function Rules() {
-  // "W" a wall, "0"–"4" a numbered wall, "L" a lamp, "l" a lit cell, "+" a dot: drawn as on the board.
-  const hatch = useId().replace(/:/g, '');
-  const draw = (ch: string, s: number) => {
+  // "W" a hedge, "0"–"4" a numbered hedge, "L" a lantern, "l" a lit cell, "+" a dot: drawn as on the board.
+  const id = useId().replace(/:/g, '');
+  const draw = (ch: string, s: number, i: number) => {
     const wall = ch === 'W' || (ch >= '0' && ch <= '4');
     if (wall) return (
       <>
-        <defs><pattern id={hatch} width={6} height={6} patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width={6} height={6} fill="var(--lights-wall)" /><line x1={0} y1={0} x2={0} y2={6} stroke="var(--lights-hatch)" strokeWidth={1.2} /></pattern></defs>
-        <rect width={s} height={s} fill={`url(#${hatch})`} stroke="var(--lights-wall-edge)" strokeWidth={1.4} />
-        {ch !== 'W' && <><circle cx={s / 2} cy={s / 2} r={s * 0.26} fill="var(--lights-num-bg)" stroke="var(--lights-wall-edge)" strokeWidth={1} />
-          <text x={s / 2} y={s / 2 + 0.5} textAnchor="middle" dominantBaseline="central" fontSize={s * 0.34} fontWeight={600} fill="var(--lights-num)" className="num">{ch}</text></>}
+        <rect width={s} height={s} fill="var(--lights-wall)" />
+        <Leaves x={0} y={0} s={s} seed={i + 1} />
+        {ch !== 'W' && <text x={s / 2} y={s / 2 + 0.5} textAnchor="middle" dominantBaseline="central" fontSize={s * 0.54} fontWeight={700} fill="var(--lights-num)" className="num">{ch}</text>}
       </>
     );
-    if (ch === 'l' || ch === 'L') return <><rect width={s} height={s} fill="var(--lights-lit)" />{ch === 'L' && <Lamp x={s / 2} y={s / 2} s={s} />}</>;
-    if (ch === '+') return <circle cx={s / 2} cy={s / 2} r={Math.max(2, s * 0.07)} fill="var(--lights-dot)" />;
+    if (ch === 'l' || ch === 'L') return (
+      <>
+        <rect width={s} height={s} fill="var(--lights-lit)" />
+        {ch === 'L' && <>
+          <radialGradient id={id}><stop offset="0" stopColor="var(--lights-halo)" stopOpacity={0.95} /><stop offset="1" stopColor="var(--lights-halo)" stopOpacity={0} /></radialGradient>
+          <circle cx={s / 2} cy={s / 2} r={s * 0.5} fill={`url(#${id})`} />
+          <Lantern x={s / 2} y={s / 2} s={s} />
+        </>}
+      </>
+    );
+    if (ch === '+') return <circle cx={s / 2} cy={s / 2} r={Math.max(2.4, s * 0.085)} fill="var(--lights-dot)" />;
     return null;
   };
   const sc = (g: string, m?: string) => <Scene bare bed="var(--lights-dusk)" lines="var(--lights-joint)" draw={draw} cell={28} frames={[{ g, m }]} />;
   return (
     <HowTo
-      goal="Place lamps so that every white cell is lit, no lamp shines on another, and every numbered wall is right."
+      goal="Place lanterns so that the whole lawn is lit, no lantern shines on another, and every numbered hedge is right."
       rules={[
-        { show: <Scene bare bed="var(--lights-dusk)" lines="var(--lights-joint)" draw={draw} cell={34} frames={['..W./..../....', '.lW./lLll/.l..']} />, text: 'Place lamps in the white cells. A lamp lights its row and column until a wall gets in the way. Light every white cell.' },
-        { show: <Pair good={sc('Ll./.lL')} bad={sc('LlL/...', 'r.r/...')} />, text: 'No lamp may shine on another lamp.' },
-        { show: <Scene bare bed="var(--lights-dusk)" lines="var(--lights-joint)" draw={draw} cell={34} frames={['.../.2./...', '.L./.2./...', '.L./L2./...']} />, text: 'A number on a wall says how many lamps sit right next to it: above, below, left and right.' },
+        { show: <Scene bare bed="var(--lights-dusk)" lines="var(--lights-joint)" draw={draw} cell={34} frames={['..W./..../....', '.lW./lLll/.l..']} />, text: 'Place lanterns on the lawn. A lantern lights its row and column until a hedge gets in the way. Light every cell of the lawn.' },
+        { show: <Pair good={sc('Ll./.lL')} bad={sc('LlL/...', 'r.r/...')} />, text: 'No lantern may shine on another lantern.' },
+        { show: <Scene bare bed="var(--lights-dusk)" lines="var(--lights-joint)" draw={draw} cell={34} frames={['.../.2./...', '.L./.2./...', '.L./L2./...']} />, text: 'A number on a hedge says how many lanterns sit right next to it: above, below, left and right.' },
       ]}
-      controls={[['tap', 'Lamp, then dot (no lamp), then clear'], ['hold', 'Dot straight away'], ['drag', 'Dot several. Start on a dot to clear.']]}
+      controls={[['tap', 'Lantern, then dot (no lantern), then clear'], ['hold', 'Dot straight away'], ['drag', 'Dot several. Start on a dot to clear.']]}
     />
   );
 }
@@ -165,7 +163,7 @@ function About() {
   return (
     <>
       <p>This puzzle was first published in Japan in 2001 and quickly became a favourite: the rules fit in two sentences, and the board lights up as you go.</p>
-      <p>Start with the numbers. A 4 takes a lamp on every side; a 0 takes none, so its neighbours are dark spots that something else has to reach. Then look for cells that only one lamp could ever light.</p>
+      <p>Start with the numbers. A 4 takes a lantern on every side; a 0 takes none, so its neighbours are dark spots that something else has to reach. Then look for cells that only one lantern could ever light.</p>
     </>
   );
 }
@@ -190,7 +188,7 @@ function Art() {
     <svg viewBox="0 0 366 300" preserveAspectRatio="xMidYMin slice" aria-hidden="true">
       <rect width="366" height="300" fill="var(--lights-sky)" />
       {cells}
-      {lamps.map(([c, r]) => <Lamp key={`${c},${r}`} x={ox + (c + 0.5) * s} y={oy + (r + 0.5) * s} s={s} />)}
+      {lamps.map(([c, r]) => <Lantern key={`${c},${r}`} x={ox + (c + 0.5) * s} y={oy + (r + 0.5) * s} s={s} />)}
     </svg>
   );
 }
@@ -214,5 +212,5 @@ export const lights: PuzzleDef<LightsData, Lights> = {
   Art,
   theme: { accent: 'var(--lights)', tint: 'var(--lights-tint)', ink: 'var(--lights-ink)', sky: 'var(--lights-sky)', fade: 'var(--lights-fade)' },
   kicker: 'Japan · 2001',
-  intro: 'Put lamps in the white cells until the whole board is lit. Lamps can’t shine on each other, and numbers count the lamps beside them.',
+  intro: 'Put lanterns on the lawn until all of it is lit. Lanterns can’t shine on each other, and numbers on the hedges count the lanterns beside them.',
 };

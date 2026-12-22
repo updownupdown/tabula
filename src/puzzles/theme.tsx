@@ -66,3 +66,11 @@ export function HintRing({ x, y, s, inset = 2.5 }: { x: number; y: number; s: nu
     </g>
   );
 }
+
+/**
+ * Covers a cell that has just joined a bigger shape with the colour it had before, then clears, so
+ * the shape seems to spread into it. Without animation (or in a still picture) it is not there.
+ */
+export function Cover({ x, y, s, fill, inset = 0, rx = 0 }: { x: number; y: number; s: number; fill: string; inset?: number; rx?: number }) {
+  return <rect className="cover-out" x={x + inset} y={y + inset} width={s - 2 * inset} height={s - 2 * inset} rx={rx} fill={fill} opacity={0} pointerEvents="none" />;
+}

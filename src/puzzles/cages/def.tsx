@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { NoteMarks, NumPad, eraseCell, useDigitKeys, writeDigit } from '../digits';
 import { GridSweeps } from '../fx';
+import { outline } from '../shapes';
+import { HintRing } from '../theme';
 import { BoardProps, cloneSt, PuzzleDef, St } from '../kit';
 import { lazyPack } from '../lazyPack';
 import { HowTo, DIGIT_CONTROLS, Scene, std, Walls, Corner } from '../../app/HowTo';
@@ -19,7 +21,7 @@ function Board({ p, st, commit, marks, width, readOnly, opts, solved }: BoardPro
   const N = p.size;
   const [sel, setSel] = useState<number | null>(null);
   const [notes, setNotes] = useState(false);
-  const pad = 0;
+  const pad = 7;
   const cell = Math.min(58 * useBig(), (width - pad * 2) / N);
   const W = N * cell + pad * 2;
   const at = (i: number) => ({ x: pad + (i % N) * cell, y: pad + Math.floor(i / N) * cell });
@@ -51,66 +53,71 @@ function Board({ p, st, commit, marks, width, readOnly, opts, solved }: BoardPro
   for (let d = 1; d <= N; d++) if (counts[d] >= N) done.add(d);
   const same = (a: number, b: number) => b >= 0 && b < N * N && p.cageOf[a] === p.cageOf[b];
 
-  // Blueprint: one blue sheet, fine grid lines, pale cage walls, no outer frame.
-  const els = [];
-  els.push(<rect key="bg" width={W} height={W} fill="var(--cg-sheet)" />);
+  // How each cage stands. A + or × cage can be wrong before it is full: past the target even with 1s still
+  // to come, or (for ×) a product the target can't be divided by.
+  const states = p.cages.map((cg) => {
+    const ds = cg.cells.map((j) => st.v[j]), placed = ds.filter(Boolean), empty = ds.length - placed.length;
+    if (!empty) return meets(cg, ds) ? 'done' : 'off';
+    const sum = placed.reduce((a, b) => a + b, 0), prod = placed.reduce((a, b) => a * b, 1);
+    return placed.length > 0 && ((cg.op === '+' && sum + empty > cg.target) || (cg.op === '×' && cg.target % prod !== 0)) ? 'off' : 'open';
+  });
+
+  // Graph paper: fine squares under the cells, green cage lines, a tint over each finished cage.
+  const els = [], side = N * cell;
+  let graph = '', grid = '';
+  for (let k = 0; k <= N * 8; k++) graph += `M${pad + (k * cell) / 8} ${pad}v${side}M${pad} ${pad + (k * cell) / 8}h${side}`;
+  for (let k = 1; k < N; k++) grid += `M${pad + k * cell} ${pad}v${side}M${pad} ${pad + k * cell}h${side}`;
+  els.push(<rect key="bg" width={W} height={W} fill="var(--cg-sheet)" />, <rect key="paper" x={pad} y={pad} width={side} height={side} rx={6} fill="var(--cg-cell)" />, <path key="graph" d={graph} stroke="var(--cg-graph)" strokeWidth={0.7} />);
+  p.cages.forEach((cg, k) => { if (states[k] === 'done') els.push(<path key={`t${k}`} className="mark-in" d={outline(cg.cells, N, cell, pad, pad, 0, 0)} fill="var(--cg-full)" opacity={0.85} />); });
   for (let i = 0; i < N * N; i++) {
     const { x, y } = at(i);
     const v = st.v[i];
     const isSel = !readOnly && sel === i;
     const wrong = marks.wrong.has(i);
-    let fill = 'var(--cg-cell)';
-    if (isSel) fill = 'color-mix(in srgb, var(--cg-pen) 22%, var(--cg-cell))';
-    if (wrong) fill = 'color-mix(in srgb, var(--error) 35%, var(--cg-cell))';
     els.push(
       <g key={i} onPointerDown={readOnly ? undefined : () => setSel(i)} style={{ cursor: readOnly ? 'default' : 'pointer' }}>
-        <rect x={x} y={y} width={cell} height={cell} fill={fill} />
+        <rect x={x} y={y} width={cell} height={cell} fill={wrong ? 'color-mix(in srgb, var(--error) 24%, var(--cg-cell))' : isSel ? 'var(--cg-sel)' : 'transparent'} />
         {v ? (
-          <text key={`${v}`} x={x + cell / 2} y={y + cell / 2 + cell * 0.05} textAnchor="middle" dominantBaseline="central" fontSize={cell * 0.5}
-            fontWeight={550} fill={wrong ? 'var(--cg-wrong)' : 'var(--cg-pen)'} className="num pen-in">{v}</text>
+          <text key={`${v}`} x={x + cell / 2} y={y + cell * 0.6} textAnchor="middle" dominantBaseline="central" fontSize={cell * 0.52}
+            fontWeight={550} fill={wrong ? 'var(--error)' : 'var(--cg-pen)'} className="num pen-in">{v}</text>
         ) : (
-          <NoteMarks x={x} y={y + cell * 0.08} size={cell * 0.92} mask={st.notes?.[i] ?? 0} max={N} color="var(--cg-note)" />
+          <NoteMarks x={x + cell * 0.04} y={y + cell * 0.12} size={cell * 0.88} mask={st.notes?.[i] ?? 0} max={N} color="var(--cg-note)" />
         )}
       </g>,
     );
   }
-  for (let k = 1; k < N; k++) {
-    els.push(<line key={`gc${k}`} x1={pad + k * cell} y1={pad} x2={pad + k * cell} y2={pad + N * cell} stroke="var(--cg-fine)" strokeWidth={1} pointerEvents="none" />);
-    els.push(<line key={`gr${k}`} x1={pad} y1={pad + k * cell} x2={pad + N * cell} y2={pad + k * cell} stroke="var(--cg-fine)" strokeWidth={1} pointerEvents="none" />);
-  }
+  els.push(<path key="grid" d={grid} stroke="var(--cg-fine)" strokeWidth={1.1} pointerEvents="none" />);
   let walls = '';
   for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
     const i = r * N + c, x = pad + c * cell, y = pad + r * cell;
     if (c < N - 1 && !same(i, i + 1)) walls += `M${x + cell} ${y}V${y + cell}`;
     if (r < N - 1 && !same(i, i + N)) walls += `M${x} ${y + cell}H${x + cell}`;
   }
-  els.push(<path key="walls" d={walls} stroke="var(--cg-wall)" strokeWidth={Math.max(1.5, cell * 0.032)} strokeLinecap="square" fill="none" pointerEvents="none" />);
+  els.push(<path key="walls" d={walls} stroke="var(--cg-wall)" strokeWidth={Math.max(2, cell * 0.044)} strokeLinecap="round" fill="none" pointerEvents="none" />);
+  els.push(<rect key="frame" x={pad} y={pad} width={side} height={side} rx={6} fill="none" stroke="var(--cg-wall)" strokeWidth={Math.max(2, cell * 0.044)} pointerEvents="none" />);
   for (let i = 0; i < N * N; i++) {
     const { x, y } = at(i);
-    if (!readOnly && sel === i) els.push(<rect key="sel" x={x + 1.25} y={y + 1.25} width={cell - 2.5} height={cell - 2.5} fill="none" stroke="var(--cg-pen)" strokeWidth={2.5} pointerEvents="none" />);
-    if (marks.hl.has(i)) els.push(<rect key={`h${i}`} className="hl" x={x + 3.5} y={y + 3.5} width={cell - 7} height={cell - 7} rx={cell * 0.14} fill="none" stroke="var(--cg-pen)" strokeWidth={3} pointerEvents="none" />);
-    else if (marks.focus.has(i)) els.push(<rect key={`f${i}`} x={x + 3.5} y={y + 3.5} width={cell - 7} height={cell - 7} rx={cell * 0.14} fill="none" stroke="var(--cg-pen)" strokeOpacity={0.6} strokeWidth={2} strokeDasharray="4 4" pointerEvents="none" />);
+    if (!readOnly && sel === i) els.push(<rect key="sel" x={x + 1.25} y={y + 1.25} width={cell - 2.5} height={cell - 2.5} fill="none" stroke="var(--cg-ring)" strokeWidth={2.5} pointerEvents="none" />);
+    if (marks.hl.has(i)) els.push(<g key={`h${i}`} pointerEvents="none"><HintRing x={x} y={y} s={cell} inset={3.5} /></g>);
+    else if (marks.focus.has(i)) els.push(<rect key={`f${i}`} x={x + 3.5} y={y + 3.5} width={cell - 7} height={cell - 7} rx={cell * 0.14} fill="none" stroke="var(--accent)" strokeOpacity={0.7} strokeWidth={2} strokeDasharray="4 4" pointerEvents="none" />);
   }
   // Labels last, so nothing paints over them.
   p.cages.forEach((cg, k) => {
-    const i = cg.cells[0];
-    const { x, y } = at(i);
-    const ds = cg.cells.map((j) => st.v[j]);
-    const full = ds.every(Boolean);
-    const placed = ds.filter(Boolean), empty = ds.length - placed.length;
-    // A + or × cage can be wrong before it is full: past the target even with 1s still to come,
-    // or (for ×) a product the target can't be divided by.
-    const sum = placed.reduce((a, b) => a + b, 0), prod = placed.reduce((a, b) => a * b, 1);
-    const early = !full && placed.length > 0 && ((cg.op === '+' && sum + empty > cg.target) || (cg.op === '×' && cg.target % prod !== 0));
-    const state = early ? 'off' : full ? (meets(cg, ds) ? 'done' : 'off') : 'open';
-    els.push(<text key={`l${k}`} x={x + cell * 0.12} y={y + cell * 0.22} fontSize={Math.max(10, cell * 0.22)} fontWeight={650} pointerEvents="none"
-      fill={state === 'off' ? 'var(--cg-wrong)' : state === 'done' ? 'var(--cg-done)' : 'var(--cg-label)'} className="num">{label(cg)}</text>);
+    const { x, y } = at(cg.cells[0]);
+    const off = states[k] === 'off', fs = Math.max(11, cell * 0.245), text = label(cg);
+    els.push(
+      <g key={`l${k}`} pointerEvents="none">
+        {/* A cage that can't reach its target any more: white on red, so it never reads as the ordinary ink. */}
+        {off && <rect x={x + cell * 0.055} y={y + cell * 0.055} width={fs * (text.length * 0.6 + 0.35)} height={fs * 1.12} rx={fs * 0.28} fill="var(--cg-off)" />}
+        <text x={x + cell * 0.1} y={y + cell * 0.055 + fs * 0.92} fontSize={fs} fontWeight={700} fill={off ? '#fff' : states[k] === 'done' ? 'var(--cg-done)' : 'var(--cg-label)'} className="num">{text}</text>
+      </g>,
+    );
   });
 
   return (
     <>
       <div className="pz-board" style={{ width: W, padding: 0, overflow: 'hidden', background: 'var(--cg-sheet)' }}>
-        <svg className="pz-svg" data-grid={`${pad},${pad},${cell},${N},${N}`} width={W} height={W} viewBox={`0 0 ${W} ${W}`} role="group" aria-label={`${N} by ${N} cages`}>{els}<GridSweeps color="var(--cg-pen)" n={N} v={st.v} wrong={marks.wrong} at={at} cell={cell} solved={solved} /></svg>
+        <svg className="pz-svg" data-grid={`${pad},${pad},${cell},${N},${N}`} width={W} height={W} viewBox={`0 0 ${W} ${W}`} role="group" aria-label={`${N} by ${N} cages`}>{els}<GridSweeps color="var(--cg-ring)" n={N} v={st.v} wrong={marks.wrong} at={at} cell={cell} solved={solved} /></svg>
       </div>
       {!readOnly && (
         <NumPad digits={Array.from({ length: N }, (_, k) => k + 1)} onDigit={write} onErase={erase} notes={notes}
@@ -138,7 +145,7 @@ function Rules() {
         { show: <Scene draw={draw} cell={46} over={(_, s) => cages(s)} frames={['.../...', 'bc./...', 'bca/..b', 'bca/dab']} />, text: 'Each cage reaches its target: added (+), multiplied (×), the difference (−), or the larger divided by the smaller (÷).' },
       ]}
       controls={DIGIT_CONTROLS}
-      notes={['A digit may repeat in a cage if the copies are in different rows and columns. A one-cell cage just gives its digit.', 'A cage’s label turns green when it is filled and right. A + or × cage turns red as soon as its digits can no longer make the target.']}
+      notes={['A digit may repeat in a cage if the copies are in different rows and columns. A one-cell cage just gives its digit.', 'A cage is tinted green once it is filled and right. Its target turns red when it is filled and wrong, and in a + or × cage as soon as its digits can no longer make it.']}
     />
   );
 }

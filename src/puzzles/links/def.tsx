@@ -2,9 +2,10 @@ import { useRef, type ReactElement } from 'react';
 import { BoardProps, cloneSt, PuzzleDef, St } from '../kit';
 import { drawRef } from '../fx';
 import { lazyPack } from '../lazyPack';
-import { HowTo, Scene, Pair, through } from '../../app/HowTo';
+import { HowTo, Scene, Pair } from '../../app/HowTo';
 import { colours, deductions, Links, LinksData, load, need, TECHNIQUES } from './engine';
 import { useBig } from '../../app/layout';
+import { bend, roundedSteps } from '../shapes';
 
 const pack = lazyPack<LinksData>('links', () => import('../../packs/links.json'));
 const HUES = 12;
@@ -29,6 +30,19 @@ function step(p: Links, v: Uint8Array, a: number, b: number, keep: number) {
     }
   }
 }
+
+/** The darker rim of a cable or socket. */
+const rim = (c: string) => `color-mix(in srgb, ${c} 66%, #000)`;
+
+/** A numbered socket that a cable plugs into. */
+const Socket = ({ x, y, s, k }: { x: number; y: number; s: number; k: number }) => (
+  <>
+    <circle cx={x} cy={y + s * 0.03} r={s * 0.35} fill="var(--lk-shadow)" />
+    <circle cx={x} cy={y} r={s * 0.34} fill={rim(hue(k))} />
+    <circle cx={x} cy={y} r={s * 0.295} fill={hue(k)} />
+    <text x={x} y={y + 1} textAnchor="middle" dominantBaseline="central" fontSize={s * 0.42} fontWeight={700} fill="var(--lk-on)" className="num">{k}</text>
+  </>
+);
 
 function Board({ p, st, commit, preview, marks, width, readOnly, opts }: BoardProps<Links>) {
   const N = p.size, E = p.edge.length;
@@ -97,34 +111,44 @@ function Board({ p, st, commit, preview, marks, width, readOnly, opts }: BoardPr
   const tiles: ReactElement[] = [], lines: ReactElement[] = [], over: ReactElement[] = [], dots: ReactElement[] = [];
   for (let i = 0; i < N * N; i++) {
     const x = pad + (i % N) * cell, y = pad + Math.floor(i / N) * cell;
-    const tint = col[i] ? `color-mix(in srgb, ${hue(col[i])} 12%, var(--lk-tile))` : 'var(--lk-tile)';
-    tiles.push(<rect key={`b${i}`} x={x + 1.5} y={y + 1.5} width={cell - 3} height={cell - 3} rx={cell * 0.18} fill={tint} style={{ transition: 'fill .2s' }} />);
-    if (marks.focus.has(E + i)) over.push(<rect key={`f${i}`} x={x + 2.5} y={y + 2.5} width={cell - 5} height={cell - 5} rx={cell * 0.16} fill="none" stroke="var(--accent)" strokeOpacity={0.55} strokeWidth={2} strokeDasharray="4 4" />);
+    tiles.push(<rect key={`b${i}`} x={x + 1.4} y={y + 1.4} width={cell - 2.8} height={cell - 2.8} rx={cell * 0.14} fill="var(--lk-tile)" />);
+    if (!p.ends[i]) tiles.push(<circle key={`s${i}`} cx={x + cell / 2} cy={y + cell / 2} r={Math.max(2, cell * 0.052)} fill="var(--lk-speck)" />);
+    if (marks.focus.has(E + i)) over.push(<rect key={`f${i}`} x={x + 2.5} y={y + 2.5} width={cell - 5} height={cell - 5} rx={cell * 0.16} fill="none" stroke="var(--lk-on)" strokeOpacity={0.6} strokeWidth={2} strokeDasharray="4 4" />);
     const k = p.ends[i];
     if (k) {
       const { x: cx, y: cy } = centre(i);
-      dots.push(<g key={`e${i}`}>
-        {/* A terminus: a solid disc in the line's colour, its number in white. */}
-        <circle cx={cx} cy={cy} r={cell * 0.34} fill={hue(k)} />
-        <text x={cx} y={cy + 1} textAnchor="middle" dominantBaseline="central" fontSize={cell * 0.4} fontWeight={700} fill="var(--lk-on)" className="num">{k}</text>
-      </g>);
+      dots.push(<Socket key={`e${i}`} x={cx} y={cy} s={cell} k={k} />);
     } else if (opts?.labels && col[i]) {
-      // Colour-blind help: each joined tile also carries its line's number.
+      // Colour-blind help: each joined cell also carries its cable's number.
       const { x: cx, y: cy } = centre(i);
       dots.push(<g key={`n${i}`}>
-        <circle cx={cx} cy={cy} r={cell * 0.17} fill={hue(col[i])} />
-        <text x={cx} y={cy + 0.5} textAnchor="middle" dominantBaseline="central" fontSize={cell * 0.2} fontWeight={700} fill="var(--lk-on)" className="num">{col[i]}</text>
+        <circle cx={cx} cy={cy} r={cell * 0.19} fill={hue(col[i])} stroke={rim(hue(col[i]))} strokeWidth={cell * 0.03} />
+        <text x={cx} y={cy + 0.5} textAnchor="middle" dominantBaseline="central" fontSize={cell * 0.24} fontWeight={700} fill="var(--lk-on)" className="num">{col[i]}</text>
       </g>);
     }
   }
   p.edge.forEach(([a, b], k) => {
     const A = centre(a), B = centre(b);
-    if (st.v[k]) {
-      const c = col[a] || col[b];
-      lines.push(<line key={`l${k}`} ref={drawRef} className="draw-quick" pathLength={1} x1={A.x} y1={A.y} x2={B.x} y2={B.y} stroke={marks.wrong.has(k) ? 'var(--error)' : c ? hue(c) : 'var(--lk-loose)'} strokeWidth={cell * 0.2} strokeLinecap="round" />);
-    }
-    if (marks.hl.has(k)) over.push(<line key={`h${k}`} className="hl" x1={A.x} y1={A.y} x2={B.x} y2={B.y} stroke="var(--accent)" strokeWidth={cell * 0.12} strokeLinecap="round" strokeDasharray={`${cell * 0.12} ${cell * 0.18}`} />);
+    // Red is also a pair's colour, so a wrong step after Check carries white dashes as well.
+    if (st.v[k] && marks.wrong.has(k)) over.push(<line key={`w${k}`} x1={A.x} y1={A.y} x2={B.x} y2={B.y} stroke="var(--lk-on)" strokeWidth={cell * 0.06} strokeDasharray={`${cell * 0.1} ${cell * 0.1}`} />);
+    if (marks.hl.has(k)) over.push(<line key={`h${k}`} className="hl" x1={A.x} y1={A.y} x2={B.x} y2={B.y} stroke="var(--lk-on)" strokeWidth={cell * 0.12} strokeLinecap="round" strokeDasharray={`${cell * 0.12} ${cell * 0.18}`} />);
   });
+  // Each cable is a dark rim under a brighter core, lifted off the board by one soft shadow.
+  const run = roundedSteps(p.edge, p.around, (k) => !!st.v[k], (i) => [centre(i).x, centre(i).y], cell * 0.28);
+  const paint = (...ks: number[]) => {
+    const c = col[p.edge[ks[0]][0]] || col[p.edge[ks[0]][1]];
+    return ks.some((k) => marks.wrong.has(k)) ? 'var(--error)' : c ? hue(c) : 'var(--lk-loose)';
+  };
+  const layer = (key: string, w: number, tone: (c: string) => string) => (
+    <g key={key} fill="none" strokeWidth={w} strokeLinecap="round">
+      {run.steps.map((s) => <line key={s.e} ref={drawRef} className="draw-quick" pathLength={1} x1={s.x1} y1={s.y1} x2={s.x2} y2={s.y2} stroke={tone(paint(s.e))} />)}
+      {run.bends.map((b) => <path key={`b${b.v}`} d={b.d} stroke={tone(paint(b.e1, b.e2))} />)}
+    </g>
+  );
+  lines.push(
+    <path key="sh" d={run.all} transform={`translate(0 ${cell * 0.05})`} fill="none" stroke="var(--lk-shadow)" strokeWidth={cell * 0.25} strokeLinecap="round" />,
+    layer('rim', cell * 0.25, rim), layer('core', cell * 0.18, (c) => c),
+  );
 
   return (
     <div className="pz-board" style={{ width: W, padding: 0 }}>
@@ -138,28 +162,37 @@ function Board({ p, st, commit, preview, marks, width, readOnly, opts }: BoardPr
 }
 
 function Rules() {
-  const A = 'var(--accent)', B = 'var(--ok)';
-  // Numbers sit on coloured badges, as on the board.
+  const A = 1, B = 2;
+  // Sockets and cables, as on the board.
   const draw = (ch: string, s: number) => (
     <g>
-      <circle cx={s / 2} cy={s / 2} r={s * 0.32} fill={ch === '1' ? A : B} />
-      <text x={s / 2} y={s / 2 + 1} textAnchor="middle" dominantBaseline="central" fontSize={s * 0.4} fontWeight={700} fill="#fff" className="num">{ch}</text>
+      <rect x={1} y={1} width={s - 2} height={s - 2} rx={s * 0.14} fill="var(--lk-tile)" />
+      {ch === '.' && <circle cx={s / 2} cy={s / 2} r={2} fill="var(--lk-speck)" />}
     </g>
   );
-  const line = (cells: [number, number][], s: number, col: string) => <path d={through(cells, s)} fill="none" stroke={col} strokeOpacity={0.55} strokeWidth={s * 0.3} strokeLinecap="round" strokeLinejoin="round" />;
+  const over = (g: string, cables: (k: number, s: number) => ReactElement) => (k: number, s: number) => (
+    <g>
+      {cables(k, s)}
+      {g.split('/').flatMap((row, r) => [...row].map((ch, c) => (ch === '.' ? null : <Socket key={`${r}${c}`} x={(c + 0.5) * s} y={(r + 0.5) * s} s={s} k={+ch} />)))}
+    </g>
+  );
+  const line = (cells: [number, number][], s: number, k: number) => {
+    const d = bend(cells.map(([r, c]) => [(c + 0.5) * s, (r + 0.5) * s]), s * 0.28);
+    return <g fill="none" strokeLinecap="round"><path d={d} stroke={rim(hue(k))} strokeWidth={s * 0.25} /><path d={d} stroke={hue(k)} strokeWidth={s * 0.18} /></g>;
+  };
   const one: [number, number][] = [[0, 0], [1, 0], [2, 0], [2, 1], [2, 2]];
   const two: [number, number][] = [[0, 1], [0, 2], [1, 2], [1, 1]];
   const G = '12./.2./..1';
   return (
     <HowTo
-      goal="Join every pair of matching numbers so the lines, together, fill the whole grid."
+      goal="Join every pair of matching numbers with cables that, together, fill the whole grid."
       rules={[
-        { show: <Scene draw={draw} cell={42} frames={[G, G, G, G, G, G, G, G]} under={(k, s) => <g>{line(one.slice(0, Math.min(5, k + 1)), s, A)}{k >= 5 && line(two.slice(0, k - 3), s, B)}</g>} />, text: 'Join each pair of matching numbers with a line, moving from cell to cell, side to side.' },
-        { show: <Pair good={<Scene draw={draw} cell={30} frames={['1.1/2.2/...']} under={(_k, s) => <g>{line([[0, 0], [0, 1], [0, 2]], s, A)}{line([[1, 0], [2, 0], [2, 1], [2, 2], [1, 2]], s, B)}</g>} />} bad={<Scene draw={draw} cell={30} frames={[{ g: '.1./2.2/.1.', m: '.../.r./...' }]} under={(_k, s) => <g>{line([[0, 1], [1, 1], [2, 1]], s, A)}{line([[1, 0], [1, 1], [1, 2]], s, B)}</g>} />} />, text: 'Lines never cross, branch or share a cell.' },
-        { show: <Pair good={<Scene draw={draw} cell={30} frames={[G]} under={(_k, s) => <g>{line(one, s, A)}{line(two, s, B)}</g>} />} bad={<Scene draw={draw} cell={30} frames={[{ g: G, m: '..r/..r/...' }]} under={(_k, s) => <g>{line(one, s, A)}{line([[0, 1], [1, 1]], s, B)}</g>} />} />, text: 'Together the lines fill every cell.' },
+        { show: <Scene bare bed="var(--lk-board)" draw={draw} cell={42} frames={[G, G, G, G, G, G, G, G]} over={over(G, (k, s) => <g>{line(one.slice(0, Math.min(5, k + 1)), s, A)}{k >= 5 && line(two.slice(0, k - 3), s, B)}</g>)} />, text: 'Join each pair of matching numbers with a cable, moving from cell to cell, side to side.' },
+        { show: <Pair good={<Scene bare bed="var(--lk-board)" draw={draw} cell={30} frames={['1.1/2.2/...']} over={over('1.1/2.2/...', (_k, s) => <g>{line([[0, 0], [0, 1], [0, 2]], s, A)}{line([[1, 0], [2, 0], [2, 1], [2, 2], [1, 2]], s, B)}</g>)} />} bad={<Scene bare bed="var(--lk-board)" draw={draw} cell={30} frames={[{ g: '.1./2.2/.1.', m: '.../.r./...' }]} over={over('.1./2.2/.1.', (_k, s) => <g>{line([[0, 1], [1, 1], [2, 1]], s, A)}{line([[1, 0], [1, 1], [1, 2]], s, B)}</g>)} />} />, text: 'Cables never cross, branch or share a cell.' },
+        { show: <Pair good={<Scene bare bed="var(--lk-board)" draw={draw} cell={30} frames={[G]} over={over(G, (_k, s) => <g>{line(one, s, A)}{line(two, s, B)}</g>)} />} bad={<Scene bare bed="var(--lk-board)" draw={draw} cell={30} frames={[{ g: G, m: '..r/..r/...' }]} over={over(G, (_k, s) => <g>{line(one, s, A)}{line([[0, 1], [1, 1]], s, B)}</g>)} />} />, text: 'Together the cables fill every cell.' },
       ]}
-      controls={[['drag', 'Drag from cell to cell to draw. Go back to rub out.'], ['tap', 'Tap a cell to clear the lines through it']]}
-      notes={['Cells take on a pair’s colour once a line joins them to its number.']}
+      controls={[['drag', 'Drag from cell to cell to draw. Go back to rub out.'], ['tap', 'Tap a cell to clear the cables through it']]}
+      notes={['A cable is grey until it reaches a number, then takes that pair’s colour.']}
     />
   );
 }
@@ -173,33 +206,10 @@ function About() {
   );
 }
 
-function Art() {
-  const s = 40, N = 5, ox = (366 - N * s) / 2, oy = 14;
-  const paths: [number, number][][] = [
-    [[0, 0], [0, 1], [0, 2], [0, 3], [0, 4], [1, 4], [2, 4]],
-    [[1, 0], [2, 0], [3, 0], [4, 0], [4, 1], [4, 2]],
-    [[1, 1], [1, 2], [1, 3], [2, 3], [3, 3], [3, 4], [4, 4], [4, 3]],
-    [[2, 1], [2, 2], [3, 2], [3, 1]],
-  ];
-  return (
-    <svg viewBox="0 0 366 300" preserveAspectRatio="xMidYMin slice" aria-hidden="true">
-      <rect width="366" height="300" fill="var(--links-sky)" />
-      {Array.from({ length: N * N }, (_, i) => <rect key={i} x={ox + (i % N) * s + 2} y={oy + Math.floor(i / N) * s + 2} width={s - 4} height={s - 4} rx="9" fill="var(--lk-tile)" />)}
-      {paths.map((pa, k) => <polyline key={k} points={pa.map(([r, c]) => `${ox + c * s + s / 2},${oy + r * s + s / 2}`).join(' ')} fill="none" stroke={hue(k + 1)} strokeWidth="11" strokeLinecap="round" strokeLinejoin="round" />)}
-      {paths.flatMap((pa, k) => [pa[0], pa[pa.length - 1]].map(([r, c], j) => (
-        <g key={`${k}-${j}`}>
-          <circle cx={ox + c * s + s / 2} cy={oy + r * s + s / 2} r="13" fill={hue(k + 1)} />
-          <text x={ox + c * s + s / 2} y={oy + r * s + s / 2 + 5} textAnchor="middle" fontSize="14" fontWeight="700" fill="var(--lk-on)" style={{ fontFamily: 'var(--font)' }}>{k + 1}</text>
-        </g>
-      )))}
-    </svg>
-  );
-}
-
 export const links: PuzzleDef<LinksData, Links> = {
   id: 'links',
   name: 'Links',
-  options: [{ key: 'labels', label: 'Number the lines', sub: 'Every joined square shows its line\u2019s number, so lines never rely on colour alone.', def: false }],
+  options: [{ key: 'labels', label: 'Number the cables', sub: 'Every joined square shows its cable\u2019s number, so cables never rely on colour alone.', def: false }],
   pack,
   load: (e) => load(e.d),
   sizeLabel: (p) => `${p.size}×${p.size}`,
@@ -213,8 +223,8 @@ export const links: PuzzleDef<LinksData, Links> = {
   Board,
   Rules,
   About,
-  Art,
+  Art: () => null,
   theme: { accent: 'var(--links)', tint: 'var(--links-tint)', ink: 'var(--links-ink)', sky: 'var(--links-sky)', fade: 'var(--links-fade)' },
   kicker: 'Newspapers · 1900s',
-  intro: 'Join each pair of matching numbers with a line. Lines never cross, and together they fill every cell.',
+  intro: 'Join each pair of matching numbers with a cable. Cables never cross, and together they fill every cell.',
 };
