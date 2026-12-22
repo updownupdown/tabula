@@ -48,13 +48,13 @@ export function solvedLike(v: ArrayLike<number>, sol: number[]) {
 const fromGivens = (p: any) => Uint8Array.from(p.givens as ArrayLike<number>);
 
 /** Puzzles that start from their givens rather than a blank board. */
-const GIVENS = new Set(['between', 'binary', 'blocks', 'dotpairs', 'futoshiki', 'killer', 'letters', 'mirrors', 'numberplace', 'numpath', 'regions', 'ripples', 'towers', 'towersums', 'yinyang']);
+const GIVENS = new Set(['between', 'binary', 'blocks', 'cipher', 'dotpairs', 'futoshiki', 'killer', 'letters', 'liars', 'mirrors', 'numberplace', 'numfit', 'numpath', 'regions', 'ripples', 'towers', 'towersums', 'yinyang']);
 /**
  * Puzzles solved once their 1s (shaded cells, stars, lamps, lines...) match the
  * solution, whatever marks fill the rest; some leave their clue or given cells out.
  */
 const KEY: Record<string, '' | 'clues' | 'givens'> = {
-  countryroad: '', doubles: '', dominoes: '', lighthouses: '', lights: '', loop: '', mosaic: '', nonograms: '', pearls: '',
+  countryroad: '', doubles: '', liars: '', dominoes: '', lighthouses: '', lights: '', loop: '', mosaic: '', nonograms: '', pearls: '',
   rooms: '', shade: '', sight: '', stars: '', statues: '', tanks: '', tetro: '', weights: '', wall: 'clues', thermo: 'givens', fleet: 'givens',
 };
 const keyMatch = (v: ArrayLike<number>, sol: number[], skip?: ArrayLike<unknown>) => {
@@ -85,6 +85,7 @@ export function rulesFor(dir: string, eng: any): Rules {
     case 'detour': r.solved = (p, v, sol) => p.edge.every((_: unknown, k: number) => (v[k] === 1) === !!sol[k]); break;
     case 'tracks': r.solved = (p, v, sol) => p.edge.every((_: unknown, k: number) => (v[k] === 1 || eng.givenEdge(p, k)) === !!sol[k]); break;
     case 'nonograms': r.load = (d) => ({ ...d, ink: 0 }); break;
+    case 'stones': r.start = (p) => eng.startState(p); break;
     case 'galaxies': r.start = (p) => eng.startState(p); break;
     case 'runs': r.start = (p) => Uint8Array.from(p.givens as ArrayLike<number>, (g, i) => (p.black[i] ? 0 : g)); break;
     case 'lighthouses':

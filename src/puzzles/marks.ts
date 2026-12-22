@@ -17,8 +17,8 @@ export function useMarkGesture({ st, commit, preview, readOnly, cellAt, editable
   /** The cell under the pointer, or -1 off the grid. */
   cellAt: (e: React.PointerEvent) => number;
   editable: (i: number) => boolean;
-  /** The values of the two marks. */
-  thing: number;
+  /** The values of the two marks. A thing with several forms lists them in the order a tap turns through them. */
+  thing: number | number[];
   out: number;
 }) {
   type G = { start: number; mode: 'paint' | 'erase' | null; moved: boolean; long: boolean; next: St; timer?: ReturnType<typeof setTimeout> };
@@ -82,8 +82,9 @@ export function useMarkGesture({ st, commit, preview, readOnly, cellAt, editable
     if (cur.start < 0) return;
     const i = cur.start, v = st.v[i];
     const next = cloneSt(st);
-    next.v[i] = v === 0 ? thing : v === thing ? out : 0;
-    commit(next, next.v[i] === thing ? 'place' : 'soft');
+    const forms = Array.isArray(thing) ? thing : [thing], k = forms.indexOf(v);
+    next.v[i] = v === 0 ? forms[0] : k < 0 ? 0 : forms[k + 1] ?? out;
+    commit(next, forms.includes(next.v[i]) ? 'place' : 'soft');
   };
   const onPointerCancel = () => {
     const cur = g.current;

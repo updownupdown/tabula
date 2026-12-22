@@ -919,6 +919,96 @@ export const CATALOG: CatalogEntry[] = [
       </svg>
     ),
   },
+  {
+    id: 'stones', origin: { place: 'Japan', region: 'Asia', year: 1350 }, family: 'Loops and lines', name: 'Stones', kind: 'puzzle', tagline: 'Pick up every stone. Never turn back.',
+    color: 'var(--stones)', tint: 'var(--stones-tint)', inkColor: 'var(--stones-ink)', ready: true,
+    icon: (
+      <svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true">
+        <circle cx="9" cy="10" r="5.5" fill="currentColor" opacity="0.35" /><circle cx="9" cy="30" r="5.5" fill="currentColor" opacity="0.35" /><path d="M9 10V30H29V14" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinejoin="round" /><circle cx="29" cy="11" r="6.5" fill="currentColor" />
+      </svg>
+    ),
+  },
+  {
+    id: 'mobile', origin: { place: 'United States', region: 'Americas', year: 1931 }, family: 'Numbers', name: 'Mobile', kind: 'puzzle', tagline: 'Hang the weights so every bar balances.',
+    color: 'var(--mobile)', tint: 'var(--mobile-tint)', inkColor: 'var(--mobile-ink)', ready: true,
+    icon: (
+      <svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true">
+        <path d="M20 3v7M7 10h25M7 10v9M32 10v8M25 18h12M25 18v6M37 18v4" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" /><circle cx="7" cy="25" r="6.5" fill="currentColor" /><circle cx="25" cy="28" r="4.5" fill="currentColor" opacity="0.7" /><circle cx="36" cy="25" r="3.5" fill="currentColor" opacity="0.5" />
+      </svg>
+    ),
+  },
+  {
+    id: 'packing', origin: { place: 'Britain', region: 'Europe', year: 1907 }, family: 'Placement', name: 'Packing', kind: 'puzzle', tagline: 'Turn, flip and fit every piece in the tray.',
+    color: 'var(--packing)', tint: 'var(--packing-tint)', inkColor: 'var(--packing-ink)', ready: true,
+    icon: (
+      <svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true">
+        <path d="M5 5h20v10H15v10H5z" fill="currentColor" opacity="0.9" /><path d="M27 5h8v20H17v-8h10z" fill="currentColor" opacity="0.55" /><path d="M5 27h30v8H5z" fill="currentColor" opacity="0.35" />
+      </svg>
+    ),
+  },
+  {
+    id: 'lasers', origin: { place: 'Japan', region: 'Asia', year: 2007 }, family: 'Loops and lines', name: 'Lasers', kind: 'puzzle', tagline: 'A mirror in every room, a path for every beam.',
+    color: 'var(--lasers)', tint: 'var(--lasers-tint)', inkColor: 'var(--lasers-ink)', ready: true,
+    icon: (
+      <svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true">
+        <path d="M3 12H27V37" fill="none" stroke="currentColor" strokeWidth="2.4" strokeDasharray="4 3" /><path d="M20 5l14 14" stroke="currentColor" strokeWidth="5" strokeLinecap="round" /><circle cx="6" cy="12" r="4.5" fill="currentColor" /><circle cx="27" cy="34" r="4.5" fill="currentColor" />
+      </svg>
+    ),
+  },
+  {
+    id: 'liars', origin: { place: 'United States', region: 'Americas', year: 1978 }, family: 'Deduction', name: 'Liars', kind: 'puzzle', tagline: 'Everyone counts the liars. The liars get it wrong.',
+    color: 'var(--liars)', tint: 'var(--liars-tint)', inkColor: 'var(--liars-ink)', ready: true,
+    icon: (
+      <svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true">
+        <circle cx="17" cy="20" r="13" fill="currentColor" opacity="0.28" /><circle cx="12.5" cy="17" r="2" fill="currentColor" /><circle cx="21.5" cy="17" r="2" fill="currentColor" /><path d="M17 22h20" stroke="currentColor" strokeWidth="4.5" strokeLinecap="round" /><path d="M13 28h8" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
+      </svg>
+    ),
+  },
+  {
+    id: 'code', origin: { place: 'Britain', region: 'Europe', year: 1900 }, family: 'Deduction', name: 'Code', kind: 'puzzle', tagline: 'Read the scored guesses and crack the code.',
+    color: 'var(--code)', tint: 'var(--code-tint)', inkColor: 'var(--code-ink)', ready: true,
+    icon: (
+      <svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true">
+        <rect x="4" y="5" width="32" height="13" rx="4" fill="currentColor" opacity="0.3" /><circle cx="11" cy="11.5" r="3" fill="currentColor" /><circle cx="20" cy="11.5" r="3" fill="currentColor" /><circle cx="29" cy="11.5" r="2.5" fill="none" stroke="currentColor" strokeWidth="2" /><rect x="4" y="22" width="32" height="13" rx="4" fill="currentColor" /><path d="M10 31.5h3M18.5 31.5h3M27 31.5h3" stroke="var(--card)" strokeWidth="2.2" strokeLinecap="round" />
+      </svg>
+    ),
+  },
+  {
+    id: 'cipher', origin: { place: 'United States', region: 'Americas', year: 1864 }, family: 'Numbers', name: 'Cipher', kind: 'puzzle', tagline: 'A sum in disguise: every letter hides a digit.',
+    color: 'var(--cipher)', tint: 'var(--cipher-tint)', inkColor: 'var(--cipher-ink)', ready: true,
+    icon: (
+      <svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true">
+        <text x="24" y="13" textAnchor="middle" dominantBaseline="central" fontSize="16" fontWeight="700" fill="currentColor">AB</text><path d="M4 13h8M8 9v8" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" /><path d="M5 23h30" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" /><text x="24" y="32" textAnchor="middle" dominantBaseline="central" fontSize="15" fontWeight="700" fill="currentColor" opacity="0.6">73</text>
+      </svg>
+    ),
+  },
+  {
+    id: 'winds', origin: { place: 'Germany', region: 'Europe', year: 1990 }, family: 'Loops and lines', name: 'Winds', kind: 'puzzle', tagline: 'Lines from every number, covering every cell.',
+    color: 'var(--winds)', tint: 'var(--winds-tint)', inkColor: 'var(--winds-ink)', ready: true,
+    icon: (
+      <svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true">
+        <path d="M20 20H36M20 20V5M20 20H9M20 20V35" stroke="currentColor" strokeWidth="5" strokeLinecap="round" opacity="0.38" /><circle cx="20" cy="20" r="9" fill="currentColor" />
+      </svg>
+    ),
+  },
+  {
+    id: 'twins', origin: { place: 'Japan', region: 'Asia', year: 2018 }, family: 'Regions', name: 'Twins', kind: 'puzzle', tagline: 'Break the bar into pieces of matching halves.',
+    color: 'var(--twins)', tint: 'var(--twins-tint)', inkColor: 'var(--twins-ink)', ready: true,
+    icon: (
+      <svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true">
+        <path d="M4 6h16v8h-8v8H4z" fill="currentColor" opacity="0.4" /><path d="M36 34H20v-8h8v-8h8z" fill="currentColor" /><path d="M23 6l-5 28" stroke="currentColor" strokeWidth="2" strokeDasharray="3 3" />
+      </svg>
+    ),
+  },
+  {
+    id: 'numfit', origin: { place: 'United States', region: 'Americas', year: 1950 }, family: 'Numbers', name: 'Number Fit', kind: 'puzzle', tagline: 'Fit the whole list into the grid.',
+    color: 'var(--numfit)', tint: 'var(--numfit-tint)', inkColor: 'var(--numfit-ink)', ready: true,
+    icon: (
+      <svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true">
+        <rect x="4" y="4" width="32" height="32" rx="5" fill="currentColor" opacity="0.2" /><path d="M4 15h32M15 4v32" stroke="currentColor" strokeWidth="1.6" opacity="0.5" /><rect x="16" y="16" width="20" height="20" rx="3" fill="currentColor" opacity="0.75" /><text x="9.5" y="10" textAnchor="middle" dominantBaseline="central" fontSize="9" fontWeight="700" fill="currentColor">7</text><text x="25" y="10" textAnchor="middle" dominantBaseline="central" fontSize="9" fontWeight="700" fill="currentColor">3</text><text x="9.5" y="26" textAnchor="middle" dominantBaseline="central" fontSize="9" fontWeight="700" fill="currentColor">4</text>
+      </svg>
+    ),
+  },
 ];
 
 export const PUZZLE_FAMILIES = ['Placement', 'Shading', 'Deduction', 'Loops and lines', 'Numbers', 'Regions'];

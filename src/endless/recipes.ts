@@ -154,6 +154,46 @@ export const RECIPES: Record<string, Recipe> = {
       return { d: g.d, sol: g.sol };
     },
   },
+  // scripts/gen-from-recipe.ts cipher
+  "cipher": {
+    load: () => import('../puzzles/cipher/generator'),
+    rules: () => import('../puzzles/cipher/engine').then((e) => rulesFor('cipher', e)),
+    rows: [
+      { grade: 2, lens: [3, 3], least: 6, maxTier: 3, tiers: [2, 3], known: 2 },
+      { grade: 2, lens: [4, 3], least: 6, maxTier: 2, tiers: [2], known: 2 },
+      { grade: 3, lens: [4, 3], least: 7, maxTier: 3, tiers: [3], known: 1 },
+      { grade: 3, lens: [4, 4], least: 7, maxTier: 3, tiers: [3], known: 1 },
+      { grade: 4, lens: [4, 4], least: 7, maxTier: 4, tiers: [4], known: 1 },
+      { grade: 4, lens: [5, 4], least: 8, maxTier: 3, tiers: [3], known: 0 },
+      { grade: 5, lens: [4, 4], least: 7, maxTier: 4, tiers: [4], known: 0 },
+      { grade: 5, lens: [5, 5], least: 8, maxTier: 4, tiers: [4], known: 0 },
+      { grade: 5, lens: [4, 4, 4], least: 8, maxTier: 4, tiers: [4], known: 1 },
+    ] as any[],
+    make: (m, spec, seed) => {
+      const g = m.generate(spec.lens, spec.least, seed, spec.maxTier, spec.known);
+      if (!g || !spec.tiers.includes(g.tier)) return null;
+      return { d: g.d, sol: g.sol };
+    },
+  },
+  // scripts/gen-from-recipe.ts code
+  "code": {
+    load: () => import('../puzzles/code/generator'),
+    rules: () => import('../puzzles/code/engine').then((e) => rulesFor('code', e)),
+    rows: [
+      { grade: 2, len: 3, top: 6, maxTier: 3, tiers: [2, 3] },
+      { grade: 2, len: 4, top: 6, maxTier: 2, tiers: [2] },
+      { grade: 3, len: 4, top: 6, maxTier: 3, tiers: [3] },
+      { grade: 3, len: 4, top: 7, maxTier: 3, tiers: [2, 3] },
+      { grade: 4, len: 4, top: 8, maxTier: 4, tiers: [3, 4] },
+      { grade: 5, len: 5, top: 8, maxTier: 4, tiers: [4] },
+      { grade: 5, len: 5, top: 9, maxTier: 4, tiers: [4] },
+    ] as any[],
+    make: (m, spec, seed) => {
+      const g = m.generate(spec.len, spec.top, seed, spec.maxTier);
+      if (!g || !spec.tiers.includes(g.tier)) return null;
+      return { d: g.d, sol: g.sol };
+    },
+  },
   // scripts/gen-colournono.ts
   "colournono": {
     load: () => import('../puzzles/colournono/generator'),
@@ -420,6 +460,24 @@ export const RECIPES: Record<string, Recipe> = {
       return { d: g.d, sol: g.sol };
     },
   },
+  // scripts/gen-from-recipe.ts lasers
+  "lasers": {
+    load: () => import('../puzzles/lasers/generator'),
+    rules: () => import('../puzzles/lasers/engine').then((e) => rulesFor('lasers', e)),
+    rows: [
+      { grade: 2, size: 4, rooms: 5, maxTier: 2, tiers: [2] },
+      { grade: 2, size: 5, rooms: 6, maxTier: 2, tiers: [1, 2] },
+      { grade: 3, size: 5, rooms: 7, maxTier: 3, tiers: [2, 3] },
+      { grade: 4, size: 6, rooms: 9, maxTier: 4, tiers: [2, 3, 4] },
+      { grade: 5, size: 6, rooms: 10, maxTier: 4, tiers: [4] },
+      { grade: 5, size: 7, rooms: 12, maxTier: 4, tiers: [3, 4] },
+    ] as any[],
+    make: (m, spec, seed) => {
+      const g = m.generate(spec.size, spec.rooms, seed, spec.maxTier);
+      if (!g || !spec.tiers.includes(g.tier)) return null;
+      return { d: g.d, sol: g.sol };
+    },
+  },
   // scripts/gen-letters.ts
   "letters": {
     load: () => import('../puzzles/letters/generator'),
@@ -436,6 +494,25 @@ export const RECIPES: Record<string, Recipe> = {
     ] as any[],
     make: (m, spec, seed) => {
       const g = m.generate(spec.size, spec.letters, seed, spec.maxTier);
+      if (!g || !spec.tiers.includes(g.tier)) return null;
+      return { d: g.d, sol: g.sol };
+    },
+  },
+  // scripts/gen-from-recipe.ts liars
+  "liars": {
+    load: () => import('../puzzles/liars/generator'),
+    rules: () => import('../puzzles/liars/engine').then((e) => rulesFor('liars', e)),
+    rows: [
+      { grade: 2, size: 4, maxTier: 2, tiers: [1, 2], slip: 8, known: 3 },
+      { grade: 2, size: 5, maxTier: 2, tiers: [1, 2], slip: 8, known: 4 },
+      { grade: 3, size: 5, maxTier: 3, tiers: [3], slip: 4, known: 3 },
+      { grade: 3, size: 6, maxTier: 3, tiers: [3], slip: 4, known: 4 },
+      { grade: 4, size: 6, maxTier: 4, tiers: [3, 4], slip: 4, known: 2 },
+      { grade: 5, size: 6, maxTier: 4, tiers: [4], slip: 4, known: 0 },
+      { grade: 5, size: 7, maxTier: 4, tiers: [4], slip: 3, known: 1 },
+    ] as any[],
+    make: (m, spec, seed) => {
+      const g = m.generate(spec.size, seed, spec.maxTier, spec.slip, spec.known);
       if (!g || !spec.tiers.includes(g.tier)) return null;
       return { d: g.d, sol: g.sol };
     },
@@ -575,6 +652,26 @@ export const RECIPES: Record<string, Recipe> = {
       return { d: g.d, sol: g.sol };
     },
   },
+  // scripts/gen-from-recipe.ts mobile
+  "mobile": {
+    load: () => import('../puzzles/mobile/generator'),
+    rules: () => import('../puzzles/mobile/engine').then((e) => rulesFor('mobile', e)),
+    rows: [
+      { grade: 2, n: 4, maxTier: 3, tiers: [2, 3] },
+      { grade: 2, n: 5, maxTier: 2, tiers: [2] },
+      { grade: 3, n: 5, maxTier: 3, tiers: [3] },
+      { grade: 3, n: 6, maxTier: 3, tiers: [2, 3] },
+      { grade: 4, n: 6, maxTier: 4, tiers: [4] },
+      { grade: 4, n: 7, maxTier: 3, tiers: [2, 3] },
+      { grade: 5, n: 7, maxTier: 4, tiers: [4] },
+      { grade: 5, n: 8, maxTier: 4, tiers: [3, 4], slow: true },
+    ] as any[],
+    make: (m, spec, seed) => {
+      const g = m.generate(spec.n, seed, spec.maxTier);
+      if (!g || !spec.tiers.includes(g.tier)) return null;
+      return { d: g.d, sol: g.sol };
+    },
+  },
   // scripts/gen-mosaic.ts
   "mosaic": {
     load: () => import('../puzzles/mosaic/generator'),
@@ -648,6 +745,24 @@ export const RECIPES: Record<string, Recipe> = {
       return { d: g.d, sol: g.sol };
     },
   },
+  // scripts/gen-from-recipe.ts numfit
+  "numfit": {
+    load: () => import('../puzzles/numfit/generator'),
+    rules: () => import('../puzzles/numfit/engine').then((e) => rulesFor('numfit', e)),
+    rows: [
+      { grade: 2, size: 5, digits: 6, maxTier: 2, tiers: [1, 2] },
+      { grade: 2, size: 6, digits: 7, maxTier: 2, tiers: [1, 2] },
+      { grade: 3, size: 7, digits: 5, maxTier: 4, tiers: [2, 3, 4] },
+      { grade: 4, size: 8, digits: 5, maxTier: 4, tiers: [2, 3, 4] },
+      { grade: 5, size: 8, digits: 4, maxTier: 4, tiers: [2, 3, 4] },
+      { grade: 5, size: 9, digits: 6, maxTier: 4, tiers: [2, 3, 4] },
+    ] as any[],
+    make: (m, spec, seed) => {
+      const g = m.generate(spec.size, spec.digits, seed, spec.maxTier);
+      if (!g || !spec.tiers.includes(g.tier)) return null;
+      return { d: g.d, sol: g.sol };
+    },
+  },
   // scripts/gen-numpath.ts
   "numpath": {
     load: () => import('../puzzles/numpath/generator'),
@@ -663,6 +778,23 @@ export const RECIPES: Record<string, Recipe> = {
     ] as any[],
     make: (m, spec, seed) => {
       const g = m.generate(spec.size, spec.size, seed, spec.maxTier);
+      if (!g || !spec.tiers.includes(g.tier)) return null;
+      return { d: g.d, sol: g.sol };
+    },
+  },
+  // scripts/gen-from-recipe.ts packing
+  "packing": {
+    load: () => import('../puzzles/packing/generator'),
+    rules: () => import('../puzzles/packing/engine').then((e) => rulesFor('packing', e)),
+    rows: [
+      { grade: 2, rows: 5, cols: 5, pieces: 4, maxTier: 2, tiers: [1, 2] },
+      { grade: 3, rows: 6, cols: 5, pieces: 5, maxTier: 4, tiers: [2, 3, 4] },
+      { grade: 4, rows: 6, cols: 6, pieces: 6, maxTier: 4, tiers: [2, 3, 4] },
+      { grade: 5, rows: 7, cols: 6, pieces: 7, maxTier: 4, tiers: [2, 3, 4] },
+      { grade: 5, rows: 7, cols: 7, pieces: 8, maxTier: 4, tiers: [2, 3, 4], slow: true },
+    ] as any[],
+    make: (m, spec, seed) => {
+      const g = m.generate(spec.rows, spec.cols, spec.pieces, seed, spec.maxTier);
       if (!g || !spec.tiers.includes(g.tier)) return null;
       return { d: g.d, sol: g.sol };
     },
@@ -901,6 +1033,24 @@ export const RECIPES: Record<string, Recipe> = {
       return { d: g.d, sol: g.sol };
     },
   },
+  // scripts/gen-from-recipe.ts stones
+  "stones": {
+    load: () => import('../puzzles/stones/generator'),
+    rules: () => import('../puzzles/stones/engine').then((e) => rulesFor('stones', e)),
+    rows: [
+      { grade: 2, size: 5, stones: 9, tiers: [2, 3], looks: 0 },
+      { grade: 2, size: 6, stones: 11, tiers: [2, 3], looks: 0 },
+      { grade: 3, size: 6, stones: 14, tiers: [2, 3, 4], looks: 0 },
+      { grade: 4, size: 7, stones: 17, tiers: [4], looks: 0 },
+      { grade: 5, size: 7, stones: 20, tiers: [4, 5], looks: 2 },
+      { grade: 5, size: 8, stones: 21, tiers: [4, 5], looks: 2 },
+    ] as any[],
+    make: (m, spec, seed) => {
+      const g = m.generate(spec.size, spec.stones, seed);
+      if (!g || !spec.tiers.includes(g.tier) || g.guesses > spec.looks) return null;
+      return { d: g.d, sol: g.sol };
+    },
+  },
   // scripts/gen-tanks.ts
   "tanks": {
     load: () => import('../puzzles/tanks/generator'),
@@ -1040,6 +1190,24 @@ export const RECIPES: Record<string, Recipe> = {
       return { d: g.d, sol: g.sol };
     },
   },
+  // scripts/gen-from-recipe.ts twins
+  "twins": {
+    load: () => import('../puzzles/twins/generator'),
+    rules: () => import('../puzzles/twins/engine').then((e) => rulesFor('twins', e)),
+    rows: [
+      { grade: 2, rows: 4, cols: 4, max: 3, maxTier: 2, tiers: [2] },
+      { grade: 2, rows: 5, cols: 4, max: 3, maxTier: 2, tiers: [1, 2] },
+      { grade: 3, rows: 6, cols: 5, max: 4, maxTier: 4, tiers: [2, 3, 4] },
+      { grade: 4, rows: 6, cols: 6, max: 4, maxTier: 4, tiers: [2, 3, 4] },
+      { grade: 5, rows: 7, cols: 6, max: 4, maxTier: 4, tiers: [2, 3, 4] },
+      { grade: 5, rows: 8, cols: 6, max: 4, maxTier: 4, tiers: [2, 3, 4], slow: true },
+    ] as any[],
+    make: (m, spec, seed) => {
+      const g = m.generate(spec.rows, spec.cols, spec.max, seed, spec.maxTier);
+      if (!g || !spec.tiers.includes(g.tier)) return null;
+      return { d: g.d, sol: g.sol };
+    },
+  },
   // scripts/gen-wall.ts
   "wall": {
     load: () => import('../puzzles/wall/generator'),
@@ -1073,6 +1241,24 @@ export const RECIPES: Record<string, Recipe> = {
       { grade: 4, size: 8, maxTier: 2, tiers: [2] },
       { grade: 5, size: 7, maxTier: 5, tiers: [5] },
       { grade: 5, size: 8, maxTier: 5, tiers: [5] },
+    ] as any[],
+    make: (m, spec, seed) => {
+      const g = m.generate(spec.size, seed, spec.maxTier);
+      if (!g || !spec.tiers.includes(g.tier)) return null;
+      return { d: g.d, sol: g.sol };
+    },
+  },
+  // scripts/gen-from-recipe.ts winds
+  "winds": {
+    load: () => import('../puzzles/winds/generator'),
+    rules: () => import('../puzzles/winds/engine').then((e) => rulesFor('winds', e)),
+    rows: [
+      { grade: 2, size: 5, maxTier: 1, tiers: [1] },
+      { grade: 2, size: 6, maxTier: 1, tiers: [1] },
+      { grade: 3, size: 7, maxTier: 2, tiers: [1, 2] },
+      { grade: 4, size: 8, maxTier: 4, tiers: [2, 3, 4] },
+      { grade: 5, size: 9, maxTier: 4, tiers: [2, 3, 4] },
+      { grade: 5, size: 10, maxTier: 4, tiers: [2, 3, 4], slow: true },
     ] as any[],
     make: (m, spec, seed) => {
       const g = m.generate(spec.size, seed, spec.maxTier);

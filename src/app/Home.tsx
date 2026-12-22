@@ -458,6 +458,7 @@ const ALSO: Record<string, string> = {
   numberplace: 'sudoku', cages: 'kenken calcudoku mathdoku', 'cross-sums': 'kakuro', towers: 'skyscrapers', binary: 'takuzu binairo unruly',
   regions: 'suguru tectonic', ripples: 'ripple effect hakyuu', numpath: 'hidato', shade: 'hitori singles', islands: 'nurikabe', mosaic: 'fill-a-pix',
   wall: 'tapa', sight: 'kuromasu range', rooms: 'heyawake', doubles: 'norinori', tetro: 'lits', statues: 'statue park', weights: 'kakurasu',
+  stones: 'goishi hiroi', packing: 'pentominoes', lasers: 'kin kon kan', liars: 'knights and knaves', code: 'bulls and cows', cipher: 'cryptarithm alphametic verbal arithmetic', winds: 'four winds', twins: 'double choco chocolate', numfit: 'fill-in kriss kross', mobile: 'balance scales',
   stars: 'star battle', lights: 'akari light up', fleet: 'battleships', tanks: 'aquarium', mines: 'minesweeper', loop: 'slitherlink loopy',
   pearls: 'masyu', detour: 'yajilin', links: 'numberlink flow', bridges: 'hashi hashiwokakero', blocks: 'fillomino', rects: 'shikaku rectangles',
   dominoes: 'dominosa', galaxies: 'tentai show spiral galaxies', dotpairs: 'kropki', between: 'sandwich', letters: 'easy as abc',

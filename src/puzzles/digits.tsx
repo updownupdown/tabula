@@ -16,8 +16,10 @@ const Pencil = () => (
   </svg>
 );
 
-export function NumPad({ digits, onDigit, onErase, notes, onNotes, done, disabled, label = String, face, left }: {
+export function NumPad({ digits, onDigit, onErase, notes, onNotes, done, disabled, label = String, face, left, cols }: {
   digits: number[];
+  /** Keys per row (all in one row unless set). */
+  cols?: number;
   /** How to show each value on its key: letters, say, instead of digits. */
   label?: (d: number) => string;
   /** A picture to put on each key in place of its label. */
@@ -33,7 +35,7 @@ export function NumPad({ digits, onDigit, onErase, notes, onNotes, done, disable
   disabled?: boolean;
 }) {
   return (
-    <div className="numpad" style={{ gridTemplateColumns: `repeat(${Math.max(digits.length, 4)}, 1fr)` }}>
+    <div className="numpad" style={{ gridTemplateColumns: `repeat(${cols ?? Math.max(digits.length, 4)}, 1fr)` }}>
       {digits.map((d) => (
         <button key={d} className={`num${done?.has(d) ? ' done' : ''}${notes ? ' noting' : ''}${face || left ? ' tall' : ''}`} disabled={disabled} onClick={() => onDigit(d)} aria-label={`${notes ? 'Note' : 'Write'} ${label(d)}${left ? `, ${left(d)} left` : ''}`}>
           {face ? face(d) : label(d)}
@@ -91,13 +93,14 @@ export function NoteMarks({ x, y, size, mask, max, color, label = String }: { x:
 }
 
 /** Arrow keys move, digits write, Backspace erases, N toggles notes. */
-export function useDigitKeys(enabled: boolean, h: { move: (dr: number, dc: number) => void; digit: (d: number) => void; erase: () => void; notes: () => void }) {
+export function useDigitKeys(enabled: boolean, h: { move: (dr: number, dc: number) => void; digit: (d: number) => void; erase: () => void; notes: () => void; /** Where 0 is a digit too, rather than erasing. */ zero?: () => void }) {
   useEffect(() => {
     if (!enabled) return;
     const on = (e: KeyboardEvent) => {
       if (e.metaKey || e.ctrlKey || e.altKey) return;
       const k = e.key;
       if (/^[1-9]$/.test(k)) h.digit(+k);
+      else if (k === '0' && h.zero) h.zero();
       else if (k === 'Backspace' || k === 'Delete' || k === '0') h.erase();
       else if (k === 'ArrowUp') h.move(-1, 0);
       else if (k === 'ArrowDown') h.move(1, 0);
