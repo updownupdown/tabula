@@ -2,9 +2,10 @@ import { useRef } from 'react';
 import { BoardProps, cloneSt, PuzzleDef, St } from '../kit';
 import { drawRef } from '../fx';
 import { lazyPack } from '../lazyPack';
-import { HowTo, Scene, Pair, std, along } from '../../app/HowTo';
+import { HowTo, Scene, Pair } from '../../app/HowTo';
 import { deductions, isSolved, load, Loop, LoopData, TECHNIQUES } from './engine';
 import { useBig } from '../../app/layout';
+import { bend, roundedSteps } from '../shapes';
 
 const pack = lazyPack<LoopData>('loop', () => import('../../packs/loop.json'));
 
@@ -88,64 +89,49 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<Lo
   const focusCells = new Set<number>();
   marks.focus.forEach((e) => p.edgeCells[e].forEach((c) => c >= 0 && focusCells.add(c)));
   focusCells.forEach((c) => els.push(<rect key={`f${c}`} x={pad + (c % C) * cell} y={pad + Math.floor(c / C) * cell} width={cell} height={cell} fill="var(--accent)" opacity={0.08} />));
+  const tiles: React.ReactNode[] = [], nums: React.ReactNode[] = [];
   for (let k = 0; k < R * C; k++) {
     const clue = p.clues[k];
     if (clue < 0) continue;
     const on = p.cellEdges[k].filter((e) => st.v[e] === 1).length;
     const done = on === clue && (clue > 0 || isSolved(p, st.v));
-    const col = on > clue ? 'var(--error)' : done ? 'var(--done)' : 'var(--ink)';
-    els.push(<text key={`c${k}`} x={pad + ((k % C) + 0.5) * cell} y={pad + (Math.floor(k / C) + 0.5) * cell + 1} textAnchor="middle" dominantBaseline="central" fontSize={cell * 0.46} fontWeight={600} fill={col} className="num">{clue}</text>);
+    const state = on > clue ? '-over' : done ? '-done' : '', t = cell * 0.1;
+    tiles.push(<rect key={`t${k}`} x={pad + (k % C) * cell + t} y={pad + Math.floor(k / C) * cell + t} width={cell - 2 * t} height={cell - 2 * t} rx={cell * 0.16} fill={`var(--loop-tile${state})`} style={{ transition: 'fill 220ms' }} />);
+    nums.push(<text key={`c${k}`} x={pad + ((k % C) + 0.5) * cell} y={pad + (Math.floor(k / C) + 0.5) * cell + 1} textAnchor="middle" dominantBaseline="central" fontSize={cell * 0.5} fontWeight={650} fill={`var(--loop-num${state})`} style={{ transition: 'fill 220ms' }} className="num">{clue}</text>);
   }
   // Inside the finished loop, cells fill with a soft wash: the shape you drew.
   const done = isSolved(p, st.v);
   const fill: React.ReactNode[] = [];
-  const pasture: number[] = [];
   if (done) {
     for (let c = 0; c < C; c++) {
       let inside = false;
       for (let r = 0; r < R; r++) {
         if (st.v[p.cellEdges[r * C + c][0]] === 1) inside = !inside;
-        if (inside) { fill.push(<rect key={`in${r}-${c}`} x={pad + c * cell - 0.5} y={pad + r * cell - 0.5} width={cell + 1} height={cell + 1} fill="var(--loop-pasture)" />); if (p.clues[r * C + c] < 0) pasture.push(r * C + c); }
+        if (inside) { fill.push(<rect key={`in${r}-${c}`} x={pad + c * cell - 0.5} y={pad + r * cell - 0.5} width={cell + 1} height={cell + 1} fill="var(--loop-fill)" />); }
       }
     }
   }
-  if (fill.length) els.splice(1, 0, <g key="fill" className="loop-pasture">{fill}</g>);
+  if (fill.length) els.splice(1, 0, <g key="fill" className="loop-inside">{fill}</g>);
+  els.push(<g key="clues" pointerEvents="none">{tiles}{nums}</g>);
   const lw = Math.max(3.5, cell * 0.13);
-  const lines: React.ReactNode[] = [], shadows: React.ReactNode[] = [], rails: React.ReactNode[] = [];
-  const lit = new Set<number>();
   for (let e = 0; e < p.nE; e++) {
     const [a, b] = p.edgeVerts[e];
     const x1 = vx(a), y1 = vy(a), x2 = vx(b), y2 = vy(b);
-    const wrong = marks.wrong.has(e);
     if (marks.hl.has(e)) els.push(<line key={`h${e}`} className="hl" x1={x1} y1={y1} x2={x2} y2={y2} stroke="var(--accent)" strokeOpacity={0.45} strokeWidth={cell * 0.32} strokeLinecap="round" />);
-    if (st.v[e] === 1) {
-      lit.add(a); lit.add(b);
-      shadows.push(<line key={`s${e}`} x1={x1} y1={y1 + 1.5} x2={x2} y2={y2 + 1.5} stroke="var(--loop-shadow)" strokeWidth={lw} strokeLinecap="round" />);
-      lines.push(<line key={e} ref={drawRef} pathLength={1} x1={x1} y1={y1} x2={x2} y2={y2} stroke={wrong ? 'var(--error)' : 'var(--loop-line)'} strokeWidth={lw} strokeLinecap="round" />);
-      // The top rail of the fence catches the light.
-      if (!wrong) rails.push(<line key={`r${e}`} x1={x1} y1={y1 - lw * 0.18} x2={x2} y2={y2 - lw * 0.18} stroke="var(--loop-rail)" strokeWidth={lw * 0.22} strokeLinecap="round" />);
-    } else if (wrong) {
-      // A wrongly empty edge after Check: a faint red dash.
-      els.push(<line key={e} x1={x1} y1={y1} x2={x2} y2={y2} stroke="var(--error)" strokeOpacity={0.6} strokeWidth={2} strokeDasharray="3 4" />);
-    }
+    // A wrongly empty edge after Check: a faint red dash.
+    if (st.v[e] !== 1 && marks.wrong.has(e)) els.push(<line key={e} x1={x1} y1={y1} x2={x2} y2={y2} stroke="var(--error)" strokeOpacity={0.6} strokeWidth={2} strokeDasharray="3 4" />);
   }
-  els.push(<g key="sh">{shadows}</g>, <g key="ln">{lines}</g>, <g key="rl">{rails}</g>);
-  // Fence posts wherever the line turns or passes a corner.
-  lit.forEach((v) => els.push(<rect key={`p${v}`} x={vx(v) - lw * 0.55} y={vy(v) - lw * 0.75} width={lw * 1.1} height={lw * 1.4} rx={lw * 0.25} fill="var(--loop-post)" pointerEvents="none" />));
-  // A few sheep wander into the finished pasture.
-  if (done) pasture.filter((_, k) => k % Math.max(1, Math.floor(pasture.length / 3)) === 0).slice(0, 3).forEach((i, k) => {
-    const x = pad + (i % C + 0.5) * cell, y = pad + (Math.floor(i / C) + 0.55) * cell, u = cell * 0.13;
-    els.push(
-      <g key={`sheep${i}`} className="th-piece th-pop" style={{ animationDelay: `${500 + k * 180}ms` }} pointerEvents="none">
-        <ellipse cx={x} cy={y + u * 1.25} rx={u * 1.5} ry={u * 0.35} fill="var(--loop-shadow)" />
-        <rect x={x - u * 0.9} y={y + u * 0.3} width={u * 0.3} height={u * 0.9} rx={u * 0.12} fill="var(--loop-sheep-face)" />
-        <rect x={x + u * 0.5} y={y + u * 0.3} width={u * 0.3} height={u * 0.9} rx={u * 0.12} fill="var(--loop-sheep-face)" />
-        {[[-0.7, -0.1], [0, -0.45], [0.7, -0.1], [-0.35, 0.3], [0.35, 0.3]].map(([a, b], j) => <circle key={j} cx={x + a * u} cy={y + b * u} r={u * 0.62} fill="var(--loop-wool)" stroke="var(--loop-wool-edge)" strokeWidth={Math.max(0.6, u * 0.08)} />)}
-        <circle cx={x} cy={y} r={u * 0.62} fill="var(--loop-wool)" />
-        <ellipse cx={x + u * 1.25} cy={y - u * 0.15} rx={u * 0.45} ry={u * 0.55} fill="var(--loop-sheep-face)" />
-      </g>,
-    );
-  });
+  const run = roundedSteps(p.edgeVerts, p.vertEdges, (e) => st.v[e] === 1, (v) => [vx(v), vy(v)], cell * 0.17);
+  const ink = (...es: number[]) => (es.some((e) => marks.wrong.has(e)) ? 'var(--error)' : 'var(--loop-line)');
+  els.push(
+    <g key="ln" fill="none" strokeWidth={lw} strokeLinecap="round">
+      {run.steps.map((s) => <line key={s.e} ref={drawRef} pathLength={1} x1={s.x1} y1={s.y1} x2={s.x2} y2={s.y2} stroke={ink(s.e)} />)}
+      {run.bends.map((b) => <path key={`b${b.v}`} d={b.d} stroke={ink(b.e1, b.e2)} />)}
+    </g>,
+  );
+  const lit = run.degree;
+  // A ring marks each loose end, so it is easy to see where the line still has to go.
+  lit.forEach((n, v) => { if (n === 1) els.push(<circle key={`e${v}`} cx={vx(v)} cy={vy(v)} r={lw * 0.98} fill="var(--loop-board)" stroke={ink(...p.vertEdges[v].filter((e) => st.v[e] === 1))} strokeWidth={lw * 0.52} pointerEvents="none" />); });
   for (let v = 0; v < (R + 1) * (C + 1); v++) {
     if (lit.has(v)) continue;
     els.push(<circle key={`v${v}`} cx={vx(v)} cy={vy(v)} r={Math.max(2, cell * 0.05)} fill="var(--loop-dot)" />);
@@ -162,23 +148,32 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<Lo
 }
 
 function Rules() {
-  // Dots on every corner; the loop runs along the lines between them.
+  // Dots on every corner; the line runs between them. Drawn as on the board.
   const dots = (R: number, C: number) => (_k: number, s: number) => (
-    <g>{Array.from({ length: (R + 1) * (C + 1) }, (_, i) => <circle key={i} cx={(i % (C + 1)) * s} cy={Math.floor(i / (C + 1)) * s} r={2.6} fill="var(--ink)" />)}</g>
+    <g>
+      <path d={Array.from({ length: R + 1 }, (_, r) => `M0 ${r * s}H${C * s}`).join('') + Array.from({ length: C + 1 }, (_, c) => `M${c * s} 0V${R * s}`).join('')} stroke="var(--loop-guide)" />
+      {Array.from({ length: (R + 1) * (C + 1) }, (_, i) => <circle key={i} cx={(i % (C + 1)) * s} cy={Math.floor(i / (C + 1)) * s} r={2.4} fill="var(--loop-dot)" />)}
+    </g>
   );
-  const line = (d: string, bad?: boolean) => <path d={d} fill="none" stroke={bad ? 'var(--error)' : 'var(--loop-ink)'} strokeWidth={3.4} strokeLinecap="round" strokeLinejoin="round" />;
-  const { draw } = std();
+  const line = (pts: [number, number][], s: number, close = false, bad?: boolean) =>
+    <path d={bend(pts.map(([r, c]) => [c * s, r * s]), s * 0.17, close)} fill="none" stroke={bad ? 'var(--error)' : 'var(--loop-line)'} strokeWidth={s * 0.13} strokeLinecap="round" />;
+  const draw = (ch: string, s: number) => (ch >= '0' && ch <= '9' ? (
+    <>
+      <rect x={s * 0.1} y={s * 0.1} width={s * 0.8} height={s * 0.8} rx={s * 0.16} fill="var(--loop-tile)" />
+      <text x={s / 2} y={s / 2 + 1} textAnchor="middle" dominantBaseline="central" fontSize={s * 0.5} fontWeight={650} fill="var(--loop-num)" className="num">{ch}</text>
+    </>
+  ) : null);
   const ring: [number, number][] = [[0, 0], [0, 1], [0, 2], [1, 2], [2, 2], [2, 1], [2, 0], [1, 0], [0, 0]];
   return (
     <HowTo
-      goal="Build one closed fence along the grid lines so every number has exactly that many sides fenced."
+      goal="Draw one closed line along the grid so every number has exactly that many sides drawn."
       rules={[
-        { show: <Scene bare draw={draw} cell={40} frames={['221/..1/110', '221/..1/110', '221/..1/110', '221/..1/110', '221/..1/110']} under={dots(3, 3)} over={(k, s) => line(along(ring.slice(0, 1 + 2 * k), s))} />, text: 'Build one closed fence along the lines between the posts.' },
-        { show: <Pair good={<Scene bare draw={draw} cell={36} frames={['3.']} under={dots(1, 2)} over={(_k, s) => line(along([[0, 0], [0, 2], [1, 2], [1, 0]], s, true))} />} bad={<Scene bare draw={draw} cell={36} frames={[{ g: '3.', m: 'r.' }]} under={dots(1, 2)} over={(_k, s) => line(along([[0, 0], [0, 1], [1, 1], [1, 0]], s, true), true)} />} />, text: 'A number counts the sides of its cell that the fence runs along. Empty cells can have any number.' },
-        { show: <Pair good={<Scene bare cell={30} frames={['...']} under={dots(1, 3)} over={(_k, s) => line(along([[0, 0], [0, 3], [1, 3], [1, 0]], s, true))} />} bad={<Scene bare cell={30} frames={['...']} under={dots(1, 3)} over={(_k, s) => <g>{line(along([[0, 0], [0, 1], [1, 1], [1, 0]], s, true), true)}{line(along([[0, 2], [0, 3], [1, 3], [1, 2]], s, true), true)}</g>} />} />, text: 'Just one fence: it never crosses itself, branches or splits in two.' },
+        { show: <Scene bare bed="var(--loop-board)" draw={draw} cell={40} frames={['221/..1/110', '221/..1/110', '221/..1/110', '221/..1/110', '221/..1/110']} under={dots(3, 3)} over={(k, s) => line(ring.slice(0, 1 + 2 * k), s)} />, text: 'Draw one closed line from dot to dot along the grid.' },
+        { show: <Pair good={<Scene bare bed="var(--loop-board)" draw={draw} cell={36} frames={['3.']} under={dots(1, 2)} over={(_k, s) => line([[0, 0], [0, 2], [1, 2], [1, 0]], s, true)} />} bad={<Scene bare bed="var(--loop-board)" draw={draw} cell={36} frames={[{ g: '3.', m: 'r.' }]} under={dots(1, 2)} over={(_k, s) => line([[0, 0], [0, 1], [1, 1], [1, 0]], s, true, true)} />} />, text: 'A number counts the sides of its cell that the line runs along. Empty cells can have any number.' },
+        { show: <Pair good={<Scene bare bed="var(--loop-board)" cell={30} frames={['...']} under={dots(1, 3)} over={(_k, s) => line([[0, 0], [0, 3], [1, 3], [1, 0]], s, true)} />} bad={<Scene bare bed="var(--loop-board)" cell={30} frames={['...']} under={dots(1, 3)} over={(_k, s) => <g>{line([[0, 0], [0, 1], [1, 1], [1, 0]], s, true, true)}{line([[0, 2], [0, 3], [1, 3], [1, 2]], s, true, true)}</g>} />} />, text: 'Just one line: it never crosses itself, branches or splits in two.' },
       ]}
-      controls={[['line', 'Tap between two posts for a fence; tap it again to clear'], ['drag', 'Drag from post to post for a longer fence. Start on a fence to take it down.']]}
-      notes={['A number fades when it has all its fences, and turns red if it has too many.']}
+      controls={[['line', 'Tap between two dots for a line; tap it again to clear'], ['drag', 'Drag from dot to dot for a longer line. Start on a line to rub it out.']]}
+      notes={['A number fades when it has all its sides, and turns red if it has too many. A ring marks each loose end of your line.']}
     />
   );
 }

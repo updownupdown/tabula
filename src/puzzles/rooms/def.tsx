@@ -6,12 +6,14 @@ import { lazyPack } from '../lazyPack';
 import { HowTo, Scene, Pair, std, Walls } from '../../app/HowTo';
 import { deductions, load, Rooms, RoomsData, SHADED, TECHNIQUES, WHITE } from './engine';
 import { useBig } from '../../app/layout';
+import { outline, regionColours } from '../shapes';
+import { HintRing } from '../theme';
 
 const pack = lazyPack<RoomsData>('rooms', () => import('../../packs/rooms.json'));
 
 function Board({ p, st, commit, marks, width, readOnly }: BoardProps<Rooms>) {
   const R = p.rows, C = p.cols;
-  const pad = 5;
+  const pad = 6;
   const id = useId().replace(/:/g, '');
   const cell = Math.min(54 * useBig(), (width - pad * 2) / C);
   const W = C * cell + pad * 2, H = R * cell + pad * 2;
@@ -53,43 +55,51 @@ function Board({ p, st, commit, marks, width, readOnly }: BoardProps<Rooms>) {
     commit(next, next.v[cur.i] === SHADED ? 'place' : 'soft');
   };
 
-  const els: React.ReactNode[] = [], props: React.ReactNode[] = [], lines: React.ReactNode[] = [], nums: React.ReactNode[] = [];
-  const u = cell / 54, wt = Math.max(2, cell * 0.05);
-  const KINDS = ['wood', 'tile', 'wood', 'carpet', 'tile', 'wood', 'carpet', 'tile'];
-  for (let i = 0; i < R * C; i++) {
-    const c = i % C, r = Math.floor(i / C);
-    const x = pad + c * cell, y = pad + r * cell, cx = x + cell / 2, cy = y + cell / 2;
-    const v = st.v[i], k = p.room[i];
-    const wrong = marks.wrong.has(i);
-    // Each room has its own floor: boards, tiles or carpet.
-    const kind = KINDS[k % 8];
-    els.push(<rect key={`b${i}`} x={x - 0.5} y={y - 0.5} width={cell + 1} height={cell + 1} fill={`var(--rm-f${k % 8})`} />);
-    if (kind === 'wood') for (let q = 1; q < 5; q++) els.push(<path key={`w${i}-${q}`} d={`M${x} ${y + (q * cell) / 5}H${x + cell}`} stroke="var(--rm-pattern)" strokeWidth={1} />);
-    if (kind === 'tile') els.push(<path key={`t${i}`} d={`M${x + cell / 2} ${y}V${y + cell}M${x} ${y + cell / 2}H${x + cell}`} stroke="var(--rm-pattern)" strokeWidth={1} />);
-    if (wrong) els.push(<rect key={`x${i}`} x={x + 3} y={y + 3} width={cell - 6} height={cell - 6} rx={cell * 0.14} fill="var(--error)" fillOpacity={0.25} stroke="var(--error)" strokeWidth={2} />);
+  const els: React.ReactNode[] = [], props: React.ReactNode[] = [], nums: React.ReactNode[] = [];
+  const u = cell / 49, wt = Math.max(2.6, cell * 0.085), all = Array.from({ length: R * C }, (_, i) => i);
+  const at = (i: number) => ({ x: pad + (i % C) * cell, y: pad + Math.floor(i / C) * cell });
+  // Each room has a floor of its own: boards, tiles, carpet or terracotta, never the same as next door.
+  const floor = useMemo(() => regionColours(p.room, C, p.cells.length), [p, C]);
+  p.cells.forEach((cs, k) => {
+    const a = at(Math.min(...cs)), b = at(Math.max(...cs));
+    const x0 = Math.min(...cs.map((i) => at(i).x)), y0 = a.y, w = Math.max(...cs.map((i) => at(i).x)) + cell - x0, h = b.y + cell - y0;
+    const kind = floor[k], d = outline(cs, C, cell, pad, pad, 0, 0), step = kind === 1 ? cell / 4 : cell / 6;
+    let l = '';
+    if (kind === 1) for (let q = step; q < Math.max(w, h); q += step) l += `M${x0 + q} ${y0}v${h}M${x0} ${y0 + q}h${w}`;
+    if (kind === 0 || kind === 3) for (let r = 0; r * step < h; r++) {
+      l += `M${x0} ${y0 + r * step}h${w}`;
+      for (let q = (r % 3) * 13 * u; q < w; q += 40 * u) l += `M${x0 + q} ${y0 + r * step}v${step}`;
+    }
+    els.push(
+      <g key={`f${k}`}>
+        <clipPath id={`${id}r${k}`}><path d={d} /></clipPath>
+        <path d={d} fill={`var(--rm-f${kind})`} />
+        {kind === 2 ? <path d={outline(cs, C, cell, pad, pad, cell * 0.11, 3)} fill="none" stroke="var(--rm-l2)" strokeWidth={1.6} /> : <path d={l} clipPath={`url(#${id}r${k})`} stroke={`var(--rm-l${kind})`} strokeWidth={1} />}
+      </g>,
+    );
+  });
+  let walls = '';
+  for (const i of all) {
+    const c = i % C, r = Math.floor(i / C), { x, y } = at(i), cx = x + cell / 2, cy = y + cell / 2;
+    const v = st.v[i], k = p.room[i], numbered = p.cells[k][0] === i && p.clues[k] >= 0;
+    if (c + 1 < C && k !== p.room[i + 1]) walls += `M${x + cell} ${y}v${cell}`;
+    if (r + 1 < R && k !== p.room[i + C]) walls += `M${x} ${y + cell}h${cell}`;
+    if (marks.wrong.has(i)) els.push(<rect key={`x${i}`} x={x + 4} y={y + 4} width={cell - 8} height={cell - 8} rx={cell * 0.14} fill="var(--error)" fillOpacity={0.3} stroke="var(--error)" strokeWidth={2.4} />);
+    // The look comes from the cell's own spot, so it never changes when another plant does.
+    // Diagonal neighbours (the closest plants can be) always get different kinds.
     if (v === SHADED) {
-      // The look comes from the cell's own spot, so it never changes when another plant does.
-      // Diagonal neighbours (the closest plants can be) always get different kinds.
-      const kindP = (r + 2 * c) % 4, flip = (Math.imul(i + 7, 0x9e3779b1) >>> 15) & 1;
-      props.push(<g key={`s${i}`} className="shade-in"><g transform={`translate(${cx} ${cy}) scale(${flip ? -u : u} ${u})`}><Plant kind={kindP} id={id} /></g></g>);
+      // A plant sharing its cell with the room's number stands a little aside, so the number stays clear.
+      const aside = numbered ? 6 * u : 0;
+      props.push(<g key={`s${i}`} className="shade-in"><Plant x={cx + aside} y={cy + aside} k={u * (numbered ? 0.78 : 1)} kind={(r + 2 * c) % 4} turn={(i * 37) % 60} /></g>);
     }
-    if (v === WHITE) props.push(<g key={`k${i}`} className="th-pop th-piece"><circle cx={cx} cy={cy} r={8 * u} fill="var(--rm-mat)" opacity={0.9} /><circle cx={cx} cy={cy} r={5 * u} fill="none" stroke="var(--rm-mat-ring)" strokeWidth={1.3} /></g>);
-    if (marks.focus.has(i) && !marks.hl.has(i)) props.push(<rect key={`f${i}`} x={x + 3} y={y + 3} width={cell - 6} height={cell - 6} rx={6} fill="var(--accent)" fillOpacity={0.14} />);
-    if (marks.hl.has(i)) props.push(<rect key={`h${i}`} className="hl" x={x + 2.5} y={y + 2.5} width={cell - 5} height={cell - 5} rx={6} fill="none" stroke="var(--accent)" strokeWidth={3} />);
-    // Beams between rooms. Square ends reach just to the middle of the beam they meet, never past it.
-    if (c + 1 < C) {
-      if (p.room[i] !== p.room[i + 1]) lines.push(<path key={`v${i}`} d={`M${x + cell} ${y}V${y + cell}`} stroke="var(--rm-beam)" strokeWidth={wt} strokeLinecap="square" />);
-      else els.push(<path key={`sv${i}`} d={`M${x + cell} ${y}V${y + cell}`} stroke="var(--rm-seam)" strokeWidth={1} />);
-    }
-    if (r + 1 < R) {
-      if (p.room[i] !== p.room[i + C]) lines.push(<path key={`h${i}`} d={`M${x} ${y + cell}H${x + cell}`} stroke="var(--rm-beam)" strokeWidth={wt} strokeLinecap="square" />);
-      else els.push(<path key={`sh${i}`} d={`M${x} ${y + cell}H${x + cell}`} stroke="var(--rm-seam)" strokeWidth={1} />);
-    }
+    if (v === WHITE) props.push(<circle key={`k${i}`} className="mark-in" cx={cx} cy={cy} r={4.8 * u} fill="var(--rm-mat)" stroke="var(--rm-mat-ring)" strokeWidth={1.6} />);
+    if (marks.focus.has(i) && !marks.hl.has(i)) props.push(<rect key={`f${i}`} x={x + 3} y={y + 3} width={cell - 6} height={cell - 6} rx={6} fill="var(--accent)" fillOpacity={0.24} />);
+    if (marks.hl.has(i)) props.push(<HintRing key={`h${i}`} x={x} y={y} s={cell} />);
     // Each room's number sits in its top-left corner.
-    if (p.cells[k][0] === i && p.clues[k] >= 0) {
-      const have = p.cells[k].filter((j) => st.v[j] === SHADED).length, done = !over[k] && have === p.clues[k];
-      nums.push(<text key={`n${i}`} x={x + cell * 0.24} y={y + cell * 0.27} textAnchor="middle" dominantBaseline="central" fontSize={cell * 0.42} fontWeight={700}
-        fill={over[k] ? 'var(--rm-over)' : 'var(--rm-ink2)'} opacity={done ? 0.4 : 1} stroke={`var(--rm-f${k % 8})`} strokeWidth={3} paintOrder="stroke" strokeLinejoin="round"
+    if (numbered) {
+      const cs = p.cells[k], done = cs.every((j) => st.v[j]) && cs.filter((j) => st.v[j] === SHADED).length === p.clues[k];
+      nums.push(<text key={`n${i}`} x={x + cell * 0.25} y={y + cell * 0.31} textAnchor="middle" dominantBaseline="central" fontSize={cell * 0.44} fontWeight={800}
+        fill={over[k] ? 'var(--rm-over)' : 'var(--rm-ink2)'} opacity={done ? 0.45 : 1} stroke="var(--rm-halo)" strokeWidth={4 * u} paintOrder="stroke" strokeLinejoin="round"
         className="num" pointerEvents="none" style={{ transition: 'opacity 250ms ease' }}>{p.clues[k]}</text>);
     }
   }
@@ -104,100 +114,42 @@ function Board({ p, st, commit, marks, width, readOnly }: BoardProps<Rooms>) {
       <svg ref={svg} className="pz-svg" width={W} height={H} viewBox={`0 0 ${W} ${H}`} onPointerDown={down} onPointerUp={up}
         onPointerCancel={() => { if (g.current) clearTimeout(g.current.timer); g.current = null; }} role="group" aria-label={`${R} by ${C} rooms puzzle`} style={{ touchAction: 'none' }}>
         <rect width={W} height={H} rx={cell * 0.14} fill="var(--rm-beam)" />
-        <defs><PlantDefs id={id} /><clipPath id="rm-clip"><rect x={pad} y={pad} width={C * cell} height={R * cell} rx={cell * 0.06} /></clipPath></defs>
-        <g clipPath="url(#rm-clip)">{els}{props}{lines}{nums}</g>
+        <defs><clipPath id={`${id}clip`}><rect x={pad} y={pad} width={C * cell} height={R * cell} rx={cell * 0.06} /></clipPath></defs>
+        <g clipPath={`url(#${id}clip)`}>
+          {els}
+          <path d={walls} transform={`translate(${1.5 * u} ${3 * u})`} stroke="var(--rm-shadow)" strokeWidth={wt} pointerEvents="none" />
+          {props}
+          <path d={walls} stroke="var(--rm-beam)" strokeWidth={wt} strokeLinecap="square" pointerEvents="none" />
+          {nums}
+        </g>
       </svg>
     </div>
   );
 }
 
-/** Gradients shared by every plant on the board. */
-function PlantDefs({ id }: { id: string }) {
-  const st = (o: string, c: string) => <stop offset={o} style={{ stopColor: c }} />;
+/** The four plants: how many leaves, how long, how wide. */
+const LEAVES = [[7, 19, 6], [9, 18, 3.4], [6, 20, 7.5], [8, 17, 4.6]];
+
+/** A potted plant seen from above, about 40 across at k = 1. */
+function Plant({ x, y, k, kind, turn }: { x: number; y: number; k: number; kind: number; turn: number }) {
+  const [n, len, w] = LEAVES[kind], a = `var(--rm-g${kind * 2})`, b = `var(--rm-g${kind * 2 + 1})`;
   return (
-    <>
-      <linearGradient id={`${id}lf`} x1="0" y1="0" x2="1" y2="1">{st('0', 'var(--rm-leaf-hi)')}{st('0.55', 'var(--rm-leaf)')}{st('1', 'var(--rm-leaf-dk)')}</linearGradient>
-      <radialGradient id={`${id}bu`} cx="0.35" cy="0.3" r="0.75">{st('0', 'var(--rm-leaf-hi)')}{st('0.6', 'var(--rm-leaf)')}{st('1', 'var(--rm-leaf-dk)')}</radialGradient>
-      <linearGradient id={`${id}cc`} x1="0" y1="0" x2="1" y2="0">{st('0', 'var(--rm-leaf-hi)')}{st('0.45', 'var(--rm-leaf2)')}{st('1', 'var(--rm-leaf-dk)')}</linearGradient>
-      <linearGradient id={`${id}pt`} x1="0" y1="0" x2="1" y2="0">{st('0', 'var(--rm-pot-hi)')}{st('0.4', 'var(--rm-pot)')}{st('1', 'var(--rm-pot-dk)')}</linearGradient>
-    </>
-  );
-}
-
-const LEAF = 'M0 0C7 -3 8.5 -13 0 -19C-8.5 -13 -7 -3 0 0Z';
-
-/** A potted plant drawn in a 54-unit cell, centred on 0,0. */
-function Plant({ kind, id }: { kind: number; id: string }) {
-  const lf = `url(#${id}lf)`, dk = 'var(--rm-leaf-dk)', vein = 'var(--rm-vein)';
-  let fol: React.ReactNode;
-  if (kind === 0) {
-    // A round, leafy shrub.
-    const balls: [number, number, number][] = [[-7, -5, 7.5], [7, -6, 7.5], [-4, -13, 8], [5, -15, 7.5], [0, -6, 8.5]];
-    fol = (
-      <>
-        {balls.map(([x, y, r], q) => <circle key={q} cx={x} cy={y} r={r} fill={`url(#${id}bu)`} stroke={dk} strokeWidth={0.7} strokeOpacity={0.6} />)}
-        {[[-8, -8], [3, -18], [-5, -16], [4, -9], [9, -9]].map(([x, y], q) => <ellipse key={`l${q}`} cx={x} cy={y} rx={1.8} ry={1} transform={`rotate(-30 ${x} ${y})`} fill="var(--rm-leaf-hi)" opacity={0.55} />)}
-      </>
-    );
-  } else if (kind === 1) {
-    // Snake plant: tall sword leaves with pale edges.
-    const ls: [number, number, number, number][] = [[-4, -11, -20, 3.4], [4, 10, -19, 3.4], [-1, -4, -26, 3.8], [2, 4, -23, 3.6]];
-    fol = ls.map(([bx, tx, ty, w], q) => {
-      const my = ty * 0.45;
-      const d = (k: number) => `M${bx - w * k} 3Q${bx - w * 1.3 * k + (tx - bx) * 0.3} ${my} ${tx} ${ty}Q${bx + w * 1.3 * k + (tx - bx) * 0.3} ${my} ${bx + w * k} 3Z`;
-      return (
-        <g key={q}>
-          <path d={d(1)} fill="var(--rm-leaf-edge)" />
-          <path d={d(0.62)} fill={lf} />
-          {[0.3, 0.5, 0.7].map((t) => <path key={t} d={`M${bx + (tx - bx) * t * 0.6 - w * 0.5} ${3 + ty * t}l${w} -1.2`} stroke={dk} strokeWidth={0.8} opacity={0.35} />)}
+    <g transform={`translate(${x} ${y}) scale(${k})`}>
+      <circle cx={1.5} cy={3} r={15} fill="var(--rm-plant-shadow)" />
+      <circle r={12} fill="var(--rm-pot)" />
+      <circle r={9.4} fill="var(--rm-soil)" />
+      {Array.from({ length: n }, (_, j) => (
+        <g key={j} transform={`rotate(${((j / n) * 360 + turn).toFixed(1)})`}>
+          <path d={`M0 0Q${w} ${-len * 0.55} 0 ${-len}Q${-w} ${-len * 0.55} 0 0Z`} fill={j % 2 ? b : a} />
+          <path d={`M0 -3V${5 - len}`} stroke={j % 2 ? a : b} strokeWidth={0.9} strokeLinecap="round" />
         </g>
-      );
-    });
-  } else if (kind === 2) {
-    // A ribbed cactus with a small flower.
-    const arm = `url(#${id}cc)`;
-    fol = (
-      <>
-        <path d="M-5 -3H-9.5a3 3 0 0 1 -3 -3V-11" fill="none" stroke={`url(#${id}cc)`} strokeWidth={5} strokeLinecap="round" strokeLinejoin="round" />
-        <path d="M5 -8H9a3 3 0 0 0 3 -3V-15" fill="none" stroke={arm} strokeWidth={5} strokeLinecap="round" strokeLinejoin="round" />
-        <rect x={-6} y={-20} width={12} height={24} rx={6} fill={`url(#${id}cc)`} />
-        {[-2.6, 0, 2.6].map((x) => <path key={x} d={`M${x} -17.5V2`} stroke={dk} strokeWidth={0.8} opacity={0.45} />)}
-        {[[-4, -12], [3.8, -7], [-3.8, -3], [4, -15], [-13, -9], [11.5, -12]].map(([x, y], q) => <circle key={q} cx={x} cy={y} r={0.6} fill="var(--rm-spine)" />)}
-        {[0, 72, 144, 216, 288].map((a) => <ellipse key={a} cx={0} cy={-22.3} rx={1.6} ry={2.6} fill="var(--rm-flower)" transform={`rotate(${a} 0 -20.5)`} />)}
-        <circle cx={0} cy={-20.5} r={1.2} fill="#f6d66b" />
-      </>
-    );
-  } else {
-    // Broad leaves on stems, each with a midrib and veins.
-    const ls: [number, number, number, number][] = [[-9, -7, -50, 0.85], [9, -8, 48, 0.85], [0, -11, 0, 1]];
-    fol = (
-      <>
-        {ls.map(([x, y], q) => <path key={`s${q}`} d={`M0 3Q${x * 0.3} ${y * 0.5} ${x} ${y}`} fill="none" stroke={dk} strokeWidth={1.3} strokeLinecap="round" />)}
-        {ls.map(([x, y, a, sc], q) => (
-          <g key={q} transform={`translate(${x} ${y}) rotate(${a}) scale(${sc})`}>
-            <path d={LEAF} fill={lf} stroke={dk} strokeWidth={0.6} strokeOpacity={0.5} />
-            <path d="M0 -1V-17" stroke={vein} strokeWidth={0.9} strokeLinecap="round" />
-            {[-5, -9, -13].map((vy) => <path key={vy} d={`M0 ${vy}l-4 -2.6M0 ${vy}l4 -2.6`} stroke={vein} strokeWidth={0.7} strokeLinecap="round" opacity={0.8} />)}
-          </g>
-        ))}
-      </>
-    );
-  }
-  return (
-    <>
-      <ellipse cx={0} cy={21.5} rx={12} ry={2.4} fill="#000" opacity={0.16} />
-      <path d="M-9 5.5H9L7.3 19.6Q7.1 21 5.7 21H-5.7Q-7.1 21 -7.3 19.6Z" fill={`url(#${id}pt)`} />
-      <path d="M-6 8.5L-5 18.5" stroke="#fff" strokeWidth={1.4} strokeLinecap="round" opacity={0.18} />
-      <rect x={-10.5} y={1.6} width={21} height={4.8} rx={1.6} fill={`url(#${id}pt)`} />
-      <path d="M-9.2 2.6H9.2" stroke="#fff" strokeWidth={0.8} strokeLinecap="round" opacity={0.25} />
-      <ellipse cx={0} cy={2.2} rx={8.6} ry={1.3} fill="var(--rm-soil)" />
-      {fol}
-    </>
+      ))}
+    </g>
   );
 }
 
 function Rules() {
-  const { draw, fill } = std({ shade: 'var(--rm-shade)' });
+  const { draw, fill } = std({ shade: 'var(--rm-g1)' });
   const walls = (map: string) => (_: number, s: number) => <Walls map={map} s={s} color="var(--rm-wall)" />;
   const sc = (g: string, map: string, m?: string, cell = 30) => <Scene draw={draw} fill={fill} cell={cell} over={walls(map)} frames={[{ g, m }]} />;
   return (
@@ -209,8 +161,8 @@ function Rules() {
         { show: <Pair good={sc('#../..#', 'aaa/aaa')} bad={sc('.#./#..', 'aaa/aaa', 'r../...')} />, text: 'All the open floor stays joined in one piece.' },
         { show: <Pair good={sc('..#.', 'abbc')} bad={sc('....', 'abbc', 'rrrr')} />, text: 'A straight run of open floor never passes through three rooms: it can cross one wall, never two.' },
       ]}
-      controls={[['tap', 'A plant, then a mat (open floor), then clear'], ['hold', 'A mat straight away']]}
-      notes={['Open floor walled off from the rest shows red.']}
+      controls={[['tap', 'A plant, then a white dot (open floor), then clear'], ['hold', 'A white dot straight away']]}
+      notes={['A room’s number fades once the room is finished, and turns red if it holds too many plants.', 'Open floor walled off from the rest shows red.']}
     />
   );
 }

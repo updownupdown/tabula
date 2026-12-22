@@ -5,7 +5,8 @@ import { lazyPack } from '../lazyPack';
 import { HowTo, Scene, Pair, std, Walls, SHADE_CONTROLS } from '../../app/HowTo';
 import { deductions, load, pieceIn, SHADED, Tetro, TetroData, TECHNIQUES, WHITE } from './engine';
 import { useBig } from '../../app/layout';
-import { blobCell } from '../theme';
+import { outline } from '../shapes';
+import { Cover, HintRing } from '../theme';
 
 const pack = lazyPack<TetroData>('tetro', () => import('../../packs/tetro.json'));
 
@@ -87,40 +88,41 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<Te
     commit(next, cur.val === SHADED ? 'place' : 'soft');
   };
 
-  const els = [], blocks = [], lines = [];
-  // Shaded cells in one region join into one painted wooden block.
-  const sh = (i: number, r: number, c: number) => r >= 0 && c >= 0 && r < R && c < C && st.v[r * C + c] === SHADED && p.region[r * C + c] === p.region[i];
-  const gi = Math.max(2, cell * 0.06), rad = cell * 0.17;
+  // Each region is a dark slab, darker still once every cell in it is decided; its shaded cells are one bright inlay.
+  const els: React.ReactNode[] = [], blocks: React.ReactNode[] = [];
+  const at = (i: number) => ({ x: pad + (i % C) * cell, y: pad + Math.floor(i / C) * cell });
+  const gi = cell * 0.105;
+  p.cells.forEach((cs, k) => {
+    const slab = cs.every((i) => st.v[i]) ? 'var(--tt-slab-done)' : 'var(--tt-slab)';
+    els.push(<path key={`r${k}`} d={outline(cs, C, cell, pad, pad, 1.8, cell * 0.16)} fill={slab} style={{ transition: 'fill 250ms ease' }} />);
+    const own = cs.filter((i) => st.v[i] === SHADED);
+    if (!own.length) return;
+    const shape = shapeOf[own[0]], bad = own.some((i) => over.has(i));
+    blocks.push(
+      <g key={`p${k}`}>
+        <path d={outline(own, C, cell, pad, pad, gi, cell * 0.19)} fill={bad ? 'var(--tt-bad)' : shape >= 0 ? SHAPE_FILL[shape] : 'var(--tt-shade)'} style={{ transition: 'fill 250ms ease' }} />
+        <path d={outline(own, C, cell, pad, pad, gi + cell * 0.09, cell * 0.12)} fill="none" stroke="var(--tt-inlay)" strokeWidth={1.6} />
+        {own.map((i) => <Cover key={i} x={at(i).x} y={at(i).y} s={cell} inset={2.5} fill={slab} />)}
+      </g>,
+    );
+  });
+  let seams = '';
   for (let i = 0; i < R * C; i++) {
-    const c = i % C, r = Math.floor(i / C);
-    const x = pad + c * cell, y = pad + r * cell;
-    const v = st.v[i];
-    els.push(<rect key={`t${i}`} x={x + 1.5} y={y + 1.5} width={cell - 3} height={cell - 3} rx={cell * 0.12} fill="var(--tt-cell)" />);
-    if (v === SHADED) {
-      const wrong = marks.wrong.has(i) || over.has(i);
-      const fill = wrong ? 'var(--error)' : shapeOf[i] >= 0 ? SHAPE_FILL[shapeOf[i]] : 'var(--tt-shade)';
-      const d = blobCell(x, y, cell, { l: sh(i, r, c - 1), r: sh(i, r, c + 1), t: sh(i, r - 1, c), b: sh(i, r + 1, c) },
-        { tl: sh(i, r - 1, c - 1), tr: sh(i, r - 1, c + 1), br: sh(i, r + 1, c + 1), bl: sh(i, r + 1, c - 1) }, gi, rad);
-      blocks.push(
-        <g key={`s${i}`} className="shade-in">
-          <path d={d} fill="rgba(40,25,10,0.22)" transform={`translate(0 ${Math.max(1.5, cell * 0.045)})`} />
-          <path d={d} fill={fill} style={{ transition: 'fill 250ms ease' }} />
-          <clipPath id={`ttc${i}`}><path d={d} /></clipPath>
-          <g clipPath={`url(#ttc${i})`} stroke="var(--tt-grain)" strokeWidth={1} fill="none">
-            {[0.2, 0.42, 0.63, 0.84].map((f, k) => <path key={k} d={`M${x - 1} ${y + cell * f}q${cell * 0.25} ${(((r * 7 + k * 3) % 5) - 2) * 0.6} ${cell * 0.5} 0t${cell * 0.5 + 2} 0`} />)}
-          </g>
-        </g>,
-      );
-    }
-    if (v === WHITE) { const k = Math.max(3.5, cell * 0.08); els.push(<path key={`d${i}`} d={`M${x + cell / 2 - k} ${y + cell / 2 - k}l${2 * k} ${2 * k}M${x + cell / 2 + k} ${y + cell / 2 - k}l${-2 * k} ${2 * k}`} stroke={marks.wrong.has(i) ? 'var(--error)' : 'var(--tt-x)'} strokeWidth={2} strokeLinecap="round" />); }
-    if (marks.focus.has(i) && !marks.hl.has(i)) blocks.push(<rect key={`f${i}`} x={x + 3} y={y + 3} width={cell - 6} height={cell - 6} rx={6} fill="var(--accent)" fillOpacity={0.14} />);
-    if (marks.hl.has(i)) blocks.push(<rect key={`h${i}`} className="hl" x={x + 2.5} y={y + 2.5} width={cell - 5} height={cell - 5} rx={6} fill="none" stroke="var(--accent)" strokeWidth={3} />);
-    if (c + 1 < C && p.region[i] !== p.region[i + 1]) lines.push(<path key={`v${i}`} d={`M${x + cell} ${y}V${y + cell}`} stroke="var(--tt-wall)" strokeWidth={3} strokeLinecap="round" />);
-    if (r + 1 < R && p.region[i] !== p.region[i + C]) lines.push(<path key={`h${i}`} d={`M${x} ${y + cell}H${x + cell}`} stroke="var(--tt-wall)" strokeWidth={3} strokeLinecap="round" />);
+    const { x, y } = at(i), q = cell * 0.22;
+    if ((i + 1) % C && p.region[i] === p.region[i + 1]) seams += `M${x + cell} ${y + q}v${cell - 2 * q}`;
+    if (i + C < R * C && p.region[i] === p.region[i + C]) seams += `M${x + q} ${y + cell}h${cell - 2 * q}`;
+  }
+  els.push(<path key="seams" d={seams} stroke="var(--tt-seam)" strokeWidth={1.2} strokeLinecap="round" />);
+  for (let i = 0; i < R * C; i++) {
+    const { x, y } = at(i), v = st.v[i], wrong = marks.wrong.has(i);
+    if (v === WHITE) els.push(<circle key={`d${i}`} className="mark-in" cx={x + cell / 2} cy={y + cell / 2} r={cell * (wrong ? 0.1 : 0.065)} fill={wrong ? 'var(--tt-bad)' : 'var(--tt-dot)'} />);
+    if (v === SHADED && wrong) blocks.push(<rect key={`w${i}`} x={x + cell * 0.2} y={y + cell * 0.2} width={cell * 0.6} height={cell * 0.6} rx={cell * 0.12} fill="var(--tt-bad)" />);
+    if (marks.focus.has(i) && !marks.hl.has(i)) blocks.push(<rect key={`f${i}`} x={x + 3} y={y + 3} width={cell - 6} height={cell - 6} rx={6} fill="#fff" fillOpacity={0.14} />);
+    if (marks.hl.has(i)) blocks.push(<HintRing key={`h${i}`} x={x} y={y} s={cell} />);
   }
   for (const i of pools) {
     const x = pad + (i % C) * cell, y = pad + Math.floor(i / C) * cell;
-    blocks.push(<rect key={`q${i}`} className="th-pop th-piece" pointerEvents="none" x={x + 2} y={y + 2} width={cell * 2 - 4} height={cell * 2 - 4} rx={cell * 0.2} fill="var(--error)" fillOpacity={0.18} stroke="var(--error)" strokeWidth={3} />);
+    blocks.push(<rect key={`q${i}`} className="th-pop th-piece" pointerEvents="none" x={x + 2} y={y + 2} width={cell * 2 - 4} height={cell * 2 - 4} rx={cell * 0.2} fill="var(--tt-bad)" fillOpacity={0.18} stroke="var(--tt-bad)" strokeWidth={3} />);
   }
 
   return (
@@ -128,27 +130,26 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<Te
       <svg ref={svg} className="pz-svg" width={W} height={H} viewBox={`0 0 ${W} ${H}`} onPointerDown={down} onPointerMove={move} onPointerUp={up}
         onPointerCancel={() => { if (g.current) clearTimeout(g.current.timer); g.current = null; preview(null); }} role="group" aria-label={`${R} by ${C} tetromino puzzle`} style={{ touchAction: 'none' }}>
         <rect width={W} height={H} rx={cell * 0.3} fill="var(--tt-board)" />
-        {els}{lines}{blocks}
-        <rect x={pad} y={pad} width={C * cell} height={R * cell} rx={cell * 0.12} fill="none" stroke="var(--tt-wall)" strokeWidth={3} />
+        {els}{blocks}
       </svg>
     </div>
   );
 }
 
 function Rules() {
-  const { draw, fill } = std({ shade: 'var(--tetro)' });
-  const walls = (map: string) => (_: number, s: number) => <Walls map={map} s={s} color="var(--tt-wall)" />;
+  const { draw, fill } = std({ shade: 'var(--tt-i)' });
+  const walls = (map: string) => (_: number, s: number) => <Walls map={map} s={s} color="var(--ink)" />;
   return (
     <HowTo
       goal="Shade one four-cell shape in every region so all the shapes join up, no two alike touch and no 2×2 block is shaded."
       rules={[
-        { show: <Scene draw={draw} fill={fill} cell={32} over={walls('aaab/aabb/aabb')} frames={['..../..../....', '#.../#.../....', '#.../#.../##..', '#..#/#.##/###.']} />, text: 'In every outlined region, shade four cells that join up into one shape: an L, I, T or S.' },
+        { show: <Scene draw={draw} fill={fill} cell={32} over={walls('aaab/aabb/aabb')} frames={['..../..../....', '#.../#.../....', '#.../#.../##..', '#..#/#.##/###.']} />, text: 'Every dark slab is a region. In each one, shade four cells that join up into one shape: an L, I, T or S.' },
         { show: <Pair good={<Scene draw={draw} fill={fill} cell={26} over={walls('aabb/aabb/aabb')} frames={['#..#/#.##/##.#']} />} bad={<Scene draw={draw} fill={fill} cell={26} over={walls('aabb/aabb/aabb')} frames={[{ g: '#..#/#..#/####', m: 'r..r/r..r/rrrr' }]} />} />, text: 'Two of the same shape never touch across a border. Turned or mirrored shapes count as the same.' },
         { show: <Pair good={<Scene draw={draw} fill={fill} cell={28} frames={['##./.#./.##']} />} bad={<Scene draw={draw} fill={fill} cell={28} frames={[{ g: '##../..../..##', m: 'rr../..../..rr' }]} />} />, text: 'All the shaded cells join into one piece, across region borders too.' },
         { show: <Pair good={<Scene draw={draw} fill={fill} cell={28} frames={['##./.##']} />} bad={<Scene draw={draw} fill={fill} cell={28} frames={[{ g: '##./##.', m: 'rr./rr.' }]} />} />, text: 'No 2×2 block is ever fully shaded.' },
       ]}
-      controls={SHADE_CONTROLS('shade', 'a cross')}
-      notes={['A fully shaded 2×2 gets a red ring, and two matching shapes that touch turn red.']}
+      controls={SHADE_CONTROLS('shade', 'a dot')}
+      notes={['A finished shape takes its own colour: amber for L, teal for I, violet for T and green for S.', 'A fully shaded 2×2 gets a red ring, and two matching shapes that touch turn red.']}
     />
   );
 }

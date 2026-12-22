@@ -27,10 +27,10 @@ export const WHITE = -1, PLAIN = 5;
 export const LAMP = 1, DOT = 2;
 
 export const TECHNIQUES: Technique[] = [
-  { id: 'count', name: 'Counting lamps', tier: 1, summary: 'A number with all its lamps can’t take any more, so its other sides are empty. If it needs every free side, those sides all get lamps.' },
-  { id: 'only-light', name: 'Only one way to light', tier: 1, summary: 'A dark cell has to be lit by something. If just one cell can still light it, that cell takes a lamp.' },
-  { id: 'patterns', name: 'Number patterns', tier: 2, summary: 'Try every way a number can have its lamps. A side that has a lamp every time, or never, is settled, and so is a cell that would be lit in every case.' },
-  { id: 'what-if', name: 'What if', tier: 5, summary: 'Imagine a lamp in a cell and follow the easier steps. If that leaves some cell impossible to light or a number impossible to satisfy, the cell can’t have a lamp.' },
+  { id: 'count', name: 'Counting lanterns', tier: 1, summary: 'A number with all its lanterns can’t take any more, so its other sides are empty. If it needs every free side, those sides all get lanterns.' },
+  { id: 'only-light', name: 'Only one way to light', tier: 1, summary: 'A dark cell has to be lit by something. If just one cell can still light it, that cell takes a lantern.' },
+  { id: 'patterns', name: 'Number patterns', tier: 2, summary: 'Try every way a number can have its lanterns. A side that has a lantern every time, or never, is settled, and so is a cell that would be lit in every case.' },
+  { id: 'what-if', name: 'What if', tier: 5, summary: 'Imagine a lantern in a cell and follow the easier steps. If that leaves some cell impossible to light or a number impossible to satisfy, the cell can’t have a lantern.' },
 ];
 const TIER: Record<string, number> = Object.fromEntries(TECHNIQUES.map((t) => [t.id, t.tier]));
 

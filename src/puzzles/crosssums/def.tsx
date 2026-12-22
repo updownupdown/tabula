@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { NoteMarks, NumPad, eraseCell, useDigitKeys, writeDigit } from '../digits';
 import { GridSweeps } from '../fx';
+import { outline } from '../shapes';
+import { HintRing } from '../theme';
 import { BoardProps, cloneSt, PuzzleDef, St } from '../kit';
 import { lazyPack } from '../lazyPack';
 import { HowTo, DIGIT_CONTROLS, Scene, Pair, std } from '../../app/HowTo';
@@ -54,25 +56,35 @@ function Board({ p, st, commit, marks, width, readOnly, opts, solved }: BoardPro
     const sum = vals.reduce((a, b) => a + b, 0);
     return sum > run.sum ? 'over' : vals.every((x) => x) && sum === run.sum ? 'done' : '';
   });
-  const clueColor = (k: number | undefined) => (k === undefined ? 'transparent' : runState[k] === 'over' ? 'var(--error)' : runState[k] === 'done' ? 'var(--crosssums-clue-done)' : 'var(--crosssums-clue)');
+  const clueColor = (k: number | undefined) => (k === undefined ? 'transparent' : runState[k] === 'over' ? 'var(--crosssums-clue-over)' : runState[k] === 'done' ? 'var(--crosssums-clue-done)' : 'var(--crosssums-clue)');
   const runAt = new Map<string, number>();
   p.runs.forEach((run, k) => runAt.set(`${run.clue}:${run.across ? 'a' : 'd'}`, k));
   const selRuns = new Set(sel !== null && !readOnly ? p.runsOf[sel] ?? [] : []);
   const inSel = new Set([...selRuns].flatMap((k) => p.runs[k].cells));
 
   const els = [];
+  // Sandstone laid in one piece, with a seam between cells.
+  const stone = p.white.flatMap((w, i) => (w ? [i] : []));
+  let seams = '';
+  for (const i of stone) {
+    if ((i + 1) % cols && p.white[i + 1]) seams += `M${X(i) + cell} ${Y(i) + 2}v${cell - 4}`;
+    if (p.white[i + cols]) seams += `M${X(i) + 2} ${Y(i) + cell}h${cell - 4}`;
+  }
+  els.push(<path key="stone" d={outline(stone, cols, cell, pad, pad, 0.8, Math.min(6, cell * 0.14))} fill="var(--crosssums-cell)" />, <path key="seams" d={seams} stroke="var(--crosssums-seam)" strokeWidth={1.2} strokeLinecap="round" />);
   for (let i = 0; i < rows * cols; i++) {
     const x = X(i), y = Y(i);
     if (!p.white[i]) {
       const a = runAt.get(`${i}:a`), d = runAt.get(`${i}:d`);
+      // A black cell with no clue says nothing, so it is left as plain board.
+      if (a === undefined && d === undefined) continue;
       const hot = (a !== undefined && selRuns.has(a)) || (d !== undefined && selRuns.has(d));
       const focus = marks.focus.has(i);
       els.push(
         <g key={i}>
           <rect x={x + 0.5} y={y + 0.5} width={cell - 1} height={cell - 1} rx={Math.min(6, cell * 0.14)} fill={hot || focus ? 'var(--crosssums-block-hot)' : 'var(--crosssums-block)'} />
-          {(a !== undefined || d !== undefined) && <line x1={x + 3} y1={y + 3} x2={x + cell - 3} y2={y + cell - 3} stroke="var(--crosssums-diag)" strokeWidth={1} />}
-          {a !== undefined && <text x={x + cell * 0.7} y={y + cell * 0.32} textAnchor="middle" dominantBaseline="central" fontSize={cell * 0.33} fontWeight={650} fill={clueColor(a)} className="num">{p.runs[a].sum}</text>}
-          {d !== undefined && <text x={x + cell * 0.3} y={y + cell * 0.7} textAnchor="middle" dominantBaseline="central" fontSize={cell * 0.33} fontWeight={650} fill={clueColor(d)} className="num">{p.runs[d].sum}</text>}
+          <line x1={x + cell * 0.12} y1={y + cell * 0.12} x2={x + cell * 0.88} y2={y + cell * 0.88} stroke="var(--crosssums-diag)" strokeWidth={1.2} strokeLinecap="round" />
+          {a !== undefined && <text x={x + cell * 0.7} y={y + cell * 0.32} textAnchor="middle" dominantBaseline="central" fontSize={cell * 0.37} fontWeight={700} fill={clueColor(a)} className="num">{p.runs[a].sum}</text>}
+          {d !== undefined && <text x={x + cell * 0.3} y={y + cell * 0.7} textAnchor="middle" dominantBaseline="central" fontSize={cell * 0.37} fontWeight={700} fill={clueColor(d)} className="num">{p.runs[d].sum}</text>}
         </g>,
       );
       continue;
@@ -80,16 +92,17 @@ function Board({ p, st, commit, marks, width, readOnly, opts, solved }: BoardPro
     const v = st.v[i];
     const isSel = !readOnly && sel === i;
     const wrong = marks.wrong.has(i);
-    let fill = 'var(--crosssums-cell)';
-    if (inSel.has(i) || marks.focus.has(i)) fill = 'color-mix(in srgb, var(--crosssums-pen) 8%, var(--crosssums-cell))';
-    if (isSel) fill = 'color-mix(in srgb, var(--crosssums-pen) 16%, var(--crosssums-cell))';
-    if (wrong) fill = 'color-mix(in srgb, var(--error) 14%, var(--crosssums-cell))';
+    let fill = 'transparent';
+    if (inSel.has(i) || marks.focus.has(i)) fill = 'var(--crosssums-lit)';
+    if (isSel) fill = 'var(--crosssums-sel)';
+    if (wrong) fill = 'color-mix(in srgb, var(--error) 24%, var(--crosssums-cell))';
     els.push(
       <g key={i} onPointerDown={readOnly ? undefined : () => setSel(i)} style={{ cursor: readOnly ? 'default' : 'pointer' }}>
-        <rect x={x + 0.5} y={y + 0.5} width={cell - 1} height={cell - 1} rx={Math.min(6, cell * 0.14)} fill={fill} stroke={isSel ? 'var(--crosssums-pen)' : 'var(--crosssums-fine)'} strokeWidth={isSel ? 2.4 : 1} />
-        {v ? <text key={`${v}`} x={x + cell / 2} y={y + cell / 2 + 1} textAnchor="middle" dominantBaseline="central" fontSize={cell * 0.54} fontWeight={500} fill={wrong ? 'var(--error)' : 'var(--crosssums-pen)'} className="num pen-in">{v}</text>
-          : <NoteMarks x={x} y={y} size={cell} mask={st.notes?.[i] ?? 0} max={9} color="var(--muted)" />}
-        {marks.hl.has(i) && <rect className="hl" x={x + 2} y={y + 2} width={cell - 4} height={cell - 4} rx={5} fill="none" stroke="var(--accent)" strokeWidth={3} />}
+        <rect x={x + 0.5} y={y + 0.5} width={cell - 1} height={cell - 1} rx={Math.min(5, cell * 0.12)} fill={fill} />
+        {isSel && <rect x={x + 2} y={y + 2} width={cell - 4} height={cell - 4} rx={Math.min(5, cell * 0.12)} fill="none" stroke="var(--crosssums-pen)" strokeWidth={2.6} />}
+        {v ? <text key={`${v}`} x={x + cell / 2} y={y + cell / 2 + 1} textAnchor="middle" dominantBaseline="central" fontSize={cell * 0.6} fontWeight={600} fill={wrong ? 'var(--error)' : 'var(--crosssums-pen)'} className="num pen-in">{v}</text>
+          : <NoteMarks x={x} y={y} size={cell} mask={st.notes?.[i] ?? 0} max={9} color="var(--crosssums-note)" />}
+        {marks.hl.has(i) && <HintRing x={x} y={y} s={cell} inset={2} />}
       </g>,
     );
   }
@@ -111,18 +124,18 @@ function Rules() {
     if (k === undefined) return undefined;
     return (
       <g>
-        <rect x={1} y={1} width={s - 2} height={s - 2} rx={s * 0.16} fill="var(--ink)" opacity={0.86} />
-        {k && <path d={`M${s * 0.15} ${s * 0.15}L${s * 0.85} ${s * 0.85}`} stroke="var(--card)" strokeOpacity={0.5} strokeWidth={1.2} />}
-        {k && <text x={k[1] === 'r' ? s * 0.66 : s * 0.33} y={k[1] === 'r' ? s * 0.33 : s * 0.68} textAnchor="middle" dominantBaseline="central" fontSize={s * 0.3} fontWeight={650} fill="var(--card)" className="num">{k[0]}</text>}
+        <rect x={1} y={1} width={s - 2} height={s - 2} rx={s * 0.16} fill="var(--crosssums-block)" />
+        {k && <path d={`M${s * 0.15} ${s * 0.15}L${s * 0.85} ${s * 0.85}`} stroke="var(--crosssums-diag)" strokeWidth={1.2} />}
+        {k && <text x={k[1] === 'r' ? s * 0.66 : s * 0.33} y={k[1] === 'r' ? s * 0.33 : s * 0.68} textAnchor="middle" dominantBaseline="central" fontSize={s * 0.3} fontWeight={700} fill="var(--crosssums-clue)" className="num">{k[0]}</text>}
       </g>
     );
   };
   const { draw } = std({ extra: clue });
   return (
     <HowTo
-      goal="Fill the white cells so every run adds up to its clue, with no digit repeated in a run."
+      goal="Fill the sandstone cells so every run adds up to its clue, with no digit repeated in a run."
       rules={[
-        { show: <Scene draw={draw} cell={42} frames={['KPQ/R../S..', 'KPQ/Ra./S..', 'KPQ/Rab/S..', 'KPQ/Rab/Sca']} />, text: 'Write 1 to 9 in the white cells. A clue above the line is the sum of the run to its right; below the line, the run underneath.' },
+        { show: <Scene draw={draw} cell={42} frames={['KPQ/R../S..', 'KPQ/Ra./S..', 'KPQ/Rab/S..', 'KPQ/Rab/Sca']} />, text: 'Write 1 to 9 in the sandstone cells. A clue above the line is the sum of the run to its right; below the line, the run underneath.' },
         { show: <Pair good={<Scene draw={draw} cell={40} frames={['Sac']} />} bad={<Scene draw={draw} cell={40} frames={[{ g: 'Sbb', m: '.rr' }]} />} />, text: 'No digit repeats within a run.' },
       ]}
       controls={DIGIT_CONTROLS}

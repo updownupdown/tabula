@@ -731,7 +731,7 @@ export const CATALOG: CatalogEntry[] = [
     ),
   },
   {
-    id: 'network', origin: { place: 'Europe', region: 'Europe', year: 1995 }, family: 'Loops and lines', name: "Network", kind: 'puzzle', tagline: "Turn the pipe tiles until everything joins into one network.",
+    id: 'network', origin: { place: 'Europe', region: 'Europe', year: 1995 }, family: 'Loops and lines', name: "Network", kind: 'puzzle', tagline: "Turn the channels until water reaches everything.",
     color: 'var(--network)', tint: 'var(--network-tint)', inkColor: 'var(--network-ink)', ready: true,
     icon: (
       <svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true">

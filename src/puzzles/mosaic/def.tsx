@@ -5,12 +5,14 @@ import { lazyPack } from '../lazyPack';
 import { HowTo, Scene, PAINT_CONTROLS } from '../../app/HowTo';
 import { deductions, EMPTY, load, Mosaic, MosaicData, SHADED, TECHNIQUES } from './engine';
 import { useBig } from '../../app/layout';
+import { outline } from '../shapes';
+import { Cover, HintRing } from '../theme';
 
 const pack = lazyPack<MosaicData>('mosaic', () => import('../../packs/mosaic.json'));
 
 function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<Mosaic>) {
   const N = p.size;
-  const pad = 5;
+  const pad = 7;
   const cell = Math.min(48 * useBig(), (width - pad * 2) / N);
   const W = N * cell + pad * 2;
   const svg = useRef<SVGSVGElement>(null);
@@ -24,23 +26,27 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<Mo
   const { mode, setMode, handlers } = usePaintMode({ st, shaded: SHADED, empty: EMPTY, readOnly, cellAt, commit, preview });
 
   const tiles: ReactElement[] = [], nums: ReactElement[] = [], over: ReactElement[] = [];
+  const all = Array.from({ length: N * N }, (_, i) => i);
+  for (const [v, col] of [[EMPTY, 'var(--mz-empty)'], [SHADED, 'var(--mz-ink)']] as const) {
+    const cs = all.filter((i) => st.v[i] === v);
+    if (cs.length) tiles.push(<path key={`all${v}`} d={outline(cs, N, cell, pad, pad, 0, cell * 0.2)} fill={col} />);
+  }
   for (let i = 0; i < N * N; i++) {
     const x = pad + (i % N) * cell, y = pad + Math.floor(i / N) * cell, v = st.v[i];
     const wrong = marks.wrong.has(i);
-    // Square tiles: indigo when filled, plain cotton when empty, pale grey-blue while undecided.
-    const ins = cell > 34 ? 1.5 : 1;
-    tiles.push(<rect key={`b${i}`} className={v === SHADED ? 'tile-set' : undefined} x={x + ins} y={y + ins} width={cell - 2 * ins} height={cell - 2 * ins} rx={Math.max(2, cell * 0.06)}
-      fill={v === SHADED ? (wrong ? 'var(--error)' : 'var(--mz-ink)') : v === EMPTY ? 'var(--mz-empty)' : 'var(--mz-tile)'}
-      stroke={v === EMPTY && wrong ? 'var(--error)' : v ? 'none' : 'var(--mz-edge)'} strokeWidth={v === EMPTY ? 2.5 : 1} style={{ transition: 'fill 200ms ease' }} />);
+    const ins = 1;
+    if (!v) tiles.push(<rect key={`b${i}`} x={x + ins} y={y + ins} width={cell - 2 * ins} height={cell - 2 * ins} rx={cell * 0.1} fill="var(--mz-tile)" />);
+    else tiles.push(<Cover key={`v${i}-${v}`} x={x} y={y} s={cell} inset={ins} rx={cell * 0.1} fill="var(--mz-tile)" />);
+    if (wrong) tiles.push(<rect key={`w${i}`} x={x + 2.5} y={y + 2.5} width={cell - 5} height={cell - 5} rx={cell * 0.1} fill="var(--error)" fillOpacity={v === SHADED ? 1 : 0.15} stroke="var(--error)" strokeWidth={2.5} />);
     const k = p.clues[i];
     if (k >= 0) {
       let shaded = 0, open = 0;
       for (const j of p.area[i]) { if (st.v[j] === SHADED) shaded++; else if (!st.v[j]) open++; }
       const overCount = shaded > k, done = !open && shaded === k;
-      nums.push(<text key={`n${i}`} x={x + cell / 2} y={y + cell / 2 + 1} textAnchor="middle" dominantBaseline="central" fontSize={cell * 0.5} fontWeight={700} className="num"
-        fill={overCount ? 'var(--error)' : v === SHADED ? 'var(--mz-on-ink)' : v === EMPTY ? 'var(--mz-empty-ink)' : 'var(--mz-open-ink)'} opacity={done ? 0.45 : 1} style={{ transition: 'opacity .25s, fill .2s' }}>{k}</text>);
+      nums.push(<text key={`n${i}`} x={x + cell / 2} y={y + cell / 2 + 1} textAnchor="middle" dominantBaseline="central" fontSize={cell * 0.6} fontWeight={700} className="num"
+        fill={overCount && v !== SHADED ? 'var(--error)' : overCount ? '#ffb3a6' : v === SHADED ? 'var(--mz-on-ink)' : v === EMPTY ? 'var(--mz-empty-ink)' : 'var(--mz-open-ink)'} opacity={done ? (v === SHADED ? 0.5 : 0.38) : 1} style={{ transition: 'opacity .25s, fill .2s' }}>{k}</text>);
     }
-    if (marks.hl.has(i)) over.push(<rect key={`h${i}`} className="hl" x={x + 2} y={y + 2} width={cell - 4} height={cell - 4} rx={cell * 0.16} fill="none" stroke="var(--accent)" strokeWidth={3} />);
+    if (marks.hl.has(i)) over.push(<HintRing key={`h${i}`} x={x} y={y} s={cell} inset={2} />);
     else if (marks.focus.has(i)) over.push(<rect key={`f${i}`} x={x + 1} y={y + 1} width={cell - 2} height={cell - 2} fill="var(--accent)" fillOpacity={0.14} />);
   }
 
@@ -56,7 +62,7 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<Mo
       {!readOnly && (
         <PaintToggle width={W} mode={mode} setMode={setMode} shaded={SHADED} empty={EMPTY}
           shadeIcon={<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="2" width="12" height="12" rx="3" fill="var(--mz-ink)" /></svg>}
-          emptyIcon={<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="2" width="12" height="12" rx="3" fill="var(--mz-empty)" /></svg>} />
+          emptyIcon={<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="2" width="12" height="12" rx="3" fill="var(--mz-empty)" stroke="var(--mz-ink)" strokeWidth="1.2" /></svg>} />
       )}
     </>
   );
@@ -76,6 +82,7 @@ function Rules() {
         { show: <Scene bed="var(--mz-grout)" draw={draw} fill={fill} cell={38} frames={['0../.../...', '0+./++./...']} />, text: 'A 0 means nothing around it is shaded. At the edges the block is smaller.' },
       ]}
       controls={PAINT_CONTROLS}
+      notes={['A number fades once the cells around it are settled and the count is right, and turns red if too many are shaded.']}
     />
   );
 }

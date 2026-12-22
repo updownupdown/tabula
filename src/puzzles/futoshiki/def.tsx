@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { NoteMarks, NumPad, eraseCell, useDigitKeys, writeDigit } from '../digits';
 import { GridSweeps } from '../fx';
+import { HintRing } from '../theme';
 import { BoardProps, cloneSt, PuzzleDef, St } from '../kit';
 import { lazyPack } from '../lazyPack';
 import { HowTo, DIGIT_CONTROLS, Scene, Pair, std } from '../../app/HowTo';
@@ -9,8 +10,8 @@ import { useBig } from '../../app/layout';
 
 const pack = lazyPack<FutoshikiData>('futoshiki', () => import('../../packs/futoshiki.json'));
 
-/** Gap between cells, as a fraction of a cell: the signs live there. */
-const GAP = 0.46;
+/** Gap between cells, as a fraction of a cell: the funnels live there. */
+const GAP = 0.3;
 
 function peersOf(N: number, i: number) {
   const r = Math.floor(i / N), c = i % N, out: number[] = [];
@@ -18,15 +19,12 @@ function peersOf(N: number, i: number) {
   return out;
 }
 
-/** A chevron whose point faces the smaller cell. */
-function Sign({ cx, cy, dx, dy, s, color }: { cx: number; cy: number; dx: number; dy: number; s: number; color: string }) {
-  const px = -dy, py = dx;
-  // Shallow and wide, clear of both cells: 12% less deep and 12% wider than a plain chevron.
-  const h = 0.24, w = 0.67;
-  const tip = [cx + dx * s * h, cy + dy * s * h];
-  const a = [cx - dx * s * h + px * s * w, cy - dy * s * h + py * s * w];
-  const b = [cx - dx * s * h - px * s * w, cy - dy * s * h - py * s * w];
-  return <path d={`M${a[0]} ${a[1]}L${tip[0]} ${tip[1]}L${b[0]} ${b[1]}`} fill="none" stroke={color} strokeWidth={Math.max(2.2, s * 0.14)} strokeLinecap="round" strokeLinejoin="round" />;
+/** A funnel joining two cells, centred between them: narrow at the smaller cell, wide at the bigger one, which lies along (dx, dy). */
+function Funnel({ cx, cy, dx, dy, gap, cell, color }: { cx: number; cy: number; dx: number; dy: number; gap: number; cell: number; color: string }) {
+  // Its ends tuck under the cells, so it reads as one piece with them.
+  const h = gap / 2 + 1.5, thin = cell * 0.07, wide = cell * 0.38;
+  const at = (along: number, side: number) => `${cx + dx * along - dy * side} ${cy + dy * along + dx * side}`;
+  return <path d={`M${at(-h, thin)}L${at(h, wide)}L${at(h, -wide)}L${at(-h, -thin)}Z`} fill={color} style={{ transition: 'fill 200ms ease' }} />;
 }
 
 function Board({ p, st, commit, marks, width, readOnly, opts, solved }: BoardProps<Futoshiki>) {
@@ -75,21 +73,20 @@ function Board({ p, st, commit, marks, width, readOnly, opts, solved }: BoardPro
     const inLine = !readOnly && sel !== null && (Math.floor(sel / N) === Math.floor(i / N) || sel % N === i % N);
     const same = !readOnly && selV && v === selV;
     const wrong = marks.wrong.has(i);
-    let fill = 'var(--ft-cell)';
-    if (inLine) fill = 'color-mix(in srgb, var(--ft-pen) 7%, var(--ft-cell))';
-    if (same || isSel) fill = 'color-mix(in srgb, var(--ft-pen) 18%, var(--ft-cell))';
-    if (wrong) fill = 'color-mix(in srgb, var(--ft-wrong) 30%, var(--ft-cell))';
+    const fixed = given(i);
+    let fill = fixed ? (same || isSel ? 'var(--ft-given-same)' : 'var(--ft-given)') : same || isSel ? 'var(--ft-same)' : inLine ? 'var(--ft-line)' : 'var(--ft-cell)';
+    if (wrong) fill = 'var(--ft-wrong-bg)';
     cells.push(
       <g key={i} onPointerDown={readOnly ? undefined : () => setSel(i)} style={{ cursor: readOnly ? 'default' : 'pointer' }}>
         <rect x={x} y={y} width={cell} height={cell} rx={cell * 0.2} fill={fill}
-          stroke={isSel ? 'var(--ft-pen)' : 'transparent'} strokeWidth={2.5} />
+          stroke={isSel ? 'var(--ft-pen)' : fixed ? 'none' : inLine ? 'var(--ft-rim-on)' : 'var(--ft-rim)'} strokeWidth={isSel ? 3 : 1.4} style={{ transition: 'fill 160ms ease' }} />
         {v ? (
-          <text key={`${v}`} x={x + cell / 2} y={y + cell / 2 + 1} textAnchor="middle" dominantBaseline="central" fontSize={cell * 0.52}
-            fontWeight={given(i) ? 650 : 450} fill={wrong ? 'var(--ft-wrong)' : given(i) ? 'var(--ft-ink)' : 'var(--ft-pen)'} className={given(i) ? 'num' : 'num pen-in'}>{v}</text>
+          <text key={`${v}`} x={x + cell / 2} y={y + cell / 2 + 1} textAnchor="middle" dominantBaseline="central" fontSize={cell * 0.64}
+            fontWeight={fixed ? 650 : 550} fill={wrong ? 'var(--ft-wrong)' : given(i) ? 'var(--ft-ink)' : 'var(--ft-pen)'} className={given(i) ? 'num' : 'num pen-in'}>{v}</text>
         ) : (
           <NoteMarks x={x} y={y} size={cell} mask={st.notes?.[i] ?? 0} max={N} color="var(--ft-note)" />
         )}
-        {marks.hl.has(i) && <rect className="hl" x={x + 1.5} y={y + 1.5} width={cell - 3} height={cell - 3} rx={cell * 0.18} fill="none" stroke="var(--ft-pen)" strokeWidth={3} />}
+        {marks.hl.has(i) && <HintRing x={x} y={y} s={cell} inset={1} />}
         {marks.focus.has(i) && !marks.hl.has(i) && <rect x={x + 1.5} y={y + 1.5} width={cell - 3} height={cell - 3} rx={cell * 0.18} fill="none" stroke="var(--ft-pen)" strokeOpacity={0.6} strokeWidth={2} strokeDasharray="4 4" />}
       </g>,
     );
@@ -97,10 +94,10 @@ function Board({ p, st, commit, marks, width, readOnly, opts, solved }: BoardPro
   const signs = p.lt.map(([a, b], k) => {
     const A = at(a), B = at(b);
     const cx = (A.x + B.x) / 2 + cell / 2, cy = (A.y + B.y) / 2 + cell / 2;
-    const dx = Math.sign(A.x - B.x), dy = Math.sign(A.y - B.y);
-    // A sign whose two digits are both in and the wrong way round shows red at once.
+    const dx = Math.sign(B.x - A.x), dy = Math.sign(B.y - A.y);
+    // A funnel whose two digits are both in and the wrong way round shows red at once.
     const va = p.givens[a] || st.v[a], vb = p.givens[b] || st.v[b];
-    return <Sign key={k} cx={cx} cy={cy} dx={dx} dy={dy} s={gap} color={va && vb && va >= vb ? 'var(--ft-wrong)' : 'var(--ft-sign)'} />;
+    return <Funnel key={k} cx={cx} cy={cy} dx={dx} dy={dy} gap={gap} cell={cell} color={va && vb && va >= vb ? 'var(--ft-wrong)' : 'var(--ft-sign)'} />;
   });
 
   return (
@@ -108,8 +105,8 @@ function Board({ p, st, commit, marks, width, readOnly, opts, solved }: BoardPro
       <div className="pz-board" style={{ width: W, padding: 0 }}>
         <svg className="pz-svg" width={W} height={W} viewBox={`0 0 ${W} ${W}`} role="group" aria-label={`${N} by ${N} Futoshiki`}>
           <rect width={W} height={W} rx={cell * 0.28} fill="var(--ft-board)" />
-          {cells}
           <g pointerEvents="none">{signs}</g>
+          {cells}
         <GridSweeps color="var(--ft-pen)" n={N} v={st.v} wrong={marks.wrong} at={at} cell={cell} solved={solved} /></svg>
       </div>
       {!readOnly && (
@@ -122,19 +119,20 @@ function Board({ p, st, commit, marks, width, readOnly, opts, solved }: BoardPro
 
 function Rules() {
   const { draw } = std();
-  const sign = (s: number, bad?: boolean) => <text x={s} y={s / 2 + 1} textAnchor="middle" dominantBaseline="central" fontSize={s * 0.5} fontWeight={700} fill={bad ? 'var(--error)' : 'var(--accent-ink)'}>&gt;</text>;
+  // The scene's cells sit 12 apart; the funnel fills that gap, wide at the cell on its left.
+  const sign = (s: number, bad?: boolean) => <Funnel cx={s + 6} cy={s / 2} dx={-1} dy={0} gap={12} cell={s} color={bad ? 'var(--error)' : 'var(--ft-sign)'} />;
   return (
     <HowTo
-      goal="Fill the grid so every row and column has each digit once and every sign between cells holds."
+      goal="Fill the grid so every row and column has each digit once and every funnel opens toward the bigger digit."
       rules={[
         { show: <Scene draw={draw} cell={38} frames={['2.5.3', '2a5.3', '2a5d3']} />, text: 'Every row and column holds each digit once: 1 to 5 on a 5×5 board.' },
         {
           show: <Pair good={<Scene draw={draw} cell={40} gap={12} over={(_, s) => sign(s)} frames={['ca']} />} bad={<Scene draw={draw} cell={40} gap={12} over={(_, s) => sign(s, true)} frames={[{ g: 'ac', m: 'rr' }]} />} />,
-          text: 'A sign between two cells must hold. Its point faces the smaller digit.',
+          text: 'An orange funnel joins two cells. Its wide end is at the bigger digit, its narrow end at the smaller one.',
         },
       ]}
       controls={DIGIT_CONTROLS}
-      notes={['Printed digits are fixed.', 'A sign turns red when the two digits beside it are the wrong way round.']}
+      notes={['White digits on dark cells are fixed.', 'A funnel turns red when the two digits it joins are the wrong way round.']}
     />
   );
 }
@@ -143,8 +141,8 @@ function About() {
   return (
     <>
       <p>Futoshiki (不等式) is Japanese for “inequality”. It grew up in Japanese puzzle magazines around 2001 and reached British newspapers a few years later, riding the wave of the sudoku boom.</p>
-      <p>Underneath, every solution is a Latin square: a grid where each symbol appears once per row and column. Leonhard Euler studied them in the 1780s. What Futoshiki adds is the signs. A handful of them, placed well, are enough to pin down every digit.</p>
-      <p>Small boards teach you to read the signs. Larger ones ask you to chain them together: four cells in a rising line can only hold the four smallest digits in order, or something close to it.</p>
+      <p>Underneath, every solution is a Latin square: a grid where each symbol appears once per row and column. Leonhard Euler studied them in the 1780s. What Futoshiki adds is the comparisons, drawn here as funnels. A handful of them, placed well, are enough to pin down every digit.</p>
+      <p>Small boards teach you to read the funnels. Larger ones ask you to chain them together: four cells in a rising line can only hold the four smallest digits in order, or something close to it.</p>
     </>
   );
 }
@@ -199,5 +197,5 @@ export const futoshiki: PuzzleDef<FutoshikiData, Futoshiki> = {
   ],
   theme: { accent: 'var(--futoshiki)', tint: 'var(--futoshiki-tint)', ink: 'var(--futoshiki-ink)', sky: 'var(--futoshiki-sky)', fade: 'var(--futoshiki-fade)' },
   kicker: 'Japan · 2001',
-  intro: 'A Latin square with signs between some cells. A few well-placed signs are enough to fix every digit.',
+  intro: 'A Latin square with funnels between some cells, each opening toward the bigger digit. A few well-placed ones are enough to fix every digit.',
 };

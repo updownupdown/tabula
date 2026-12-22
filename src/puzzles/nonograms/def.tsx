@@ -5,10 +5,11 @@ import { HowTo, Scene, Pair, std } from '../../app/HowTo';
 import { haptic } from '../../app/sound';
 import { clueOf, cluesOf, deductions, lineIdx, Nonogram, NonogramData, TECHNIQUES } from './engine';
 import { useBig } from '../../app/layout';
+import { outline } from '../shapes';
+import { Cover, HintRing } from '../theme';
 
 const pack = lazyPack<NonogramData>('nonograms', () => import('../../packs/nonograms.json'));
 const INKS = 6;
-
 const same = (a: number[], b: number[]) => a.length === b.length && a.every((x, i) => x === b[i]);
 
 function lineState(p: Nonogram, st: St, k: number) {
@@ -27,8 +28,6 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<No
   const drag = useRef<{ start: number; target: number; paint: boolean; base: St; last: number; long: boolean; timer?: ReturnType<typeof setTimeout> } | null>(null);
   const svg = useRef<SVGSVGElement>(null);
   const fid = useId().replace(/:/g, '');
-  /** Each puzzle gets its own ink. */
-
   const rk = Math.max(1, ...p.rowClues.map((c) => c.length));
   const ck = Math.max(1, ...p.colClues.map((c) => c.length));
   const pad = 8;
@@ -38,7 +37,7 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<No
   const top = pad + ck * cell * NUM;
   const W = left + cols * cell + pad;
   const H = top + rows * cell + pad;
-  const fs = Math.max(10, Math.min(15, cell * 0.5));
+  const fs = Math.max(10.5, Math.min(18, cell * 0.55));
 
   const cellAt = (e: React.PointerEvent) => {
     const r = svg.current!.getBoundingClientRect();
@@ -108,9 +107,6 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<No
 
   const fr = focus !== null ? Math.floor(focus / cols) : -1, fc = focus !== null ? focus % cols : -1;
   const els = [];
-  // Aged graph paper: pale clue strips along the top and left.
-  els.push(<rect key="st" x={left} y={pad / 2} width={cols * cell} height={top - pad / 2 - 3} rx={4} fill="var(--ng-strip)" />);
-  els.push(<rect key="sl" x={pad / 2} y={top} width={left - pad / 2 - 3} height={rows * cell} rx={4} fill="var(--ng-strip)" />);
   // Clue bands, with the focused row and column tinted.
   if (!readOnly && fr >= 0) {
     els.push(<rect key="fr" x={pad / 2} y={top + fr * cell} width={left + cols * cell - pad / 2} height={cell} fill="var(--accent)" opacity={0.07} />);
@@ -121,7 +117,7 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<No
     const clue = p.rowClues[r];
     clue.forEach((n, j) => els.push(
       <text key={`r${r}-${j}`} x={left - (clue.length - j - 0.5) * cell * NUM - 3} y={top + (r + 0.5) * cell} fontSize={fs} textAnchor="middle" dominantBaseline="central"
-        fill={s.over ? 'var(--error)' : s.done ? 'var(--ng-done)' : 'var(--ng-clue)'} fontWeight={600} className="num">{n}</text>,
+        fill={s.over ? 'var(--error)' : s.done ? 'var(--ng-done)' : 'var(--ng-clue)'} fontWeight={600} className="num" style={{ transition: 'fill .25s' }}>{n}</text>,
     ));
   }
   for (let c = 0; c < cols; c++) {
@@ -129,27 +125,35 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<No
     const clue = p.colClues[c];
     clue.forEach((n, j) => els.push(
       <text key={`c${c}-${j}`} x={left + (c + 0.5) * cell} y={top - (clue.length - j - 0.5) * cell * NUM - 3} fontSize={fs} textAnchor="middle" dominantBaseline="central"
-        fill={s.over ? 'var(--error)' : s.done ? 'var(--ng-done)' : 'var(--ng-clue)'} fontWeight={600} className="num">{n}</text>,
+        fill={s.over ? 'var(--error)' : s.done ? 'var(--ng-done)' : 'var(--ng-clue)'} fontWeight={600} className="num" style={{ transition: 'fill .25s' }}>{n}</text>,
     ));
   }
-  // Shaded cells are solid ink squares filling the cell.
-  const ink: React.ReactNode[] = [];
-  const inset = 0.5, tileR = 1, R = 4;
+  // Shaded cells run together into one ink shape.
+  const ink: React.ReactNode[] = [], R = Math.min(8, cell * 0.28);
+  const shaded = Array.from(st.v.keys()).filter((i) => st.v[i] === 1);
+  if (shaded.length) ink.push(<path key="ink" d={outline(shaded, cols, cell, left, top, 0.4, cell * 0.24)} fill="var(--ng-ink)" />);
   for (let i = 0; i < rows * cols; i++) {
     const r = Math.floor(i / cols), c = i % cols;
     const x = left + c * cell, y = top + r * cell;
     const v = st.v[i];
     const wrong = marks.wrong.has(i);
-    if (v === 1) ink.push(<rect key={`v${i}`} className="ink-fade" x={x + inset} y={y + inset} width={cell - inset * 2} height={cell - inset * 2} rx={tileR} fill={wrong ? 'var(--error)' : 'var(--ink-c)'} />);
-    else if (v === 2) {
-      els.push(<circle key={`v${i}`} className="ink-fade" cx={x + cell / 2} cy={y + cell / 2} r={Math.max(1.8, cell * 0.07)} fill={wrong ? 'var(--error)' : 'var(--ng-dot)'} />);
+    if (v === 1) {
+      ink.push(<Cover key={`v${i}`} x={x} y={y} s={cell} inset={0.5} fill="var(--ng-paper)" />);
+      if (wrong) ink.push(<rect key={`w${i}`} x={x + 1.5} y={y + 1.5} width={cell - 3} height={cell - 3} rx={cell * 0.18} fill="var(--error)" />);
+    } else if (v === 2) {
+      const k = Math.max(2.2, cell * 0.12);
+      els.push(<path key={`v${i}`} className="ink-fade" d={`M${x + cell / 2 - k} ${y + cell / 2 - k}l${2 * k} ${2 * k}m0 ${-2 * k}l${-2 * k} ${2 * k}`} stroke={wrong ? 'var(--error)' : 'var(--ng-cross)'} strokeWidth={Math.max(1.4, cell * 0.055)} strokeLinecap="round" fill="none" />);
     }
-    if (marks.hl.has(i)) els.push(<rect key={`h${i}`} className="hl" x={x + 1.5} y={y + 1.5} width={cell - 3} height={cell - 3} rx={3} fill="none" stroke="var(--accent)" strokeWidth={2.5} />);
+    if (marks.hl.has(i)) ink.push(<HintRing key={`h${i}`} x={x} y={y} s={cell} inset={1.5} />);
   }
   // Grid, with a heavier line every five cells.
   const grid = [];
   for (let r = 1; r < rows; r++) grid.push(<line key={`gr${r}`} x1={left} x2={left + cols * cell} y1={top + r * cell} y2={top + r * cell} stroke={r % 5 === 0 ? 'var(--ng-five)' : 'var(--ng-fine)'} strokeWidth={r % 5 === 0 ? 1.6 : 1} />);
   for (let c = 1; c < cols; c++) grid.push(<line key={`gc${c}`} y1={top} y2={top + rows * cell} x1={left + c * cell} x2={left + c * cell} stroke={c % 5 === 0 ? 'var(--ng-five)' : 'var(--ng-fine)'} strokeWidth={c % 5 === 0 ? 1.6 : 1} />);
+  // The same heavier lines, faint over the ink, so long runs can still be counted.
+  let fives = '';
+  for (let r = 5; r < rows; r += 5) fives += `M${left} ${top + r * cell}h${cols * cell}`;
+  for (let c = 5; c < cols; c += 5) fives += `M${left + c * cell} ${top}v${rows * cell}`;
   const focusLines: number[] = [];
   marks.focus.forEach((i) => focusLines.push(i));
   const focusRects = focusLines.map((i) => {
@@ -159,17 +163,17 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<No
 
   return (
     <>
-      <div className="pz-board" style={{ width: W, ['--ink-c' as string]: 'var(--ng-ink)' }}>
+      <div className="pz-board" style={{ width: W, padding: 0 }}>
         <svg ref={svg} className="pz-svg" data-grid={`${left},${top},${cell},${cols},${rows}`} width={W} height={H} viewBox={`0 0 ${W} ${H}`} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}
           role="group" aria-label={`${rows} by ${cols} nonogram`}>
           <clipPath id={`nc-${fid}`}><rect x={left} y={top} width={cols * cell} height={rows * cell} rx={R} /></clipPath>
           <rect width={W} height={H} rx={12} fill="var(--ng-linen)" />
-          <rect x={left} y={top} width={cols * cell} height={rows * cell} rx={R} fill="var(--nonograms-paper)" />
+          <rect x={left} y={top} width={cols * cell} height={rows * cell} rx={R} fill="var(--ng-paper)" />
           <g clipPath={`url(#nc-${fid})`}>
             {focusRects}
             {grid}
           </g>
-          <g>{ink}</g>
+          <g>{ink}<path d={fives} stroke="var(--ng-on-five)" strokeWidth={1.4} pointerEvents="none" /></g>
           <rect x={left} y={top} width={cols * cell} height={rows * cell} rx={R} fill="none" stroke="var(--ng-five)" strokeWidth={1.8} />
           {els}
         </svg>
@@ -189,7 +193,7 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<No
 }
 
 function Rules() {
-  const { draw, fill } = std({ shade: 'var(--nonograms)' });
+  const { draw, fill } = std({ shade: 'var(--ng-ink)' });
   const sc = (g: string, m?: string) => <Scene draw={draw} fill={fill} cell={26} left={['2 1']} frames={[{ g, m }]} />;
   return (
     <HowTo

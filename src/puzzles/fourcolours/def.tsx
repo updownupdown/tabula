@@ -1,23 +1,22 @@
-import { useId, useMemo, useRef } from 'react';
+import { useMemo, useRef } from 'react';
 import { BoardProps, cloneSt, holdMs, PuzzleDef } from '../kit';
 import { lazyPack } from '../lazyPack';
 import { HowTo, Scene } from '../../app/HowTo';
 import { haptic } from '../../app/sound';
 import { deductions, FourColours, FourColoursData, load, TECHNIQUES } from './engine';
 import { useBig } from '../../app/layout';
+import { outline } from '../shapes';
 
 const pack = lazyPack<FourColoursData>('fourcolours', () => import('../../packs/fourcolours.json'));
 const INK = ['', 'var(--fc-1)', 'var(--fc-2)', 'var(--fc-3)', 'var(--fc-4)'];
 
-/** Fine diagonal stripes: faint on an empty region, a darker shade on one you coloured; starting colours stay solid. */
-function Hatch({ id, colour, line }: { id: string; colour: string; line: string }) {
-  return (
-    <pattern id={id} width={7} height={7} patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-      <rect width={7} height={7} fill={colour} />
-      <line x1={0} y1={0} x2={0} y2={7} stroke={line} strokeWidth={2.4} />
-    </pattern>
-  );
-}
+/** The screw that holds down a starting piece. */
+const Screw = ({ x, y, r }: { x: number; y: number; r: number }) => (
+  <g pointerEvents="none">
+    <circle cx={x} cy={y} r={r} fill="var(--fc-pin)" stroke="var(--fc-pin-edge)" strokeWidth={r * 0.25} />
+    <path d={`M${x - r * 0.52} ${y - r * 0.52}l${r * 1.04} ${r * 1.04}`} stroke="var(--fc-pin-edge)" strokeWidth={r * 0.28} strokeLinecap="round" />
+  </g>
+);
 
 /** The cell nearest each region's middle, for its dot. */
 function centres(p: FourColours): number[] {
@@ -27,62 +26,12 @@ function centres(p: FourColours): number[] {
   });
 }
 
-/**
- * Each region's outline as an SVG path, pulled in by d so that neighbours sit apart like cut paper.
- * Outlines are traced with the region on the right, so the inset follows each edge's inward normal.
- */
-function regionPaths(p: FourColours, cell: number, pad: number, d: number): string[] {
-  const R = p.rows, C = p.cols;
-  const reg = (r: number, c: number) => (r < 0 || c < 0 || r >= R || c >= C ? -1 : p.region[r * C + c]);
-  return Array.from({ length: p.n }, (_, k) => {
-    const edges: [number, number, number, number][] = [];
-    for (const i of p.cells[k]) {
-      const r = Math.floor(i / C), c = i % C;
-      if (reg(r - 1, c) !== k) edges.push([c, r, c + 1, r]);
-      if (reg(r, c + 1) !== k) edges.push([c + 1, r, c + 1, r + 1]);
-      if (reg(r + 1, c) !== k) edges.push([c + 1, r + 1, c, r + 1]);
-      if (reg(r, c - 1) !== k) edges.push([c, r + 1, c, r]);
-    }
-    const used = edges.map(() => false);
-    let out = '';
-    for (let s0 = 0; s0 < edges.length; s0++) {
-      if (used[s0]) continue;
-      const pts: [number, number][] = [];
-      let e = s0;
-      while (e >= 0 && !used[e]) {
-        used[e] = true;
-        const [x1, y1, x2, y2] = edges[e];
-        pts.push([x1, y1]);
-        const dx = x2 - x1, dy = y2 - y1;
-        let best = -1, bs = -9;
-        edges.forEach((q, j) => {
-          if (used[j] || q[0] !== x2 || q[1] !== y2) return;
-          const turn = dx * (q[3] - q[1]) - dy * (q[2] - q[0]);
-          if (turn > bs) { bs = turn; best = j; }
-        });
-        e = best;
-      }
-      const n0 = pts.length;
-      const m = pts.filter((q, i) => { const a = pts[(i - 1 + n0) % n0], b = pts[(i + 1) % n0]; return !((a[0] === q[0] && q[0] === b[0]) || (a[1] === q[1] && q[1] === b[1])); });
-      const n = m.length;
-      out += 'M' + m.map((q, i) => {
-        const a = m[(i - 1 + n) % n], b = m[(i + 1) % n];
-        const d1 = [Math.sign(q[0] - a[0]), Math.sign(q[1] - a[1])], d2 = [Math.sign(b[0] - q[0]), Math.sign(b[1] - q[1])];
-        const x = pad + q[0] * cell + (-d1[1] - d2[1]) * d, y = pad + q[1] * cell + (d1[0] + d2[0]) * d;
-        return `${x.toFixed(1)} ${y.toFixed(1)}`;
-      }).join('L') + 'Z';
-    }
-    return out;
-  });
-}
-
 function Board({ p, st, commit, marks, width, readOnly }: BoardProps<FourColours>) {
   const R = p.rows, C = p.cols;
   const pad = 6;
   const cell = Math.min(56 * useBig(), (width - pad * 2) / C);
   const W = C * cell + pad * 2, H = R * cell + pad * 2;
   const svg = useRef<SVGSVGElement>(null);
-  const hid = useId().replace(/:/g, '');
   const g = useRef<{ k: number; long: boolean; timer?: ReturnType<typeof setTimeout> } | null>(null);
   const col = (k: number) => p.givens[k] || st.v[k];
 
@@ -122,44 +71,38 @@ function Board({ p, st, commit, marks, width, readOnly }: BoardProps<FourColours
   const mid = centres(p);
   const clash = new Set<number>();
   for (let k = 0; k < p.n; k++) if (col(k)) for (const h of p.adj[k]) if (col(h) === col(k)) clash.add(k);
-  const ins = cell * 0.14;
-  const shapes = useMemo(() => regionPaths(p, cell, pad, ins), [p, cell, ins]);
+  const shapes = useMemo(() => p.cells.map((cs) => outline(cs, C, cell, pad, pad, cell * 0.036, cell * 0.15)), [p, C, cell]);
+  const rims = useMemo(() => p.cells.map((cs) => outline(cs, C, cell, pad, pad, cell * 0.09, cell * 0.11)), [p, C, cell]);
   // A region just coloured settles in with a small lift.
   const prev = useRef<Uint8Array | null>(null);
   const fresh = new Set<number>();
   if (prev.current && prev.current !== st.v) for (let k = 0; k < p.n; k++) if (st.v[k] && st.v[k] !== prev.current[k]) fresh.add(k);
   prev.current = st.v;
-  const shadows: React.ReactNode[] = [], els: React.ReactNode[] = [];
+  const els: React.ReactNode[] = [];
   for (let k = 0; k < p.n; k++) {
-    const v = col(k), d = shapes[k];
-    if (v) {
-      const fill = marks.wrong.has(k) ? 'var(--error)' : p.givens[k] ? INK[v] : `url(#${hid}-${v})`;
-      shadows.push(<path key={`s${k}`} d={d} transform={`translate(0 ${Math.max(1.5, cell * 0.05)})`} fill="var(--fc-shadow)" stroke="var(--fc-shadow)" strokeWidth={ins} strokeLinejoin="round" />);
-      els.push(<path key={`r${k}-${v}`} className={fresh.has(k) ? 'fc-settle' : undefined} d={d} fill={fill} stroke={fill} strokeWidth={ins} strokeLinejoin="round" style={{ transition: 'fill 200ms ease, stroke 200ms ease' }} />);
-    } else {
-      els.push(<g key={`r${k}`}>
-        <path d={d} fill="none" stroke={marks.wrong.has(k) ? 'var(--error)' : 'var(--fc-outline)'} strokeWidth={ins * 1.25} strokeLinejoin="round" />
-        <path d={d} fill={`url(#${hid}-0)`} stroke="var(--fc-paper)" strokeWidth={ins * 0.85} strokeLinejoin="round" />
-      </g>);
-    }
+    const v = col(k), wrong = marks.wrong.has(k);
+    // An empty region is a slot in the tray; a coloured one is a piece standing a little proud of it.
+    els.push(<path key={`s${k}`} d={shapes[k]} fill="var(--fc-slot)" />);
+    if (!v) continue;
+    els.push(<g key={`r${k}-${v}`} className={fresh.has(k) ? 'fc-settle' : undefined}>
+      <path d={shapes[k]} transform={`translate(0 ${Math.max(1.8, cell * 0.055)})`} fill={`color-mix(in srgb, ${INK[v]} 50%, var(--fc-shadow))`} />
+      <path d={shapes[k]} fill={wrong ? 'var(--error)' : INK[v]} style={{ transition: 'fill 200ms ease' }} />
+      <path d={rims[k]} fill="none" stroke="var(--fc-edge)" strokeWidth={1.2} />
+    </g>);
   }
   for (let k = 0; k < p.n; k++) {
     const i = mid[k], cx = pad + (i % C) * cell + cell / 2, cy = pad + Math.floor(i / C) * cell + cell / 2;
-    if (clash.has(k) && !p.givens[k]) els.push(<g key={`x${k}`} pointerEvents="none"><circle cx={cx} cy={cy} r={Math.max(4, cell * 0.14)} fill="none" stroke="var(--fc-paper)" strokeWidth={4.6} /><circle cx={cx} cy={cy} r={Math.max(4, cell * 0.14)} fill="none" stroke="var(--fc-clash)" strokeWidth={2.4} /></g>);
+    if (p.givens[k]) els.push(<Screw key={`p${k}`} x={cx} y={cy} r={Math.max(4, cell * 0.12)} />);
+    if (clash.has(k) && !p.givens[k]) els.push(<g key={`x${k}`} pointerEvents="none"><circle cx={cx} cy={cy} r={Math.max(4, cell * 0.14)} fill="none" stroke="var(--fc-clash-bg)" strokeWidth={6} /><circle cx={cx} cy={cy} r={Math.max(4, cell * 0.14)} fill="none" stroke="var(--fc-clash)" strokeWidth={2.8} /></g>);
     const focus = marks.focus.has(k), hl = marks.hl.has(k);
-    if (focus || hl) els.push(<path key={`f${k}`} className={hl ? 'hl' : undefined} d={shapes[k]} fill="var(--accent)" stroke="var(--accent)" strokeWidth={ins} strokeLinejoin="round" opacity={hl ? 0.32 : 0.16} pointerEvents="none" />);
+    if (focus || hl) els.push(<path key={`f${k}`} className={hl ? 'hl' : undefined} d={shapes[k]} fill="#fff" fillOpacity={hl ? 0.24 : 0.1} stroke="#fff" strokeOpacity={hl ? 1 : 0.6} strokeWidth={hl ? 3 : 2} strokeDasharray={hl ? undefined : "4 4"} strokeLinejoin="round" pointerEvents="none" />);
   }
 
   return (
     <div className="pz-board" style={{ width: W, padding: 0 }}>
       <svg ref={svg} className="pz-svg" width={W} height={H} viewBox={`0 0 ${W} ${H}`} onPointerDown={down} onPointerUp={up} onPointerCancel={() => { g.current = null; }}
         role="group" aria-label={`map of ${p.n} regions`} style={{ touchAction: 'none' }}>
-        <defs>
-          <Hatch id={`${hid}-0`} colour="var(--fc-paper)" line="var(--fc-hatch)" />
-          {[1, 2, 3, 4].map((v) => <Hatch key={v} id={`${hid}-${v}`} colour={INK[v]} line="var(--fc-hatch-on)" />)}
-        </defs>
         <rect width={W} height={H} rx={10} fill="var(--fc-bg)" />
-        {shadows}
         {els}
       </svg>
     </div>
@@ -168,16 +111,19 @@ function Board({ p, st, commit, marks, width, readOnly }: BoardProps<FourColours
 
 /** Scenes: "0" blank, "1"–"4" a colour, capitals for a starting colour; each character is a whole region. */
 function Rules() {
-  // Each character is a whole region, drawn as on the board: starting colours solid, your colours striped, empty regions faintly striped.
-  const hid = useId().replace(/:/g, '');
+  // Each character is a whole region, drawn as on the board: a slot, a painted piece, or a piece with a screw.
   const draw = (ch: string, s: number) => {
     const v = ch === '0' ? 0 : '1234'.includes(ch) ? +ch : 'ABCD'.indexOf(ch) + 1;
-    const given = 'ABCD'.includes(ch), g = s * 0.07, r = s * 0.16;
+    const box = (g: number, r: number) => ({ x: g, y: g, width: s - 2 * g, height: s - 2 * g, rx: r });
     return (
       <>
-        <defs><Hatch id={`${hid}-${v}`} colour={v ? INK[v] : 'var(--fc-paper)'} line={v ? 'var(--fc-hatch-on)' : 'var(--fc-hatch)'} /></defs>
-        <rect x={g} y={g + Math.max(1.5, s * 0.05)} width={s - 2 * g} height={s - 2 * g} rx={r} fill="var(--fc-shadow)" />
-        <rect x={g} y={g} width={s - 2 * g} height={s - 2 * g} rx={r} fill={given ? INK[v] : `url(#${hid}-${v})`} stroke={v ? 'none' : 'var(--fc-outline)'} strokeWidth={v ? 0 : 1.6} />
+        <rect {...box(s * 0.045, s * 0.15)} fill="var(--fc-slot)" />
+        {v > 0 && <>
+          <rect {...box(s * 0.045, s * 0.15)} transform={`translate(0 ${Math.max(1.8, s * 0.055)})`} fill={`color-mix(in srgb, ${INK[v]} 50%, var(--fc-shadow))`} />
+          <rect {...box(s * 0.045, s * 0.15)} fill={INK[v]} />
+          <rect {...box(s * 0.1, s * 0.11)} fill="none" stroke="var(--fc-edge)" strokeWidth={1.2} />
+        </>}
+        {'ABCD'.includes(ch) && <Screw x={s / 2} y={s / 2} r={s * 0.12} />}
       </>
     );
   };
@@ -185,7 +131,7 @@ function Rules() {
     <HowTo
       goal="Colour the whole map with four colours so no two neighbouring regions match."
       rules={[
-        { show: <Scene bare bed="var(--fc-bg)" draw={draw} cell={40} gap={0} frames={['A00/0B0/00C', 'A30/0B0/00C', 'A30/4B0/00C', 'A32/4B1/24C']} />, text: 'Colour every region with one of the four colours. Solid regions start coloured. The ones you colour are striped.' },
+        { show: <Scene bare bed="var(--fc-bg)" draw={draw} cell={40} gap={0} frames={['A00/0B0/00C', 'A30/0B0/00C', 'A30/4B0/00C', 'A32/4B1/24C']} />, text: 'Colour every region with one of the four colours. Pieces with a screw are there from the start and can’t change.' },
         { show: <Scene bare bed="var(--fc-bg)" draw={draw} cell={40} gap={0} frames={['A0/0B', 'A3/0B', 'A3/3B']} />, text: 'Two regions that share a border must be different colours. Touching only at a corner is fine.' },
       ]}
       controls={[['tap', 'Colour a region. Tap again for the next colour that fits, then back to none.'], ['hold', 'Clear a region']]}

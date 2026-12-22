@@ -13,13 +13,13 @@ export interface Shade extends ShadeData { nb: number[][]; peers: number[][] }
 export const SHADED = 1, KEPT = 2;
 
 export const TECHNIQUES: Technique[] = [
-  { id: 'beside-shade', name: 'Beside a shade', tier: 1, summary: 'Shaded cells never touch side by side, so every cell next to a shaded one stays white.' },
-  { id: 'repeat', name: 'Repeat of a white', tier: 1, summary: 'Once a number is kept white, the same number elsewhere in its row or column has to be shaded.' },
-  { id: 'unique', name: 'Nothing to clash with', tier: 1, summary: 'A number that appears only once in its row and in its column never needs shading.' },
-  { id: 'sandwich', name: 'Sandwich', tier: 2, summary: 'In a pattern like 3 5 3, one of the 3s must go, and they can’t both be shaded… so the middle cell is safe either way. Two equal neighbours side by side work the same way: one of them is shaded, so every other copy in that line stays white.' },
-  { id: 'stay-connected', name: 'Stay connected', tier: 3, summary: 'Shading a cell here would cut the white cells into two pieces, so it must stay white.' },
-  { id: 'short-chain', name: 'Short chain', tier: 4, summary: 'Shading a cell (or keeping it white) would break a rule within two easy steps, so it goes the other way. A short chain you can follow in your head.' },
-  { id: 'what-if', name: 'What if', tier: 5, summary: 'Imagine shading a cell and follow the easier steps. If that breaks a rule, the cell stays white (or the other way round).' },
+  { id: 'beside-shade', name: 'Beside a dark cell', tier: 1, summary: 'Switched-off cells never touch side by side, so every cell next to one stays lit.' },
+  { id: 'repeat', name: 'Repeat of a lit number', tier: 1, summary: 'Once a number is kept lit, the same number elsewhere in its row or column has to be switched off.' },
+  { id: 'unique', name: 'Nothing to clash with', tier: 1, summary: 'A number that appears only once in its row and in its column never needs switching off.' },
+  { id: 'sandwich', name: 'Sandwich', tier: 2, summary: 'In a pattern like 3 5 3, one of the 3s must go, and they can’t both be switched off… so the middle cell is safe either way. Two equal neighbours side by side work the same way: one of them is switched off, so every other copy in that line stays lit.' },
+  { id: 'stay-connected', name: 'Stay connected', tier: 3, summary: 'Switching off a cell here would cut the lit cells into two pieces, so it must stay lit.' },
+  { id: 'short-chain', name: 'Short chain', tier: 4, summary: 'Switching off a cell (or keeping it lit) would break a rule within two easy steps, so it goes the other way. A short chain you can follow in your head.' },
+  { id: 'what-if', name: 'What if', tier: 5, summary: 'Imagine switching off a cell and follow the easier steps. If that breaks a rule, the cell stays lit (or the other way round).' },
 ];
 const TIER: Record<string, number> = Object.fromEntries(TECHNIQUES.map((t) => [t.id, t.tier]));
 

@@ -8,14 +8,14 @@ import { FromMark, Ghost, Prompt, who } from '../marks';
 const Piece = ({ x, y, r, side }: { x: number; y: number; r: number; side: Side }) => side === 0 ? (
   <g>
     <ellipse cx={x} cy={y + r * 0.2} rx={r} ry={r * 0.9} fill="rgba(0,0,0,.25)" />
-    <ellipse cx={x} cy={y} rx={r * 0.86} ry={r} fill="var(--sk-cowrie)" stroke="var(--sk-cowrie-edge)" strokeWidth={1.1} />
-    <path d={`M${x} ${y - r * 0.62}q${-r * 0.16} ${r * 0.62} 0 ${r * 1.24}`} fill="none" stroke="var(--sk-cowrie-edge)" strokeWidth={1.3} strokeLinecap="round" />
-    {[-0.4, -0.12, 0.16, 0.44].map((k) => <path key={k} d={`M${x - r * 0.12} ${y + r * k}h${r * 0.24}`} stroke="var(--sk-cowrie-edge)" strokeWidth={0.9} strokeLinecap="round" />)}
+    <ellipse cx={x} cy={y} rx={r * 0.86} ry={r} fill="var(--skt-cowrie)" stroke="var(--skt-cowrie-edge)" strokeWidth={1.1} />
+    <path d={`M${x} ${y - r * 0.62}q${-r * 0.16} ${r * 0.62} 0 ${r * 1.24}`} fill="none" stroke="var(--skt-cowrie-edge)" strokeWidth={1.3} strokeLinecap="round" />
+    {[-0.4, -0.12, 0.16, 0.44].map((k) => <path key={k} d={`M${x - r * 0.12} ${y + r * k}h${r * 0.24}`} stroke="var(--skt-cowrie-edge)" strokeWidth={0.9} strokeLinecap="round" />)}
   </g>
 ) : (
   <g>
     <ellipse cx={x} cy={y + r * 0.2} rx={r} ry={r * 0.9} fill="rgba(0,0,0,.28)" />
-    <circle cx={x} cy={y} r={r * 0.95} fill="var(--sk-stone)" stroke="var(--sk-stone-edge)" strokeWidth={1.1} />
+    <circle cx={x} cy={y} r={r * 0.95} fill="var(--skt-stone)" stroke="var(--skt-stone-edge)" strokeWidth={1.1} />
     <ellipse cx={x - r * 0.3} cy={y - r * 0.32} rx={r * 0.3} ry={r * 0.18} fill="#fff" opacity={0.16} transform={`rotate(-30 ${x - r * 0.3} ${y - r * 0.32})`} />
   </g>
 );
@@ -26,13 +26,13 @@ function Lines({ ox, oy, sp, hi }: { ox: number; oy: number; sp: number; hi?: nu
   const els: React.ReactElement[] = [];
   for (let k = 0; k < N; k++) {
     const circ = k === 1 || k === 4 ? 0 : k === 2 || k === 3 ? 1 : -1;
-    const col = circ === 0 ? 'var(--sk-inner)' : circ === 1 ? 'var(--sk-outer)' : 'var(--sk-line)';
+    const col = circ === 0 ? 'var(--skt-inner)' : circ === 1 ? 'var(--skt-outer)' : 'var(--skt-line)';
     const w = circ < 0 ? 1.4 : hi === circ ? 3.4 : 2.2;
     els.push(<line key={`h${k}`} x1={x(0)} y1={y(k)} x2={x(N - 1)} y2={y(k)} stroke={col} strokeWidth={w} strokeLinecap="round" />);
     els.push(<line key={`v${k}`} x1={x(k)} y1={y(0)} x2={x(k)} y2={y(N - 1)} stroke={col} strokeWidth={w} strokeLinecap="round" />);
   }
   for (const [ci, a] of [[0, 1], [1, 2]] as const) {
-    const col = ci === 0 ? 'var(--sk-inner)' : 'var(--sk-outer)', R = a * sp, w = hi === ci ? 3.4 : 2.2, b = N - 1 - a;
+    const col = ci === 0 ? 'var(--skt-inner)' : 'var(--skt-outer)', R = a * sp, w = hi === ci ? 3.4 : 2.2, b = N - 1 - a;
     const arcs = [
       `M${x(b)} ${y(0)}A${R} ${R} 0 1 1 ${x(N - 1)} ${y(a)}`,
       `M${x(N - 1)} ${y(b)}A${R} ${R} 0 1 1 ${x(b)} ${y(N - 1)}`,
@@ -99,7 +99,7 @@ function Board({ s, moves: legal, onMove, prev, prevMove, you, width }: GameBoar
   } else if (prev && pm?.cap) hint = `${who(prev.turn, you)} rode a loop and took a piece.`;
   return (
     <div style={{ width: W, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10 }}>
-      <svg width={W} height={W} viewBox={`0 0 ${W} ${W}`} role="group" aria-label="Surakarta board" style={{ borderRadius: 26, boxShadow: 'var(--lift)', background: 'var(--sk-board)' }}>
+      <svg width={W} height={W} viewBox={`0 0 ${W} ${W}`} role="group" aria-label="Surakarta board" style={{ borderRadius: 26, boxShadow: 'var(--lift)', background: 'var(--skt-board)' }}>
         <Lines ox={ox} oy={oy} sp={sp} hi={pm?.cap ? pm.circ : undefined} />
         {lastRun && !runs.length && <path d={runPath(lastRun, px, py, sp)} fill="none" stroke="var(--accent)" strokeWidth={2.6} strokeOpacity={0.45} strokeLinecap="round" strokeLinejoin="round" pointerEvents="none" />}
         {runs.map((m, k) => <path key={k} d={runPath(m.path!, px, py, sp)} fill="none" stroke="var(--accent)" strokeWidth={3} strokeOpacity={0.4} strokeDasharray="2 6" strokeLinecap="round" pointerEvents="none" />)}
@@ -109,7 +109,7 @@ function Board({ s, moves: legal, onMove, prev, prevMove, you, width }: GameBoar
           return (
             <g key={i} onClick={() => tap(i)} style={{ cursor: legal.length ? 'pointer' : 'default' }}>
               <circle cx={x} cy={y} r={sp * 0.48} fill="transparent" />
-              <circle cx={x} cy={y} r={sp * 0.07} fill="var(--sk-line)" />
+              <circle cx={x} cy={y} r={sp * 0.07} fill="var(--skt-line)" />
               {exposed.has(i) && active !== i && <circle cx={x} cy={y - 1} r={sp * 0.42} fill="none" stroke="var(--error)" strokeWidth={1.4} strokeDasharray="3 3" opacity={0.55} pointerEvents="none" />}
               {v > 0 && <g key={landed ? `m${s.ply}` : 'p'} className={landed ? (pm!.cap ? 'sk-strike' : 'sk-land') : undefined}><Piece x={x} y={y - 1} r={sp * 0.32} side={(v - 1) as Side} /></g>}
               {landed && v > 0 && taken > 0 && <Ghost x={x + sp * 0.3} y={y - sp * 0.34} r={sp * 0.2}><Piece x={x + sp * 0.3} y={y - sp * 0.34} r={sp * 0.18} side={(taken - 1) as Side} /></Ghost>}
@@ -133,8 +133,8 @@ const Swatch = ({ side, size = 20 }: { side: Side; size?: number }) => (
 
 const LoopIcon = () => (
   <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true">
-    <path d="M14 26V8M4 18h18" stroke="var(--sk-inner)" strokeWidth="1.8" strokeLinecap="round" fill="none" />
-    <path d="M14 8A6 6 0 1 0 8 14" stroke="var(--sk-inner)" strokeWidth="1.8" fill="none" transform="translate(0 4)" />
+    <path d="M14 26V8M4 18h18" stroke="var(--skt-inner)" strokeWidth="1.8" strokeLinecap="round" fill="none" />
+    <path d="M14 8A6 6 0 1 0 8 14" stroke="var(--skt-inner)" strokeWidth="1.8" fill="none" transform="translate(0 4)" />
   </svg>
 );
 
@@ -170,8 +170,8 @@ function Art() {
   const s = initial();
   return (
     <svg viewBox="0 0 366 300" preserveAspectRatio="xMidYMin slice" aria-hidden="true">
-      <rect width="366" height="300" fill="var(--sk-sky)" />
-      <rect x={ox - 2.4 * sp} y={oy - 2.4 * sp} width={9.8 * sp} height={9.8 * sp} rx="30" fill="var(--sk-board)" />
+      <rect width="366" height="300" fill="var(--skt-sky)" />
+      <rect x={ox - 2.4 * sp} y={oy - 2.4 * sp} width={9.8 * sp} height={9.8 * sp} rx="30" fill="var(--skt-board)" />
       <Lines ox={ox} oy={oy} sp={sp} />
       {s.b.map((v, i) => v > 0 && <Piece key={i} x={ox + (i % N) * sp} y={oy + Math.floor(i / N) * sp - 1} r={11} side={(v - 1) as Side} />)}
     </svg>
@@ -196,7 +196,7 @@ export const surakarta: GameDef<SKState, SKMove> = {
   sides: ['Cowries', 'Stones'],
   Swatch,
   status: (s, you) => ({ you: `${count(s.b, you)} pieces`, them: `${count(s.b, (1 - you) as Side)} pieces` }),
-  theme: { accent: 'var(--surakarta)', tint: 'var(--surakarta-tint)', ink: 'var(--surakarta-ink)', sky: 'var(--sk-sky)', fade: 'var(--surakarta-fade)' },
+  theme: { accent: 'var(--surakarta)', tint: 'var(--surakarta-tint)', ink: 'var(--surakarta-ink)', sky: 'var(--skt-sky)', fade: 'var(--surakarta-fade)' },
   kicker: 'Java · 1800s',
   intro: 'Capture by riding the looping circuits round the corners of the board.',
   firstSide: 0,
