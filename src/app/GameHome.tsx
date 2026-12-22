@@ -167,7 +167,7 @@ function LevelTabs({ id, levels, parts, first, endless }: {
           );
         })}
         {endless && (
-          <button role="tab" aria-selected={!!isEndless} onClick={() => pick(levels.length)} style={{ ['--lv' as string]: 'var(--sage)' }}
+          <button role="tab" aria-selected={!!isEndless} onClick={() => pick(levels.length)} style={{ ['--lv' as string]: 'var(--ui)' }}
             aria-label={endless.locked ? 'Endless, locked' : 'Endless'}>
             <span className={`lv-mark lv-endless${endless.locked ? ' locked' : ''}`}>{endless.locked ? <Lock size={16} /> : <InfinityIcon />}</span>
             <span>Endless</span>
