@@ -3,6 +3,7 @@ import { Techniques } from './Techniques';
 import { TentsDemo } from './Demo';
 import { useState } from 'react';
 import { GameHome, Level } from './GameHome';
+import { LevelTiles } from './LevelTiles';
 import { HowToModal, TENTS_THEME } from './HowToModal';
 import { useData } from './store';
 import { PACK } from './tents/pack';
@@ -46,6 +47,7 @@ export function TentsList() {
   const recs = d.puzzles.tents ?? {};
   const used = d.techniques.tents ?? {};
   const next = PACK.puzzles.find((p) => !recs[p.n]?.solved)?.n ?? 1;
+  const resume = !!recs[next]?.board && !recs[next]?.solved;
   const solved = PACK.puzzles.filter((p) => recs[p.n]?.solved).length;
 
   const bands = BANDS.map((name) => PACK.puzzles.filter((p) => GRADE_NAMES[p.grade] === name));
@@ -55,26 +57,7 @@ export function TentsList() {
     return {
       name: BANDS[i],
       right: ps.length ? `${done} of ${ps.length}` : 'Coming soon',
-      body: (
-        <div className="gh-tiles">
-          {ps.map((p) => {
-            const r = recs[p.n];
-            const style: React.CSSProperties = r?.solved
-              ? { background: 'var(--tents)', color: '#fff' }
-              : p.n === next
-                ? { background: 'var(--card)', boxShadow: 'inset 0 0 0 2.5px var(--tents)', fontWeight: 700 }
-                : r?.board
-                  ? { background: 'var(--card)', boxShadow: 'inset 0 0 0 1.5px var(--faint)' }
-                  : { background: 'var(--card)', color: 'var(--muted)', boxShadow: 'inset 0 0 0 1px var(--line)' };
-            return (
-              <a key={p.n} href={`#/tents/${p.n}`} aria-label={`Puzzle ${p.n}, ${p.rows} by ${p.cols}${r?.solved ? (r.clean ? ', solved clean' : ', solved') : ''}`} style={style}>
-                {p.n}
-                {r?.clean && <span className="clean-dot" aria-hidden="true" />}
-              </a>
-            );
-          })}
-        </div>
-      ),
+      body: <LevelTiles type="tents" puzzles={ps} recs={recs} next={next} theme={TENTS_THEME} />,
     };
   });
 
@@ -92,7 +75,7 @@ export function TentsList() {
         levels={levels}
         open={[Math.max(0, nextBand)]}
         accent="var(--tents)"
-        next={{ label: `#${next}`, href: `#/tents/${next}` }}
+        next={{ kicker: resume ? 'Resume' : 'Next', label: `#${next}`, href: `#/tents/${next}` }}
         onHowTo={() => setModal('how')}
         endless={{ locked: !endlessOpen(solved, PACK.puzzles.length), body: <EndlessPanel type="tents" solved={solved} total={PACK.puzzles.length} /> }}
         about={<TentsAbout />}
