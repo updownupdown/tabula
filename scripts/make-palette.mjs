@@ -15,7 +15,7 @@ const BASE = {
   mosaic: '#5b3a86', network: '#2f6fae', nonograms: '#7d6f58', numberplace: '#1f7a78', numpath: '#2b3a5a', pearls: '#6a4a6e',
   rects: '#5f9a4e', regions: '#9a620e', ripples: '#4f7f8f', rooms: '#b8704a', shade: '#5a5f6e', sight: '#c4652f',
   signpost: '#2f5fa7', slant: '#c65a4a', stars: '#2a4280', statues: '#5f8a4c', tanks: '#3f8fb0', tetro: '#5e8f8a',
-  thermo: '#c2412f', towers: '#a8714f', towersums: '#a8714f', tracks: '#66755a', wall: '#c06a42', weights: '#7a4a6a',
+  thermo: '#c2412f', towers: '#a8714f', towersums: '#a8714f', tracks: '#7a5236', wall: '#c06a42', weights: '#7a4a6a',
   'runs': '#26344a',
   'mirrors': '#2b3466',
   'triangles': '#2f5f6a',

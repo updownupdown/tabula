@@ -1,23 +1,87 @@
-import { useRef, type ReactElement } from 'react';
+import { useId, useRef, type ReactElement } from 'react';
 import { BoardProps, cloneSt, PuzzleDef, St, cyc3 } from '../kit';
 import { holdMark } from '../marks';
 import { lazyPack } from '../lazyPack';
-import { HowTo, Scene, Pair, std, Walls, SHADE_CONTROLS } from '../../app/HowTo';
+import { HowTo, Scene, Pair, SHADE_CONTROLS } from '../../app/HowTo';
 import { deductions, Doubles, DoublesData, EMPTY, load, SHADED, TECHNIQUES } from './engine';
 import { useBig } from '../../app/layout';
+import { outline, regionColours, scatter } from '../shapes';
+import { HintRing } from '../theme';
 
 const pack = lazyPack<DoublesData>('doubles', () => import('../../packs/doubles.json'));
 
-/** Region walls: a thick line wherever two neighbouring cells are in different regions. */
-function walls(N: number, region: number[], x0: number, y0: number, s: number, w: number) {
-  const out: ReactElement[] = [];
-  for (let i = 0; i < N * N; i++) {
-    const r = Math.floor(i / N), c = i % N, x = x0 + c * s, y = y0 + r * s;
-    if (c + 1 < N && region[i] !== region[i + 1]) out.push(<path key={`v${i}`} d={`M${x + s} ${y}V${y + s}`} stroke="var(--db-wall)" strokeWidth={w} strokeLinecap="round" />);
-    if (r + 1 < N && region[i] !== region[i + N]) out.push(<path key={`h${i}`} d={`M${x} ${y + s}H${x + s}`} stroke="var(--db-wall)" strokeWidth={w} strokeLinecap="round" />);
+/** Gravel paths: along every side where two cells belong to different beds. */
+function pathsOf(region: ArrayLike<number>, cols: number, x0: number, y0: number, s: number) {
+  let d = '';
+  for (let i = 0; i < region.length; i++) {
+    const c = i % cols, x = x0 + c * s, y = y0 + Math.floor(i / cols) * s;
+    if (c + 1 < cols && region[i] !== region[i + 1]) d += `M${x + s} ${y}v${s}`;
+    if (i + cols < region.length && region[i] !== region[i + cols]) d += `M${x} ${y + s}h${s}`;
   }
-  out.push(<rect key="frame" x={x0} y={y0} width={N * s} height={N * s} rx={s * 0.14} fill="none" stroke="var(--db-wall)" strokeWidth={w} />);
-  return out;
+  return d;
+}
+
+/** The garden itself: beds edge to edge in soft colours (a finished one is lawn), with gravel paths between them. */
+function Beds({ region, cols, full, ox, oy, s }: { region: number[]; cols: number; full: boolean[]; ox: number; oy: number; s: number }) {
+  const tone = tonesOf(region, cols, full.length), rows = region.length / cols, d = pathsOf(region, cols, ox, oy, s);
+  const lines = Array.from({ length: cols - 1 }, (_, c) => `M${ox + (c + 1) * s} ${oy}v${rows * s}`).join('') + Array.from({ length: rows - 1 }, (_, r) => `M${ox} ${oy + (r + 1) * s}h${cols * s}`).join('');
+  return (
+    <g>
+      {region.map((b, i) => <rect key={i} x={ox + (i % cols) * s - 0.5} y={oy + Math.floor(i / cols) * s - 0.5} width={s + 1} height={s + 1} style={{ fill: full[b] ? 'var(--db-done)' : `var(--db-bed${tone[b]})`, transition: 'fill 300ms ease' }} />)}
+      <path d={lines} stroke="var(--db-line)" strokeWidth={1} fill="none" />
+      <g fill="none" strokeLinecap="round" strokeLinejoin="round">
+        <path d={d} stroke="var(--db-path-edge)" strokeWidth={s * 0.14} />
+        <path d={d} stroke="var(--db-path)" strokeWidth={s * 0.1} />
+      </g>
+    </g>
+  );
+}
+
+/** Clipped hedges: each joined group of cells is one box hedge with a flat top, a shaded side and a shadow on the ground. */
+function Hedges({ cells, cols, ox, oy, s, dead, wrong }: { cells: number[]; cols: number; ox: number; oy: number; s: number; dead?: Set<number>; wrong?: Set<number> }) {
+  const id = useId();
+  const left = new Set(cells), groups: number[][] = [];
+  for (const a of cells) {
+    if (!left.delete(a)) continue;
+    const q = [a];
+    for (const i of q) for (const j of [i % cols ? i - 1 : -1, (i + 1) % cols ? i + 1 : -1, i - cols, i + cols]) if (left.delete(j)) q.push(j);
+    groups.push(q);
+  }
+  const body = (q: number[], kind: string) => {
+    const d = outline(q, cols, s, ox, oy, s * 0.15, s * 0.12), top = kind === 'wrong' ? 'var(--error)' : `var(--db-${kind}-mid)`;
+    return (
+      <>
+        <path d={d} transform={`translate(0 ${s * 0.065})`} fill={kind === 'wrong' ? 'var(--error)' : `var(--db-${kind}-dark)`} />
+        <path d={d} transform={`translate(0 ${s * -0.035})`} fill={top} />
+        {kind !== 'wrong' && <path d={outline(q, cols, s, ox, oy, s * 0.21, s * 0.08)} transform={`translate(0 ${s * -0.035})`} fill={`var(--db-${kind}-top)`} />}
+        {kind !== 'wrong' && q.map((i) => {
+          const rnd = scatter(i * 7919 + 13), leaves = ['', ''], has = (j: number, side: boolean) => side && q.includes(j);
+          // Leaves run right up to a side the hedge carries on through.
+          const x0 = has(i - 1, i % cols > 0) ? 0.04 : 0.27, x1 = has(i + 1, (i + 1) % cols > 0) ? 0.96 : 0.73, y0 = has(i - cols, true) ? 0.04 : 0.23, y1 = has(i + cols, true) ? 0.92 : 0.69;
+          for (let k = 0; k < 18; k++) leaves[k % 2] += `M${(ox + (i % cols) * s + s * (x0 + rnd() * (x1 - x0))).toFixed(1)} ${(oy + Math.floor(i / cols) * s + s * (y0 + rnd() * (y1 - y0))).toFixed(1)}h0`;
+          return leaves.map((l, k) => <path key={`${i}-${k}`} d={l} stroke={`var(--db-${kind}-${k ? 'mid' : 'leaf'})`} strokeWidth={s * 0.05} strokeLinecap="round" />);
+        })}
+      </>
+    );
+  };
+  // Cells that break a rule, or that Check found wrong, show it on their own part of the hedge only.
+  const part = (q: number[], set: Set<number> | undefined, kind: string) => {
+    const bad = q.filter((i) => set?.has(i));
+    if (!bad.length) return null;
+    const clip = `${id}${kind}${q[0]}`;
+    return (
+      <>
+        <clipPath id={clip}>{bad.map((i) => <rect key={i} x={ox + (i % cols) * s} y={oy + Math.floor(i / cols) * s} width={s} height={s} />)}</clipPath>
+        <g clipPath={`url(#${clip})`}>{body(q, kind)}</g>
+      </>
+    );
+  };
+  return (
+    <g>
+      {groups.map((q) => <path key={q[0]} className="shade-in" d={outline(q, cols, s, ox, oy, s * 0.15, s * 0.12)} transform={`translate(${s * 0.07} ${s * 0.13})`} fill="var(--db-shadow)" />)}
+      {groups.map((q) => <g key={q[0]} className="shade-in">{body(q, 'h')}{part(q, dead, 'dead')}{part(q, wrong, 'wrong')}</g>)}
+    </g>
+  );
 }
 
 function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<Doubles>) {
@@ -72,44 +136,16 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<Do
   // Unfinished beds are warm soil and flower tones, never green, so a finished one is plain to see.
   const full = p.regions.map((cells) => cells.filter((i) => st.v[i] === SHADED).length === 2);
 
-  const tiles: ReactElement[] = [], top: ReactElement[] = [];
-  const reg = (r: number, c: number) => (r < 0 || c < 0 || r >= N || c >= N ? -1 : p.region[r * N + c]);
-  const sh = (r: number, c: number) => r >= 0 && c >= 0 && r < N && c < N && st.v[r * N + c] === SHADED;
-  const u = cell / 54;
-  const tone = bedTones(p);
-  let paths = '';
+  const xs: ReactElement[] = [], top: ReactElement[] = [], hedge: number[] = [];
   for (let i = 0; i < N * N; i++) {
-    const c = i % N, r = Math.floor(i / N);
-    const x = pad + c * cell, y = pad + r * cell, v = st.v[i];
-    const wrong = marks.wrong.has(i);
-    // Garden beds fill their cells edge to edge; a gravel path runs only where two beds meet.
-    const bed = `var(--db-bed${tone[p.region[i]]})`;
-    tiles.push(<rect key={`g${i}`} x={x - 0.5} y={y - 0.5} width={cell + 1} height={cell + 1} style={{ fill: full[p.region[i]] ? 'var(--db-done)' : bed, transition: 'fill 300ms ease' }} />);
-    if (c + 1 < N && reg(r, c + 1) !== p.region[i]) paths += `M${x + cell} ${y}V${y + cell}`;
-    if (r + 1 < N && reg(r + 1, c) !== p.region[i]) paths += `M${x} ${y + cell}H${x + cell}`;
-    if (v === EMPTY) {
-      const q = Math.max(3.5, 5.5 * u);
-      tiles.push(<path key={`d${i}`} d={`M${x + cell / 2 - q} ${y + cell / 2 - q}l${2 * q} ${2 * q}M${x + cell / 2 + q} ${y + cell / 2 - q}l${-2 * q} ${2 * q}`} stroke={wrong ? 'var(--error)' : 'var(--db-x)'} strokeWidth={2.2} strokeLinecap="round" />);
+    const x = pad + (i % N) * cell, y = pad + Math.floor(i / N) * cell;
+    if (st.v[i] === SHADED) hedge.push(i);
+    if (st.v[i] === EMPTY) {
+      const q = Math.max(3.8, cell * 0.11), cx = x + cell / 2, cy = y + cell / 2;
+      xs.push(<path key={`d${i}`} d={`M${cx - q} ${cy - q}l${2 * q} ${2 * q}M${cx + q} ${cy - q}l${-2 * q} ${2 * q}`} style={{ stroke: marks.wrong.has(i) ? 'var(--error)' : full[p.region[i]] ? 'var(--db-x-done)' : 'var(--db-x)', transition: 'stroke 300ms ease' }} strokeWidth={Math.max(2, cell * 0.042)} strokeLinecap="round" />);
     }
-    if (marks.hl.has(i)) top.push(<rect key={`h${i}`} className="hl" x={x + 3} y={y + 3} width={cell - 6} height={cell - 6} rx={cell * 0.14} fill="none" stroke="var(--accent)" strokeWidth={3} />);
+    if (marks.hl.has(i)) top.push(<HintRing key={`h${i}`} x={x} y={y} s={cell} />);
     else if (marks.focus.has(i)) top.push(<rect key={`f${i}`} x={x + 3} y={y + 3} width={cell - 6} height={cell - 6} rx={cell * 0.14} fill="var(--accent)" fillOpacity={0.14} />);
-  }
-
-  // Hedges: each shaded cell is a clump of round leafy tufts, and joined cells grow into one bush.
-  const shadow: ReactElement[] = [], dark: ReactElement[] = [], mid: ReactElement[] = [], leaf: ReactElement[] = [];
-  for (let i = 0; i < N * N; i++) {
-    if (st.v[i] !== SHADED) continue;
-    const c = i % N, r = Math.floor(i / N);
-    const x = pad + c * cell, y = pad + r * cell;
-    const wrong = marks.wrong.has(i), dead = over.has(i);
-    const t = wrong ? null : dead ? 'dead' : 'h';
-    const fl = (part: string) => (t ? `var(--db-${t}-${part})` : 'var(--error)');
-    const blobs = tufts(x, y, cell, i, sh(r, c + 1), sh(r + 1, c));
-    const tr = { transition: 'fill 250ms ease' };
-    shadow.push(<g key={i} className="shade-in">{blobs.map(([cx, cy, rr], k) => <circle key={k} cx={cx} cy={cy} r={rr} />)}</g>);
-    dark.push(<g key={i} className="shade-in" fill={fl('dark')} style={tr}>{blobs.map(([cx, cy, rr], k) => <circle key={k} cx={cx} cy={cy} r={rr} />)}</g>);
-    mid.push(<g key={i} className="shade-in" fill={fl('mid')} style={tr}>{blobs.map(([cx, cy, rr], k) => <circle key={k} cx={cx - rr * 0.08} cy={cy - rr * 0.16} r={rr * 0.8} />)}</g>);
-    if (t) leaf.push(<g key={i} className="shade-in" fill={fl('leaf')}>{blobs.map(([cx, cy, rr], k) => (k % 2 ? null : <circle key={k} cx={cx - rr * 0.3} cy={cy - rr * 0.4} r={rr * 0.26} />))}</g>);
   }
 
   const R = 12;
@@ -119,9 +155,9 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<Do
         onPointerCancel={() => { g.current = null; preview(null); }} role="group" aria-label={`${N} by ${N} doubles puzzle`} style={{ touchAction: 'none' }}>
         <clipPath id="db-clip"><rect width={W} height={W} rx={R} /></clipPath>
         <g clipPath="url(#db-clip)">
-          {tiles}
-          <path d={paths} fill="none" stroke="var(--db-path)" strokeWidth={Math.max(2.5, 3.2 * u)} strokeLinecap="round" strokeLinejoin="round" />
-          <g fill="#000" opacity={0.18} transform={`translate(0 ${3.5 * u})`}>{shadow}</g>{dark}{mid}<g opacity={0.75}>{leaf}</g>
+          <Beds region={p.region} cols={N} full={full} ox={pad} oy={pad} s={cell} />
+          {xs}
+          <Hedges cells={hedge} cols={N} ox={pad} oy={pad} s={cell} dead={over} wrong={marks.wrong} />
         </g>
         <g pointerEvents="none">{top}</g>
       </svg>
@@ -129,56 +165,35 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<Do
   );
 }
 
-/** Bed colours: neighbouring regions never share one. */
-const toneCache = new WeakMap<Doubles, number[]>();
-function bedTones(p: Doubles) {
-  let t = toneCache.get(p);
-  if (t) return t;
-  const N = p.size, R = p.regions.length, adj = Array.from({ length: R }, () => new Set<number>());
-  p.region.forEach((g, i) => { for (const j of p.nb[i]) if (p.region[j] !== g) adj[g].add(p.region[j]); });
-  void N;
-  t = [];
-  for (let g = 0; g < R; g++) {
-    const used = new Set([...adj[g]].filter((h) => h < g).map((h) => t![h]));
-    // Start each region at a different tone so the board doesn't lean on the first few.
-    let k = (g * 3) % 7;
-    while (used.has(k)) k = (k + 1) % 7;
-    t.push(k);
-  }
-  toneCache.set(p, t);
+/** Bed colours: neighbouring beds never share one. None is green, so a finished bed is plain to see. */
+const toneCache = new WeakMap<number[], number[]>();
+function tonesOf(region: number[], cols: number, count: number) {
+  let t = toneCache.get(region);
+  if (!t) toneCache.set(region, (t = regionColours(region, cols, count)));
   return t;
 }
 
-/** Leafy tufts for one hedge cell: a ring round the middle, plus tufts bridging to a shaded cell right or below. */
-function tufts(x: number, y: number, s: number, i: number, right: boolean, down: boolean): [number, number, number][] {
-  let seed = i * 9301 + 49297;
-  const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
-  const cx = x + s / 2, cy = y + s / 2, out: [number, number, number][] = [[cx, cy, s * 0.27]];
-  const a0 = rnd() * Math.PI;
-  for (let k = 0; k < 6; k++) {
-    const a = a0 + (k / 6) * Math.PI * 2 + (rnd() - 0.5) * 0.3;
-    out.push([cx + Math.cos(a) * s * 0.2, cy + Math.sin(a) * s * 0.2, s * (0.17 + rnd() * 0.025)]);
-  }
-  // The bridge to a neighbour is as full as the cells, so a domino reads as one hedge.
-  for (const t of [0.3, 0.5, 0.7]) {
-    if (right) for (const f of [-0.2, 0.2]) out.push([cx + t * s, cy + f * s, s * 0.18]);
-    if (down) for (const f of [-0.2, 0.2]) out.push([cx + f * s, cy + t * s, s * 0.18]);
-  }
-  if (right) out.push([cx + s / 2, cy, s * 0.24]);
-  if (down) out.push([cx, cy + s / 2, s * 0.24]);
-  return out;
-}
-
 function Rules() {
-  const { draw, fill } = std({ shade: 'var(--db-shade)' });
-  const walls = (map: string) => (_: number, s: number) => <Walls map={map} s={s} color="var(--db-wall)" />;
+  // One board from the rules on its beds (a letter for each), drawn as the real board draws them.
+  const show = (cell: number, frames: (string | { g: string; m?: string })[], map?: string) => {
+    const rows = (f: (typeof frames)[number]) => (typeof f === 'string' ? f : f.g).split('/');
+    const cols = rows(frames[0])[0].length;
+    const region = map ? [...map.replaceAll('/', '')].map((ch) => ch.charCodeAt(0) - 97) : Array<number>(rows(frames[0]).length * cols).fill(0);
+    return (
+      <Scene fill={() => 'transparent'} cell={cell} bed="var(--db-path)" frames={frames} under={(k, s) => {
+        const cells = [...rows(frames[k]).join('')].flatMap((ch, i) => (ch === '#' ? [i] : []));
+        const full = Array.from({ length: Math.max(...region) + 1 }, (_, b) => !!map && cells.filter((i) => region[i] === b).length === 2);
+        return <><Beds region={region} cols={cols} full={full} ox={0} oy={0} s={s} /><Hedges cells={cells} cols={cols} ox={0} oy={0} s={s} /></>;
+      }} />
+    );
+  };
   return (
     <HowTo
       goal="Grow exactly two hedge cells in every bed. Hedges are two cells long and never touch each other."
       rules={[
-        { show: <Scene draw={draw} fill={fill} cell={32} over={walls('aabb/aabb/ccdd/ccdd')} frames={['..../..../..../....', '#.../#.../..../....', '#.##/#.../..../....', '#.##/#.../...#/##.#']} />, text: 'Every outlined bed holds exactly two hedge cells: no more, no fewer.' },
-        { show: <Pair good={<Scene draw={draw} fill={fill} cell={30} frames={['##../...#/...#']} />} bad={<Scene draw={draw} fill={fill} cell={30} frames={[{ g: '##../.#../....', m: 'rr../.r../....' }]} />} />, text: 'Each hedge is two cells long. Two hedges never touch side by side. Corners are fine.' },
-        { show: <Scene draw={draw} fill={fill} cell={32} over={walls('aabb/aabb')} frames={['..../....', { g: '.##./....', m: '.gg./....' }]} />, text: 'A hedge may cross from one bed into the next. Then it counts one cell in each bed, and each of those beds needs just one more hedge cell.' },
+        { show: show(32, ['..../..../..../....', '#.../#.../..../....', '#.##/#.../..../....', '#.##/#.../...#/##.#'], 'aabb/aabb/ccdd/ccdd'), text: 'Every outlined bed holds exactly two hedge cells: no more, no fewer.' },
+        { show: <Pair good={show(30, ['##../...#/...#'])} bad={show(30, [{ g: '##../.#../....', m: 'rr../.r../....' }])} />, text: 'Each hedge is two cells long. Two hedges never touch side by side. Corners are fine.' },
+        { show: show(32, ['..../....', '.##./....'], 'aabb/aabb'), text: 'A hedge may cross from one bed into the next. Then it counts one cell in each bed, and each of those beds needs just one more hedge cell.' },
       ]}
       controls={SHADE_CONTROLS('hedge', 'a cross')}
       notes={['A bed turns green once it holds two hedge cells.']}
@@ -198,23 +213,11 @@ function About() {
 function Art() {
   const s = 40, N = 6, ox = (366 - N * s) / 2, oy = 10;
   // A solved 6×6 board from the pack.
-  const region = ART.region, sh = new Set(ART.shaded);
   return (
     <svg viewBox="0 0 366 300" preserveAspectRatio="xMidYMin slice" aria-hidden="true">
       <rect width="366" height="300" fill="var(--doubles-sky)" />
-      {region.map((_, i) => <rect key={i} x={ox + (i % N) * s} y={oy + Math.floor(i / N) * s} width={s} height={s} fill="var(--db-tile)" stroke="var(--db-grid)" strokeWidth={1} />)}
-      {region.map((_, i) => {
-        if (!sh.has(i)) return null;
-        const x = ox + (i % N) * s, y = oy + Math.floor(i / N) * s, partner = [i + 1, i + N].find((j) => sh.has(j) && (j !== i + 1 || i % N < N - 1));
-        return (
-          <g key={`s${i}`}>
-            <rect x={x + 4} y={y + 4} width={s - 8} height={s - 8} rx="6" fill="var(--db-shade)" />
-            {partner === i + 1 && <rect x={x + s / 2} y={y + 4} width={s} height={s - 8} fill="var(--db-shade)" />}
-            {partner === i + N && <rect x={x + 4} y={y + s / 2} width={s - 8} height={s} fill="var(--db-shade)" />}
-          </g>
-        );
-      })}
-      {walls(N, region, ox, oy, s, 3)}
+      <Beds region={ART.region} cols={N} full={Array(7).fill(true)} ox={ox} oy={oy} s={s} />
+      <Hedges cells={ART.shaded} cols={N} ox={ox} oy={oy} s={s} />
     </svg>
   );
 }
