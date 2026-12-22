@@ -133,3 +133,57 @@ export function contour(cx: number, cy: number, r: number, turn: number) {
   }
   return d + 'Z';
 }
+
+type Pt = [number, number];
+
+/** A path through the points with its bends rounded by `rad`. */
+export function bend(pts: Pt[], rad: number, closed = false): string {
+  const n = pts.length;
+  const toward = (p: Pt, q: Pt): Pt => {
+    const l = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1, r = Math.min(rad, l / 2);
+    return [p[0] + ((q[0] - p[0]) / l) * r, p[1] + ((q[1] - p[1]) / l) * r];
+  };
+  const d = pts.map((p, k) => {
+    const to = k ? 'L' : 'M';
+    if (!closed && (k === 0 || k === n - 1)) return `${to}${f(p[0])} ${f(p[1])}`;
+    const s = toward(p, pts[(k + n - 1) % n]), e = toward(p, pts[(k + 1) % n]);
+    return `${to}${f(s[0])} ${f(s[1])}Q${f(p[0])} ${f(p[1])} ${f(e[0])} ${f(e[1])}`;
+  }).join('');
+  return d + (closed ? 'Z' : '');
+}
+
+/**
+ * Lines drawn one step at a time, with every plain bend rounded by `rad`. Each step that is on gets its
+ * own piece, cut short where it meets a bend, and each bend gets a curve, so a new step can still draw
+ * itself in. Points where the line runs straight, stops or branches are left square. `all` is the whole
+ * drawing as one path, for a shadow that never doubles up.
+ */
+export function roundedSteps(ends: ArrayLike<number>[], around: ArrayLike<number>[], on: (e: number) => boolean, at: (v: number) => Pt, rad: number) {
+  const bends: { v: number; e1: number; e2: number; d: string }[] = [];
+  const cut = new Set<string>();
+  const degree = new Map<number, number>();
+  const other = (e: number, v: number) => (ends[e][0] === v ? ends[e][1] : ends[e][0]);
+  const toward = (v: number, w: number): Pt => {
+    const p = at(v), q = at(w), l = Math.hypot(q[0] - p[0], q[1] - p[1]);
+    return [p[0] + ((q[0] - p[0]) / l) * rad, p[1] + ((q[1] - p[1]) / l) * rad];
+  };
+  for (let v = 0; v < around.length; v++) {
+    const es = Array.from(around[v]).filter(on);
+    if (es.length) degree.set(v, es.length);
+    if (es.length !== 2) continue;
+    const a = other(es[0], v), b = other(es[1], v), p = at(v), A = at(a), B = at(b);
+    if (Math.abs((A[0] - p[0]) * (B[0] - p[0]) + (A[1] - p[1]) * (B[1] - p[1])) > 0.01) continue;
+    const s = toward(v, a), t = toward(v, b);
+    cut.add(`${es[0]},${v}`).add(`${es[1]},${v}`);
+    bends.push({ v, e1: es[0], e2: es[1], d: `M${f(s[0])} ${f(s[1])}Q${f(p[0])} ${f(p[1])} ${f(t[0])} ${f(t[1])}` });
+  }
+  const steps: { e: number; x1: number; y1: number; x2: number; y2: number }[] = [];
+  for (let e = 0; e < ends.length; e++) {
+    if (!on(e)) continue;
+    const [a, b] = [ends[e][0], ends[e][1]];
+    const s = cut.has(`${e},${a}`) ? toward(a, b) : at(a), t = cut.has(`${e},${b}`) ? toward(b, a) : at(b);
+    steps.push({ e, x1: s[0], y1: s[1], x2: t[0], y2: t[1] });
+  }
+  const all = steps.map((s) => `M${f(s.x1)} ${f(s.y1)}L${f(s.x2)} ${f(s.y2)}`).join('') + bends.map((b) => b.d).join('');
+  return { steps, bends, all, degree };
+}

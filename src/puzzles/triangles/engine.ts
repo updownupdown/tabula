@@ -84,11 +84,11 @@ for (let k = 0; k < 6 ** 4; k++) {
 export const key = (vals: number[]) => (vals[0] + 1) + (vals[1] + 1) * 6 + (vals[2] + 1) * 36 + (vals[3] + 1) * 216;
 
 export const TECHNIQUES: Technique[] = [
-  { id: 'count', name: 'Counting', tier: 1, summary: 'A number already has all its triangles, so its other neighbours stay white. Or it needs every free neighbour, so they all get triangles.' },
-  { id: 'corner', name: 'Corners', tier: 1, summary: 'Three of the cells round a corner are settled, and only one thing fits the fourth without leaving a white area that isn’t a rectangle.' },
+  { id: 'count', name: 'Counting', tier: 1, summary: 'A number already has all its triangles, so its other neighbours stay pale. Or it needs every free neighbour, so they all get triangles.' },
+  { id: 'corner', name: 'Corners', tier: 1, summary: 'Three of the cells round a corner are settled, and only one thing fits the fourth without leaving a pale area that isn’t a rectangle.' },
   { id: 'point', name: 'Round a point', tier: 2, summary: 'Look at all four cells round a grid point. Anything that can’t fit with any choice for the other three is ruled out.' },
   { id: 'number-shape', name: 'Number and shape', tier: 3, summary: 'Try every way a number’s triangles could go. Anything that never fits the shapes round it is ruled out.' },
-  { id: 'what-if', name: 'What if', tier: 4, summary: 'Try something in a cell and follow the easier steps. If a white area can no longer be a rectangle, it is ruled out.' },
+  { id: 'what-if', name: 'What if', tier: 4, summary: 'Try something in a cell and follow the easier steps. If a pale area can no longer be a rectangle, it is ruled out.' },
 ];
 const TIER: Record<string, number> = Object.fromEntries(TECHNIQUES.map((t) => [t.id, t.tier]));
 

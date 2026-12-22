@@ -107,9 +107,6 @@
 /* Network: metal water pipes from a pump; houses light up when water arrives */
 
 /* Towers: each number stands as a building, so the grid reads as a skyline */
-:root { --tw-bldg: rgba(70, 124, 153, 0.15); --tw-window: rgba(255, 255, 255, 0.7); --tw-window-on: #f6c94f; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme='light']) { --tw-bldg: rgba(120, 170, 200, 0.16); --tw-window: rgba(255, 255, 255, 0.08); } }
-:root[data-theme='dark'] { --tw-bldg: rgba(120, 170, 200, 0.16); --tw-window: rgba(255, 255, 255, 0.08); }
 .tw-rise { animation: tw-rise 320ms cubic-bezier(.3, 1.2, .5, 1) both; transform-box: fill-box; transform-origin: 50% 100%; }
 @keyframes tw-rise { from { transform: scaleY(0.2); opacity: 0; } }
 .tw-light { animation: fade 300ms ease-out both; }
@@ -148,13 +145,9 @@
 @media (prefers-color-scheme: dark) { :root:not([data-theme='light']) { --tr-engine: #e0645a; --tr-cab: #4a8bcc; --tr-car: #4a8bcc; --tr-window: #f2c14e; --tr-train-edge: rgba(0, 0, 0, 0.45); } }
 :root[data-theme='dark'] { --tr-engine: #e0645a; --tr-cab: #4a8bcc; --tr-car: #4a8bcc; --tr-window: #f2c14e; --tr-train-edge: rgba(0, 0, 0, 0.45); }
 
-/* Loop: a wooden fence with posts; the finished field becomes a pasture with sheep */
-:root { --loop-line: #9b6a3c; --loop-rail: #d2a874; --loop-post: #6c4524; --loop-pasture: #cfe3b5; --loop-wool: #fbf8f1; --loop-sheep-face: #3b3430; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme='light']) { --loop-line: #b07c4a; --loop-rail: #d7ae7c; --loop-post: #4a2f18; --loop-pasture: #2c3d25; --loop-wool: #ece7dc; --loop-sheep-face: #1a1715; } }
-:root[data-theme='dark'] { --loop-line: #b07c4a; --loop-rail: #d7ae7c; --loop-post: #4a2f18; --loop-pasture: #2c3d25; --loop-wool: #ece7dc; --loop-sheep-face: #1a1715; }
-:root { --loop-wool-edge: rgba(90, 80, 70, 0.35); }
-.loop-pasture { animation: loopfill 700ms ease both; }
-@media (prefers-reduced-motion: reduce) { .loop-pasture { animation: none; } }
+/* Loop: the inside of the finished line fills with a soft wash */
+.loop-inside { animation: loopfill 700ms ease both; }
+@media (prefers-reduced-motion: reduce) { .loop-inside { animation: none; } }
 
 /* Ripples: a digit sends out rings as far as its rule reaches */
 :root { --rp-ring: rgba(47, 128, 160, 0.5); }
@@ -168,9 +161,6 @@
 :root { --hex-board: #7a5434; --hex-cell: #e4c99c; --hex-gap: #6a482b; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme='light']) { --hex-board: #3a2818; --hex-cell: #7b6244; --hex-gap: #2f2013; } }
 :root[data-theme='dark'] { --hex-board: #3a2818; --hex-cell: #7b6244; --hex-gap: #2f2013; }
-.tw-roof { animation: tw-roof 260ms cubic-bezier(.3, 1.3, .5, 1) both; transform-box: fill-box; transform-origin: 50% 50%; }
-@keyframes tw-roof { from { transform: scale(0.6); opacity: 0; } }
-@media (prefers-reduced-motion: reduce) { .tw-roof { animation: none !important; } }
 
 /* Four Colours: a region just coloured settles into place */
 .fc-settle { animation: fc-settle 360ms cubic-bezier(.3, .8, .3, 1) both; transform-box: fill-box; transform-origin: 50% 50%; }

@@ -2,9 +2,10 @@ import { useRef } from 'react';
 import { BoardProps, cloneSt, PuzzleDef, St, cyc3 } from '../kit';
 import { drawRef } from '../fx';
 import { lazyPack } from '../lazyPack';
-import { HowTo, Scene, Pair, through } from '../../app/HowTo';
+import { HowTo, Scene, Pair } from '../../app/HowTo';
 import { BLACK, brokenDots, deductions, isSolved, load, Pearls, PearlsData, TECHNIQUES } from './engine';
 import { useBig } from '../../app/layout';
+import { bend, roundedSteps } from '../shapes';
 
 const pack = lazyPack<PearlsData>('pearls', () => import('../../packs/pearls.json'));
 
@@ -84,25 +85,27 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<Pe
   // Gentle nudge: a dot whose own lines already break its rule turns red.
   const broken = readOnly ? new Set<number>() : brokenDots(p, st.v);
   const lw = Math.max(3, cell * 0.095);
-  const lines: React.ReactNode[] = [], shade: React.ReactNode[] = [];
-  const lit = new Set<number>();
   for (let e = 0; e < p.nE; e++) {
     const [a, b] = p.edgeVerts[e];
     const x1 = vx(a), y1 = vy(a), x2 = vx(b), y2 = vy(b);
     const wrong = marks.wrong.has(e);
     if (marks.hl.has(e)) els.push(<line key={`h${e}`} className="hl" x1={x1} y1={y1} x2={x2} y2={y2} stroke="var(--accent)" strokeOpacity={0.45} strokeWidth={cell * 0.32} strokeLinecap="round" />);
-    if (st.v[e] === 1) {
-      lit.add(a); lit.add(b);
-      shade.push(<line key={e} x1={x1} y1={y1} x2={x2} y2={y2} />);
-      lines.push(<line key={e} ref={drawRef} pathLength={1} x1={x1} y1={y1} x2={x2} y2={y2} stroke={wrong ? 'var(--error)' : 'var(--pe-line)'} strokeWidth={lw} strokeLinecap="round" />);
-    } else if (st.v[e] === 2) {
+    if (st.v[e] === 2) {
       const mx = (x1 + x2) / 2, my = (y1 + y2) / 2, s = Math.max(2.5, cell * 0.07);
       els.push(<path key={e} d={`M${mx - s} ${my - s}L${mx + s} ${my + s}M${mx + s} ${my - s}L${mx - s} ${my + s}`} stroke={wrong ? 'var(--error)' : 'var(--pe-cross)'} strokeWidth={1.2} strokeLinecap="round" />);
     }
   }
+  const run = roundedSteps(p.edgeVerts, p.vertEdges, (e) => st.v[e] === 1, (v) => [vx(v), vy(v)], cell * 0.3);
+  const lit = run.degree;
+  const ink = (...es: number[]) => (es.some((e) => marks.wrong.has(e)) ? 'var(--error)' : 'var(--pe-line)');
   // The line floats a little above the paper on a soft shadow.
-  els.push(<g key="sh" transform={`translate(0 ${Math.max(1.5, cell * 0.05)})`} stroke="var(--pe-shadow)" strokeWidth={lw * 1.65} strokeLinecap="round">{shade}</g>);
-  els.push(<g key="ln">{lines}</g>);
+  els.push(<g key="sh" transform={`translate(0 ${Math.max(1.5, cell * 0.05)})`} stroke="var(--pe-shadow)" strokeWidth={lw * 1.65} strokeLinecap="round" fill="none"><path d={run.all} /></g>);
+  els.push(
+    <g key="ln" fill="none" strokeWidth={lw} strokeLinecap="round">
+      {run.steps.map((s) => <line key={s.e} ref={drawRef} pathLength={1} x1={s.x1} y1={s.y1} x2={s.x2} y2={s.y2} stroke={ink(s.e)} />)}
+      {run.bends.map((b) => <path key={`b${b.v}`} d={b.d} stroke={ink(b.e1, b.e2)} />)}
+    </g>,
+  );
   for (let v = 0; v < (R + 1) * (C + 1); v++) {
     const t = p.pearls[v];
     if (!t && broken.has(v)) { els.push(<circle key={`v${v}`} cx={vx(v)} cy={vy(v)} r={lw * 0.95} fill="var(--pe-tile)" stroke="var(--error)" strokeWidth={Math.max(2, lw * 0.45)} />); continue; }
@@ -145,14 +148,15 @@ function Rules() {
       <path d={d} stroke={bad ? 'var(--error)' : 'var(--pe-line)'} strokeWidth={lw} />
     </g>;
   };
-  const under = (cells: [number, number][], close: boolean, bad?: boolean) => (_k: number, s: number) => line(through(cells, s, close), bad, s);
+  const path = (cells: [number, number][], s: number, close = false) => bend(cells.map(([r, c]) => [(c + 0.5) * s, (r + 0.5) * s]), s * 0.3, close);
+  const under = (cells: [number, number][], close: boolean, bad?: boolean) => (_k: number, s: number) => line(path(cells, s, close), bad, s);
   const ring: [number, number][] = [[0, 0], [0, 1], [0, 2], [1, 2], [2, 2], [2, 1], [2, 0], [1, 0], [0, 0]];
   const G = '-w-/---/--b';
   return (
     <HowTo
       goal="Draw one closed loop through every pearl, going straight or turning on each as its colour says."
       rules={[
-        { show: <Scene bare bed="var(--pe-velvet)" edge="var(--pe-ring)" draw={draw} cell={42} frames={[G, G, G, G, G]} under={(k, s) => line(through(ring.slice(0, 1 + 2 * k), s), false, s)} />, text: 'Draw one closed loop from dot to dot, across or down. It needn’t visit every dot, but it passes through every pearl.' },
+        { show: <Scene bare bed="var(--pe-velvet)" edge="var(--pe-ring)" draw={draw} cell={42} frames={[G, G, G, G, G]} under={(k, s) => line(path(ring.slice(0, 1 + 2 * k), s), false, s)} />, text: 'Draw one closed loop from dot to dot, across or down. It needn’t visit every dot, but it passes through every pearl.' },
         { show: <Pair good={<Scene bare bed="var(--pe-velvet)" edge="var(--pe-ring)" draw={draw} cell={30} frames={['-w-/---/---']} under={under(ring, true)} />} bad={<Scene bare bed="var(--pe-velvet)" edge="var(--pe-ring)" draw={draw} cell={30} frames={[{ g: '-w-/---/---', m: '.r./.../...' }]} under={under([[0, 0], [0, 1], [1, 1], [1, 0]], true, true)} />} />, text: 'On a white pearl the loop goes straight, and turns just before it, just after it, or both.' },
         { show: <Pair good={<Scene bare bed="var(--pe-velvet)" edge="var(--pe-ring)" draw={draw} cell={30} frames={['b--/---/---']} under={under(ring, true)} />} bad={<Scene bare bed="var(--pe-velvet)" edge="var(--pe-ring)" draw={draw} cell={30} frames={[{ g: 'b--/---/---', m: 'r../.../...' }]} under={under([[0, 0], [0, 1], [1, 1], [1, 0]], true, true)} />} />, text: 'On a black pearl the loop turns, then runs straight through the next dot both ways.' },
       ]}

@@ -6,6 +6,8 @@ import { lazyPack } from '../lazyPack';
 import { HowTo, Scene, Pair, std } from '../../app/HowTo';
 import { deductions, KEPT, load, Shade, ShadeData, SHADED, TECHNIQUES } from './engine';
 import { useBig } from '../../app/layout';
+import { outline } from '../shapes';
+import { Cover, HintRing } from '../theme';
 
 const pack = lazyPack<ShadeData>('shade', () => import('../../packs/shade.json'));
 
@@ -61,31 +63,41 @@ function Board({ p, st, commit, marks, width, readOnly }: BoardProps<Shade>) {
       if (j2 !== i && st.v[j2] === KEPT && p.n[j2] === p.n[i]) { bad.add(i); bad.add(j2); }
     }
   }
-  const els = [];
-  for (let i = 0; i < N * N; i++) {
+  // Every cell still in play lies on one pale sheet; the lit ones join up on it, so it shows whether they hold together.
+  const els = [], all = Array.from({ length: N * N }, (_, i) => i);
+  const play = all.filter((i) => st.v[i] !== SHADED), lit = all.filter((i) => st.v[i] === KEPT), rad = cell * 0.18;
+  if (play.length) els.push(<path key="play" d={outline(play, N, cell, pad, pad, 1.4, rad)} fill="var(--sd-open)" />);
+  if (lit.length) els.push(<path key="lit" d={outline(lit, N, cell, pad, pad, 1.4, rad)} fill="var(--sd-on)" />);
+  let seams = '';
+  for (const i of play) {
+    const x = pad + (i % N) * cell, y = pad + Math.floor(i / N) * cell;
+    if ((i + 1) % N && st.v[i + 1] !== SHADED) seams += `M${x + cell} ${y + cell * 0.2}v${cell * 0.6}`;
+    if (i + N < N * N && st.v[i + N] !== SHADED) seams += `M${x + cell * 0.2} ${y + cell}h${cell * 0.6}`;
+  }
+  els.push(<path key="seams" d={seams} stroke="var(--sd-seam)" strokeWidth={1.2} strokeLinecap="round" />);
+  for (const i of all) {
     const x = pad + (i % N) * cell, y = pad + Math.floor(i / N) * cell;
     const v = st.v[i];
     const wrong = marks.wrong.has(i) || bad.has(i);
-    const r = cell * 0.15, ins = 2.5;
-    const fill = v === SHADED ? (wrong ? 'var(--error)' : 'var(--sd-off)') : v === KEPT ? 'var(--sd-on)' : 'var(--sd-open)';
-    els.push(<rect key={`b${i}`} x={x + ins} y={y + ins} width={cell - 2 * ins} height={cell - 2 * ins} rx={r} fill={fill} className={v === SHADED ? 'shade-in' : undefined}
-      stroke={v === KEPT ? (wrong ? 'var(--error)' : 'var(--sd-on-edge)') : 'none'} strokeWidth={wrong ? 2.5 : 1.4} style={{ transition: 'fill 220ms ease' }} />);
-    if (marks.focus.has(i) && !marks.hl.has(i)) els.push(<rect key={`f${i}`} x={x + 4} y={y + 4} width={cell - 8} height={cell - 8} rx={r * 0.8} fill="none" stroke="var(--accent)" strokeOpacity={0.55} strokeWidth={2} strokeDasharray="4 4" />);
-    if (marks.hl.has(i)) els.push(<rect key={`h${i}`} className="hl" x={x + 3} y={y + 3} width={cell - 6} height={cell - 6} rx={r * 0.8} fill="none" stroke="var(--accent)" strokeWidth={3} />);
-    els.push(<text key={`n${i}`} x={x + cell / 2} y={y + cell / 2 + 1} textAnchor="middle" dominantBaseline="central" fontSize={cell * 0.46} fontWeight={v === SHADED ? 600 : 700}
-      fill={v === SHADED ? 'var(--sd-off-ink)' : v === KEPT ? 'var(--sd-on-ink)' : 'var(--sd-open-ink)'} className="num" pointerEvents="none">{p.n[i]}</text>);
+    const ins = cell * 0.08, r = cell * 0.16;
+    if (v === SHADED) els.push(<rect key={`b${i}`} className="shade-in" x={x + ins} y={y + ins} width={cell - 2 * ins} height={cell - 2 * ins} rx={r} fill={wrong ? 'var(--sd-off-bad)' : 'var(--sd-off)'} style={{ transition: 'fill 220ms ease' }} />);
+    if (v === KEPT) els.push(<Cover key={`k${i}`} x={x} y={y} s={cell} inset={1.4} rx={rad} fill="var(--sd-open)" />);
+    if (v !== SHADED && wrong) els.push(<rect key={`w${i}`} x={x + ins} y={y + ins} width={cell - 2 * ins} height={cell - 2 * ins} rx={r} fill="var(--sd-bad)" fillOpacity={0.16} stroke="var(--sd-bad)" strokeWidth={2.5} />);
+    if (marks.focus.has(i) && !marks.hl.has(i)) els.push(<rect key={`f${i}`} x={x + 4} y={y + 4} width={cell - 8} height={cell - 8} rx={r * 0.8} fill="none" stroke={v === SHADED ? '#fff' : 'var(--accent)'} strokeOpacity={0.8} strokeWidth={2} strokeDasharray="4 4" />);
+    if (marks.hl.has(i)) els.push(<HintRing key={`h${i}`} x={x} y={y} s={cell} inset={3} />);
+    els.push(<text key={`n${i}`} x={x + cell / 2} y={y + cell / 2 + 1} textAnchor="middle" dominantBaseline="central" fontSize={cell * 0.52} fontWeight={v === SHADED ? 500 : 650}
+      fill={v === SHADED ? (wrong ? '#fff' : 'var(--sd-off-ink)') : v === KEPT ? 'var(--sd-on-ink)' : 'var(--sd-open-ink)'} className="num" pointerEvents="none">{p.n[i]}</text>);
   }
-
   // Open cells walled off from the rest break the "joins up" rule, so they show red as soon as they are cut off.
   for (const i of cutOff(N, N, (i) => st.v[i] === 1, (i) => st.v[i] === 2)) {
     const x = pad + (i % N) * cell, y = pad + Math.floor(i / N) * cell;
     els.push(<rect key={`cut${i}`} className="th-pop th-piece" pointerEvents="none" x={x + 3} y={y + 3} width={cell - 6} height={cell - 6} rx={cell * 0.16} fill="var(--error)" fillOpacity={0.18} stroke="var(--error)" strokeWidth={2.5} />);
   }
   return (
-    <div className="pz-board" style={{ width: W, padding: 0, background: 'var(--sd-card)' }}>
+    <div className="pz-board" style={{ width: W, padding: 0, background: 'var(--sd-board)' }}>
       <svg ref={svg} className="pz-svg" width={W} height={W} viewBox={`0 0 ${W} ${W}`} onPointerDown={down} onPointerUp={up}
         onPointerCancel={() => { if (g.current) clearTimeout(g.current.timer); g.current = null; }} role="group" aria-label={`${N} by ${N} shade puzzle`} style={{ touchAction: 'none' }}>
-        <rect width={W} height={W} rx={cell * 0.24} fill="var(--sd-card)" />
+        <rect width={W} height={W} rx={cell * 0.24} fill="var(--sd-board)" />
         {els}
       </svg>
     </div>
@@ -93,8 +105,8 @@ function Board({ p, st, commit, marks, width, readOnly }: BoardProps<Shade>) {
 }
 
 function Rules() {
-  const shaded = (ch: string, s: number) => (ch >= 'A' && ch <= 'D' ? <text x={s / 2} y={s / 2 + 1} textAnchor="middle" dominantBaseline="central" fontSize={s * 0.5} fontWeight={600} fill="var(--hush-on-ink)" className="num">{ch.charCodeAt(0) - 64}</text> : undefined);
-  const { draw, fill } = std({ extra: shaded, fillExtra: (ch) => (ch >= 'A' && ch <= 'D' ? 'var(--hush-ink)' : undefined) });
+  const shaded = (ch: string, s: number) => (ch >= 'A' && ch <= 'D' ? <text x={s / 2} y={s / 2 + 1} textAnchor="middle" dominantBaseline="central" fontSize={s * 0.5} fontWeight={600} fill="var(--sd-off-ink)" className="num">{ch.charCodeAt(0) - 64}</text> : undefined);
+  const { draw, fill } = std({ extra: shaded, fillExtra: (ch) => (ch >= 'A' && ch <= 'D' ? 'var(--sd-off)' : undefined) });
   const sc = (g: string, m?: string) => <Scene draw={draw} fill={fill} cell={32} frames={[{ g, m }]} />;
   return (
     <HowTo
@@ -105,7 +117,7 @@ function Rules() {
         { show: <Pair good={sc('A12/34B')} bad={sc('1A2/B34', 'r../...')} />, text: 'All the lit cells stay joined in one piece.' },
       ]}
       controls={[['tap', 'Off, then lit (stays on), then clear'], ['hold', 'Lit straight away']]}
-      notes={['Lit cells walled off from the rest show red, and so do two off cells side by side or two lit cells with the same number in a line.']}
+      notes={['The cells you mark as lit join into one glowing shape, so you can see at a glance whether it holds together.', 'Lit cells walled off from the rest show red, and so do two off cells side by side or two lit cells with the same number in a line.']}
     />
   );
 }
@@ -148,7 +160,7 @@ export const shade: PuzzleDef<ShadeData, Shade> = {
   empty: (p) => ({ v: new Uint8Array(p.size * p.size) }),
   wrong: (_p, st, sol) => { const w: number[] = []; st.v.forEach((x, i) => { if ((x === SHADED && sol[i] !== SHADED) || (x === KEPT && sol[i] === SHADED)) w.push(i); }); return w; },
   solved: (_p, st, sol) => st.v.every((x, i) => (x === SHADED) === (sol[i] === SHADED)),
-  finish: (_p, _st, sol) => ({ v: Uint8Array.from(sol, (x) => (x === SHADED ? SHADED : 0)) }),
+  finish: (_p, _st, sol) => ({ v: Uint8Array.from(sol, (x) => (x === SHADED ? SHADED : KEPT)) }),
   deductions: (p, st) => deductions(p, st.v),
   creditMax: 6,
   techniques: TECHNIQUES,
@@ -158,5 +170,5 @@ export const shade: PuzzleDef<ShadeData, Shade> = {
   Art,
   theme: { accent: 'var(--hush)', tint: 'var(--hush-tint)', ink: 'var(--hush-ink-text)', sky: 'var(--hush-sky)', fade: 'var(--hush-fade)' },
   kicker: 'Japan · 1990',
-  intro: 'Black out the repeats. No number twice in a line, no two shaded cells side by side, and the white cells all in one piece.',
+  intro: 'Switch off the repeats. No number twice in a line, no two switched-off cells side by side, and the lit cells all in one piece.',
 };

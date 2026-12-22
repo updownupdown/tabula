@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import { haptic } from '../../app/sound';
 import { BoardProps, cloneSt, PuzzleDef, holdMs } from '../kit';
 import { cutOff } from '../joined';
@@ -6,7 +6,7 @@ import { lazyPack } from '../lazyPack';
 import { HowTo, Scene, Pair, std } from '../../app/HowTo';
 import { deductions, load, SHADED, Sight, SightData, TECHNIQUES, WHITE } from './engine';
 import { useBig } from '../../app/layout';
-import { tuftPath } from '../theme';
+import { HintRing } from '../theme';
 
 const pack = lazyPack<SightData>('sight', () => import('../../packs/sight.json'));
 
@@ -23,11 +23,28 @@ function closed(p: Sight, v: ArrayLike<number>, i: number) {
   return true;
 }
 
+/** What a number can see at most, itself left out: true for cells it sees for sure, false for those past a cell still blank. */
+function view(p: Sight, v: ArrayLike<number>, i: number) {
+  const out = new Map<number, boolean>();
+  for (const ray of p.rays[i]) {
+    let sure = true;
+    for (const x of ray) {
+      if (v[x] === SHADED) break;
+      if (v[x] !== WHITE && !p.clues[x]) sure = false;
+      out.set(x, sure);
+    }
+  }
+  return out;
+}
+
 function Board({ p, st, commit, marks, width, readOnly }: BoardProps<Sight>) {
   const R = p.rows, C = p.cols;
   const pad = 8;
   const cell = Math.min(56 * useBig(), (width - pad * 2) / C);
   const W = C * cell + pad * 2, H = R * cell + pad * 2;
+  // The number whose view is lit, if any.
+  const [look, setLook] = useState<number | null>(null);
+  const lit = look !== null && !readOnly ? view(p, st.v, look) : null;
   const svg = useRef<SVGSVGElement>(null);
   const g = useRef<{ i: number; long: boolean; timer?: ReturnType<typeof setTimeout> } | null>(null);
 
@@ -40,7 +57,8 @@ function Board({ p, st, commit, marks, width, readOnly }: BoardProps<Sight>) {
   const down = (e: React.PointerEvent) => {
     if (readOnly) return;
     const i = cellAt(e);
-    if (i < 0 || p.clues[i]) return;
+    if (i < 0) return;
+    if (p.clues[i]) { setLook((x) => (x === i ? null : i)); return; }
     const cur = { i, long: false, timer: undefined as ReturnType<typeof setTimeout> | undefined };
     // Holding marks a cell as white (or clears that mark).
     cur.timer = setTimeout(() => {
@@ -71,31 +89,30 @@ function Board({ p, st, commit, marks, width, readOnly }: BoardProps<Sight>) {
     const v = st.v[i], k = p.clues[i];
     const wrong = marks.wrong.has(i);
     const r = cell * 0.15;
-    els.push(<rect key={`b${i}`} x={x + 2} y={y + 2} width={cell - 4} height={cell - 4} rx={r} fill="var(--sg-cell)" />);
+    const ray = lit?.get(i);
+    els.push(<rect key={`b${i}`} x={x + 1.4} y={y + 1.4} width={cell - 2.8} height={cell - 2.8} rx={r} fill={ray ? 'var(--sg-ray)' : ray === false ? 'var(--sg-ray-maybe)' : v === WHITE || k ? 'var(--sg-open)' : 'var(--sg-cell)'} style={{ transition: 'fill 200ms ease' }} />);
+    if (ray !== undefined && !k) els.push(<circle key={`d${i}`} cx={cx} cy={cy} r={4.3 * u} fill="var(--sg-ray-dot)" opacity={ray ? 1 : 0.4} />);
     if (wrong) els.push(<rect key={`w${i}`} x={x + 2} y={y + 2} width={cell - 4} height={cell - 4} rx={r} fill="var(--error)" fillOpacity={0.22} stroke="var(--error)" strokeWidth={2} />);
     if (v === SHADED) {
       tops.push(<g key={`t${i}`} className="shade-in">
-        <ellipse cx={cx} cy={cy + 18 * u} rx={14 * u} ry={3.5 * u} fill="#000" opacity={0.14} />
-        <rect x={cx - 2.5 * u} y={cy + 11 * u} width={5 * u} height={7 * u} fill="var(--sg-trunk)" />
-        <path d={`M${cx} ${cy - 21 * u}L${cx + 14 * u} ${cy + 2 * u}L${cx - 14 * u} ${cy + 2 * u}Z`} fill="var(--sg-tree-a)" />
-        <path d={`M${cx} ${cy - 12 * u}L${cx + 17 * u} ${cy + 13 * u}L${cx - 17 * u} ${cy + 13 * u}Z`} fill="var(--sg-tree-b)" />
+        <g transform={`translate(${cx} ${cy}) scale(${u * 1.1})`} strokeLinejoin="round">
+          <ellipse cy={16} rx={11} ry={3} fill="var(--sg-trunk)" opacity={0.25} />
+          <rect x={-2} y={9} width={4} height={7} rx={1} fill="var(--sg-trunk)" />
+          <path d="M0 -18L12.5 1H7.5L14.5 11H-14.5L-7.5 1H-12.5Z" fill="var(--sg-tree-a)" stroke="var(--sg-tree-a)" strokeWidth={2} />
+          <path d="M0 -18L-12.5 1H-7.5L-14.5 11H0Z" fill="var(--sg-tree-b)" stroke="var(--sg-tree-b)" strokeWidth={1} />
+        </g>
       </g>);
     }
-    if (v === WHITE && !k) {
-      const q = (cell - 12) / 100, ox = x + 6, oy = y + 6;
-      els.push(<path key={`g${i}`} className="th-pop th-piece" d={tuftPath(ox + 24 * q, oy + 62 * q, 1.6 * q) + tuftPath(ox + 80 * q, oy + 38 * q, 1.1 * q) + tuftPath(ox + 72 * q, oy + 90 * q, 0.8 * q)} fill="var(--sg-grass)" />);
-    }
     if (marks.focus.has(i) && !marks.hl.has(i)) tops.push(<rect key={`f${i}`} x={x + 3} y={y + 3} width={cell - 6} height={cell - 6} rx={r * 0.8} fill="none" stroke="var(--accent)" strokeOpacity={0.55} strokeWidth={2} strokeDasharray="4 4" />);
-    if (marks.hl.has(i)) tops.push(<rect key={`h${i}`} className="hl" x={x + 3} y={y + 3} width={cell - 6} height={cell - 6} rx={r * 0.8} fill="none" stroke="var(--accent)" strokeWidth={3} />);
+    if (marks.hl.has(i)) tops.push(<HintRing key={`h${i}`} x={x} y={y} s={cell} />);
     if (k) {
       // A lookout platform: dark while counting, pale once it sees exactly its number, burnt orange if it sees too many.
       const n = seen(p, st.v, i), state = n > k ? 'over' : n === k && closed(p, st.v, i) ? 'done' : 'open';
-      const h = cell * 0.7;
+      const h = cell * 0.78, on = look === i && !readOnly && state !== 'over';
       tops.push(<g key={`n${i}`} pointerEvents="none">
-        <rect x={cx - h / 2} y={cy - h / 2 + 2 * u} width={h} height={h} rx={cell * 0.18} fill="#000" opacity={0.16} />
-        <rect x={cx - h / 2} y={cy - h / 2} width={h} height={h} rx={cell * 0.18} fill={state === 'over' ? 'var(--sg-plat-over)' : state === 'done' ? 'var(--sg-plat-done)' : 'var(--sg-plat)'} style={{ transition: 'fill 250ms ease' }} />
-        <text x={cx} y={cy + 0.5} textAnchor="middle" dominantBaseline="central" fontSize={cell * 0.43} fontWeight={700}
-          fill={state === 'over' ? '#fff' : state === 'done' ? 'var(--sg-plat-done-ink)' : 'var(--sg-plat-ink)'} className="num">{k}</text>
+        <rect x={cx - h / 2} y={cy - h / 2} width={h} height={h} rx={cell * 0.18} fill={state === 'over' ? 'var(--sg-plat-over)' : on ? 'var(--sg-plat-on)' : state === 'done' ? 'var(--sg-plat-done)' : 'var(--sg-plat)'} style={{ transition: 'fill 250ms ease' }} />
+        <text x={cx} y={cy + 0.5} textAnchor="middle" dominantBaseline="central" fontSize={cell * (k > 9 ? 0.46 : 0.52)} fontWeight={700}
+          fill={state === 'over' ? '#fff' : on ? 'var(--sg-plat-ink)' : state === 'done' ? 'var(--sg-plat-done-ink)' : 'var(--sg-plat-ink)'} className="num">{k}</text>
       </g>);
     }
   }
@@ -118,7 +135,7 @@ function Board({ p, st, commit, marks, width, readOnly }: BoardProps<Sight>) {
 }
 
 function Rules() {
-  const { draw, fill } = std({ shade: 'var(--sg-shade)' });
+  const { draw, fill } = std({ shade: 'var(--sg-tree-a)' });
   const sc = (g: string, m?: string) => <Scene draw={draw} fill={fill} cell={30} frames={[{ g, m }]} />;
   return (
     <HowTo
@@ -128,8 +145,8 @@ function Rules() {
         { show: <Pair good={sc('#.#/.#.')} bad={sc('##./...', 'rr./...')} />, text: 'Trees never touch side by side, and never grow on a number.' },
         { show: <Pair good={sc('#../..#')} bad={sc('.#./#..', 'r../...')} />, text: 'All the open cells stay joined in one piece.' },
       ]}
-      controls={[['tap', 'A tree, then grass (open), then clear'], ['hold', 'Grass straight away']]}
-      notes={['Grass walled off from the rest shows red.']}
+      controls={[['tap', 'A tree, then open ground, then clear'], ['hold', 'Open ground straight away'], ['pick', 'Tap a number to light everything it can see. Tap it again to put the light out.']]}
+      notes={['A number turns pale once it sees exactly that many cells, and red if it sees too many.', 'Open ground walled off from the rest shows red.']}
     />
   );
 }
@@ -173,7 +190,7 @@ export const sight: PuzzleDef<SightData, Sight> = {
   empty: (p) => ({ v: new Uint8Array(p.rows * p.cols) }),
   wrong: (p, st, sol) => { const w: number[] = []; st.v.forEach((x, i) => { if (!p.clues[i] && ((x === SHADED && sol[i] !== SHADED) || (x === WHITE && sol[i] === SHADED))) w.push(i); }); return w; },
   solved: (_p, st, sol) => st.v.every((x, i) => (x === SHADED) === (sol[i] === SHADED)),
-  finish: (_p, _st, sol) => ({ v: Uint8Array.from(sol, (x) => (x === SHADED ? SHADED : 0)) }),
+  finish: (_p, _st, sol) => ({ v: Uint8Array.from(sol, (x) => (x === SHADED ? SHADED : WHITE)) }),
   deductions: (p, st) => deductions(p, st.v),
   creditMax: 6,
   techniques: TECHNIQUES,
@@ -183,5 +200,5 @@ export const sight: PuzzleDef<SightData, Sight> = {
   Art,
   theme: { accent: 'var(--sight)', tint: 'var(--sight-tint)', ink: 'var(--sight-ink)', sky: 'var(--sg-sky)', fade: 'var(--sight-fade)' },
   kicker: 'Japan · 1990s',
-  intro: 'Shade cells so every number sees exactly that many white cells in its four straight lines.',
+  intro: 'Plant trees so every number sees exactly that many open cells in its four straight lines.',
 };
