@@ -8,7 +8,7 @@
  */
 import type { Technique } from '../kit';
 import { ladder } from '../ladder';
-import { brokenCover, copyLive, countCovers, coverTrials, leavesGap, live, type Live, liveAt, makeCover, onlyGroup, onlyOwner, shared, type Cover, type Opt } from '../cover';
+import { brokenCover, copyLive, countCovers, coverTrials, leavesGap, live, type Live, liveIn, makeCover, onlyGroup, onlyOwner, shared, type Cover, type Opt } from '../cover';
 
 export interface WindsData { rows: number; cols: number; /** Per cell: a number, or 0 for an empty cell. */ nums: number[] }
 export interface Winds extends WindsData { keys: number[]; cover: Cover }
@@ -71,15 +71,15 @@ const L = ladder<Winds, Live>({
     blocked: (p, c) => shared(p.cover, c),
     gap: (p, c) => leavesGap(p.cover, c),
   },
-  settled: (p, c, v) => {
-    const by = new Map<number, number[]>();
-    for (const i of p.cover.cells) {
-      if (v[i]) continue;
-      const ks = liveAt(p.cover, c, i), g = p.cover.opts[ks[0]].group;
-      if (ks.length === c.group[g] && ks.every((k) => p.cover.opts[k].group === g)) by.set(g, [...(by.get(g) ?? []), i]);
-    }
-    return [...by].map(([g, cells]) => ({ set: cells.map((i) => ({ i, v: toward(p, i, p.keys[g]) })), focus: [p.keys[g]] }));
-  },
+  // Whatever every way to draw a number covers is certain, right out from the number.
+  settled: (p, c, v) => p.keys.flatMap((k, g) => {
+    if (!c.group[g]) return [];
+    const ks = liveIn(p.cover, c, g);
+    let cells = p.cover.opts[ks[0]].cells;
+    for (const x of ks) { if (!cells.length) break; const o = p.cover.opts[x].cells; cells = cells.filter((i) => o.includes(i)); }
+    const set = cells.filter((i) => !v[i]).map((i) => ({ i, v: toward(p, i, k) }));
+    return set.length ? [{ set, focus: [k] }] : [];
+  }),
   trials: (p, c) => coverTrials(p.cover, c),
 });
 export const deductions = L.deductions, grade = L.grade;

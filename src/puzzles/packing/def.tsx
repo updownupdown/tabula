@@ -136,7 +136,7 @@ function Board({ p, st, commit, marks, width, readOnly }: BoardProps<Packing>) {
   const land = drag && landing(drag), loose = sel !== null && !onBoard(sel);
   return (
     <>
-      <div className="pz-board" style={{ width: W, padding: 0 }}>
+      <div className="pz-board" style={{ width: W, padding: 0, background: 'none', boxShadow: 'none' }}>
         <svg ref={svg} className="pz-svg" width={W} height={H} viewBox={`0 0 ${W} ${H}`} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={cancel}
           role="group" aria-label={`Tray of ${R} by ${C} and ${p.pieces.length} pieces`} style={{ touchAction: 'none', overflow: 'visible' }}>
           <rect width={W} height={top} rx={14} fill="var(--pk-rim)" />

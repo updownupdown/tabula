@@ -26,8 +26,8 @@ function Lamp({ x, y, r, n, k, done, on }: { x: number; y: number; r: number; n:
     <g>
       {on && <circle cx={x} cy={y} r={r * 1.24} fill="none" stroke={colour(k)} strokeWidth={2.4} />}
       <circle cx={x} cy={y} r={r} fill={colour(k)} opacity={done ? 0.55 : 1} style={{ transition: 'opacity 300ms ease' }} />
-      <Num x={x - r * 0.2} y={y} size={r * 1.2} fill="var(--lz-lamp-ink)" weight={700}>{n}</Num>
-      <Num x={x + r * 0.48} y={y + r * 0.2} size={r * 0.66} fill="var(--lz-lamp-ink)" weight={600}>{String.fromCharCode(97 + k)}</Num>
+      <Num x={x - r * 0.26} y={y} size={r * 1.2} fill="var(--lz-lamp-ink)" weight={700}>{n}</Num>
+      <Num x={x + r * 0.48} y={y + r * 0.14} size={r * 0.8} fill="var(--lz-lamp-ink)" weight={600}>{String.fromCharCode(97 + k)}</Num>
     </g>
   );
 }
@@ -97,19 +97,23 @@ function Board({ p, st, commit, preview, marks, width, readOnly }: BoardProps<La
 /** Scenes: "/" and "\" mirrors in a small room plan; beams and lamps drawn over. */
 function Rules() {
   type P = [number, number];
-  const S = ({ g, map, beam, cell = 38 }: { g: string[]; map: string; beam?: { pts: P[]; n: number; k: number; from?: number }[]; cell?: number }) => {
-    const rows = map.split('/'), H = rows.length, W = rows[0].length;
-    const at = ([r, c]: P, s: number) => [(c < 0 ? 0.02 : c >= W ? W - 0.02 : c + 0.5) * s, (r < 0 ? 0.02 : r >= H ? H - 0.02 : r + 0.5) * s];
+  // With beams, a margin round the rooms leaves space for the lamps.
+  const S = ({ g, map, beam, cell = beam ? 34 : 38 }: { g: string[]; map: string; beam?: { pts: P[]; n: number; k: number; from?: number }[]; cell?: number }) => {
+    const rows = map.split('/'), H = rows.length, W = rows[0].length, m = beam ? 1 : 0;
+    const at = ([r, c]: P, s: number) => [(c < 0 ? -0.4 : c >= W ? W + 0.4 : c + 0.5) * s, (r < 0 ? -0.4 : r >= H ? H + 0.4 : r + 0.5) * s];
+    const ring = (f: string) => (m ? ['.'.repeat(W + 2), ...f.split('/').map((x) => `.${x}.`), '.'.repeat(W + 2)].join('/') : f);
     return (
-      <Scene bare bed="var(--lz-floor)" lines="var(--lz-grid)" gap={0} cell={cell} frames={g}
+      <Scene bare bed={m ? 'var(--lz-table)' : 'var(--lz-floor)'} gap={0} cell={cell} frames={g.map(ring)}
         draw={(ch, s) => (ch === 'r' ? <Mirror s={s} m={RISE} /> : ch === 'f' ? <Mirror s={s} m={FALL} /> : null)}
         under={(k, s) => (
-          <>
+          <g transform={`translate(${m * s} ${m * s})`}>
+            <rect width={W * s} height={H * s} rx={s * 0.12} fill="var(--lz-floor)" />
+            <path d={gridPath(H, W, s)} stroke="var(--lz-grid)" />
             {beam?.filter((b) => k >= (b.from ?? 0)).map((b, j) => <polyline key={j} points={b.pts.map((q) => at(q, s).join()).join(' ')} fill="none" stroke={colour(b.k)} strokeWidth={s * 0.07} strokeLinejoin="round" />)}
             <Walls map={map} s={s} color="var(--lz-wall)" />
-          </>
+          </g>
         )}
-        over={(_k, s) => beam?.map((b, j) => [b.pts[0], b.pts[b.pts.length - 1]].map((q, e) => { const [x, y] = at(q, s); return <Lamp key={`${j}${e}`} x={x} y={y} r={s * 0.24} n={b.n} k={b.k} done={false} on={false} />; }))} />
+        over={(_k, s) => <g transform={`translate(${m * s} ${m * s})`}>{beam?.map((b, j) => [b.pts[0], b.pts[b.pts.length - 1]].map((q, e) => { const [x, y] = at(q, s); return <Lamp key={`${j}${e}`} x={x} y={y} r={s * 0.3} n={b.n} k={b.k} done={false} on={false} />; }))}</g>} />
     );
   };
   return (
@@ -117,7 +121,7 @@ function Rules() {
       goal="Put one mirror in every room so that each beam runs from lamp to lamp."
       rules={[
         { show: <Pair good={<S g={['r.../..f.']} map="aabb/aabb" />} bad={<S g={['r.../f...']} map="aabb/aabb" />} />, text: 'Every room, outlined in bold, holds exactly one mirror. It slants one way or the other.' },
-        { show: <S g={['..../..../....', 'f.../..../....', 'f.../..../f..r']} map="aabb/aabb/ccdd" beam={[{ pts: [[0, -1], [0, 0], [2, 0], [2, 3], [-1, 3]], n: 3, k: 0, from: 2 }]} />, text: 'Lamps with the same letter are two ends of one beam. The number is how many mirrors it bounces off on the way.' },
+        { show: <S g={['..../..../....', 'f.../..../....', 'f.../..../f..r']} map="aaab/aaab/ccbb" beam={[{ pts: [[0, -1], [0, 0], [2, 0], [2, 3], [-1, 3]], n: 3, k: 0, from: 2 }]} />, text: 'Lamps with the same letter are two ends of one beam. The number is how many mirrors it bounces off on the way.' },
         { text: 'Every mirror has to be hit by at least one beam. Beams may cross, and one mirror can turn two beams, one on each side.' },
       ]}
       controls={[['tap', 'Tap a cell: one slant, the other, a dot, then empty'], ['hold', 'Mark a cell with a dot: no mirror here'], ['drag', 'Dot every cell along the way'], ['pick', 'Tap a lamp to see where its beam goes now']]}

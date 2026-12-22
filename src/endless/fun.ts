@@ -54,7 +54,7 @@ const GIVENS = new Set(['between', 'binary', 'blocks', 'cipher', 'dotpairs', 'fu
  * solution, whatever marks fill the rest; some leave their clue or given cells out.
  */
 const KEY: Record<string, '' | 'clues' | 'givens'> = {
-  countryroad: '', doubles: '', dominoes: '', lighthouses: '', lights: '', loop: '', mosaic: '', nonograms: '', pearls: '',
+  countryroad: '', doubles: '', liars: '', dominoes: '', lighthouses: '', lights: '', loop: '', mosaic: '', nonograms: '', pearls: '',
   rooms: '', shade: '', sight: '', stars: '', statues: '', tanks: '', tetro: '', weights: '', wall: 'clues', thermo: 'givens', fleet: 'givens',
 };
 const keyMatch = (v: ArrayLike<number>, sol: number[], skip?: ArrayLike<unknown>) => {

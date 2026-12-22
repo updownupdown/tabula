@@ -1258,7 +1258,7 @@ export const RECIPES: Record<string, Recipe> = {
       { grade: 3, size: 7, maxTier: 2, tiers: [1, 2] },
       { grade: 4, size: 8, maxTier: 4, tiers: [2, 3, 4] },
       { grade: 5, size: 9, maxTier: 4, tiers: [2, 3, 4] },
-      { grade: 5, size: 10, maxTier: 4, tiers: [2, 3, 4] },
+      { grade: 5, size: 10, maxTier: 4, tiers: [2, 3, 4], slow: true },
     ] as any[],
     make: (m, spec, seed) => {
       const g = m.generate(spec.size, seed, spec.maxTier);

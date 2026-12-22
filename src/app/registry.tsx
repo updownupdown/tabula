@@ -47,6 +47,16 @@ import { doubles } from '../puzzles/doubles/def';
 import { lighthouses } from '../puzzles/lighthouses/def';
 import { fourcolours } from '../puzzles/fourcolours/def';
 import { golf } from '../puzzles/golf/def';
+import { stones } from '../puzzles/stones/def';
+import { mobile } from '../puzzles/mobile/def';
+import { packing } from '../puzzles/packing/def';
+import { lasers } from '../puzzles/lasers/def';
+import { liars } from '../puzzles/liars/def';
+import { code } from '../puzzles/code/def';
+import { cipher } from '../puzzles/cipher/def';
+import { winds } from '../puzzles/winds/def';
+import { twins } from '../puzzles/twins/def';
+import { numfit } from '../puzzles/numfit/def';
 import { countryroad } from '../puzzles/countryroad/def';
 import { balloons } from '../puzzles/balloons/def';
 import { triangles } from '../puzzles/triangles/def';
@@ -109,7 +119,7 @@ export interface Playable {
 }
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-export const KIT: Record<string, PuzzleDef<any, any>> = { futoshiki, nonograms, bridges, 'cross-sums': crossSums, loop, towers, lights, shade, mines, stars, numberplace: numberPlace, binary, islands, cages, thermo, regions, fleet, pearls, blocks, rects, numpath: numPath, sight, tetro, rooms, tanks, slant, weights, dominoes, dotpairs: dotPairs, letters, magnets, yinyang, between, ripples, arrows, signpost, towersums, galaxies, mosaic, links, tracks, network, wall, detour, doubles, statues, killer, colournono: colourNono, lighthouses, runs, mirrors, triangles, balloons, countryroad, golf, fourcolours };
+export const KIT: Record<string, PuzzleDef<any, any>> = { futoshiki, nonograms, bridges, 'cross-sums': crossSums, loop, towers, lights, shade, mines, stars, numberplace: numberPlace, binary, islands, cages, thermo, regions, fleet, pearls, blocks, rects, numpath: numPath, sight, tetro, rooms, tanks, slant, weights, dominoes, dotpairs: dotPairs, letters, magnets, yinyang, between, ripples, arrows, signpost, towersums, galaxies, mosaic, links, tracks, network, wall, detour, doubles, statues, killer, colournono: colourNono, lighthouses, runs, mirrors, triangles, balloons, countryroad, golf, fourcolours, stones, mobile, packing, lasers, liars, code, cipher, winds, twins, numfit };
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const fromDef = (def: PuzzleDef<any, any>): Playable => ({

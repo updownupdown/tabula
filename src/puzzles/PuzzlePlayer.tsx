@@ -15,7 +15,7 @@ import { useShortcuts } from '../app/keys';
 import { HowToModal } from '../app/HowToModal';
 
 /** Boards drawn on lines and edges, where a cell outline would mislead. */
-const LINE_BOARDS = new Set(['loop', 'pearls', 'tracks', 'links', 'bridges', 'detour', 'signpost', 'numpath', 'rects', 'dominoes']);
+const LINE_BOARDS = new Set(['loop', 'pearls', 'tracks', 'links', 'bridges', 'detour', 'signpost', 'numpath', 'rects', 'dominoes', 'stones', 'mobile', 'packing', 'code', 'cipher', 'winds', 'twins']);
 
 export const MASTERY = 3;
 

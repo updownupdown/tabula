@@ -1,5 +1,6 @@
 import { makeRng, shuffle } from '../../engine/rng';
 import { type Bar, grade, load, solve, type MobileData } from './engine';
+import { plan } from './layout';
 
 export function generate(n: number, seed: number, maxTier = 4) {
   const rng = makeRng(seed);
@@ -20,6 +21,9 @@ export function generate(n: number, seed: number, maxTier = 4) {
   if (deep(d.top) > 4 || p.bars.some((b) => b.length === 2 && b[0][1] === -b[1][1])) return null;
   const s = solve(p);
   if (s.count !== 1) return null;
+  // It has to be readable on a phone: neither too wide nor too deep.
+  const q = plan(d.top);
+  if (q.l + q.r > 8 || q.h > 7.5) return null;
   const g = grade(p, maxTier);
   return g.tier ? { d, sol: s.first!, tier: g.tier, steps: g.steps, hard: g.hard } : null;
 }
