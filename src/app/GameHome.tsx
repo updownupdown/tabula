@@ -1,5 +1,6 @@
 import { ReactNode, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Back, Instructions, Lock, Play, Star } from './icons';
+import { byId, shortTagline } from './catalog';
 import { toggleFavourite, useData } from './store';
 
 /** One difficulty step (a puzzle band or an AI opponent). Index picks its shared colour. */
@@ -33,7 +34,7 @@ export interface GameHomeProps {
   onHowTo: () => void;
   /** The story behind the game, shown when the intro card is opened. */
   about: ReactNode;
-  /** The game's own settings, shown above the progress. */
+  /** The game's own settings, shown under the levels. */
   settings?: ReactNode;
   /** Endless, the last tab: locked until every numbered puzzle is solved. */
   endless?: { locked: boolean; body: ReactNode };
@@ -190,6 +191,7 @@ export function GameHome(p: GameHomeProps) {
   const d = useData();
   const fav = d.favourites.includes(p.id);
   const h = p.hero;
+  const brief = byId(p.id)?.tagline;
   const heroRef = useRef<HTMLElement>(null);
   const artRef = useRef<HTMLDivElement>(null);
   useLiveArt(artRef);
@@ -216,9 +218,9 @@ export function GameHome(p: GameHomeProps) {
           <div className="fade" />
         </div>
         <button className="text" onClick={() => setAbout((x) => !x)} aria-expanded={about} aria-controls="gh-story">
-          <div className="kicker">{h.kicker}</div>
-          <h1>{h.title}</h1>
-          <p>{h.intro}{!about && <>{' '}<span className="gh-more">More<Chev up={false} /></span></>}</p>
+          <span className="gh-name"><h1>{h.title}</h1><span className="from">{h.kicker}</span></span>
+          {/* One line at first, so the levels start high; More brings the full intro and the story. */}
+          <p>{about || !brief ? h.intro : shortTagline(brief)}{!about && <>{' '}<span className="gh-more">More<Chev up={false} /></span></>}</p>
         </button>
         {/* The story opens in place under the intro: the header simply grows. */}
         <div id="gh-story" className={`gh-story${about ? ' open' : ''}`} aria-hidden={!about}>
@@ -240,8 +242,8 @@ export function GameHome(p: GameHomeProps) {
       </div>
 
       <main className="gh-body">
-        {p.settings}
         <LevelTabs id={p.id} levels={p.levels} parts={p.progress.parts} first={p.open[0] ?? 0} endless={p.endless} />
+        {p.settings}
       </main>
 
       <div className="gh-float">

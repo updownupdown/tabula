@@ -1,9 +1,10 @@
 import { memo, ReactNode, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { byId, CATALOG, CatalogEntry } from './catalog';
+import { byId, CATALOG, CatalogEntry, shortTagline } from './catalog';
 import { GridIcon, HomeIcon, Logo, Play, Resume, Sliders, Star, StonesIcon } from './icons';
 import { clearSearches, Data, noteSearch, record, toggleFavourite, update, useData } from './store';
 import { GRADE_NAMES } from '../packs/types';
 import { SettingsModal } from './Settings';
+import { haptic } from './sound';
 import type { Tab } from './router';
 import { GAMES, KIT, PLAYABLE } from './registry';
 import { LEVELS } from '../games/kit';
@@ -139,7 +140,7 @@ function letterOf(name: string) {
   return name.normalize('NFD').replace(/[̀-ͯ]/g, '')[0].toUpperCase();
 }
 
-function LetterList({ items, d, onOpen }: { items: CatalogEntry[]; d: Data; onOpen?: (c: CatalogEntry) => void }) {
+function byLetter(items: CatalogEntry[]) {
   const sorted = [...items].sort((a, b) => a.name.localeCompare(b.name));
   const groups: [string, CatalogEntry[]][] = [];
   for (const c of sorted) {
@@ -147,6 +148,11 @@ function LetterList({ items, d, onOpen }: { items: CatalogEntry[]; d: Data; onOp
     if (groups[groups.length - 1]?.[0] !== l) groups.push([l, []]);
     groups[groups.length - 1][1].push(c);
   }
+  return groups;
+}
+
+function LetterList({ items, d, onOpen }: { items: CatalogEntry[]; d: Data; onOpen?: (c: CatalogEntry) => void }) {
+  const groups = byLetter(items);
   return (
     <div className="letters">
       {groups.map(([l, cs]) => (
@@ -163,7 +169,7 @@ function LetterList({ items, d, onOpen }: { items: CatalogEntry[]; d: Data; onOp
 
 type Filter = 'all' | 'progress' | 'fav' | 'new';
 const FILTERS: { id: Filter; label: string }[] = [
-  { id: 'all', label: 'All' }, { id: 'progress', label: 'In progress' }, { id: 'fav', label: 'Favourites' }, { id: 'new', label: 'Unplayed' },
+  { id: 'all', label: 'All' }, { id: 'progress', label: 'Playing' }, { id: 'fav', label: 'Starred' }, { id: 'new', label: 'New' },
 ];
 
 function played(d: Data, c: CatalogEntry) {
@@ -176,24 +182,140 @@ function finished(d: Data, c: CatalogEntry) {
   return p.game ? p.beaten.every(Boolean) : p.total > 0 && p.solved >= p.total;
 }
 
+/** A row in the Puzzles and Games lists: how far you are once you've started, what it is until then. */
+function ListRow({ c, d }: { c: CatalogEntry; d: Data }) {
+  const p = progressOf(d, c);
+  const beaten = p.beaten.filter(Boolean).length;
+  const status = p.game
+    ? beaten === 4 ? 'All 4 beaten' : !beaten && d.games?.[c.id]?.current ? 'Game in progress' : `${beaten} of 4 beaten`
+    : p.solved >= p.total ? `All ${p.total} solved` : `${p.solved} of ${p.total}`;
+  return (
+    <div className="lrow" aria-disabled={!c.ready || undefined}>
+      <a className="irow-main" href={c.ready ? `#/${c.id}` : undefined}>
+        <Thumb id={c.id} size={52} />
+        <span className="body">
+          <span className="name">{c.name}</span>
+          {!c.ready ? <span className="tagline">Coming soon</span>
+            : played(d, c) ? <span className="status num"><Bar c={c} d={d} />{status}</span>
+              : <span className="tagline">{shortTagline(c.tagline)}</span>}
+        </span>
+      </a>
+      {c.ready && <StarButton id={c.id} d={d} />}
+    </div>
+  );
+}
+
+/**
+ * The letters down the left of a list, always on screen. Tap one or slide along
+ * them to jump there; the lit letter follows the list as it scrolls.
+ */
+function LetterRail({ letters }: { letters: string[] }) {
+  const nav = useRef<HTMLElement>(null);
+  const [cur, setCur] = useState(letters[0]);
+  // A letter picked here stays lit until the list is scrolled by hand: near the end
+  // of the list its section can't reach the top.
+  const held = useRef<string | null>(null);
+  const key = letters.join('');
+
+  const parts = () => {
+    const page = nav.current?.closest<HTMLElement>('.page');
+    const head = page?.querySelector<HTMLElement>('.list-top');
+    const secs = [...(nav.current?.parentElement?.querySelectorAll<HTMLElement>('[data-letter]') ?? [])];
+    if (!page || !head) return null;
+    // Sections start under the title, unless it has scrolled away (short windows).
+    const pinned = getComputedStyle(head).position === 'sticky';
+    return { page, secs, line: page.getBoundingClientRect().top + (pinned ? head.offsetHeight : 0) };
+  };
+
+  useEffect(() => {
+    const page = nav.current?.closest<HTMLElement>('.page');
+    if (!page) return;
+    held.current = null;
+    const follow = () => {
+      const p = parts();
+      if (held.current || !p) return;
+      // Over the last screenful the reading line slides down the page, so the last letters get their turn.
+      const max = page.scrollHeight - page.clientHeight;
+      const room = page.clientHeight - (p.line - page.getBoundingClientRect().top);
+      const zone = Math.min(room, max);
+      const slide = zone > 0 ? Math.max(0, 1 - (max - page.scrollTop) / zone) * room : 0;
+      let at = p.secs[0]?.dataset.letter;
+      for (const s of p.secs) if (s.getBoundingClientRect().top <= p.line + slide + 12) at = s.dataset.letter;
+      if (at) setCur(at);
+    };
+    const release = (e: Event) => { if (!nav.current?.contains(e.target as Node)) held.current = null; };
+    const byHand = ['wheel', 'touchmove', 'pointerdown', 'keydown'];
+    follow();
+    page.addEventListener('scroll', follow, { passive: true });
+    window.addEventListener('resize', follow);
+    byHand.forEach((n) => page.addEventListener(n, release, { passive: true }));
+    return () => {
+      page.removeEventListener('scroll', follow);
+      window.removeEventListener('resize', follow);
+      byHand.forEach((n) => page.removeEventListener(n, release));
+    };
+  }, [key]);
+
+  const jump = (l: string) => {
+    const p = parts();
+    const sec = p?.secs.find((s) => s.dataset.letter === l);
+    if (!p || !sec || held.current === l) return;
+    held.current = l;
+    setCur(l);
+    p.page.scrollBy({ top: sec.getBoundingClientRect().top - p.line, behavior: 'instant' });
+  };
+  const slideTo = (y: number) => {
+    const r = nav.current!.getBoundingClientRect();
+    const i = Math.floor(((y - r.top) / r.height) * letters.length);
+    const l = letters[Math.min(letters.length - 1, Math.max(0, i))];
+    if (held.current !== null && held.current !== l) haptic(4);
+    jump(l);
+  };
+
+  return (
+    <nav ref={nav} className="az-rail" aria-label="Jump to letter" style={{ ['--n' as string]: letters.length }}
+      onPointerDown={(e) => { if (e.button) return; e.currentTarget.setPointerCapture(e.pointerId); held.current = null; slideTo(e.clientY); }}
+      onPointerMove={(e) => { if (e.currentTarget.hasPointerCapture(e.pointerId)) slideTo(e.clientY); }}>
+      {letters.map((l) => (
+        <button key={l} type="button" aria-label={`Jump to ${l}`} aria-current={l === cur || undefined} onClick={(e) => { if (!e.detail) jump(l); }}><span>{l}</span></button>
+      ))}
+    </nav>
+  );
+}
+
 function Listing({ kind }: { kind: 'puzzle' | 'game' }) {
   const d = useData();
   const f = (d.listFilter?.[kind] as Filter) ?? 'all';
   const all = CATALOG.filter((c) => c.kind === kind);
   const shown = all.filter((c) => f === 'all' ? true : f === 'fav' ? d.favourites.includes(c.id) : f === 'new' ? c.ready && !played(d, c) : played(d, c) && !finished(d, c));
-  const noun = kind === 'puzzle' ? 'puzzle' : 'game';
+  const groups = byLetter(shown);
+  const pick = (e: React.MouseEvent, id: Filter) => {
+    if (id !== f) e.currentTarget.closest('.page')?.scrollTo({ top: 0, behavior: 'instant' });
+    update((dd) => { dd.listFilter = { ...dd.listFilter, [kind]: id }; });
+  };
   return (
-    <>
-      <div className="chips" role="group" aria-label="Show">
-        {FILTERS.map((x) => (
-          <button key={x.id} aria-pressed={x.id === f} onClick={() => update((dd) => { dd.listFilter = { ...dd.listFilter, [kind]: x.id }; })}>{x.label}</button>
-        ))}
+    <main className="screen list-screen">
+      <div className="list-top">
+        <Header title={kind === 'puzzle' ? 'Puzzles' : 'Games'} />
+        <div className="seg" role="group" aria-label="Show">
+          {FILTERS.map((x) => <button key={x.id} aria-pressed={x.id === f} onClick={(e) => pick(e, x.id)}>{x.label}</button>)}
+        </div>
       </div>
-      <p className="list-count muted num">{shown.length} {noun}{shown.length === 1 ? '' : 's'}</p>
-      {shown.length ? <LetterList items={shown} d={d} /> : (
-        <p className="muted empty-note">{f === 'fav' ? `Tap the star on any ${noun} to keep it here.` : f === 'progress' ? `Nothing in progress. Pick a ${noun} to start.` : `You have tried every ${noun}.`}</p>
+      {shown.length ? (
+        <div className="railed">
+          <LetterRail letters={groups.map(([l]) => l)} />
+          <div className="rows">
+            {groups.map(([l, cs]) => (
+              <section key={l} data-letter={l} aria-label={l}>
+                {cs.map((c) => <ListRow key={c.id} c={c} d={d} />)}
+              </section>
+            ))}
+          </div>
+        </div>
+      ) : (
+        <p className="muted empty-note">{f === 'fav' ? `Tap the star on any ${kind} to keep it here.` : f === 'progress' ? `Nothing in progress. Pick a ${kind} to start.` : `You have tried every ${kind}.`}</p>
       )}
-    </>
+    </main>
   );
 }
 
@@ -441,9 +563,7 @@ function Today() {
 
 // Pages don't redraw when only the tab changes, so switching is instant.
 const TodayPage = memo(Today);
-const ListPage = memo(function ListPage({ kind }: { kind: 'puzzle' | 'game' }) {
-  return <main className="screen"><Header title={kind === 'puzzle' ? 'Puzzles' : 'Games'} /><Listing kind={kind} /></main>;
-});
+const ListPage = memo(Listing);
 const SearchMemo = memo(SearchPage);
 
 export function Home({ tab }: { tab: Tab }) {

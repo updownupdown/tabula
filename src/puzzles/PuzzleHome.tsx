@@ -3,6 +3,7 @@ import { EndlessPanel, endlessOpen } from '../endless/EndlessCard';
 import { PuzzleDemo } from '../app/Demo';
 import { useState } from 'react';
 import { GameHome, Level } from '../app/GameHome';
+import { LevelTiles } from '../app/LevelTiles';
 import { PuzzleSettings } from '../app/Settings';
 import { HowToModal } from '../app/HowToModal';
 import { useData } from '../app/store';
@@ -20,32 +21,14 @@ export function PuzzleHome({ def }: { def: PuzzleDef<any, any> }) {
   const used = d.techniques[def.id] ?? {};
   const all = def.pack.puzzles;
   const next = all.find((p) => !recs[p.n]?.solved)?.n ?? 1;
+  const resume = !!recs[next]?.board && !recs[next]?.solved;
   const solved = all.filter((p) => recs[p.n]?.solved).length;
   const bands = BANDS.map((name) => all.filter((p) => GRADE_NAMES[p.grade] === name));
   const nextBand = bands.findIndex((b) => b.some((p) => p.n === next));
   const levels: Level[] = bands.map((ps, i) => ({
     name: BANDS[i],
     right: ps.length ? `${ps.filter((p) => recs[p.n]?.solved).length} of ${ps.length}` : 'Coming soon',
-    body: (
-      <div className="gh-tiles">
-        {ps.map((p) => {
-          const r = recs[p.n];
-          const style: React.CSSProperties = r?.solved
-            ? { background: def.theme.accent, color: '#fff' }
-            : p.n === next
-              ? { background: 'var(--card)', boxShadow: `inset 0 0 0 2.5px ${def.theme.accent}`, fontWeight: 700 }
-              : r?.board
-                ? { background: 'var(--card)', boxShadow: 'inset 0 0 0 1.5px var(--faint)' }
-                : { background: 'var(--card)', color: 'var(--muted)', boxShadow: 'inset 0 0 0 1px var(--line)' };
-          return (
-            <a key={p.n} href={`#/${def.id}/${p.n}`} aria-label={`Puzzle ${p.n}${r?.solved ? (r.clean ? ', solved clean' : ', solved') : ''}`} style={style}>
-              {p.n}
-              {r?.clean && <span className="clean-dot" aria-hidden="true" />}
-            </a>
-          );
-        })}
-      </div>
-    ),
+    body: <LevelTiles type={def.id} puzzles={ps.map((p) => ({ n: p.n }))} recs={recs} next={next} theme={def.theme} />,
   }));
 
   return (
@@ -58,7 +41,7 @@ export function PuzzleHome({ def }: { def: PuzzleDef<any, any> }) {
         levels={levels}
         open={[Math.max(0, nextBand)]}
         accent={def.theme.accent}
-        next={{ label: `#${next}`, href: `#/${def.id}/${next}` }}
+        next={{ kicker: resume ? 'Resume' : 'Next', label: `#${next}`, href: `#/${def.id}/${next}` }}
         onHowTo={() => setModal('how')}
         about={<def.About />}
         settings={def.options?.length ? <PuzzleSettings puzzle={def} /> : undefined}

@@ -924,3 +924,10 @@ export const CATALOG: CatalogEntry[] = [
 export const PUZZLE_FAMILIES = ['Placement', 'Shading', 'Deduction', 'Loops and lines', 'Numbers', 'Regions'];
 export const GAME_FAMILIES = ['Mancala', 'Morris', 'Draughts', 'Lines', 'Territory', 'Connection', 'Tafl', 'Race games', 'Others'];
 export const byId = (id: string) => CATALOG.find((c) => c.id === id);
+
+/** A tagline short enough for a row: a long one is cut to its first sentence. */
+export function shortTagline(t: string) {
+  if (t.length <= 60) return t;
+  const first = t.split(/(?<=[.;:]) /)[0];
+  return first.length > 14 ? first.replace(/[;:]$/, '.') : t;
+}
